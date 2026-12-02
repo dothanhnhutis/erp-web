@@ -3,6 +3,9 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import React from "react";
+import { FetchAPIError } from "#/api/api";
+import { loginSchema } from "#/api/auth-api";
+import globalServices from "#/api/global";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -15,21 +18,7 @@ import { Input } from "@/components/ui/input";
 import logo from "../assests/images/logo.png";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "./ui/input-group";
 import { Spinner } from "./ui/spinner";
-import api, { ApiError } from "#/lib/fetchApi";
-import * as z from "zod";
 import { toast } from "./ui/toast";
-
-export const loginSchema = z.object({
-  email: z.email(),
-  password: z.string(),
-});
-
-interface LoginResponse {
-  user: {
-    email: string;
-    name: string;
-  };
-}
 
 export function LoginForm({
   className,
@@ -47,22 +36,17 @@ export function LoginForm({
       onSubmit: loginSchema,
     },
     onSubmit: async ({ value }) => {
-      // 1. Tạo promise gọi API
-      const loginPromise = api.post<LoginResponse>("/auth/login", {
-        device_type: "web",
-        device_name: "",
-        app_version: "v0.0.1",
-        ...value,
-      });
+      const loginPromise = globalServices.auth.login(value);
 
       // 2. Hiển thị toast theo trạng thái của promise
       toast.promise(loginPromise, {
         loading: "Đang đăng nhập...",
-        success: (data) =>
-          `Chào mừng ${data.user?.name || "bạn"} quay trở lại!`,
-        error: (err) => {
-          if (err instanceof ApiError) {
-            return err.data?.message || "Email hoặc mật khẩu không hợp lệ";
+        success: () => `Chào mừng bạn quay trở lại!`,
+        error: (error) => {
+          if (error instanceof FetchAPIError) {
+            return (
+              error.response?.data.error || "Email hoặc mật khẩu không hợp lệ"
+            );
           }
           return "Không thể kết nối đến máy chủ";
         },
@@ -74,14 +58,15 @@ export function LoginForm({
         form.reset();
         await navigate({ to: "/users", replace: true });
       } catch (error) {
-        if (error instanceof ApiError) {
+        if (error instanceof FetchAPIError) {
           // Gán lỗi trực tiếp xuống dưới ô input password
           form.setFieldMeta("password", (prev) => ({
             ...prev,
             errorMap: {
               ...prev.errorMap,
               onSubmit:
-                error.data?.message || "Email hoặc mật khẩu không hợp lệ",
+                error.response?.data.error ||
+                "Email hoặc mật khẩu không hợp lệ",
             },
           }));
         }

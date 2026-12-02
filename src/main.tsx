@@ -1,10 +1,10 @@
 import "./styles.css";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
 import ReactDOM from "react-dom/client";
 import { ThemeProvider } from "./components/context/theme-context";
-import { RouterProvider } from "@tanstack/react-router";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { getRouter, queryClient } from "./router";
 import { Toaster } from "./components/ui/toast";
+import { getRouter, queryClient } from "./router";
 
 const router = getRouter();
 
@@ -22,6 +22,7 @@ if (!rootElement.innerHTML) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <RouterProvider router={router} />
+
         <Toaster />
       </ThemeProvider>
     </QueryClientProvider>,
