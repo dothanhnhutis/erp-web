@@ -15,6 +15,8 @@ export interface FetchAPIRequestConfig extends Omit<RequestInit, "body"> {
 	responseType?: "auto" | "json" | "text" | "blob" | "arrayBuffer";
 	/** Quyết định status nào được coi là thành công. Mặc định: res.ok (200-299) */
 	validateStatus?: (status: number) => boolean;
+	/** Bỏ qua cơ chế tự refresh token khi gặp 401 (dùng cho chính login / refresh-token) */
+	skipAuthRefresh?: boolean;
 }
 
 export interface FetchAPIResponse<T = unknown> {
@@ -33,6 +35,16 @@ export type RequestInterceptor = (
 export type ResponseInterceptor = <T>(
 	response: FetchAPIResponse<T>,
 ) => FetchAPIResponse<T> | Promise<FetchAPIResponse<T>>;
+
+/**
+ * Chạy khi request ném FetchAPIError. Interceptor phải trả về một response (đã khắc phục,
+ * vd refresh token rồi gọi `retry()`) hoặc ném lỗi (thường là ném lại `error`).
+ * `retry()` gửi lại đúng request ban đầu và KHÔNG chạy lại error interceptor (tránh lặp vô hạn).
+ */
+export type ErrorInterceptor = (
+	error: FetchAPIError,
+	retry: () => Promise<FetchAPIResponse<unknown>>,
+) => Promise<FetchAPIResponse<unknown>>;
 
 // ============================================================================
 // Error
@@ -64,6 +76,25 @@ export function isFetchAPIError<T = unknown>(
 	err: unknown,
 ): err is FetchAPIError<T> {
 	return err instanceof FetchAPIError;
+}
+
+/** Dạng body lỗi backend trả về */
+export type ApiErrorBody = { error?: string };
+
+/** Số giây phải chờ khi bị giới hạn tần suất (429 + header `Retry-After`) */
+export function getRetryAfterSeconds(err: unknown): number | undefined {
+	if (!isFetchAPIError(err) || err.status !== 429) return undefined;
+	const value = Number(err.response?.headers.get("Retry-After"));
+	return Number.isFinite(value) && value > 0 ? Math.ceil(value) : undefined;
+}
+
+/** Lấy thông báo lỗi từ body backend; trả về fallback nếu không có */
+export function getApiErrorMessage(err: unknown, fallback: string): string {
+	if (isFetchAPIError<ApiErrorBody>(err)) {
+		const message = err.response?.data?.error;
+		if (typeof message === "string" && message) return message;
+	}
+	return fallback;
 }
 
 // ============================================================================
@@ -192,11 +223,12 @@ export class FetchAPI {
 	interceptors: {
 		request: RequestInterceptor[];
 		response: ResponseInterceptor[];
+		error: ErrorInterceptor[];
 	};
 
 	constructor(defaults: FetchAPIRequestConfig = {}) {
 		this.defaults = defaults;
-		this.interceptors = { request: [], response: [] };
+		this.interceptors = { request: [], response: [], error: [] };
 	}
 
 	static create(defaults: FetchAPIRequestConfig = {}): FetchAPI {
@@ -204,6 +236,28 @@ export class FetchAPI {
 	}
 
 	async request<T = unknown>(
+		config: FetchAPIRequestConfig,
+	): Promise<FetchAPIResponse<T>> {
+		try {
+			return await this.send<T>(config);
+		} catch (err) {
+			if (!isFetchAPIError(err)) throw err;
+			let current: unknown = err;
+			for (const interceptor of this.interceptors.error) {
+				if (!isFetchAPIError(current)) break;
+				try {
+					return (await interceptor(current, () =>
+						this.send<unknown>(config),
+					)) as FetchAPIResponse<T>;
+				} catch (next) {
+					current = next;
+				}
+			}
+			throw current;
+		}
+	}
+
+	private async send<T = unknown>(
 		config: FetchAPIRequestConfig,
 	): Promise<FetchAPIResponse<T>> {
 		// Gộp cấu hình: headers và params được gộp sâu, không ghi đè cả object
@@ -227,6 +281,7 @@ export class FetchAPI {
 			responseType = "auto",
 			validateStatus = (s: number) => s >= 200 && s < 300,
 			signal: userSignal,
+			skipAuthRefresh: _skipAuthRefresh,
 			...init
 		} = merged;
 
@@ -242,6 +297,9 @@ export class FetchAPI {
 		if (data !== undefined && method !== "GET" && method !== "HEAD") {
 			if (isNativeBody(data)) {
 				body = data; // FormData/Blob/... : để trình duyệt tự đặt Content-Type
+				// FormData cần Content-Type kèm boundary do trình duyệt sinh → bỏ giá trị mặc định
+				if (typeof FormData !== "undefined" && data instanceof FormData)
+					headers.delete("Content-Type");
 			} else {
 				body = JSON.stringify(data);
 				if (!headers.has("Content-Type"))

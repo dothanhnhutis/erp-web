@@ -1,0 +1,47 @@
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { BellIcon, MonitorSmartphoneIcon, UserIcon } from "lucide-react";
+import { cn } from "#/lib/utils";
+
+export const Route = createFileRoute("/_userLayout/settings")({
+	component: SettingsLayout,
+});
+
+const tabs = [
+	{ to: "/settings", label: "Tài khoản", icon: UserIcon, exact: true },
+	{
+		to: "/settings/sessions",
+		label: "Phiên đăng nhập",
+		icon: MonitorSmartphoneIcon,
+	},
+	{ to: "/settings/notification", label: "Thông báo", icon: BellIcon },
+] as const;
+
+function SettingsLayout() {
+	return (
+		<div className="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-6">
+			<div>
+				<h1 className="text-2xl font-bold">Cài đặt</h1>
+				<p className="text-sm text-muted-foreground">
+					Quản lý tài khoản, bảo mật và thông báo của bạn.
+				</p>
+			</div>
+			<nav className="flex gap-1 overflow-x-auto border-b">
+				{tabs.map((tab) => (
+					<Link
+						key={tab.to}
+						to={tab.to}
+						activeOptions={{ exact: "exact" in tab && tab.exact }}
+						className={cn(
+							"-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
+						)}
+						activeProps={{ className: "border-primary! text-foreground!" }}
+					>
+						<tab.icon className="size-4" />
+						{tab.label}
+					</Link>
+				))}
+			</nav>
+			<Outlet />
+		</div>
+	);
+}

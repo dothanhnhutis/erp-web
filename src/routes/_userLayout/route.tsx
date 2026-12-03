@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { BellIcon, HomeIcon } from "lucide-react";
-import { requireAuth } from "#/components/feature/auth/guards";
+import { requireAuth } from "#/features/auth/guards";
 import { NavBreadcrumbs, useBreadcrumbs } from "#/components/nav-header";
 import { Button, buttonVariants } from "#/components/ui/button";
 import { Separator } from "#/components/ui/separator";

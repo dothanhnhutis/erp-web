@@ -1,16 +1,24 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
-  BadgeDollarSignIcon,
+  ChartColumnIcon,
   ChevronRight,
+  FactoryIcon,
   FlaskConicalIcon,
   type LucideIcon,
-  MirrorRoundIcon,
+  PackageIcon,
   SettingsIcon,
+  ShoppingCartIcon,
   UserKeyIcon,
-  UsersIcon,
   WarehouseIcon,
 } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import type { User } from "#/api/user-api";
+import {
+  hasPermission,
+  type PermissionRequirement,
+} from "#/features/auth/permissions";
+import { authQueryOptions } from "#/features/auth/queries";
 import {
   Collapsible,
   CollapsibleContent,
@@ -30,82 +38,130 @@ export type NavSideBar = {
   title: string;
   url?: string | undefined;
   icon: LucideIcon;
+  /** Quyền cần có để thấy mục này (nhóm tự ẩn khi không còn mục con nào) */
+  perm?: PermissionRequirement;
   items?: (NavSiderBarItem | NavSideBar)[];
 };
 
 export type NavSiderBarItem = {
   title: string;
   url: string;
+  perm?: PermissionRequirement;
 };
 
+// Menu theo các module của erp-be. Trang chưa làm sẽ hiện "không tìm thấy trang"
+// (xem defaultNotFoundComponent trong router.tsx) cho tới khi được xây dựng.
 const navMain: NavSideBar[] = [
   {
-    title: "Người dùng & Vai trò ",
+    title: "Người dùng & Vai trò",
     icon: UserKeyIcon,
     items: [
+      { title: "Người dùng", url: "/users", perm: "USER_VIEW" },
+      { title: "Vai trò", url: "/roles", perm: "ROLE_VIEW" },
+    ],
+  },
+  {
+    title: "Danh mục",
+    icon: PackageIcon,
+    items: [
+      { title: "Hàng hoá", url: "/items", perm: "ITEM_VIEW" },
+      { title: "Đơn vị tính", url: "/uoms", perm: "ITEM_VIEW" },
+      { title: "Kho bãi", url: "/warehouses", perm: "WAREHOUSE_VIEW" },
+      { title: "Nhà cung cấp", url: "/vendors", perm: "VENDOR_VIEW" },
+    ],
+  },
+  {
+    title: "Mua hàng",
+    icon: ShoppingCartIcon,
+    items: [
       {
-        title: "Người dùng",
-        url: "/users",
-      },
-      {
-        title: "Vai trò",
-        url: "/roles",
+        title: "Phiếu mua hàng",
+        url: "/purchase-orders",
+        perm: "PURCHASE_ORDER_VIEW",
       },
     ],
   },
   {
-    title: "Kho",
-    url: "/",
+    title: "Phiếu kho",
     icon: WarehouseIcon,
+    items: [
+      {
+        title: "Tồn đầu kỳ",
+        url: "/stock-openings",
+        perm: "STOCK_OPENING_VIEW",
+      },
+      { title: "Nhập kho", url: "/goods-receipts", perm: "GOODS_RECEIPT_VIEW" },
+      {
+        title: "Chuyển kho",
+        url: "/stock-transfers",
+        perm: "STOCK_TRANSFER_VIEW",
+      },
+      { title: "Xuất kho", url: "/stock-issues", perm: "STOCK_ISSUE_VIEW" },
+      {
+        title: "Điều chỉnh tồn",
+        url: "/stock-adjustments",
+        perm: "STOCK_ADJUSTMENT_VIEW",
+      },
+      { title: "Kiểm kê", url: "/stock-counts", perm: "STOCK_COUNT_VIEW" },
+    ],
+  },
+  {
+    title: "Lô & QC",
+    icon: FlaskConicalIcon,
+    items: [
+      { title: "Lô hàng", url: "/lots", perm: "STOCK_VIEW" },
+      { title: "Lô nhà cung cấp", url: "/vendor-lots", perm: "STOCK_VIEW" },
+      { title: "Quét mã thùng", url: "/packages/scan", perm: "STOCK_VIEW" },
+    ],
+  },
+  {
+    title: "Báo cáo kho",
+    icon: ChartColumnIcon,
+    items: [
+      { title: "Tồn kho", url: "/stock/balances", perm: "STOCK_VIEW" },
+      { title: "Sổ kho", url: "/stock/movements", perm: "STOCK_VIEW" },
+      { title: "Nhập – xuất – tồn", url: "/stock/summary", perm: "STOCK_VIEW" },
+      { title: "Cảnh báo", url: "/stock/alerts", perm: "STOCK_VIEW" },
+      { title: "Khoá sổ kho", url: "/inventory-periods", perm: "STOCK_VIEW" },
+    ],
   },
   {
     title: "Sản xuất",
-    url: "/",
-    icon: MirrorRoundIcon,
-  },
-  {
-    title: "Kiểm nghiệm",
-    url: "/",
-    icon: FlaskConicalIcon,
-  },
-  {
-    title: "Bán hàng",
-    url: "/",
-    icon: BadgeDollarSignIcon,
-  },
-  {
-    title: "Cài đặt",
-    url: "/",
-    icon: SettingsIcon,
+    icon: FactoryIcon,
     items: [
+      { title: "Công thức (BOM)", url: "/boms", perm: "BOM_VIEW" },
       {
-        title: "Chung",
-        url: "/genera",
-        // icon: ShieldKeyholeIcon,
-      },
-      {
-        title: "Chính sách & bảo mật",
-        url: "/sessions",
-        // icon: KeyRoundIcon,
-      },
-      {
-        title: "Phiên đăng nhập",
-        url: "/sessions",
-        // icon: KeyRoundIcon,
-      },
-      {
-        title: "Thông báo",
-        url: "/notification",
-        // icon: KeyRoundIcon,
-      },
-      {
-        title: "Giao diện",
-        url: "/notification",
-        // icon: KeyRoundIcon,
+        title: "Lệnh sản xuất",
+        url: "/production-orders",
+        perm: "PRODUCTION_ORDER_VIEW",
       },
     ],
   },
+  {
+    title: "Cài đặt",
+    icon: SettingsIcon,
+    items: [
+      { title: "Tài khoản", url: "/settings" },
+      { title: "Phiên đăng nhập", url: "/settings/sessions" },
+      { title: "Thông báo", url: "/settings/notification" },
+    ],
+  },
 ];
+
+/** Bỏ các mục user không có quyền; nhóm không còn mục con thì bỏ luôn */
+function filterNav<T extends NavSideBar | NavSiderBarItem>(
+  items: T[],
+  user: User | null | undefined,
+): T[] {
+  return items.flatMap((item) => {
+    if (item.perm && !hasPermission(user, item.perm)) return [];
+    if ("items" in item && item.items) {
+      const children = filterNav(item.items, user);
+      return children.length > 0 ? [{ ...item, items: children }] : [];
+    }
+    return [item];
+  });
+}
 
 // Match by whole segments so "/roles" covers "/roles/1/edit" but not "/rolesx".
 const isPathActive = (url: string | undefined, pathname: string) =>
@@ -130,11 +186,14 @@ export function NavMain() {
       "",
     ) || "/";
 
+  const { data: user } = useQuery(authQueryOptions);
+  const items = useMemo(() => filterNav(navMain, user), [user]);
+
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Platform</SidebarGroupLabel>
+      <SidebarGroupLabel>Chức năng</SidebarGroupLabel>
       <SidebarMenu>
-        {navMain.map((item) => (
+        {items.map((item) => (
           <Fragment key={item.title}>{generateNav(item, pathname)}</Fragment>
         ))}
       </SidebarMenu>

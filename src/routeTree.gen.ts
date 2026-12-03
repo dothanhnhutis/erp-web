@@ -12,13 +12,31 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminLayoutRouteRouteImport } from './routes/_adminLayout/route'
 import { Route as UserLayoutRouteRouteImport } from './routes/_userLayout/route'
+import { Route as ActivateRouteImport } from './routes/activate'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as RecoverRouteImport } from './routes/recover'
-import { Route as AdminLayoutRolesRouteImport } from './routes/_adminLayout/roles'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AdminLayoutWarehousesRouteRouteImport } from './routes/_adminLayout/warehouses/route'
+import { Route as UserLayoutSettingsRouteRouteImport } from './routes/_userLayout/settings/route'
+import { Route as AdminLayoutItemsIndexRouteImport } from './routes/_adminLayout/items/index'
+import { Route as AdminLayoutItemsItemIdRouteImport } from './routes/_adminLayout/items/$itemId'
+import { Route as AdminLayoutItemsNewRouteImport } from './routes/_adminLayout/items/new'
+import { Route as AdminLayoutPurchaseOrdersIndexRouteImport } from './routes/_adminLayout/purchase-orders/index'
+import { Route as AdminLayoutPurchaseOrdersPoIdRouteImport } from './routes/_adminLayout/purchase-orders/$poId'
+import { Route as AdminLayoutPurchaseOrdersNewRouteImport } from './routes/_adminLayout/purchase-orders/new'
+import { Route as AdminLayoutRolesIndexRouteImport } from './routes/_adminLayout/roles/index'
+import { Route as AdminLayoutRolesRoleIdRouteImport } from './routes/_adminLayout/roles/$roleId'
+import { Route as AdminLayoutRolesNewRouteImport } from './routes/_adminLayout/roles/new'
+import { Route as AdminLayoutUomsIndexRouteImport } from './routes/_adminLayout/uoms/index'
 import { Route as AdminLayoutUsersIndexRouteImport } from './routes/_adminLayout/users/index'
+import { Route as AdminLayoutVendorsIndexRouteImport } from './routes/_adminLayout/vendors/index'
+import { Route as AdminLayoutVendorsVendorIdRouteImport } from './routes/_adminLayout/vendors/$vendorId'
+import { Route as AdminLayoutWarehousesIndexRouteImport } from './routes/_adminLayout/warehouses/index'
+import { Route as AdminLayoutWarehousesBinsRouteImport } from './routes/_adminLayout/warehouses/bins'
+import { Route as AdminLayoutWarehousesZonesRouteImport } from './routes/_adminLayout/warehouses/zones'
 import { Route as UserLayoutSettingsIndexRouteImport } from './routes/_userLayout/settings/index'
 import { Route as UserLayoutSettingsNotificationRouteImport } from './routes/_userLayout/settings/notification'
-import { Route as AdminLayoutUsersUserIdEditIndexRouteImport } from './routes/_adminLayout/users/$userId/edit/index'
+import { Route as UserLayoutSettingsSessionsRouteImport } from './routes/_userLayout/settings/sessions'
+import { Route as AdminLayoutUsersUserIdIndexRouteImport } from './routes/_adminLayout/users/$userId/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,19 +51,83 @@ const UserLayoutRouteRoute = UserLayoutRouteRouteImport.update({
   id: '/_userLayout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivateRoute = ActivateRouteImport.update({
+  id: '/activate',
+  path: '/activate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RecoverRoute = RecoverRouteImport.update({
-  id: '/recover',
-  path: '/recover',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminLayoutRolesRoute = AdminLayoutRolesRouteImport.update({
-  id: '/roles',
-  path: '/roles',
+const AdminLayoutWarehousesRouteRoute =
+  AdminLayoutWarehousesRouteRouteImport.update({
+    id: '/warehouses',
+    path: '/warehouses',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const UserLayoutSettingsRouteRoute = UserLayoutSettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => UserLayoutRouteRoute,
+} as any)
+const AdminLayoutItemsIndexRoute = AdminLayoutItemsIndexRouteImport.update({
+  id: '/items/',
+  path: '/items/',
+  getParentRoute: () => AdminLayoutRouteRoute,
+} as any)
+const AdminLayoutItemsItemIdRoute = AdminLayoutItemsItemIdRouteImport.update({
+  id: '/items/$itemId',
+  path: '/items/$itemId',
+  getParentRoute: () => AdminLayoutRouteRoute,
+} as any)
+const AdminLayoutItemsNewRoute = AdminLayoutItemsNewRouteImport.update({
+  id: '/items/new',
+  path: '/items/new',
+  getParentRoute: () => AdminLayoutRouteRoute,
+} as any)
+const AdminLayoutPurchaseOrdersIndexRoute =
+  AdminLayoutPurchaseOrdersIndexRouteImport.update({
+    id: '/purchase-orders/',
+    path: '/purchase-orders/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutPurchaseOrdersPoIdRoute =
+  AdminLayoutPurchaseOrdersPoIdRouteImport.update({
+    id: '/purchase-orders/$poId',
+    path: '/purchase-orders/$poId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutPurchaseOrdersNewRoute =
+  AdminLayoutPurchaseOrdersNewRouteImport.update({
+    id: '/purchase-orders/new',
+    path: '/purchase-orders/new',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutRolesIndexRoute = AdminLayoutRolesIndexRouteImport.update({
+  id: '/roles/',
+  path: '/roles/',
+  getParentRoute: () => AdminLayoutRouteRoute,
+} as any)
+const AdminLayoutRolesRoleIdRoute = AdminLayoutRolesRoleIdRouteImport.update({
+  id: '/roles/$roleId',
+  path: '/roles/$roleId',
+  getParentRoute: () => AdminLayoutRouteRoute,
+} as any)
+const AdminLayoutRolesNewRoute = AdminLayoutRolesNewRouteImport.update({
+  id: '/roles/new',
+  path: '/roles/new',
+  getParentRoute: () => AdminLayoutRouteRoute,
+} as any)
+const AdminLayoutUomsIndexRoute = AdminLayoutUomsIndexRouteImport.update({
+  id: '/uoms/',
+  path: '/uoms/',
   getParentRoute: () => AdminLayoutRouteRoute,
 } as any)
 const AdminLayoutUsersIndexRoute = AdminLayoutUsersIndexRouteImport.update({
@@ -53,98 +135,238 @@ const AdminLayoutUsersIndexRoute = AdminLayoutUsersIndexRouteImport.update({
   path: '/users/',
   getParentRoute: () => AdminLayoutRouteRoute,
 } as any)
+const AdminLayoutVendorsIndexRoute = AdminLayoutVendorsIndexRouteImport.update({
+  id: '/vendors/',
+  path: '/vendors/',
+  getParentRoute: () => AdminLayoutRouteRoute,
+} as any)
+const AdminLayoutVendorsVendorIdRoute =
+  AdminLayoutVendorsVendorIdRouteImport.update({
+    id: '/vendors/$vendorId',
+    path: '/vendors/$vendorId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutWarehousesIndexRoute =
+  AdminLayoutWarehousesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AdminLayoutWarehousesRouteRoute,
+  } as any)
+const AdminLayoutWarehousesBinsRoute =
+  AdminLayoutWarehousesBinsRouteImport.update({
+    id: '/bins',
+    path: '/bins',
+    getParentRoute: () => AdminLayoutWarehousesRouteRoute,
+  } as any)
+const AdminLayoutWarehousesZonesRoute =
+  AdminLayoutWarehousesZonesRouteImport.update({
+    id: '/zones',
+    path: '/zones',
+    getParentRoute: () => AdminLayoutWarehousesRouteRoute,
+  } as any)
 const UserLayoutSettingsIndexRoute = UserLayoutSettingsIndexRouteImport.update({
-  id: '/settings/',
-  path: '/settings/',
-  getParentRoute: () => UserLayoutRouteRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => UserLayoutSettingsRouteRoute,
 } as any)
 const UserLayoutSettingsNotificationRoute =
   UserLayoutSettingsNotificationRouteImport.update({
-    id: '/settings/notification',
-    path: '/settings/notification',
-    getParentRoute: () => UserLayoutRouteRoute,
+    id: '/notification',
+    path: '/notification',
+    getParentRoute: () => UserLayoutSettingsRouteRoute,
   } as any)
-const AdminLayoutUsersUserIdEditIndexRoute =
-  AdminLayoutUsersUserIdEditIndexRouteImport.update({
-    id: '/users/$userId/edit/',
-    path: '/users/$userId/edit/',
+const UserLayoutSettingsSessionsRoute =
+  UserLayoutSettingsSessionsRouteImport.update({
+    id: '/sessions',
+    path: '/sessions',
+    getParentRoute: () => UserLayoutSettingsRouteRoute,
+  } as any)
+const AdminLayoutUsersUserIdIndexRoute =
+  AdminLayoutUsersUserIdIndexRouteImport.update({
+    id: '/users/$userId/',
+    path: '/users/$userId/',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
-  '/recover': typeof RecoverRoute
-  '/roles': typeof AdminLayoutRolesRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/warehouses': typeof AdminLayoutWarehousesRouteRouteWithChildren
+  '/settings': typeof UserLayoutSettingsRouteRouteWithChildren
+  '/items/$itemId': typeof AdminLayoutItemsItemIdRoute
+  '/items/new': typeof AdminLayoutItemsNewRoute
+  '/purchase-orders/$poId': typeof AdminLayoutPurchaseOrdersPoIdRoute
+  '/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
+  '/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
+  '/roles/new': typeof AdminLayoutRolesNewRoute
+  '/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
+  '/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
+  '/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
+  '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
+  '/items/': typeof AdminLayoutItemsIndexRoute
+  '/purchase-orders/': typeof AdminLayoutPurchaseOrdersIndexRoute
+  '/roles/': typeof AdminLayoutRolesIndexRoute
+  '/uoms/': typeof AdminLayoutUomsIndexRoute
   '/users/': typeof AdminLayoutUsersIndexRoute
+  '/vendors/': typeof AdminLayoutVendorsIndexRoute
+  '/warehouses/': typeof AdminLayoutWarehousesIndexRoute
   '/settings/': typeof UserLayoutSettingsIndexRoute
-  '/users/$userId/edit/': typeof AdminLayoutUsersUserIdEditIndexRoute
+  '/users/$userId/': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
-  '/recover': typeof RecoverRoute
-  '/roles': typeof AdminLayoutRolesRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/items/$itemId': typeof AdminLayoutItemsItemIdRoute
+  '/items/new': typeof AdminLayoutItemsNewRoute
+  '/purchase-orders/$poId': typeof AdminLayoutPurchaseOrdersPoIdRoute
+  '/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
+  '/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
+  '/roles/new': typeof AdminLayoutRolesNewRoute
+  '/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
+  '/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
+  '/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
+  '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
+  '/items': typeof AdminLayoutItemsIndexRoute
+  '/purchase-orders': typeof AdminLayoutPurchaseOrdersIndexRoute
+  '/roles': typeof AdminLayoutRolesIndexRoute
+  '/uoms': typeof AdminLayoutUomsIndexRoute
   '/users': typeof AdminLayoutUsersIndexRoute
+  '/vendors': typeof AdminLayoutVendorsIndexRoute
+  '/warehouses': typeof AdminLayoutWarehousesIndexRoute
   '/settings': typeof UserLayoutSettingsIndexRoute
-  '/users/$userId/edit': typeof AdminLayoutUsersUserIdEditIndexRoute
+  '/users/$userId': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_adminLayout': typeof AdminLayoutRouteRouteWithChildren
   '/_userLayout': typeof UserLayoutRouteRouteWithChildren
+  '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
-  '/recover': typeof RecoverRoute
-  '/_adminLayout/roles': typeof AdminLayoutRolesRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_adminLayout/warehouses': typeof AdminLayoutWarehousesRouteRouteWithChildren
+  '/_userLayout/settings': typeof UserLayoutSettingsRouteRouteWithChildren
+  '/_adminLayout/items/$itemId': typeof AdminLayoutItemsItemIdRoute
+  '/_adminLayout/items/new': typeof AdminLayoutItemsNewRoute
+  '/_adminLayout/purchase-orders/$poId': typeof AdminLayoutPurchaseOrdersPoIdRoute
+  '/_adminLayout/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
+  '/_adminLayout/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
+  '/_adminLayout/roles/new': typeof AdminLayoutRolesNewRoute
+  '/_adminLayout/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
+  '/_adminLayout/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
+  '/_adminLayout/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
   '/_userLayout/settings/notification': typeof UserLayoutSettingsNotificationRoute
+  '/_userLayout/settings/sessions': typeof UserLayoutSettingsSessionsRoute
+  '/_adminLayout/items/': typeof AdminLayoutItemsIndexRoute
+  '/_adminLayout/purchase-orders/': typeof AdminLayoutPurchaseOrdersIndexRoute
+  '/_adminLayout/roles/': typeof AdminLayoutRolesIndexRoute
+  '/_adminLayout/uoms/': typeof AdminLayoutUomsIndexRoute
   '/_adminLayout/users/': typeof AdminLayoutUsersIndexRoute
+  '/_adminLayout/vendors/': typeof AdminLayoutVendorsIndexRoute
+  '/_adminLayout/warehouses/': typeof AdminLayoutWarehousesIndexRoute
   '/_userLayout/settings/': typeof UserLayoutSettingsIndexRoute
-  '/_adminLayout/users/$userId/edit/': typeof AdminLayoutUsersUserIdEditIndexRoute
+  '/_adminLayout/users/$userId/': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/activate'
     | '/forgot-password'
-    | '/recover'
-    | '/roles'
+    | '/reset-password'
+    | '/warehouses'
+    | '/settings'
+    | '/items/$itemId'
+    | '/items/new'
+    | '/purchase-orders/$poId'
+    | '/purchase-orders/new'
+    | '/roles/$roleId'
+    | '/roles/new'
+    | '/vendors/$vendorId'
+    | '/warehouses/bins'
+    | '/warehouses/zones'
     | '/settings/notification'
+    | '/settings/sessions'
+    | '/items/'
+    | '/purchase-orders/'
+    | '/roles/'
+    | '/uoms/'
     | '/users/'
+    | '/vendors/'
+    | '/warehouses/'
     | '/settings/'
-    | '/users/$userId/edit/'
+    | '/users/$userId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/activate'
     | '/forgot-password'
-    | '/recover'
-    | '/roles'
+    | '/reset-password'
+    | '/items/$itemId'
+    | '/items/new'
+    | '/purchase-orders/$poId'
+    | '/purchase-orders/new'
+    | '/roles/$roleId'
+    | '/roles/new'
+    | '/vendors/$vendorId'
+    | '/warehouses/bins'
+    | '/warehouses/zones'
     | '/settings/notification'
+    | '/settings/sessions'
+    | '/items'
+    | '/purchase-orders'
+    | '/roles'
+    | '/uoms'
     | '/users'
+    | '/vendors'
+    | '/warehouses'
     | '/settings'
-    | '/users/$userId/edit'
+    | '/users/$userId'
   id:
     | '__root__'
     | '/'
     | '/_adminLayout'
     | '/_userLayout'
+    | '/activate'
     | '/forgot-password'
-    | '/recover'
-    | '/_adminLayout/roles'
+    | '/reset-password'
+    | '/_adminLayout/warehouses'
+    | '/_userLayout/settings'
+    | '/_adminLayout/items/$itemId'
+    | '/_adminLayout/items/new'
+    | '/_adminLayout/purchase-orders/$poId'
+    | '/_adminLayout/purchase-orders/new'
+    | '/_adminLayout/roles/$roleId'
+    | '/_adminLayout/roles/new'
+    | '/_adminLayout/vendors/$vendorId'
+    | '/_adminLayout/warehouses/bins'
+    | '/_adminLayout/warehouses/zones'
     | '/_userLayout/settings/notification'
+    | '/_userLayout/settings/sessions'
+    | '/_adminLayout/items/'
+    | '/_adminLayout/purchase-orders/'
+    | '/_adminLayout/roles/'
+    | '/_adminLayout/uoms/'
     | '/_adminLayout/users/'
+    | '/_adminLayout/vendors/'
+    | '/_adminLayout/warehouses/'
     | '/_userLayout/settings/'
-    | '/_adminLayout/users/$userId/edit/'
+    | '/_adminLayout/users/$userId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminLayoutRouteRoute: typeof AdminLayoutRouteRouteWithChildren
   UserLayoutRouteRoute: typeof UserLayoutRouteRouteWithChildren
+  ActivateRoute: typeof ActivateRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
-  RecoverRoute: typeof RecoverRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -170,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserLayoutRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activate': {
+      id: '/activate'
+      path: '/activate'
+      fullPath: '/activate'
+      preLoaderRoute: typeof ActivateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
@@ -177,18 +406,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/recover': {
-      id: '/recover'
-      path: '/recover'
-      fullPath: '/recover'
-      preLoaderRoute: typeof RecoverRouteImport
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_adminLayout/roles': {
-      id: '/_adminLayout/roles'
+    '/_adminLayout/warehouses': {
+      id: '/_adminLayout/warehouses'
+      path: '/warehouses'
+      fullPath: '/warehouses'
+      preLoaderRoute: typeof AdminLayoutWarehousesRouteRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_userLayout/settings': {
+      id: '/_userLayout/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof UserLayoutSettingsRouteRouteImport
+      parentRoute: typeof UserLayoutRouteRoute
+    }
+    '/_adminLayout/items/': {
+      id: '/_adminLayout/items/'
+      path: '/items'
+      fullPath: '/items/'
+      preLoaderRoute: typeof AdminLayoutItemsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/items/$itemId': {
+      id: '/_adminLayout/items/$itemId'
+      path: '/items/$itemId'
+      fullPath: '/items/$itemId'
+      preLoaderRoute: typeof AdminLayoutItemsItemIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/items/new': {
+      id: '/_adminLayout/items/new'
+      path: '/items/new'
+      fullPath: '/items/new'
+      preLoaderRoute: typeof AdminLayoutItemsNewRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/purchase-orders/': {
+      id: '/_adminLayout/purchase-orders/'
+      path: '/purchase-orders'
+      fullPath: '/purchase-orders/'
+      preLoaderRoute: typeof AdminLayoutPurchaseOrdersIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/purchase-orders/$poId': {
+      id: '/_adminLayout/purchase-orders/$poId'
+      path: '/purchase-orders/$poId'
+      fullPath: '/purchase-orders/$poId'
+      preLoaderRoute: typeof AdminLayoutPurchaseOrdersPoIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/purchase-orders/new': {
+      id: '/_adminLayout/purchase-orders/new'
+      path: '/purchase-orders/new'
+      fullPath: '/purchase-orders/new'
+      preLoaderRoute: typeof AdminLayoutPurchaseOrdersNewRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/roles/': {
+      id: '/_adminLayout/roles/'
       path: '/roles'
-      fullPath: '/roles'
-      preLoaderRoute: typeof AdminLayoutRolesRouteImport
+      fullPath: '/roles/'
+      preLoaderRoute: typeof AdminLayoutRolesIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/roles/$roleId': {
+      id: '/_adminLayout/roles/$roleId'
+      path: '/roles/$roleId'
+      fullPath: '/roles/$roleId'
+      preLoaderRoute: typeof AdminLayoutRolesRoleIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/roles/new': {
+      id: '/_adminLayout/roles/new'
+      path: '/roles/new'
+      fullPath: '/roles/new'
+      preLoaderRoute: typeof AdminLayoutRolesNewRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/uoms/': {
+      id: '/_adminLayout/uoms/'
+      path: '/uoms'
+      fullPath: '/uoms/'
+      preLoaderRoute: typeof AdminLayoutUomsIndexRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/users/': {
@@ -198,53 +504,153 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutUsersIndexRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
+    '/_adminLayout/vendors/': {
+      id: '/_adminLayout/vendors/'
+      path: '/vendors'
+      fullPath: '/vendors/'
+      preLoaderRoute: typeof AdminLayoutVendorsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/vendors/$vendorId': {
+      id: '/_adminLayout/vendors/$vendorId'
+      path: '/vendors/$vendorId'
+      fullPath: '/vendors/$vendorId'
+      preLoaderRoute: typeof AdminLayoutVendorsVendorIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/warehouses/': {
+      id: '/_adminLayout/warehouses/'
+      path: '/'
+      fullPath: '/warehouses/'
+      preLoaderRoute: typeof AdminLayoutWarehousesIndexRouteImport
+      parentRoute: typeof AdminLayoutWarehousesRouteRoute
+    }
+    '/_adminLayout/warehouses/bins': {
+      id: '/_adminLayout/warehouses/bins'
+      path: '/bins'
+      fullPath: '/warehouses/bins'
+      preLoaderRoute: typeof AdminLayoutWarehousesBinsRouteImport
+      parentRoute: typeof AdminLayoutWarehousesRouteRoute
+    }
+    '/_adminLayout/warehouses/zones': {
+      id: '/_adminLayout/warehouses/zones'
+      path: '/zones'
+      fullPath: '/warehouses/zones'
+      preLoaderRoute: typeof AdminLayoutWarehousesZonesRouteImport
+      parentRoute: typeof AdminLayoutWarehousesRouteRoute
+    }
     '/_userLayout/settings/': {
       id: '/_userLayout/settings/'
-      path: '/settings'
+      path: '/'
       fullPath: '/settings/'
       preLoaderRoute: typeof UserLayoutSettingsIndexRouteImport
-      parentRoute: typeof UserLayoutRouteRoute
+      parentRoute: typeof UserLayoutSettingsRouteRoute
     }
     '/_userLayout/settings/notification': {
       id: '/_userLayout/settings/notification'
-      path: '/settings/notification'
+      path: '/notification'
       fullPath: '/settings/notification'
       preLoaderRoute: typeof UserLayoutSettingsNotificationRouteImport
-      parentRoute: typeof UserLayoutRouteRoute
+      parentRoute: typeof UserLayoutSettingsRouteRoute
     }
-    '/_adminLayout/users/$userId/edit/': {
-      id: '/_adminLayout/users/$userId/edit/'
-      path: '/users/$userId/edit'
-      fullPath: '/users/$userId/edit/'
-      preLoaderRoute: typeof AdminLayoutUsersUserIdEditIndexRouteImport
+    '/_userLayout/settings/sessions': {
+      id: '/_userLayout/settings/sessions'
+      path: '/sessions'
+      fullPath: '/settings/sessions'
+      preLoaderRoute: typeof UserLayoutSettingsSessionsRouteImport
+      parentRoute: typeof UserLayoutSettingsRouteRoute
+    }
+    '/_adminLayout/users/$userId/': {
+      id: '/_adminLayout/users/$userId/'
+      path: '/users/$userId'
+      fullPath: '/users/$userId/'
+      preLoaderRoute: typeof AdminLayoutUsersUserIdIndexRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
   }
 }
 
+interface AdminLayoutWarehousesRouteRouteChildren {
+  AdminLayoutWarehousesBinsRoute: typeof AdminLayoutWarehousesBinsRoute
+  AdminLayoutWarehousesZonesRoute: typeof AdminLayoutWarehousesZonesRoute
+  AdminLayoutWarehousesIndexRoute: typeof AdminLayoutWarehousesIndexRoute
+}
+
+const AdminLayoutWarehousesRouteRouteChildren: AdminLayoutWarehousesRouteRouteChildren =
+  {
+    AdminLayoutWarehousesBinsRoute: AdminLayoutWarehousesBinsRoute,
+    AdminLayoutWarehousesZonesRoute: AdminLayoutWarehousesZonesRoute,
+    AdminLayoutWarehousesIndexRoute: AdminLayoutWarehousesIndexRoute,
+  }
+
+const AdminLayoutWarehousesRouteRouteWithChildren =
+  AdminLayoutWarehousesRouteRoute._addFileChildren(
+    AdminLayoutWarehousesRouteRouteChildren,
+  )
+
 interface AdminLayoutRouteRouteChildren {
-  AdminLayoutRolesRoute: typeof AdminLayoutRolesRoute
+  AdminLayoutWarehousesRouteRoute: typeof AdminLayoutWarehousesRouteRouteWithChildren
+  AdminLayoutItemsItemIdRoute: typeof AdminLayoutItemsItemIdRoute
+  AdminLayoutItemsNewRoute: typeof AdminLayoutItemsNewRoute
+  AdminLayoutPurchaseOrdersPoIdRoute: typeof AdminLayoutPurchaseOrdersPoIdRoute
+  AdminLayoutPurchaseOrdersNewRoute: typeof AdminLayoutPurchaseOrdersNewRoute
+  AdminLayoutRolesRoleIdRoute: typeof AdminLayoutRolesRoleIdRoute
+  AdminLayoutRolesNewRoute: typeof AdminLayoutRolesNewRoute
+  AdminLayoutVendorsVendorIdRoute: typeof AdminLayoutVendorsVendorIdRoute
+  AdminLayoutItemsIndexRoute: typeof AdminLayoutItemsIndexRoute
+  AdminLayoutPurchaseOrdersIndexRoute: typeof AdminLayoutPurchaseOrdersIndexRoute
+  AdminLayoutRolesIndexRoute: typeof AdminLayoutRolesIndexRoute
+  AdminLayoutUomsIndexRoute: typeof AdminLayoutUomsIndexRoute
   AdminLayoutUsersIndexRoute: typeof AdminLayoutUsersIndexRoute
-  AdminLayoutUsersUserIdEditIndexRoute: typeof AdminLayoutUsersUserIdEditIndexRoute
+  AdminLayoutVendorsIndexRoute: typeof AdminLayoutVendorsIndexRoute
+  AdminLayoutUsersUserIdIndexRoute: typeof AdminLayoutUsersUserIdIndexRoute
 }
 
 const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
-  AdminLayoutRolesRoute: AdminLayoutRolesRoute,
+  AdminLayoutWarehousesRouteRoute: AdminLayoutWarehousesRouteRouteWithChildren,
+  AdminLayoutItemsItemIdRoute: AdminLayoutItemsItemIdRoute,
+  AdminLayoutItemsNewRoute: AdminLayoutItemsNewRoute,
+  AdminLayoutPurchaseOrdersPoIdRoute: AdminLayoutPurchaseOrdersPoIdRoute,
+  AdminLayoutPurchaseOrdersNewRoute: AdminLayoutPurchaseOrdersNewRoute,
+  AdminLayoutRolesRoleIdRoute: AdminLayoutRolesRoleIdRoute,
+  AdminLayoutRolesNewRoute: AdminLayoutRolesNewRoute,
+  AdminLayoutVendorsVendorIdRoute: AdminLayoutVendorsVendorIdRoute,
+  AdminLayoutItemsIndexRoute: AdminLayoutItemsIndexRoute,
+  AdminLayoutPurchaseOrdersIndexRoute: AdminLayoutPurchaseOrdersIndexRoute,
+  AdminLayoutRolesIndexRoute: AdminLayoutRolesIndexRoute,
+  AdminLayoutUomsIndexRoute: AdminLayoutUomsIndexRoute,
   AdminLayoutUsersIndexRoute: AdminLayoutUsersIndexRoute,
-  AdminLayoutUsersUserIdEditIndexRoute: AdminLayoutUsersUserIdEditIndexRoute,
+  AdminLayoutVendorsIndexRoute: AdminLayoutVendorsIndexRoute,
+  AdminLayoutUsersUserIdIndexRoute: AdminLayoutUsersUserIdIndexRoute,
 }
 
 const AdminLayoutRouteRouteWithChildren =
   AdminLayoutRouteRoute._addFileChildren(AdminLayoutRouteRouteChildren)
 
-interface UserLayoutRouteRouteChildren {
+interface UserLayoutSettingsRouteRouteChildren {
   UserLayoutSettingsNotificationRoute: typeof UserLayoutSettingsNotificationRoute
+  UserLayoutSettingsSessionsRoute: typeof UserLayoutSettingsSessionsRoute
   UserLayoutSettingsIndexRoute: typeof UserLayoutSettingsIndexRoute
 }
 
+const UserLayoutSettingsRouteRouteChildren: UserLayoutSettingsRouteRouteChildren =
+  {
+    UserLayoutSettingsNotificationRoute: UserLayoutSettingsNotificationRoute,
+    UserLayoutSettingsSessionsRoute: UserLayoutSettingsSessionsRoute,
+    UserLayoutSettingsIndexRoute: UserLayoutSettingsIndexRoute,
+  }
+
+const UserLayoutSettingsRouteRouteWithChildren =
+  UserLayoutSettingsRouteRoute._addFileChildren(
+    UserLayoutSettingsRouteRouteChildren,
+  )
+
+interface UserLayoutRouteRouteChildren {
+  UserLayoutSettingsRouteRoute: typeof UserLayoutSettingsRouteRouteWithChildren
+}
+
 const UserLayoutRouteRouteChildren: UserLayoutRouteRouteChildren = {
-  UserLayoutSettingsNotificationRoute: UserLayoutSettingsNotificationRoute,
-  UserLayoutSettingsIndexRoute: UserLayoutSettingsIndexRoute,
+  UserLayoutSettingsRouteRoute: UserLayoutSettingsRouteRouteWithChildren,
 }
 
 const UserLayoutRouteRouteWithChildren = UserLayoutRouteRoute._addFileChildren(
@@ -255,8 +661,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminLayoutRouteRoute: AdminLayoutRouteRouteWithChildren,
   UserLayoutRouteRoute: UserLayoutRouteRouteWithChildren,
+  ActivateRoute: ActivateRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
-  RecoverRoute: RecoverRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

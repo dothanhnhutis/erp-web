@@ -1,0 +1,85 @@
+import type { FetchAPI } from "./api";
+import type { Page, PageQuery } from "./types";
+
+export type RoleStatus = "ACTIVE" | "DEACTIVATED";
+
+export type RoleSummary = {
+	id: string;
+	/** Có giá trị = vai trò hệ thống (vd SUPER_ADMIN): không xoá / tắt / sửa quyền được */
+	code: string | null;
+	name: string;
+	description: string;
+	status: RoleStatus;
+	is_system: boolean;
+	permission_count: number;
+	user_count: number;
+	created_at: string;
+	updated_at: string;
+};
+
+export type RoleDetail = RoleSummary & {
+	permission_codes: string[];
+};
+
+export type PermissionInfo = {
+	code: string;
+	description: string;
+};
+
+/**
+ * Cột sắp xếp được: `name`, `status` (mặc định asc), `created_at`, `updated_at`,
+ * `user_count`, `permission_count` (mặc định desc)
+ */
+export type RoleListQuery = PageQuery & {
+	status?: RoleStatus;
+};
+
+export type CreateRoleInput = {
+	name: string;
+	description?: string;
+	permission_codes: string[];
+};
+
+/** `permission_codes` thay toàn bộ tập quyền */
+export type UpdateRoleInput = {
+	name?: string;
+	description?: string;
+	status?: RoleStatus;
+	permission_codes?: string[];
+};
+
+export default class RoleApi {
+	constructor(
+		private readonly http: FetchAPI,
+		private readonly permissionHttp: FetchAPI,
+	) {}
+
+	/** ROLE_VIEW */
+	list(query: RoleListQuery) {
+		return this.http.get<Page<RoleSummary>>("", { params: query });
+	}
+
+	get(id: string) {
+		return this.http.get<RoleDetail>(`/${id}`);
+	}
+
+	/** ROLE_CREATE. Không cấp được quyền mình không có (403) */
+	create(input: CreateRoleInput) {
+		return this.http.post<RoleDetail>("", input);
+	}
+
+	/** ROLE_UPDATE. Vai trò hệ thống: chỉ sửa tên / mô tả (409) */
+	update(id: string, input: UpdateRoleInput) {
+		return this.http.patch<RoleDetail>(`/${id}`, input);
+	}
+
+	/** ROLE_DELETE. 409 nếu là vai trò hệ thống hoặc còn người dùng */
+	remove(id: string) {
+		return this.http.delete<void>(`/${id}`);
+	}
+
+	/** Toàn bộ quyền của hệ thống (ROLE_VIEW), không phân trang */
+	permissions() {
+		return this.permissionHttp.get<PermissionInfo[]>("");
+	}
+}

@@ -9,6 +9,8 @@ import {
   SettingsIcon,
   Sparkles,
 } from "lucide-react";
+import { useLogout } from "#/features/auth/hooks";
+import { authQueryOptions } from "#/features/auth/queries";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -26,11 +28,11 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import logo from "../assests/images/logo.png";
-import { authQueryOptions } from "./feature/auth/queries";
 
 export function NavUser() {
   const { isMobile } = useSidebar();
   const { data: user } = useQuery(authQueryOptions);
+  const logout = useLogout();
 
   return (
     <SidebarMenu>
@@ -99,7 +101,10 @@ export function NavUser() {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
+            >
               <LogOut />
               Đăng xuất
             </DropdownMenuItem>

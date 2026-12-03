@@ -1,0 +1,205 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PlusIcon } from "lucide-react";
+import * as z from "zod";
+import type { PurchaseOrder } from "#/api/purchase-order-api";
+import {
+	DataTable,
+	type DataTableColumn,
+} from "#/components/common/data-table";
+import { DateRangeFilter } from "#/components/common/date-range-filter";
+import { FilterSelect } from "#/components/common/filter-select";
+import { PageHeader } from "#/components/common/page-header";
+import { SearchInput } from "#/components/common/search-input";
+import { StatusBadge } from "#/components/common/status-badge";
+import { buttonVariants } from "#/components/ui/button";
+import { requirePermission } from "#/features/auth/guards";
+import { Can, usePermission } from "#/features/auth/permissions";
+import {
+	poStatusMap,
+	poStatusOptions,
+} from "#/features/purchase-orders/constants";
+import { poListQueryOptions } from "#/features/purchase-orders/queries";
+import { VendorFilter } from "#/features/vendors/components/vendor-filter";
+import { formatDate, formatMoney } from "#/lib/format";
+import { listSearchSchema } from "#/lib/list-search";
+
+const dateSchema = z
+	.string()
+	.regex(/^\d{4}-\d{2}-\d{2}$/)
+	.optional()
+	.catch(undefined);
+
+const searchSchema = listSearchSchema.extend({
+	status: z
+		.enum(["DRAFT", "CONFIRMED", "PARTIALLY_RECEIVED", "RECEIVED", "CANCELLED"])
+		.optional()
+		.catch(undefined),
+	vendor_id: z.uuid().optional().catch(undefined),
+	order_date_from: dateSchema,
+	order_date_to: dateSchema,
+});
+type Search = z.infer<typeof searchSchema>;
+
+export const Route = createFileRoute("/_adminLayout/purchase-orders/")({
+	validateSearch: searchSchema,
+	beforeLoad: ({ context, location }) =>
+		requirePermission(context.queryClient, location, "PURCHASE_ORDER_VIEW"),
+	loaderDeps: ({ search }) => search,
+	loader: ({ context, deps }) => {
+		void context.queryClient.prefetchQuery(poListQueryOptions(deps));
+	},
+	component: PurchaseOrdersPage,
+});
+
+const columns: DataTableColumn<PurchaseOrder>[] = [
+	{
+		id: "po_number",
+		header: "Số phiếu",
+		sortKey: "po_number",
+		className: "font-mono text-sm",
+		cell: (po) => po.po_number,
+	},
+	{
+		id: "vendor",
+		header: "Nhà cung cấp",
+		sortKey: "vendor_code",
+		cell: (po) => (
+			<div className="min-w-0">
+				<div className="max-w-64 truncate">{po.vendor.name}</div>
+				<div className="font-mono text-xs text-muted-foreground">
+					{po.vendor.code}
+				</div>
+			</div>
+		),
+	},
+	{
+		id: "order_date",
+		header: "Ngày đặt",
+		sortKey: "order_date",
+		className: "whitespace-nowrap",
+		cell: (po) => formatDate(po.order_date),
+	},
+	{
+		id: "expected",
+		header: "Giao dự kiến",
+		sortKey: "expected_delivery_date",
+		className: "whitespace-nowrap text-muted-foreground",
+		cell: (po) => formatDate(po.expected_delivery_date),
+	},
+	{
+		id: "total",
+		header: "Tổng tiền",
+		sortKey: "total_amount_vnd",
+		headerClassName: "text-right",
+		className: "text-right whitespace-nowrap",
+		cell: (po) => (
+			<div>
+				<div className="font-medium">
+					{formatMoney(po.total_amount, po.currency)}
+				</div>
+				{po.currency !== "VND" && (
+					<div className="text-xs text-muted-foreground">
+						{formatMoney(po.total_amount_vnd, "VND")}
+					</div>
+				)}
+			</div>
+		),
+	},
+	{
+		id: "status",
+		header: "Trạng thái",
+		sortKey: "status",
+		cell: (po) => <StatusBadge status={po.status} map={poStatusMap} />,
+	},
+];
+
+function PurchaseOrdersPage() {
+	const search = Route.useSearch();
+	const navigate = Route.useNavigate();
+	const list = useQuery(poListQueryOptions(search));
+	const canFilterVendor = usePermission("VENDOR_VIEW");
+
+	const setSearch = (patch: Partial<Search>) =>
+		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
+	const setFilter = (patch: Partial<Search>) =>
+		setSearch({ ...patch, page: undefined });
+
+	const filtered =
+		search.q ||
+		search.status ||
+		search.vendor_id ||
+		search.order_date_from ||
+		search.order_date_to;
+
+	return (
+		<div className="space-y-6 p-4 md:p-6">
+			<PageHeader
+				title="Phiếu mua hàng"
+				description="Đặt hàng nhà cung cấp: nháp → xác nhận → nhận hàng qua phiếu nhập kho."
+				actions={
+					<Can perm="PURCHASE_ORDER_CREATE">
+						<Link to="/purchase-orders/new" className={buttonVariants()}>
+							<PlusIcon />
+							Tạo phiếu
+						</Link>
+					</Can>
+				}
+			/>
+
+			<div className="flex flex-wrap items-center gap-2">
+				<SearchInput
+					className="w-full sm:w-64"
+					value={search.q}
+					onChange={(q) => setFilter({ q })}
+					placeholder="Tìm số phiếu, mã / tên NCC..."
+				/>
+				<FilterSelect
+					value={search.status}
+					onChange={(status) => setFilter({ status })}
+					options={poStatusOptions}
+					allLabel="Tất cả trạng thái"
+				/>
+				{canFilterVendor && (
+					<VendorFilter
+						value={search.vendor_id}
+						onChange={(vendor_id) => setFilter({ vendor_id })}
+					/>
+				)}
+				<DateRangeFilter
+					label="Ngày đặt"
+					from={search.order_date_from}
+					to={search.order_date_to}
+					onChange={({ from, to }) =>
+						setFilter({ order_date_from: from, order_date_to: to })
+					}
+				/>
+			</div>
+
+			<DataTable
+				columns={columns}
+				data={list.data?.items}
+				getRowId={(po) => po.id}
+				isLoading={list.isPending}
+				isFetching={list.isFetching}
+				error={list.error}
+				onRetry={() => list.refetch()}
+				pagination={list.data?.pagination}
+				sort={search.sort}
+				onSortChange={(sort) => setSearch({ sort })}
+				onPageChange={(page) => setSearch({ page })}
+				onPageSizeChange={(page_size) =>
+					setSearch({ page_size, page: undefined })
+				}
+				onRowClick={(po) =>
+					navigate({ to: "/purchase-orders/$poId", params: { poId: po.id } })
+				}
+				emptyMessage={
+					filtered
+						? "Không có phiếu nào khớp bộ lọc"
+						: "Chưa có phiếu mua hàng nào"
+				}
+			/>
+		</div>
+	);
+}
