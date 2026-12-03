@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { FetchAPI, type FetchAPIRequestConfig } from "./api";
+import { FetchAPI, FetchAPIError, type FetchAPIRequestConfig } from "./api";
 
 export const loginSchema = z.object({
 	email: z.email(),
@@ -20,11 +20,20 @@ export default class AuthApi {
 	}
 
 	async login(input: LoginForm) {
-		return await this.authInstance.post<LoginRes>("/login", {
-			...input,
-			device_type: "web",
-			device_name: "adsadsad",
-			app_version: "v0.0.1",
-		});
+		try {
+			return await this.authInstance.post<LoginRes>("/login", {
+				...input,
+				device_type: "web",
+				device_name: "adsadsad",
+				app_version: "v0.0.1",
+			});
+		} catch (error) {
+			if (error instanceof FetchAPIError) {
+			}
+		}
+	}
+
+	async logout() {
+		await this.authInstance.post<LoginRes>("/logout");
 	}
 }

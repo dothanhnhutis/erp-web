@@ -1,11 +1,17 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { BellIcon, HomeIcon } from "lucide-react";
+import { requireAuth } from "#/components/feature/auth/guards";
 import { NavBreadcrumbs, useBreadcrumbs } from "#/components/nav-header";
 import { Button, buttonVariants } from "#/components/ui/button";
 import { Separator } from "#/components/ui/separator";
 import { cn } from "#/lib/utils";
 
 export const Route = createFileRoute("/_userLayout")({
+  beforeLoad: async ({ context, location }) => {
+    const user = await requireAuth(context.queryClient, location);
+
+    return { user };
+  },
   component: RouteComponent,
 });
 

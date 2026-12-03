@@ -1,5 +1,10 @@
 import { FetchAPI, type FetchAPIRequestConfig } from "./api";
 
+type UserAvatar = {
+	url: string;
+	thumbnail_url: string;
+};
+
 export type User = {
 	id: string;
 	email: string;
@@ -7,7 +12,7 @@ export type User = {
 	status: string;
 	created_at: string;
 	updated_at: string;
-	avatar: string | null;
+	avatar: UserAvatar | null;
 };
 
 export default class UserApi {

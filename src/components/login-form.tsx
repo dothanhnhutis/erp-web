@@ -6,6 +6,8 @@ import React from "react";
 import { FetchAPIError } from "#/api/api";
 import { loginSchema } from "#/api/auth-api";
 import globalServices from "#/api/global";
+import type { User } from "#/api/user-api";
+import { queryClient } from "#/router";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -16,6 +18,8 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import logo from "../assests/images/logo.png";
+import { authQueryOptions } from "./feature/auth/queries";
+import { useAuthStore } from "./feature/auth/store";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "./ui/input-group";
 import { Spinner } from "./ui/spinner";
 import { toast } from "./ui/toast";
@@ -54,9 +58,21 @@ export function LoginForm({
 
       // 3. Xử lý logic sau khi API chạy xong (chuyển trang hoặc gán lỗi vào form)
       try {
+        const u: User = {
+          id: "123",
+          avatar: null,
+          email: "admin@erp.local",
+          status: "ACTIVE",
+          username: null,
+          created_at: "",
+          updated_at: "",
+        };
         await loginPromise;
         form.reset();
-        await navigate({ to: "/users", replace: true });
+        queryClient.setQueryData(authQueryOptions.queryKey, u);
+
+        useAuthStore.getState().setAuthenticated(true);
+        // await navigate({ to: "/users", replace: true });
       } catch (error) {
         if (error instanceof FetchAPIError) {
           // Gán lỗi trực tiếp xuống dưới ô input password

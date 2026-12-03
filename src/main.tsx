@@ -22,7 +22,6 @@ if (!rootElement.innerHTML) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <RouterProvider router={router} />
-
         <Toaster />
       </ThemeProvider>
     </QueryClientProvider>,
