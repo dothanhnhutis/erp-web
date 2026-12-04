@@ -1,4 +1,4 @@
-import type { PoStatus, StockDocStatus } from "#/api/purchase-order-api";
+import type { PoStatus } from "#/api/purchase-order-api";
 import type { Currency } from "#/api/types";
 import type { SelectOption } from "#/components/common/form-fields";
 import type { StatusMap } from "#/components/common/status-badge";
@@ -19,12 +19,6 @@ export const poStatusOptions = (Object.keys(poStatusMap) as PoStatus[]).map(
 export function isOpenPo(status: PoStatus) {
 	return status === "CONFIRMED" || status === "PARTIALLY_RECEIVED";
 }
-
-export const stockDocStatusMap: StatusMap<StockDocStatus> = {
-	DRAFT: { label: "Nháp", tone: "neutral" },
-	POSTED: { label: "Đã ghi sổ", tone: "success" },
-	CANCELLED: { label: "Đã huỷ", tone: "danger" },
-};
 
 export const currencyOptions: SelectOption<Currency>[] = [
 	{ value: "VND", label: "VND — Việt Nam đồng" },

@@ -1,5 +1,9 @@
 import type { AnyFormApi } from "@tanstack/react-form";
-import { getApiErrorMessage, isFetchAPIError } from "#/api/api";
+import {
+	getApiErrorMessage,
+	getRetryAfterSeconds,
+	isFetchAPIError,
+} from "#/api/api";
 import type { ApiValidationErrorBody } from "#/api/types";
 import { toast } from "#/components/ui/toast";
 
@@ -37,6 +41,17 @@ export function getErrorMessage(
 				error,
 				"Bạn không có quyền thực hiện thao tác này",
 			);
+		if (error.status === 429) {
+			const message = getApiErrorMessage(
+				error,
+				"Bạn thao tác quá nhiều lần, vui lòng thử lại sau",
+			);
+			const seconds = getRetryAfterSeconds(error);
+			if (!seconds) return message;
+			const wait =
+				seconds >= 60 ? `${Math.ceil(seconds / 60)} phút` : `${seconds} giây`;
+			return `${message} (thử lại sau ${wait})`;
+		}
 	}
 	return getApiErrorMessage(error, fallback);
 }

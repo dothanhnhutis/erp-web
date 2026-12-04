@@ -144,3 +144,17 @@ body {
     @apply font-sans;
   }
 }
+/* In nhãn: chỉ in vùng #print-root (dựng bởi features/labels), ẩn toàn bộ ứng dụng */
+#print-root {
+  display: none;
+}
+
+@media print {
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
+  }
+}

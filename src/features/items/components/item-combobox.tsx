@@ -16,11 +16,18 @@ export type ItemOption = {
 	name: string;
 	item_type: ItemType;
 	is_active: boolean;
+	/** Có khi chọn từ danh sách hàng hoá (không có trong `ItemRef` của dòng phiếu) */
+	is_lot_managed?: boolean;
 };
 
-/** Chọn hàng hoá đang dùng, lọc thêm theo `filter` (vd chỉ hàng quản lý tồn kho) */
+/**
+ * Chọn hàng hoá đang dùng, lọc thêm theo `filter` (vd chỉ hàng quản lý tồn kho).
+ * `allowedTypes` / `isItemDisabled`: hiện đủ nhưng khoá hàng không dùng được (vd sai loại).
+ */
 export function ItemCombobox({
 	filter,
+	allowedTypes,
+	isItemDisabled,
 	placeholder = "Chọn hàng hoá...",
 	...props
 }: Pick<
@@ -33,7 +40,11 @@ export function ItemCombobox({
 	| "id"
 	| "invalid"
 	| "className"
-> & { filter?: Omit<ItemListQuery, "q" | "page" | "page_size"> }) {
+> & {
+	filter?: Omit<ItemListQuery, "q" | "page" | "page_size">;
+	allowedTypes?: readonly ItemType[];
+	isItemDisabled?: (item: ItemOption) => boolean;
+}) {
 	return (
 		<EntityCombobox<ItemOption>
 			{...props}
@@ -51,6 +62,13 @@ export function ItemCombobox({
 			}
 			getId={(x) => x.id}
 			getLabel={(x) => `${x.code} — ${x.name}`}
+			isItemDisabled={
+				allowedTypes || isItemDisabled
+					? (x) =>
+							(!!allowedTypes && !allowedTypes.includes(x.item_type)) ||
+							!!isItemDisabled?.(x)
+					: undefined
+			}
 			renderItem={(x) => (
 				<span className="flex w-full items-baseline justify-between gap-2">
 					<CodeNameItem code={x.code} name={x.name} inactive={!x.is_active} />

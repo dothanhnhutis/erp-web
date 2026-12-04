@@ -1,0 +1,138 @@
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useCallback } from "react";
+import * as z from "zod";
+import { PageHeader } from "#/components/common/page-header";
+import { StatusBadge } from "#/components/common/status-badge";
+import { requirePermission } from "#/features/auth/guards";
+import { usePermission } from "#/features/auth/permissions";
+import { productionOrderDetailQueryOptions } from "#/features/production-orders/queries";
+import { StockDocActions } from "#/features/stock-docs/components/doc-actions";
+import { DocAuditCard } from "#/features/stock-docs/components/doc-audit-card";
+import {
+	issueTypeLabels,
+	stockDocStatusMap,
+} from "#/features/stock-docs/constants";
+import { IssueHeaderForm } from "#/features/stock-issues/components/issue-header-form";
+import { IssueLinesCard } from "#/features/stock-issues/components/issue-lines-card";
+import { useIssueMutations } from "#/features/stock-issues/hooks";
+import { issueDetailQueryOptions } from "#/features/stock-issues/queries";
+import { formatDateTime } from "#/lib/format";
+import { idSearchSchema } from "#/lib/list-search";
+
+export const Route = createFileRoute("/_adminLayout/stock-issues/$issueId")({
+	// `?add_lot=`: mở sẵn dialog thêm dòng cho lô (sau khi tạo phiếu từ chi tiết lô)
+	validateSearch: z.object({ add_lot: idSearchSchema }),
+	beforeLoad: ({ context, location }) =>
+		requirePermission(context.queryClient, location, "STOCK_ISSUE_VIEW"),
+	loader: ({ context, params }) =>
+		context.queryClient.ensureQueryData(
+			issueDetailQueryOptions(params.issueId),
+		),
+	component: StockIssueDetailPage,
+});
+
+function StockIssueDetailPage() {
+	const { issueId } = Route.useParams();
+	const { add_lot } = Route.useSearch();
+	const navigate = useNavigate();
+	const routeNavigate = Route.useNavigate();
+	const { data: issue } = useSuspenseQuery(issueDetailQueryOptions(issueId));
+	const { post, cancel, remove } = useIssueMutations(issue.id);
+	const clearAddLot = useCallback(
+		() => routeNavigate({ search: {}, replace: true }),
+		[routeNavigate],
+	);
+
+	// Lệnh sản xuất: dòng định mức (thêm dòng) + loại lệnh (pha chế phải kiểm cân đủ)
+	const canViewOrder = usePermission("PRODUCTION_ORDER_VIEW");
+	const orderId = issue.production_order?.id;
+	const order = useQuery({
+		...productionOrderDetailQueryOptions(orderId ?? ""),
+		enabled: !!orderId && canViewOrder,
+	});
+	const unverified = issue.lines.filter((l) => !l.verified_by).length;
+	const compounding = order.data?.production_type === "COMPOUNDING";
+
+	const recipient = issue.production_order ? (
+		canViewOrder ? (
+			<Link
+				to="/production-orders/$orderId"
+				params={{ orderId: issue.production_order.id }}
+				className="hover:underline"
+			>
+				lệnh {issue.production_order.order_number}
+			</Link>
+		) : (
+			`lệnh ${issue.production_order.order_number}`
+		)
+	) : (
+		[issue.vendor?.name, issue.counterparty].filter(Boolean).join(" · ")
+	);
+
+	return (
+		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
+			<PageHeader
+				back={{ to: "/stock-issues", label: "Xuất kho" }}
+				title={
+					<span className="flex flex-wrap items-center gap-3">
+						<span className="font-mono">{issue.issue_number}</span>
+						<StatusBadge status={issue.status} map={stockDocStatusMap} />
+					</span>
+				}
+				description={
+					<span>
+						{issueTypeLabels[issue.issue_type]}
+						{recipient && <> · {recipient}</>} ·{" "}
+						{formatDateTime(issue.issued_at)} · {issue.line_count} dòng
+					</span>
+				}
+				actions={
+					<StockDocActions
+						docLabel="phiếu xuất kho"
+						number={issue.issue_number}
+						status={issue.status}
+						postPermission="STOCK_ISSUE_POST"
+						deletePermission="STOCK_ISSUE_DELETE"
+						postBlockedReason={
+							issue.lines.length === 0
+								? "Phiếu chưa có dòng nào"
+								: compounding && unverified > 0
+									? `Lệnh pha chế: còn ${unverified} dòng chưa kiểm cân`
+									: undefined
+						}
+						postDescription={`Trừ tồn ${issue.lines.length} dòng theo lô / vị trí đã chọn. Lô / vị trí được kiểm lại theo luật xuất hiện tại; thiếu tồn thì không ghi sổ được.`}
+						cancelDescription="Huỷ phiếu sẽ trả hàng về lại đúng lô và vị trí đã xuất."
+						onPost={() => post.mutateAsync()}
+						onCancel={(reason) => cancel.mutateAsync(reason)}
+						onDelete={() => remove.mutateAsync()}
+						onDeleted={() => navigate({ to: "/stock-issues", replace: true })}
+					/>
+				}
+			/>
+
+			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+				<div className="min-w-0 space-y-6">
+					<IssueLinesCard
+						issue={issue}
+						order={order.data}
+						orderError={
+							orderId && !canViewOrder
+								? new Error(
+										"Không có quyền xem lệnh sản xuất — chọn hàng trực tiếp",
+									)
+								: order.error
+						}
+						addLotId={add_lot}
+						onAddLotConsumed={clearAddLot}
+					/>
+					{/* key: nạp lại form khi phiếu đổi (lưu, ghi sổ, huỷ) */}
+					<IssueHeaderForm key={issue.updated_at} issue={issue} />
+				</div>
+				<div className="space-y-6">
+					<DocAuditCard doc={issue} createdBy={issue.created_by} />
+				</div>
+			</div>
+		</div>
+	);
+}

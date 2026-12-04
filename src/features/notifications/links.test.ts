@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import type { Notification } from "#/api/notification-api";
+import { notificationLink } from "./links";
+
+const n = (patch: Partial<Notification>) =>
+	({
+		id: "n1",
+		type: "PO_CONFIRMED",
+		severity: "INFO",
+		title: "",
+		body: "",
+		entity_type: null,
+		entity_id: null,
+		data: {},
+		created_by: null,
+		created_at: "2026-12-04T00:00:00Z",
+		read_at: null,
+		...patch,
+	}) as Notification;
+
+describe("notificationLink", () => {
+	it("mở chứng từ theo entity", () => {
+		expect(
+			notificationLink(n({ entity_type: "PURCHASE_ORDER", entity_id: "p1" })),
+		).toEqual({ to: "/purchase-orders/$poId", params: { poId: "p1" } });
+		expect(
+			notificationLink(n({ entity_type: "PRODUCTION_ORDER", entity_id: "o1" })),
+		).toEqual({
+			to: "/production-orders/$orderId",
+			params: { orderId: "o1" },
+		});
+	});
+
+	it("kỳ kho lấy từ data.period", () => {
+		expect(
+			notificationLink(
+				n({ entity_type: "INVENTORY_PERIOD", data: { period: "2026-11" } }),
+			),
+		).toEqual({
+			to: "/inventory-periods/$period",
+			params: { period: "2026-11" },
+		});
+		expect(notificationLink(n({ entity_type: "INVENTORY_PERIOD" }))).toEqual({
+			to: "/inventory-periods",
+		});
+	});
+
+	it("cảnh báo kho → trang cảnh báo; thiếu id / không có entity → null", () => {
+		expect(
+			notificationLink(n({ entity_type: "STOCK_ALERT", entity_id: "x" })),
+		).toEqual({ to: "/stock/alerts" });
+		expect(notificationLink(n({ entity_type: "LOT" }))).toBeNull();
+		expect(notificationLink(n({}))).toBeNull();
+	});
+});

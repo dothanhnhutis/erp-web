@@ -1,13 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { BanIcon, CheckCircle2Icon } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { BanIcon, CheckCircle2Icon, PackagePlusIcon } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { DeleteAction } from "#/components/common/delete-action";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
-import { Button } from "#/components/ui/button";
-import { toast } from "#/components/ui/toast";
+import { Button, buttonVariants } from "#/components/ui/button";
 import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
 import { PoHeaderForm } from "#/features/purchase-orders/components/po-header-form";
@@ -16,11 +15,11 @@ import {
 	PoHistoryCard,
 	PoReceiptsCard,
 } from "#/features/purchase-orders/components/po-side-cards";
-import { poStatusMap } from "#/features/purchase-orders/constants";
+import { isOpenPo, poStatusMap } from "#/features/purchase-orders/constants";
 import { usePoMutations } from "#/features/purchase-orders/hooks";
 import { poDetailQueryOptions } from "#/features/purchase-orders/queries";
-import { getErrorMessage } from "#/lib/form-errors";
 import { formatDate, formatMoney } from "#/lib/format";
+import { runAction } from "#/lib/run-action";
 
 export const Route = createFileRoute("/_adminLayout/purchase-orders/$poId")({
 	beforeLoad: ({ context, location }) =>
@@ -36,6 +35,7 @@ function PurchaseOrderDetailPage() {
 	const { data: po } = useSuspenseQuery(poDetailQueryOptions(poId));
 	const canConfirm = usePermission("PURCHASE_ORDER_CONFIRM");
 	const canDelete = usePermission("PURCHASE_ORDER_DELETE");
+	const canReceive = usePermission("GOODS_RECEIPT_CREATE");
 	const { confirm, cancel, remove } = usePoMutations(po.id);
 	const [dialog, setDialog] = useState<"confirm" | "cancel" | null>(null);
 
@@ -43,16 +43,6 @@ function PurchaseOrderDetailPage() {
 	// BE: chỉ huỷ được phiếu nháp hoặc đã xác nhận mà chưa có phiếu nhập
 	const cancellable =
 		(isDraft || po.status === "CONFIRMED") && po.receipts.length === 0;
-
-	const run = async (action: () => Promise<unknown>, success: string) => {
-		try {
-			await action();
-			toast.add({ type: "success", title: success });
-		} catch (error) {
-			toast.add({ type: "error", title: getErrorMessage(error) });
-			throw error;
-		}
-	};
 
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
@@ -94,6 +84,16 @@ function PurchaseOrderDetailPage() {
 								Huỷ phiếu
 							</Button>
 						)}
+						{canReceive && isOpenPo(po.status) && (
+							<Link
+								to="/goods-receipts/new"
+								search={{ po_id: po.id }}
+								className={buttonVariants()}
+							>
+								<PackagePlusIcon />
+								Tạo phiếu nhập
+							</Link>
+						)}
 						{canConfirm && isDraft && (
 							<Button
 								disabled={po.lines.length === 0}
@@ -128,7 +128,9 @@ function PurchaseOrderDetailPage() {
 				title={`Xác nhận phiếu ${po.po_number}?`}
 				description={`Tổng tiền ${formatMoney(po.total_amount, po.currency)} cho ${po.lines.length} dòng hàng. Sau khi xác nhận chỉ sửa được ngày giao dự kiến và ghi chú; phiếu sẵn sàng để nhập kho.`}
 				confirmLabel="Xác nhận phiếu"
-				onConfirm={() => run(() => confirm.mutateAsync(), "Đã xác nhận phiếu")}
+				onConfirm={() =>
+					runAction(() => confirm.mutateAsync(), "Đã xác nhận phiếu")
+				}
 			/>
 			<ConfirmDialog
 				open={dialog === "cancel"}
@@ -142,7 +144,7 @@ function PurchaseOrderDetailPage() {
 				reasonLabel="Lý do huỷ"
 				reasonMaxLength={500}
 				onConfirm={(reason) =>
-					run(() => cancel.mutateAsync(reason), "Đã huỷ phiếu")
+					runAction(() => cancel.mutateAsync(reason), "Đã huỷ phiếu")
 				}
 			/>
 		</div>

@@ -1,9 +1,16 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+	BoxesIcon,
+	ClipboardListIcon,
+	FactoryIcon,
+	FlaskConicalIcon,
+} from "lucide-react";
 import * as z from "zod";
 import { DeleteAction } from "#/components/common/delete-action";
 import { PageHeader } from "#/components/common/page-header";
 import { ActiveBadge, StatusBadge } from "#/components/common/status-badge";
+import { buttonVariants } from "#/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
@@ -37,6 +44,12 @@ function ItemDetailPage() {
 	const routeNavigate = Route.useNavigate();
 	const { data: item } = useSuspenseQuery(itemDetailQueryOptions(itemId));
 	const canDelete = usePermission("ITEM_DELETE");
+	const canViewStock = usePermission("STOCK_VIEW");
+	const canViewBom = usePermission("BOM_VIEW");
+	const canViewOrders = usePermission("PRODUCTION_ORDER_VIEW");
+	const producible = ["SEMI_FINISHED", "FINISHED_GOOD"].includes(
+		item.item_type,
+	);
 	const remove = useDeleteItem();
 
 	return (
@@ -58,17 +71,59 @@ function ItemDetailPage() {
 					</span>
 				}
 				actions={
-					canDelete && (
-						<DeleteAction
-							variant="outline"
-							label="Xoá hàng hoá"
-							title={`Xoá hàng hoá ${item.code}?`}
-							description="Chỉ xoá được hàng chưa được sử dụng ở chứng từ nào. Hàng đã dùng hãy tắt thay vì xoá."
-							successMessage="Đã xoá hàng hoá"
-							onDelete={() => remove.mutateAsync(item.id)}
-							onDeleted={() => navigate({ to: "/items", replace: true })}
-						/>
-					)
+					<>
+						{canViewStock && item.is_stock_tracked && (
+							<>
+								<Link
+									to="/stock/balances"
+									search={{ item_id: item.id }}
+									className={buttonVariants({ variant: "outline" })}
+								>
+									<BoxesIcon />
+									Tồn kho
+								</Link>
+								<Link
+									to="/stock/card"
+									search={{ item_id: item.id }}
+									className={buttonVariants({ variant: "outline" })}
+								>
+									<ClipboardListIcon />
+									Thẻ kho
+								</Link>
+							</>
+						)}
+						{producible && canViewBom && (
+							<Link
+								to="/boms"
+								search={{ item_id: item.id }}
+								className={buttonVariants({ variant: "outline" })}
+							>
+								<FlaskConicalIcon />
+								Công thức
+							</Link>
+						)}
+						{producible && canViewOrders && (
+							<Link
+								to="/production-orders"
+								search={{ item_id: item.id }}
+								className={buttonVariants({ variant: "outline" })}
+							>
+								<FactoryIcon />
+								Lệnh SX
+							</Link>
+						)}
+						{canDelete && (
+							<DeleteAction
+								variant="outline"
+								label="Xoá hàng hoá"
+								title={`Xoá hàng hoá ${item.code}?`}
+								description="Chỉ xoá được hàng chưa được sử dụng ở chứng từ nào. Hàng đã dùng hãy tắt thay vì xoá."
+								successMessage="Đã xoá hàng hoá"
+								onDelete={() => remove.mutateAsync(item.id)}
+								onDeleted={() => navigate({ to: "/items", replace: true })}
+							/>
+						)}
+					</>
 				}
 			/>
 

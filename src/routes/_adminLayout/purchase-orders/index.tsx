@@ -4,8 +4,8 @@ import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { PurchaseOrder } from "#/api/purchase-order-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
 import { FilterSelect } from "#/components/common/filter-select";
@@ -22,7 +22,7 @@ import {
 import { poListQueryOptions } from "#/features/purchase-orders/queries";
 import { VendorFilter } from "#/features/vendors/components/vendor-filter";
 import { formatDate, formatMoney } from "#/lib/format";
-import { listSearchSchema } from "#/lib/list-search";
+import { listSearchSchema, listSearchSetters } from "#/lib/list-search";
 
 const dateSchema = z
 	.string()
@@ -52,19 +52,19 @@ export const Route = createFileRoute("/_adminLayout/purchase-orders/")({
 	component: PurchaseOrdersPage,
 });
 
-const columns: DataTableColumn<PurchaseOrder>[] = [
-	{
-		id: "po_number",
+const col = createDataTableColumns<PurchaseOrder>();
+const columns = col.columns([
+	col.accessor("po_number", {
+		enableSorting: true,
+		meta: { className: "font-mono text-sm" },
 		header: "Số phiếu",
-		sortKey: "po_number",
-		className: "font-mono text-sm",
-		cell: (po) => po.po_number,
-	},
-	{
-		id: "vendor",
+		cell: ({ row: { original: po } }) => po.po_number,
+	}),
+	col.accessor((po) => po.vendor.code, {
+		id: "vendor_code",
+		enableSorting: true,
 		header: "Nhà cung cấp",
-		sortKey: "vendor_code",
-		cell: (po) => (
+		cell: ({ row: { original: po } }) => (
 			<div className="min-w-0">
 				<div className="max-w-64 truncate">{po.vendor.name}</div>
 				<div className="font-mono text-xs text-muted-foreground">
@@ -72,28 +72,27 @@ const columns: DataTableColumn<PurchaseOrder>[] = [
 				</div>
 			</div>
 		),
-	},
-	{
-		id: "order_date",
+	}),
+	col.accessor("order_date", {
+		enableSorting: true,
+		meta: { className: "whitespace-nowrap" },
 		header: "Ngày đặt",
-		sortKey: "order_date",
-		className: "whitespace-nowrap",
-		cell: (po) => formatDate(po.order_date),
-	},
-	{
-		id: "expected",
+		cell: ({ row: { original: po } }) => formatDate(po.order_date),
+	}),
+	col.accessor("expected_delivery_date", {
+		enableSorting: true,
+		meta: { className: "whitespace-nowrap text-muted-foreground" },
 		header: "Giao dự kiến",
-		sortKey: "expected_delivery_date",
-		className: "whitespace-nowrap text-muted-foreground",
-		cell: (po) => formatDate(po.expected_delivery_date),
-	},
-	{
-		id: "total",
+		cell: ({ row: { original: po } }) => formatDate(po.expected_delivery_date),
+	}),
+	col.accessor("total_amount_vnd", {
+		enableSorting: true,
+		meta: {
+			className: "text-right whitespace-nowrap",
+			headerClassName: "text-right",
+		},
 		header: "Tổng tiền",
-		sortKey: "total_amount_vnd",
-		headerClassName: "text-right",
-		className: "text-right whitespace-nowrap",
-		cell: (po) => (
+		cell: ({ row: { original: po } }) => (
 			<div>
 				<div className="font-medium">
 					{formatMoney(po.total_amount, po.currency)}
@@ -105,14 +104,15 @@ const columns: DataTableColumn<PurchaseOrder>[] = [
 				)}
 			</div>
 		),
-	},
-	{
-		id: "status",
+	}),
+	col.accessor("status", {
+		enableSorting: true,
 		header: "Trạng thái",
-		sortKey: "status",
-		cell: (po) => <StatusBadge status={po.status} map={poStatusMap} />,
-	},
-];
+		cell: ({ row: { original: po } }) => (
+			<StatusBadge status={po.status} map={poStatusMap} />
+		),
+	}),
+]);
 
 function PurchaseOrdersPage() {
 	const search = Route.useSearch();
@@ -120,10 +120,7 @@ function PurchaseOrdersPage() {
 	const list = useQuery(poListQueryOptions(search));
 	const canFilterVendor = usePermission("VENDOR_VIEW");
 
-	const setSearch = (patch: Partial<Search>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	const setFilter = (patch: Partial<Search>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
 
 	const filtered =
 		search.q ||

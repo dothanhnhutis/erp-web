@@ -4,8 +4,8 @@ import { PlusIcon } from "lucide-react";
 import type * as z from "zod";
 import type { Vendor } from "#/api/vendor-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
@@ -21,6 +21,7 @@ import {
 	activeFilterOptions,
 	activeSearchSchema,
 	listSearchSchema,
+	listSearchSetters,
 	toActiveFilter,
 } from "#/lib/list-search";
 
@@ -45,19 +46,18 @@ export const Route = createFileRoute("/_adminLayout/vendors/")({
 	component: VendorsPage,
 });
 
-const columns: DataTableColumn<Vendor>[] = [
-	{
-		id: "code",
+const col = createDataTableColumns<Vendor>();
+const columns = col.columns([
+	col.accessor("code", {
+		enableSorting: true,
+		meta: { className: "font-mono text-xs" },
 		header: "Mã",
-		sortKey: "code",
-		className: "font-mono text-xs",
-		cell: (v) => v.code,
-	},
-	{
-		id: "name",
+		cell: ({ row: { original: v } }) => v.code,
+	}),
+	col.accessor("name", {
+		enableSorting: true,
 		header: "Tên nhà cung cấp",
-		sortKey: "name",
-		cell: (v) => (
+		cell: ({ row: { original: v } }) => (
 			<div className="min-w-0">
 				<div className="truncate">{v.name}</div>
 				{v.alias && (
@@ -67,18 +67,18 @@ const columns: DataTableColumn<Vendor>[] = [
 				)}
 			</div>
 		),
-	},
-	{
+	}),
+	col.display({
 		id: "tax_code",
+		meta: { className: "text-muted-foreground" },
 		header: "MST",
-		className: "text-muted-foreground",
-		cell: (v) => v.tax_code ?? "—",
-	},
-	{
+		cell: ({ row: { original: v } }) => v.tax_code ?? "—",
+	}),
+	col.display({
 		id: "contact",
+		meta: { className: "text-muted-foreground" },
 		header: "Liên hệ",
-		className: "text-muted-foreground",
-		cell: (v) =>
+		cell: ({ row: { original: v } }) =>
 			v.phone || v.email ? (
 				<div className="text-xs">
 					{v.phone && <div>{v.phone}</div>}
@@ -87,13 +87,13 @@ const columns: DataTableColumn<Vendor>[] = [
 			) : (
 				"—"
 			),
-	},
-	{
+	}),
+	col.display({
 		id: "status",
 		header: "Trạng thái",
-		cell: (v) => <ActiveBadge active={v.is_active} />,
-	},
-];
+		cell: ({ row: { original: v } }) => <ActiveBadge active={v.is_active} />,
+	}),
+]);
 
 function VendorsPage() {
 	const search = Route.useSearch();
@@ -101,10 +101,7 @@ function VendorsPage() {
 	const dialog = useDialogState<never>();
 	const list = useQuery(vendorsListQueryOptions(toQuery(search)));
 
-	const setSearch = (patch: Partial<Search>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	const setFilter = (patch: Partial<Search>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
 
 	return (
 		<div className="space-y-6 p-4 md:p-6">

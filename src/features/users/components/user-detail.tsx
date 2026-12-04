@@ -45,6 +45,7 @@ import { usernameSchema } from "#/features/auth/schemas";
 import { RoleCheckboxList } from "#/features/roles/components/role-checkbox-list";
 import { applyServerErrors, getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime } from "#/lib/format";
+import { runAction } from "#/lib/run-action";
 import { userStatusMap } from "../constants";
 import {
 	useDeleteUser,
@@ -174,16 +175,6 @@ function UserActions({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 		}
 	};
 
-	const run = async (action: () => Promise<unknown>, success: string) => {
-		try {
-			await action();
-			toast.add({ type: "success", title: success });
-		} catch (error) {
-			toast.add({ type: "error", title: getErrorMessage(error) });
-			throw error;
-		}
-	};
-
 	if (isSelf) return null;
 
 	return (
@@ -223,7 +214,7 @@ function UserActions({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 				confirmLabel="Vô hiệu hoá"
 				destructive
 				onConfirm={() =>
-					run(
+					runAction(
 						() => setStatus.mutateAsync("DEACTIVATED"),
 						"Đã vô hiệu hoá người dùng",
 					)
@@ -236,7 +227,7 @@ function UserActions({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 				description={`${user.email} sẽ đăng nhập được trở lại với mật khẩu cũ.`}
 				confirmLabel="Kích hoạt lại"
 				onConfirm={() =>
-					run(
+					runAction(
 						() => setStatus.mutateAsync("ACTIVE"),
 						"Đã kích hoạt lại người dùng",
 					)
@@ -250,7 +241,7 @@ function UserActions({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 				confirmLabel="Xoá người dùng"
 				destructive
 				onConfirm={() =>
-					run(async () => {
+					runAction(async () => {
 						await remove.mutateAsync(user.id);
 						await navigate({ to: "/users", replace: true });
 					}, "Đã xoá người dùng")

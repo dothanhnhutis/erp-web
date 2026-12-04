@@ -13,12 +13,17 @@ export function useDialogState<T>() {
 		key: number;
 	}>({ open: false, target: null, key: 0 });
 
-	return {
-		...state,
-		openCreate: () =>
-			setState((s) => ({ open: true, target: null, key: s.key + 1 })),
-		openEdit: (target: T) =>
-			setState((s) => ({ open: true, target, key: s.key + 1 })),
-		onOpenChange: (open: boolean) => setState((s) => ({ ...s, open })),
-	};
+	// Callback ổn định (dùng được trong deps của useMemo, vd cột bảng)
+	const actions = React.useMemo(
+		() => ({
+			openCreate: () =>
+				setState((s) => ({ open: true, target: null, key: s.key + 1 })),
+			openEdit: (target: T) =>
+				setState((s) => ({ open: true, target, key: s.key + 1 })),
+			onOpenChange: (open: boolean) => setState((s) => ({ ...s, open })),
+		}),
+		[],
+	);
+
+	return { ...state, ...actions };
 }

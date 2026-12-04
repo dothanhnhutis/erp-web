@@ -5,8 +5,8 @@ import React from "react";
 import * as z from "zod";
 import type { UserDetail } from "#/api/user-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
@@ -22,7 +22,7 @@ import { CreateUserDialog } from "#/features/users/components/create-user-dialog
 import { userStatusMap, userStatusOptions } from "#/features/users/constants";
 import { usersListQueryOptions } from "#/features/users/queries";
 import { formatDate } from "#/lib/format";
-import { listSearchSchema } from "#/lib/list-search";
+import { listSearchSchema, listSearchSetters } from "#/lib/list-search";
 
 const usersSearchSchema = listSearchSchema.extend({
 	status: z
@@ -48,17 +48,17 @@ export const Route = createFileRoute("/_adminLayout/users/")({
 
 const MAX_ROLE_BADGES = 2;
 
-const columns: DataTableColumn<UserDetail>[] = [
-	{
-		id: "user",
+const col = createDataTableColumns<UserDetail>();
+const columns = col.columns([
+	col.accessor("email", {
+		enableSorting: true,
 		header: "Người dùng",
-		sortKey: "email",
-		cell: (user) => <UserIdentity user={user} />,
-	},
-	{
+		cell: ({ row: { original: user } }) => <UserIdentity user={user} />,
+	}),
+	col.display({
 		id: "roles",
 		header: "Vai trò",
-		cell: (user) =>
+		cell: ({ row: { original: user } }) =>
 			user.roles.length === 0 ? (
 				<span className="text-muted-foreground">—</span>
 			) : (
@@ -75,21 +75,21 @@ const columns: DataTableColumn<UserDetail>[] = [
 					)}
 				</div>
 			),
-	},
-	{
-		id: "status",
+	}),
+	col.accessor("status", {
+		enableSorting: true,
 		header: "Trạng thái",
-		sortKey: "status",
-		cell: (user) => <StatusBadge status={user.status} map={userStatusMap} />,
-	},
-	{
-		id: "created_at",
+		cell: ({ row: { original: user } }) => (
+			<StatusBadge status={user.status} map={userStatusMap} />
+		),
+	}),
+	col.accessor("created_at", {
+		enableSorting: true,
+		meta: { className: "whitespace-nowrap text-muted-foreground" },
 		header: "Ngày tạo",
-		sortKey: "created_at",
-		className: "whitespace-nowrap text-muted-foreground",
-		cell: (user) => formatDate(user.created_at),
-	},
-];
+		cell: ({ row: { original: user } }) => formatDate(user.created_at),
+	}),
+]);
 
 function UsersPage() {
 	const search = Route.useSearch();
@@ -100,11 +100,7 @@ function UsersPage() {
 	const canViewRoles = usePermission("ROLE_VIEW");
 	const roles = useQuery({ ...activeRolesQueryOptions, enabled: canViewRoles });
 
-	const setSearch = (patch: Partial<UsersSearch>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	// Đổi bộ lọc → quay về trang 1
-	const setFilter = (patch: Partial<UsersSearch>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter } = listSearchSetters<UsersSearch>(navigate);
 
 	return (
 		<div className="space-y-6 p-4 md:p-6">

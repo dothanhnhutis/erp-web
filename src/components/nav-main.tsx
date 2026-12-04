@@ -1,24 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
-import {
-  ChartColumnIcon,
-  ChevronRight,
-  FactoryIcon,
-  FlaskConicalIcon,
-  type LucideIcon,
-  PackageIcon,
-  SettingsIcon,
-  ShoppingCartIcon,
-  UserKeyIcon,
-  WarehouseIcon,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import type { User } from "#/api/user-api";
 import {
-  hasPermission,
-  type PermissionRequirement,
-} from "#/features/auth/permissions";
+  filterNav,
+  type NavBadgeKey,
+  type NavSideBar,
+  type NavSiderBarItem,
+  navMain,
+} from "#/config/navigation";
+import { hasPermission } from "#/features/auth/permissions";
 import { authQueryOptions } from "#/features/auth/queries";
+import { alertSummaryQueryOptions } from "#/features/stock-reports/queries";
 import {
   Collapsible,
   CollapsibleContent,
@@ -34,135 +27,6 @@ import {
   SidebarMenuSub,
 } from "@/components/ui/sidebar";
 
-export type NavSideBar = {
-  title: string;
-  url?: string | undefined;
-  icon: LucideIcon;
-  /** Quyền cần có để thấy mục này (nhóm tự ẩn khi không còn mục con nào) */
-  perm?: PermissionRequirement;
-  items?: (NavSiderBarItem | NavSideBar)[];
-};
-
-export type NavSiderBarItem = {
-  title: string;
-  url: string;
-  perm?: PermissionRequirement;
-};
-
-// Menu theo các module của erp-be. Trang chưa làm sẽ hiện "không tìm thấy trang"
-// (xem defaultNotFoundComponent trong router.tsx) cho tới khi được xây dựng.
-const navMain: NavSideBar[] = [
-  {
-    title: "Người dùng & Vai trò",
-    icon: UserKeyIcon,
-    items: [
-      { title: "Người dùng", url: "/users", perm: "USER_VIEW" },
-      { title: "Vai trò", url: "/roles", perm: "ROLE_VIEW" },
-    ],
-  },
-  {
-    title: "Danh mục",
-    icon: PackageIcon,
-    items: [
-      { title: "Hàng hoá", url: "/items", perm: "ITEM_VIEW" },
-      { title: "Đơn vị tính", url: "/uoms", perm: "ITEM_VIEW" },
-      { title: "Kho bãi", url: "/warehouses", perm: "WAREHOUSE_VIEW" },
-      { title: "Nhà cung cấp", url: "/vendors", perm: "VENDOR_VIEW" },
-    ],
-  },
-  {
-    title: "Mua hàng",
-    icon: ShoppingCartIcon,
-    items: [
-      {
-        title: "Phiếu mua hàng",
-        url: "/purchase-orders",
-        perm: "PURCHASE_ORDER_VIEW",
-      },
-    ],
-  },
-  {
-    title: "Phiếu kho",
-    icon: WarehouseIcon,
-    items: [
-      {
-        title: "Tồn đầu kỳ",
-        url: "/stock-openings",
-        perm: "STOCK_OPENING_VIEW",
-      },
-      { title: "Nhập kho", url: "/goods-receipts", perm: "GOODS_RECEIPT_VIEW" },
-      {
-        title: "Chuyển kho",
-        url: "/stock-transfers",
-        perm: "STOCK_TRANSFER_VIEW",
-      },
-      { title: "Xuất kho", url: "/stock-issues", perm: "STOCK_ISSUE_VIEW" },
-      {
-        title: "Điều chỉnh tồn",
-        url: "/stock-adjustments",
-        perm: "STOCK_ADJUSTMENT_VIEW",
-      },
-      { title: "Kiểm kê", url: "/stock-counts", perm: "STOCK_COUNT_VIEW" },
-    ],
-  },
-  {
-    title: "Lô & QC",
-    icon: FlaskConicalIcon,
-    items: [
-      { title: "Lô hàng", url: "/lots", perm: "STOCK_VIEW" },
-      { title: "Lô nhà cung cấp", url: "/vendor-lots", perm: "STOCK_VIEW" },
-      { title: "Quét mã thùng", url: "/packages/scan", perm: "STOCK_VIEW" },
-    ],
-  },
-  {
-    title: "Báo cáo kho",
-    icon: ChartColumnIcon,
-    items: [
-      { title: "Tồn kho", url: "/stock/balances", perm: "STOCK_VIEW" },
-      { title: "Sổ kho", url: "/stock/movements", perm: "STOCK_VIEW" },
-      { title: "Nhập – xuất – tồn", url: "/stock/summary", perm: "STOCK_VIEW" },
-      { title: "Cảnh báo", url: "/stock/alerts", perm: "STOCK_VIEW" },
-      { title: "Khoá sổ kho", url: "/inventory-periods", perm: "STOCK_VIEW" },
-    ],
-  },
-  {
-    title: "Sản xuất",
-    icon: FactoryIcon,
-    items: [
-      { title: "Công thức (BOM)", url: "/boms", perm: "BOM_VIEW" },
-      {
-        title: "Lệnh sản xuất",
-        url: "/production-orders",
-        perm: "PRODUCTION_ORDER_VIEW",
-      },
-    ],
-  },
-  {
-    title: "Cài đặt",
-    icon: SettingsIcon,
-    items: [
-      { title: "Tài khoản", url: "/settings" },
-      { title: "Phiên đăng nhập", url: "/settings/sessions" },
-      { title: "Thông báo", url: "/settings/notification" },
-    ],
-  },
-];
-
-/** Bỏ các mục user không có quyền; nhóm không còn mục con thì bỏ luôn */
-function filterNav<T extends NavSideBar | NavSiderBarItem>(
-  items: T[],
-  user: User | null | undefined,
-): T[] {
-  return items.flatMap((item) => {
-    if (item.perm && !hasPermission(user, item.perm)) return [];
-    if ("items" in item && item.items) {
-      const children = filterNav(item.items, user);
-      return children.length > 0 ? [{ ...item, items: children }] : [];
-    }
-    return [item];
-  });
-}
-
 // Match by whole segments so "/roles" covers "/roles/1/edit" but not "/rolesx".
 const isPathActive = (url: string | undefined, pathname: string) =>
   !!url &&
@@ -170,6 +34,28 @@ const isPathActive = (url: string | undefined, pathname: string) =>
   (url === "/"
     ? pathname === "/"
     : pathname === url || pathname.startsWith(`${url}/`));
+
+type NavBadges = Partial<Record<NavBadgeKey, number>>;
+
+/** Số trên mục menu; nhóm = tổng các mục con */
+const badgeCount = (
+  item: NavSideBar | NavSiderBarItem,
+  badges: NavBadges,
+): number =>
+  "items" in item && item.items
+    ? item.items.reduce((sum, child) => sum + badgeCount(child, badges), 0)
+    : "badge" in item && item.badge
+      ? (badges[item.badge] ?? 0)
+      : 0;
+
+function NavBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive/10 px-1.5 text-xs font-medium text-destructive tabular-nums group-data-[collapsible=icon]:hidden">
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
 
 const isNavActive = (
   item: NavSideBar | NavSiderBarItem,
@@ -189,12 +75,25 @@ export function NavMain() {
   const { data: user } = useQuery(authQueryOptions);
   const items = useMemo(() => filterNav(navMain, user), [user]);
 
+  // Số cảnh báo kho (hết hạn, kiểm lại, dưới tồn tối thiểu) cho mục "Cảnh báo"
+  const { data: alerts } = useQuery({
+    ...alertSummaryQueryOptions,
+    enabled: hasPermission(user, "STOCK_VIEW"),
+  });
+  const badges: NavBadges = {
+    stockAlerts: alerts
+      ? alerts.expired + alerts.expiring + alerts.retest_due + alerts.low_stock
+      : 0,
+  };
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Chức năng</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
-          <Fragment key={item.title}>{generateNav(item, pathname)}</Fragment>
+          <Fragment key={item.title}>
+            {generateNav(item, pathname, badges)}
+          </Fragment>
         ))}
       </SidebarMenu>
     </SidebarGroup>
@@ -204,9 +103,11 @@ export function NavMain() {
 function NavGroup({
   item,
   pathname,
+  badges,
 }: {
   item: NavSideBar & Required<Pick<NavSideBar, "items">>;
   pathname: string;
+  badges: NavBadges;
 }) {
   const active = isNavActive(item, pathname);
   const [open, setOpen] = useState(active);
@@ -244,6 +145,8 @@ function NavGroup({
         <SidebarMenuButton render={<CollapsibleTrigger />} tooltip={item.title}>
           <item.icon />
           <span>{item.title}</span>
+          {/* Nhóm đang mở: số đã hiện ở mục con */}
+          {!open && <NavBadge count={badgeCount(item, badges)} />}
           <ChevronRight className="ml-auto group-data-panel-open/menu-button:rotate-90" />
         </SidebarMenuButton>
       )}
@@ -252,7 +155,7 @@ function NavGroup({
         <SidebarMenuSub className="mr-0 pr-0">
           {item.items.map((child) => (
             <Fragment key={child.title}>
-              {generateNav(child, pathname)}
+              {generateNav(child, pathname, badges)}
             </Fragment>
           ))}
         </SidebarMenuSub>
@@ -264,11 +167,16 @@ function NavGroup({
 function generateNav(
   item: NavSideBar | NavSiderBarItem,
   pathname: string,
+  badges: NavBadges,
 ): React.ReactNode {
   if ("icon" in item) {
     if (item.items) {
       return (
-        <NavGroup item={{ ...item, items: item.items }} pathname={pathname} />
+        <NavGroup
+          item={{ ...item, items: item.items }}
+          pathname={pathname}
+          badges={badges}
+        />
       );
     }
     return (
@@ -290,6 +198,7 @@ function generateNav(
       tooltip={item.title}
     >
       <span>{item.title}</span>
+      <NavBadge count={badgeCount(item, badges)} />
     </SidebarMenuButton>
   );
 }

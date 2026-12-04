@@ -1,9 +1,15 @@
 import { PencilIcon, PlusIcon } from "lucide-react";
+import { useMemo } from "react";
 import type {
 	PurchaseOrderDetail,
 	PurchaseOrderLine,
 } from "#/api/purchase-order-api";
+import {
+	createDataTableColumns,
+	DataTable,
+} from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
+import { DocTotals } from "#/components/common/doc-totals";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -12,22 +18,20 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableFooter,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "#/components/ui/table";
 import { usePermission } from "#/features/auth/permissions";
 import { useDialogState } from "#/hooks/use-dialog-state";
+import { dec } from "#/lib/decimal";
 import { formatMoney, formatNumber } from "#/lib/format";
 import { sameDecimal } from "#/lib/master-data";
 import { cn } from "#/lib/utils";
 import { usePoMutations } from "../hooks";
 import { PoLineDialog } from "./po-line-dialog";
+
+const col = createDataTableColumns<PurchaseOrderLine>();
+const right = {
+	className: "text-right whitespace-nowrap",
+	headerClassName: "text-right",
+};
 
 /** Dòng hàng + tổng tiền. Chỉ phiếu nháp thêm / sửa / xoá được dòng */
 export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
@@ -36,8 +40,125 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 	const showReceived = po.status !== "DRAFT" && po.status !== "CANCELLED";
 	const dialog = useDialogState<PurchaseOrderLine>();
 	const { removeLine } = usePoMutations(po.id);
+	const { openEdit } = dialog;
+	const { mutateAsync: removeLineAsync } = removeLine;
+	const currency = po.currency;
+
+	const columns = useMemo(() => {
+		const money = (value: string) => formatMoney(value, currency);
+		return col.columns([
+			col.accessor("line_no", {
+				header: "#",
+				meta: {
+					className: "w-10 text-muted-foreground",
+					headerClassName: "w-10",
+				},
+			}),
+			col.display({
+				id: "item",
+				header: "Hàng hoá",
+				meta: { className: "max-w-72" },
+				cell: ({ row: { original: line } }) => (
+					<>
+						<div className="truncate font-medium" title={line.item.name}>
+							{line.item.name}
+						</div>
+						<div className="font-mono text-xs text-muted-foreground">
+							{line.item.code}
+						</div>
+						{line.notes && (
+							<div
+								className="truncate text-xs text-muted-foreground"
+								title={line.notes}
+							>
+								{line.notes}
+							</div>
+						)}
+					</>
+				),
+			}),
+			col.display({
+				id: "qty",
+				header: "Số lượng",
+				meta: right,
+				cell: ({ row: { original: line } }) => (
+					<>
+						{formatNumber(line.ordered_qty)} {line.uom_code}
+						{line.uom_code !== line.item.base_uom_code && (
+							<div className="text-xs text-muted-foreground">
+								= {formatNumber(line.ordered_qty_base)}{" "}
+								{line.item.base_uom_code}
+							</div>
+						)}
+					</>
+				),
+			}),
+			col.accessor("unit_price", {
+				header: "Đơn giá",
+				meta: right,
+				cell: ({ getValue }) => money(getValue()),
+			}),
+			col.accessor("vat_rate_pct", {
+				header: "VAT",
+				meta: right,
+				cell: ({ getValue }) => `${formatNumber(getValue())}%`,
+			}),
+			col.accessor("line_amount", {
+				header: "Thành tiền",
+				meta: right,
+				cell: ({ getValue }) => money(getValue()),
+			}),
+			col.accessor("line_amount_with_vat", {
+				header: "Cộng VAT",
+				meta: { ...right, className: `${right.className} font-medium` },
+				cell: ({ getValue }) => money(getValue()),
+			}),
+			...(showReceived
+				? [
+						col.display({
+							id: "received",
+							header: "Đã nhận",
+							meta: right,
+							cell: ({ row: { original: line } }) => (
+								<ReceivedQty line={line} />
+							),
+						}),
+					]
+				: []),
+			...(canEdit
+				? [
+						col.display({
+							id: "actions",
+							header: "",
+							meta: { className: "w-20", headerClassName: "w-20" },
+							cell: ({ row: { original: line } }) => (
+								<div className="flex justify-end">
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={`Sửa dòng ${line.line_no}`}
+										onClick={() => openEdit(line)}
+									>
+										<PencilIcon />
+									</Button>
+									<DeleteAction
+										size="sm"
+										iconOnly
+										label="Xoá dòng"
+										title={`Xoá dòng ${line.line_no} (${line.item.code})?`}
+										description={undefined}
+										successMessage="Đã xoá dòng"
+										onDelete={() => removeLineAsync(line.id)}
+									/>
+								</div>
+							),
+						}),
+					]
+				: []),
+		]);
+	}, [currency, showReceived, canEdit, openEdit, removeLineAsync]);
+
 	const money = (value: string) => formatMoney(value, po.currency);
-	const colCount = 7 + (showReceived ? 1 : 0) + (canEdit ? 1 : 0);
 
 	return (
 		<Card>
@@ -57,155 +178,41 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 					</Button>
 				)}
 			</CardHeader>
-			<CardContent>
-				<div className="overflow-x-auto rounded-2xl border">
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead className="w-10">#</TableHead>
-								<TableHead>Hàng hoá</TableHead>
-								<TableHead className="text-right">Số lượng</TableHead>
-								<TableHead className="text-right">Đơn giá</TableHead>
-								<TableHead className="text-right">VAT</TableHead>
-								<TableHead className="text-right">Thành tiền</TableHead>
-								<TableHead className="text-right">Cộng VAT</TableHead>
-								{showReceived && (
-									<TableHead className="text-right">Đã nhận</TableHead>
-								)}
-								{canEdit && <TableHead className="w-20" />}
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{po.lines.length === 0 ? (
-								<TableRow>
-									<TableCell
-										colSpan={colCount}
-										className="h-20 text-center text-muted-foreground"
-									>
-										Chưa có dòng nào.
-									</TableCell>
-								</TableRow>
-							) : (
-								po.lines.map((line) => (
-									<TableRow key={line.id}>
-										<TableCell className="text-muted-foreground">
-											{line.line_no}
-										</TableCell>
-										<TableCell className="max-w-72">
-											<div
-												className="truncate font-medium"
-												title={line.item.name}
-											>
-												{line.item.name}
-											</div>
-											<div className="font-mono text-xs text-muted-foreground">
-												{line.item.code}
-											</div>
-											{line.notes && (
-												<div
-													className="truncate text-xs text-muted-foreground"
-													title={line.notes}
-												>
-													{line.notes}
-												</div>
-											)}
-										</TableCell>
-										<TableCell className="text-right whitespace-nowrap">
-											{formatNumber(line.ordered_qty)} {line.uom_code}
-											{line.uom_code !== line.item.base_uom_code && (
-												<div className="text-xs text-muted-foreground">
-													= {formatNumber(line.ordered_qty_base)}{" "}
-													{line.item.base_uom_code}
-												</div>
-											)}
-										</TableCell>
-										<TableCell className="text-right whitespace-nowrap">
-											{money(line.unit_price)}
-										</TableCell>
-										<TableCell className="text-right">
-											{formatNumber(line.vat_rate_pct)}%
-										</TableCell>
-										<TableCell className="text-right whitespace-nowrap">
-											{money(line.line_amount)}
-										</TableCell>
-										<TableCell className="text-right whitespace-nowrap font-medium">
-											{money(line.line_amount_with_vat)}
-										</TableCell>
-										{showReceived && (
-											<TableCell className="text-right whitespace-nowrap">
-												<ReceivedQty line={line} />
-											</TableCell>
-										)}
-										{canEdit && (
-											<TableCell>
-												<div className="flex justify-end">
-													<Button
-														variant="ghost"
-														size="icon-sm"
-														aria-label={`Sửa dòng ${line.line_no}`}
-														onClick={() => dialog.openEdit(line)}
-													>
-														<PencilIcon />
-													</Button>
-													<DeleteAction
-														size="sm"
-														iconOnly
-														label="Xoá dòng"
-														title={`Xoá dòng ${line.line_no} (${line.item.code})?`}
-														description={undefined}
-														successMessage="Đã xoá dòng"
-														onDelete={() => removeLine.mutateAsync(line.id)}
-													/>
-												</div>
-											</TableCell>
-										)}
-									</TableRow>
-								))
-							)}
-						</TableBody>
-						{po.lines.length > 0 && (
-							<TableFooter>
-								<TotalRow
-									label="Tiền hàng"
-									value={money(po.subtotal)}
-									span={colCount}
-								/>
-								<TotalRow
-									label="Thuế VAT"
-									value={money(po.tax_amount)}
-									span={colCount}
-								/>
-								{!sameDecimal(po.shipping_fee, "0") && (
-									<TotalRow
-										label="Phí vận chuyển"
-										value={money(po.shipping_fee)}
-										span={colCount}
-									/>
-								)}
-								{!sameDecimal(po.discount_amount, "0") && (
-									<TotalRow
-										label="Chiết khấu"
-										value={`−${money(po.discount_amount)}`}
-										span={colCount}
-									/>
-								)}
-								<TotalRow
-									label="Tổng cộng"
-									value={money(po.total_amount)}
-									span={colCount}
-									strong
-								/>
-								{po.currency !== "VND" && (
-									<TotalRow
-										label={`Quy đổi VND (tỉ giá ${formatNumber(po.exchange_rate)})`}
-										value={formatMoney(po.total_amount_vnd, "VND")}
-										span={colCount}
-									/>
-								)}
-							</TableFooter>
-						)}
-					</Table>
-				</div>
+			<CardContent className="space-y-4">
+				<DataTable
+					columns={columns}
+					data={po.lines}
+					getRowId={(line) => line.id}
+					emptyMessage="Chưa có dòng nào."
+				/>
+				{po.lines.length > 0 && (
+					<DocTotals
+						rows={[
+							{ label: "Tiền hàng", value: money(po.subtotal) },
+							{ label: "Thuế VAT", value: money(po.tax_amount) },
+							{
+								label: "Phí vận chuyển",
+								value: money(po.shipping_fee),
+								hidden: sameDecimal(po.shipping_fee, "0"),
+							},
+							{
+								label: "Chiết khấu",
+								value: `−${money(po.discount_amount)}`,
+								hidden: sameDecimal(po.discount_amount, "0"),
+							},
+							{
+								label: "Tổng cộng",
+								value: money(po.total_amount),
+								strong: true,
+							},
+							{
+								label: `Quy đổi VND (tỉ giá ${formatNumber(po.exchange_rate)})`,
+								value: formatMoney(po.total_amount_vnd, "VND"),
+								hidden: po.currency === "VND",
+							},
+						]}
+					/>
+				)}
 			</CardContent>
 
 			<PoLineDialog
@@ -219,38 +226,14 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 	);
 }
 
-function TotalRow({
-	label,
-	value,
-	span,
-	strong,
-}: {
-	label: string;
-	value: string;
-	span: number;
-	strong?: boolean;
-}) {
-	return (
-		<TableRow className={cn(strong && "text-base font-semibold")}>
-			<TableCell colSpan={Math.max(span - 2, 1)} className="text-right">
-				{label}
-			</TableCell>
-			<TableCell colSpan={2} className="text-right whitespace-nowrap">
-				{value}
-			</TableCell>
-		</TableRow>
-	);
-}
-
 /** Đã nhận / đặt (theo đơn vị chính) */
 function ReceivedQty({ line }: { line: PurchaseOrderLine }) {
-	const received = Number(line.received_qty);
-	const ordered = Number(line.ordered_qty_base);
-	const done = received >= ordered;
+	const received = line.received_qty;
+	const done = dec.gte(received, line.ordered_qty_base);
 	return (
 		<span
 			className={cn(
-				received === 0
+				dec.isZero(received)
 					? "text-muted-foreground"
 					: done
 						? "text-emerald-700 dark:text-emerald-400"

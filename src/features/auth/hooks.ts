@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { LoginForm } from "#/api/auth-api";
 import globalServices from "#/api/global";
+import { getHomePath } from "#/config/navigation";
 import { authQueryKey, authQueryOptions } from "./queries";
 
 /** Chỉ cho phép redirect tới đường dẫn nội bộ (chặn open redirect như "//evil.com") */
@@ -22,9 +23,12 @@ export function useLogin({ redirect }: { redirect?: string } = {}) {
 		onSuccess: async () => {
 			// Lấy user thật từ /me sau khi cookie đã được set.
 			// Cache mới này sẽ được requireAuth của trang đích dùng lại.
-			await queryClient.query({ ...authQueryOptions, staleTime: 0 });
+			const user = await queryClient.query({
+				...authQueryOptions,
+				staleTime: 0,
+			});
 			await navigate({
-				href: getSafeRedirect(redirect) ?? "/users",
+				href: getSafeRedirect(redirect) ?? getHomePath(user),
 				replace: true,
 			});
 		},

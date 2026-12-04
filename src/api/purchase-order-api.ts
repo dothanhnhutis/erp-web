@@ -21,7 +21,9 @@ export type PoStatus =
 	| "CANCELLED";
 
 /** Trạng thái phiếu kho (nhập / xuất / chuyển...) */
-export type StockDocStatus = "DRAFT" | "POSTED" | "CANCELLED";
+import type { StockDocStatus } from "./stock-types";
+
+export type { StockDocStatus };
 
 /** Phần đầu phiếu (danh sách + phần trên của chi tiết). Tiền theo `currency` của phiếu */
 export type PurchaseOrder = {

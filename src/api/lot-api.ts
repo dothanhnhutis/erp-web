@@ -1,0 +1,335 @@
+import type { FetchAPI } from "./api";
+import type { ProductionOrder } from "./production-order-api";
+import type {
+	BinType,
+	DateString,
+	Decimal,
+	IssueType,
+	ItemRef,
+	LotStatus,
+	PartialDate,
+	StockBin,
+	StockCard,
+	StockDocRef,
+	UserRef,
+	VendorLotRef,
+	VendorRef,
+} from "./stock-types";
+import type { Page, PageQuery } from "./types";
+
+// ----------------------------------------------------------------------------
+// Lô
+// ----------------------------------------------------------------------------
+
+export type Lot = {
+	id: string;
+	lot_code: string;
+	item: ItemRef;
+	vendor_lot: VendorLotRef | null;
+	status: LotStatus;
+	unit_cost_vnd: Decimal;
+	received_at: string;
+	released_at: string | null;
+	released_by: UserRef | null;
+	rejected_at: string | null;
+	rejected_by: UserRef | null;
+	/** Ghi chú của lần QC gần nhất */
+	qc_notes: string | null;
+	retest_date: DateString | null;
+	/** NSX của lô tự sản xuất (lô mua: xem lô NCC) */
+	mfg_date: DateString | null;
+	/** Hạn dùng của lô, không có thì lấy theo lô NCC */
+	expiry_date: PartialDate | null;
+	is_expired: boolean;
+	/** Tổng tồn mọi vị trí (đơn vị cơ sở `item.base_uom_code`) */
+	qty_base: Decimal;
+	/** Chứng từ tạo ra lô: GOODS_RECEIPT / PRODUCTION_RECEIPT / OPENING */
+	source: StockDocRef | null;
+	created_at: string;
+	updated_at: string;
+};
+
+export type LotBalance = {
+	bin: StockBin;
+	qty_base: Decimal;
+	value_vnd: Decimal;
+	updated_at: string;
+};
+
+export type LotStatusEvent = {
+	id: string;
+	/** `null` = lúc tạo lô */
+	from_status: LotStatus | null;
+	to_status: LotStatus;
+	notes: string | null;
+	created_by: UserRef;
+	created_at: string;
+};
+
+export type LotDetail = Lot & {
+	balances: LotBalance[];
+	/** Cũ nhất trước */
+	qc_events: LotStatusEvent[];
+};
+
+/** Sort: `lot_code` | `item_code` | `received_at` | `expiry_date` | `qty_base` (mặc định `received_at:desc`) */
+export type LotListQuery = PageQuery & {
+	item_id?: string;
+	status?: LotStatus;
+	vendor_lot_id?: string;
+	has_stock?: boolean;
+	/** Lô còn hàng ở vị trí loại này (`RELEASED` + `TEMPORARY` = chờ cất hàng) */
+	bin_type?: BinType;
+	expired?: boolean;
+};
+
+/** release: ghi chú tuỳ chọn + ngày kiểm lại; reject / hold: bắt buộc ghi lý do */
+export type LotQcInput = {
+	notes?: string | null;
+	/** Chỉ khi duyệt; phải sau hôm nay. Bỏ trống = xoá ngày kiểm lại */
+	retest_date?: DateString | null;
+};
+
+// ----------------------------------------------------------------------------
+// Truy xuất nguồn gốc
+// ----------------------------------------------------------------------------
+
+export type TraceDirection = "backward" | "forward";
+
+/** Lệnh SX trong cây truy xuất: BE trả nguyên bản ghi lệnh (như danh sách lệnh) */
+export type TraceProductionOrder = ProductionOrder;
+
+export type TraceLink = {
+	input_lot_id: string;
+	production_order_id: string;
+	/** `null` = lệnh chưa hoàn thành */
+	output_lot_id: string | null;
+	/** Lượng đã dùng (xuất − trả), đơn vị cơ sở của lô vào */
+	qty_base: Decimal;
+};
+
+export type TraceLot = {
+	id: string;
+	lot_code: string;
+	depth: number;
+	item: ItemRef;
+	vendor_lot: VendorLotRef | null;
+	status: LotStatus;
+	mfg_date: DateString | null;
+	expiry_date: PartialDate | null;
+	is_expired: boolean;
+	received_at: string;
+	qty_base: Decimal;
+	source: StockDocRef | null;
+	production_order_id: string | null;
+	/** Chỉ khi truy ngược (lô mua vào) */
+	receipt: {
+		vendor: VendorRef | null;
+		seller_name: string | null;
+		invoice_no: string | null;
+		invoice_date: DateString | null;
+		has_invoice_file: boolean;
+		purchase_order: { id: string; po_number: string } | null;
+	} | null;
+	/** Chỉ khi truy xuôi: đã xuất cho ai (không tính xuất sản xuất) */
+	distributions:
+		| {
+				issue: StockDocRef;
+				issue_type: IssueType;
+				issued_at: string;
+				vendor: VendorRef | null;
+				counterparty: string | null;
+				qty_base: Decimal;
+		  }[]
+		| null;
+	/** Chỉ khi truy xuôi: còn tồn ở đâu */
+	balances:
+		| { bin: StockBin; qty_base: Decimal; reserved_qty_base: Decimal }[]
+		| null;
+};
+
+export type LotTrace = {
+	direction: TraceDirection;
+	/** Lô gốc trước (depth 0) */
+	lots: TraceLot[];
+	production_orders: TraceProductionOrder[];
+	links: TraceLink[];
+	/** Quá 10 cấp hoặc 1000 lô → bị cắt bớt */
+	truncated: boolean;
+};
+
+// ----------------------------------------------------------------------------
+// Thùng
+// ----------------------------------------------------------------------------
+
+export type PackageStatus = "ACTIVE" | "VOID";
+
+export type Package = {
+	id: string;
+	/** `${lot_code}-${seq:03}`, vd `LOT2611-0001-003` */
+	package_code: string;
+	lot_id: string;
+	seq_no: number;
+	/** Lượng danh nghĩa (đơn vị cơ sở) */
+	qty_base: Decimal;
+	status: PackageStatus;
+	print_count: number;
+	last_printed_at: string | null;
+	created_by: UserRef;
+	voided_at: string | null;
+	void_reason: string | null;
+	created_at: string;
+	updated_at: string;
+};
+
+/** Gửi đúng một trong hai: chia đều theo số thùng, hoặc lượng từng thùng (tổng = lượng nhận) */
+export type ReplacePackagesInput =
+	| { count: number }
+	| { quantities: Decimal[] };
+
+/** Kết quả quét mã thùng */
+export type PackageScan = Package & { lot: LotDetail };
+
+// ----------------------------------------------------------------------------
+// Nhãn
+// ----------------------------------------------------------------------------
+
+export type LabelKind = "PACKAGE" | "LOT_STATUS" | "BIN";
+
+export type PrintLabelsInput = {
+	kind: LabelKind;
+	/** id thùng / lô / vị trí; 1..200, không trùng */
+	ids: string[];
+	/** Số bản mỗi nhãn 1..100 (mặc định 1) */
+	copies?: number;
+	/** Bắt buộc khi có nhãn đã in trước đó */
+	reason?: string;
+};
+
+export type PackageLabel = {
+	package_code: string;
+	package_index: number;
+	package_total: number;
+	qty_base: Decimal;
+	base_uom_code: string;
+	item_code: string;
+	item_name: string;
+	lot_code: string;
+	lot_status: LotStatus;
+	vendor_lot_code: string | null;
+	manufacturer: string | null;
+	mfg_date: PartialDate | null;
+	expiry_date: PartialDate | null;
+	source_number: string | null;
+	received_at: string;
+};
+
+export type LotStatusLabel = {
+	lot_code: string;
+	item_code: string;
+	item_name: string;
+	status: LotStatus;
+	status_at: string | null;
+	status_by: UserRef | null;
+	vendor_lot_code: string | null;
+	expiry_date: PartialDate | null;
+};
+
+export type Label = {
+	print_id: string;
+	target_id: string;
+	is_reprint: boolean;
+	/** Chuỗi mã hoá vào QR / Code128 */
+	barcode: string;
+	package?: PackageLabel;
+	lot_status?: LotStatusLabel;
+	bin?: StockBin;
+};
+
+export type PrintLabelsResult = {
+	kind: LabelKind;
+	copies: number;
+	labels: Label[];
+};
+
+// ----------------------------------------------------------------------------
+// API
+// ----------------------------------------------------------------------------
+
+export class LotApi {
+	constructor(private readonly http: FetchAPI) {}
+
+	/** STOCK_VIEW */
+	list(query: LotListQuery) {
+		return this.http.get<Page<Lot>>("", { params: query });
+	}
+
+	get(id: string) {
+		return this.http.get<LotDetail>(`/${id}`);
+	}
+
+	/** LOT_UPDATE. Gắn / gỡ (`null`) lô NCC; lô đã qua QC chỉ gắn lần đầu được (409) */
+	setVendorLot(id: string, vendorLotId: string | null) {
+		return this.http.patch<LotDetail>(`/${id}`, {
+			vendor_lot_id: vendorLotId,
+		});
+	}
+
+	/** LOT_QC. Chờ QC → đã duyệt */
+	release(id: string, input: LotQcInput) {
+		return this.http.post<LotDetail>(`/${id}/release`, input);
+	}
+
+	/** LOT_QC. Chờ QC / đã duyệt → không đạt (bắt buộc lý do) */
+	reject(id: string, notes: string) {
+		return this.http.post<LotDetail>(`/${id}/reject`, { notes });
+	}
+
+	/** LOT_QC. Đã duyệt / không đạt → chờ QC (bắt buộc lý do) */
+	hold(id: string, notes: string) {
+		return this.http.post<LotDetail>(`/${id}/hold`, { notes });
+	}
+
+	/** LOT_QC. Chỉ lô đã duyệt; `null` = bỏ ngày kiểm lại */
+	setRetestDate(id: string, retestDate: DateString | null) {
+		return this.http.put<LotDetail>(`/${id}/retest-date`, {
+			retest_date: retestDate,
+		});
+	}
+
+	trace(id: string, direction: TraceDirection) {
+		return this.http.get<LotTrace>(`/${id}/trace`, { params: { direction } });
+	}
+
+	movements(id: string, query: { page?: number; page_size?: number }) {
+		return this.http.get<StockCard>(`/${id}/movements`, { params: query });
+	}
+
+	packages(id: string) {
+		return this.http.get<Package[]>(`/${id}/packages`);
+	}
+
+	/** LOT_UPDATE. Đã in nhãn thùng → 409 */
+	replacePackages(id: string, input: ReplacePackagesInput) {
+		return this.http.put<Package[]>(`/${id}/packages`, input);
+	}
+}
+
+export class PackageApi {
+	constructor(
+		private readonly packagesHttp: FetchAPI,
+		private readonly labelsHttp: FetchAPI,
+	) {}
+
+	/** STOCK_VIEW. Mã không có → 404 */
+	scan(code: string) {
+		return this.packagesHttp.get<PackageScan>(
+			`/${encodeURIComponent(code.trim())}`,
+		);
+	}
+
+	/** LABEL_PRINT. In lại mà thiếu lý do → 422 */
+	printLabels(input: PrintLabelsInput) {
+		return this.labelsHttp.post<PrintLabelsResult>("/print", input);
+	}
+}

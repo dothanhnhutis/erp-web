@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
 
+import { getHomePath } from "#/config/navigation";
 import { hasPermission, type PermissionRequirement } from "./permissions";
 import { authQueryOptions } from "./queries";
 
@@ -27,9 +28,7 @@ export async function requireGuest(queryClient: QueryClient) {
 	// Lỗi kết nối sẽ được báo khi người dùng submit form.
 	const user = await queryClient.query(authQueryOptions).catch(() => null);
 	if (user) {
-		throw redirect({
-			to: "/users",
-		});
+		throw redirect({ href: getHomePath(user) });
 	}
 }
 

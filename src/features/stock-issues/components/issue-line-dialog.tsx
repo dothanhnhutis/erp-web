@@ -1,0 +1,523 @@
+import { useForm } from "@tanstack/react-form";
+import { SparklesIcon } from "lucide-react";
+import { useState } from "react";
+import * as z from "zod";
+import globalServices from "#/api/global";
+import type { ProductionOrderDetail } from "#/api/production-order-api";
+import type { PickSuggestion } from "#/api/stock-api";
+import type {
+	IssueLineInput,
+	StockIssueDetail,
+	StockIssueLine,
+	UpdateIssueLineInput,
+} from "#/api/stock-issue-api";
+import type { Location } from "#/api/warehouse-api";
+import { FormDialog } from "#/components/common/form-dialog";
+import {
+	FormField,
+	TextareaFormField,
+	TextFormField,
+} from "#/components/common/form-fields";
+import { Button } from "#/components/ui/button";
+import { Field, FieldLabel } from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
+import { Spinner } from "#/components/ui/spinner";
+import { toast } from "#/components/ui/toast";
+import {
+	ItemCombobox,
+	type ItemOption,
+} from "#/features/items/components/item-combobox";
+import { UnitSelect } from "#/features/items/components/unit-select";
+import {
+	type LotBinOption,
+	LotBinSelect,
+	LotCombobox,
+	type LotOption,
+} from "#/features/lots/components/lot-combobox";
+import { binPath } from "#/features/stock-docs/components/line-cells";
+import {
+	issueLotStatuses,
+	issueStrict,
+	QTY_LIMIT,
+	QTY_MESSAGE,
+} from "#/features/stock-docs/constants";
+import { LocationCombobox } from "#/features/warehouse/components/warehouse-comboboxes";
+import { applyServerErrors, getErrorMessage } from "#/lib/form-errors";
+import { formatNumber } from "#/lib/format";
+import {
+	decimalSchema,
+	isValidDecimal,
+	normalizeDecimal,
+	optionalTextSchema,
+	sameDecimal,
+} from "#/lib/master-data";
+import { useIssueMutations } from "../hooks";
+import { PickPreview } from "./pick-preview";
+
+type Values = {
+	material_id: string;
+	item: ItemOption | null;
+	uom_id: string;
+	qty: string;
+	lot: LotOption | null;
+	from: LotBinOption | null;
+	location: Location | null;
+	notes: string;
+};
+
+/** Sửa dòng: chỉ kiểm số lượng / ghi chú */
+const editSchema = z.object({
+	material_id: z.string(),
+	item: z.custom<ItemOption | null>(),
+	uom_id: z.string(),
+	qty: decimalSchema(QTY_LIMIT, QTY_MESSAGE),
+	lot: z.custom<LotOption | null>(),
+	from: z.custom<LotBinOption | null>(),
+	location: z.custom<Location | null>(),
+	notes: optionalTextSchema(500, "Ghi chú dòng"),
+});
+
+const schema = editSchema.superRefine((v, ctx) => {
+	if (!v.item)
+		ctx.addIssue({
+			code: "custom",
+			path: ["item"],
+			message: "Vui lòng chọn hàng hoá",
+		});
+	if (v.item?.is_lot_managed && !v.lot)
+		ctx.addIssue({
+			code: "custom",
+			path: ["lot"],
+			message: "Hàng quản lý theo lô, phải chọn lô",
+		});
+});
+
+/** Dòng gửi lên BE từ giá trị form (thiếu lô / vị trí → BE chọn theo FEFO) */
+function toLineInput(v: Values): IssueLineInput | null {
+	if (!v.item || !isValidDecimal(v.qty, QTY_LIMIT)) return null;
+	return {
+		item_id: v.item.id,
+		lot_id: v.lot?.id,
+		storage_bin_id: v.from?.bin.id,
+		location_id: v.from ? undefined : v.location?.id,
+		uom_id: v.uom_id || undefined,
+		qty: normalizeDecimal(v.qty),
+		material_id: v.material_id || undefined,
+	};
+}
+
+/**
+ * Thêm / sửa dòng xuất (phiếu nháp).
+ * Thêm: hàng (xuất sản xuất: chọn theo dòng định mức của lệnh) + số lượng; lô / vị trí bỏ trống
+ * thì hệ thống chọn theo FEFO và có thể tách dòng. "Gợi ý lô" xem trước kết quả chọn.
+ * Sửa: chỉ đổi số lượng / đơn vị / ghi chú.
+ */
+export function IssueLineDialog({
+	open,
+	onOpenChange,
+	issue,
+	line,
+	order,
+	orderError,
+	initialLot,
+}: {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	issue: StockIssueDetail;
+	line?: StockIssueLine;
+	/** Chi tiết lệnh sản xuất (xuất sản xuất) — để chọn dòng định mức */
+	order?: ProductionOrderDetail;
+	orderError?: unknown;
+	/** Lô chọn sẵn khi thêm dòng (mở từ trang chi tiết lô) */
+	initialLot?: LotOption;
+}) {
+	const { addLine, updateLine } = useIssueMutations(issue.id);
+	const type = issue.issue_type;
+	const strict = issueStrict(type);
+	const materials = (order?.materials ?? []).filter((m) => m.is_stock_tracked);
+	const [preview, setPreview] = useState<{
+		key: string;
+		result: PickSuggestion;
+	} | null>(null);
+	const [previewing, setPreviewing] = useState(false);
+
+	const form = useForm({
+		defaultValues: {
+			material_id: line?.material_id ?? "",
+			item: (line?.item ?? initialLot?.item ?? null) as ItemOption | null,
+			uom_id: line?.uom_id ?? "",
+			qty: line?.qty ?? "",
+			lot: (initialLot ?? null) as LotOption | null,
+			from: null as LotBinOption | null,
+			location: null as Location | null,
+			notes: line?.notes ?? "",
+		} satisfies Values as Values,
+		validators: { onSubmit: line ? editSchema : schema },
+		onSubmit: async ({ value }) => {
+			const notes = value.notes.trim();
+			try {
+				if (!line) {
+					const input = toLineInput(value);
+					if (!input) return;
+					const before = issue.lines.length;
+					const { data } = await addLine.mutateAsync({
+						...input,
+						notes: notes || null,
+					});
+					const added = data.lines.length - before;
+					toast.add({
+						type: "success",
+						title:
+							added > 1
+								? `Đã thêm ${added} dòng (tách theo lô)`
+								: "Đã thêm dòng",
+					});
+				} else {
+					const qty = normalizeDecimal(value.qty);
+					const patch: UpdateIssueLineInput = {};
+					if (value.uom_id && value.uom_id !== line.uom_id)
+						patch.uom_id = value.uom_id;
+					if (!sameDecimal(qty, line.qty)) patch.qty = qty;
+					if (notes !== (line.notes ?? "")) patch.notes = notes;
+					if (Object.keys(patch).length > 0)
+						await updateLine.mutateAsync({ lineId: line.id, input: patch });
+					toast.add({
+						type: "success",
+						title: `Đã cập nhật dòng ${line.line_no}`,
+						description: line.verified_by
+							? "Dòng đã sửa cần kiểm cân lại."
+							: undefined,
+					});
+				}
+				onOpenChange(false);
+				form.reset();
+			} catch (error) {
+				applyServerErrors(form, error);
+			}
+		},
+	});
+
+	const runPreview = async () => {
+		const input = toLineInput(form.state.values);
+		if (!input) {
+			toast.add({
+				type: "error",
+				title: "Chọn hàng và nhập số lượng hợp lệ trước khi xem gợi ý",
+			});
+			return;
+		}
+		setPreviewing(true);
+		try {
+			const { data } = await globalServices.stock.pickSuggestions({
+				issue_type: type,
+				production_order_id: issue.production_order?.id,
+				lines: [input],
+			});
+			if (data[0]) setPreview({ key: JSON.stringify(input), result: data[0] });
+		} catch (error) {
+			toast.add({
+				type: "error",
+				title: getErrorMessage(error, "Không lấy được gợi ý lô"),
+			});
+		} finally {
+			setPreviewing(false);
+		}
+	};
+
+	return (
+		<FormDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			form={form}
+			title={line ? `Dòng ${line.line_no}` : "Thêm dòng xuất"}
+			description={
+				line
+					? "Chỉ sửa được số lượng / đơn vị / ghi chú. Muốn đổi lô / vị trí: xoá dòng rồi thêm lại."
+					: "Bỏ trống lô / vị trí để hệ thống chọn theo FEFO (hết hạn trước xuất trước); một chỗ không đủ thì tách thành nhiều dòng."
+			}
+			submitLabel={line ? "Lưu" : "Thêm dòng"}
+			className="sm:max-w-2xl"
+		>
+			{line ? (
+				<div className="grid gap-4 sm:grid-cols-2">
+					<Field>
+						<FieldLabel>Hàng hoá</FieldLabel>
+						<Input value={`${line.item.code} — ${line.item.name}`} disabled />
+					</Field>
+					<Field>
+						<FieldLabel>Lô / vị trí</FieldLabel>
+						<Input
+							value={`${line.lot.lot_code} · ${binPath(line.bin)}`}
+							disabled
+						/>
+					</Field>
+				</div>
+			) : (
+				<>
+					{type === "PRODUCTION" && (
+						<form.Field
+							name="material_id"
+							listeners={{
+								// Chọn dòng định mức → điền hàng + lượng còn phải xuất (đơn vị cơ sở)
+								onChange: ({ value }) => {
+									const m = materials.find((x) => x.id === value);
+									if (!m) return;
+									form.setFieldValue("item", {
+										...m.item,
+										is_lot_managed: m.is_lot_managed,
+									});
+									form.setFieldValue("uom_id", "");
+									form.setFieldValue("lot", null);
+									form.setFieldValue("from", null);
+									if (Number(m.remaining_qty_base) > 0)
+										form.setFieldValue("qty", m.remaining_qty_base);
+								},
+							}}
+						>
+							{(field) => (
+								<FormField
+									field={field}
+									label="Dòng định mức"
+									description={
+										orderError
+											? getErrorMessage(
+													orderError,
+													"Không tải được định mức của lệnh — chọn hàng trực tiếp",
+												)
+											: "Bỏ trống: tự gắn khi lệnh chỉ có một dòng của hàng đó."
+									}
+								>
+									<Select<string | null>
+										value={field.state.value || null}
+										onValueChange={(next) => field.handleChange(next ?? "")}
+										items={materials.map((m) => ({
+											value: m.id,
+											label: `${m.item.code} — ${m.item.name}`,
+										}))}
+										disabled={materials.length === 0}
+									>
+										<SelectTrigger id={field.name} className="w-full">
+											<SelectValue placeholder="Chọn dòng định mức..." />
+										</SelectTrigger>
+										<SelectContent>
+											{materials.map((m) => (
+												<SelectItem key={m.id} value={m.id}>
+													<span className="flex w-full items-baseline justify-between gap-4">
+														<span className="min-w-0 truncate">
+															{m.phase_code && (
+																<span className="text-muted-foreground">
+																	[{m.phase_code}]{" "}
+																</span>
+															)}
+															{m.item.code} — {m.item.name}
+														</span>
+														<span className="shrink-0 text-xs text-muted-foreground">
+															còn {formatNumber(m.remaining_qty_base)}{" "}
+															{m.item.base_uom_code}
+														</span>
+													</span>
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</FormField>
+							)}
+						</form.Field>
+					)}
+
+					<form.Field
+						name="item"
+						listeners={{
+							onChange: () => {
+								form.setFieldValue("uom_id", "");
+								form.setFieldValue("lot", null);
+								form.setFieldValue("from", null);
+							},
+						}}
+					>
+						{(field) => (
+							<FormField field={field} label="Hàng hoá" required>
+								<ItemCombobox
+									id={field.name}
+									value={field.state.value}
+									onChange={(next) => {
+										field.handleChange(next);
+										form.setFieldValue("material_id", "");
+									}}
+									filter={{ is_stock_tracked: true }}
+									invalid={field.state.meta.errors.length > 0}
+								/>
+							</FormField>
+						)}
+					</form.Field>
+				</>
+			)}
+
+			<form.Subscribe selector={(s) => s.values.item?.id}>
+				{(itemId) => (
+					<div className="grid gap-4 sm:grid-cols-2">
+						<form.Field name="qty">
+							{(field) => (
+								<TextFormField
+									field={field}
+									label="Số lượng"
+									required
+									inputMode="decimal"
+								/>
+							)}
+						</form.Field>
+						<form.Field name="uom_id">
+							{(field) => (
+								<FormField field={field} label="Đơn vị">
+									<UnitSelect
+										id={field.name}
+										itemId={itemId}
+										value={field.state.value}
+										onChange={field.handleChange}
+										current={
+											line
+												? { id: line.uom_id, code: line.uom_code }
+												: undefined
+										}
+									/>
+								</FormField>
+							)}
+						</form.Field>
+					</div>
+				)}
+			</form.Subscribe>
+
+			{!line && (
+				<form.Subscribe
+					selector={(s) =>
+						[s.values.item, s.values.lot, s.values.from] as const
+					}
+				>
+					{([item, lot, from]) => (
+						<>
+							<div className="grid gap-4 sm:grid-cols-2">
+								<form.Field
+									name="lot"
+									listeners={{
+										onChange: () => form.setFieldValue("from", null),
+									}}
+								>
+									{(field) => (
+										<FormField
+											field={field}
+											label="Lô"
+											required={!!item?.is_lot_managed}
+											description={
+												item?.is_lot_managed
+													? "Hàng quản lý theo lô: phải chọn lô."
+													: "Bỏ trống: chọn theo FEFO."
+											}
+										>
+											<LotCombobox
+												id={field.name}
+												value={field.state.value}
+												onChange={field.handleChange}
+												filter={{ item_id: item?.id, has_stock: true }}
+												allowedStatuses={issueLotStatuses[type]}
+												rejectExpired={strict}
+												disabled={!item}
+												clearable
+												placeholder={item ? undefined : "Chọn hàng trước"}
+												invalid={field.state.meta.errors.length > 0}
+											/>
+										</FormField>
+									)}
+								</form.Field>
+								{lot ? (
+									<form.Field name="from">
+										{(field) => (
+											<FormField
+												field={field}
+												label="Vị trí"
+												description={
+													from?.qty_base !== undefined
+														? `Đang có ${formatNumber(from.qty_base)} ${lot.item.base_uom_code}.`
+														: "Bỏ trống: chọn vị trí theo FEFO."
+												}
+											>
+												<LotBinSelect
+													id={field.name}
+													lotId={lot.id}
+													value={field.state.value}
+													onChange={field.handleChange}
+													allowedTypes={strict ? ["PRESERVATION"] : undefined}
+													placeholder="Tự chọn vị trí"
+												/>
+											</FormField>
+										)}
+									</form.Field>
+								) : (
+									<form.Field name="location">
+										{(field) => (
+											<FormField
+												field={field}
+												label="Kho xuất"
+												description="Bỏ trống: mọi kho."
+											>
+												<LocationCombobox
+													id={field.name}
+													value={field.state.value}
+													onChange={field.handleChange}
+													usableOnly
+													clearable
+												/>
+											</FormField>
+										)}
+									</form.Field>
+								)}
+							</div>
+
+							<form.Subscribe selector={(s) => s.values}>
+								{(values) => {
+									const input = toLineInput(values);
+									const current =
+										preview && input && preview.key === JSON.stringify(input)
+											? preview.result
+											: null;
+									return (
+										<div className="space-y-3">
+											<Button
+												type="button"
+												variant="outline"
+												size="sm"
+												disabled={!input || previewing}
+												onClick={runPreview}
+											>
+												{previewing ? <Spinner /> : <SparklesIcon />}
+												Gợi ý lô
+											</Button>
+											{current && <PickPreview suggestion={current} />}
+										</div>
+									);
+								}}
+							</form.Subscribe>
+						</>
+					)}
+				</form.Subscribe>
+			)}
+
+			<form.Field name="notes">
+				{(field) => (
+					<TextareaFormField
+						field={field}
+						label="Ghi chú dòng"
+						rows={2}
+						maxLength={500}
+					/>
+				)}
+			</form.Field>
+		</FormDialog>
+	);
+}

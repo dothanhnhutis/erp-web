@@ -31,7 +31,8 @@ type BaseProps = {
 	className?: string;
 };
 
-function FormField({
+/** Khung label + nội dung tuỳ ý + mô tả + lỗi (cho combobox, ô chọn riêng...) */
+export function FormField({
 	field,
 	label,
 	description,
@@ -67,6 +68,45 @@ function inputProps(field: AnyFieldApi, normalize?: (value: string) => string) {
 	};
 }
 
+/** Ô trong bảng (không label): nội dung tuỳ ý + lỗi của trường ngay bên dưới */
+export function CellField({
+	field,
+	className,
+	children,
+}: {
+	field: AnyFieldApi;
+	className?: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<div className={className ?? "space-y-1"}>
+			{children}
+			<FieldError errors={toFieldErrors(field.state.meta.errors)} />
+		</div>
+	);
+}
+
+/** Ô nhập chữ / số trong bảng, gắn với trường của form (giá trị, blur, lỗi) */
+export function CellInput({
+	field,
+	normalize,
+	className,
+	...props
+}: Omit<
+	React.ComponentProps<typeof Input>,
+	"id" | "name" | "value" | "onChange" | "onBlur"
+> & {
+	field: AnyFieldApi;
+	/** Chuẩn hoá khi gõ (vd viết hoa mã) */
+	normalize?: (value: string) => string;
+}) {
+	return (
+		<CellField field={field} className={className}>
+			<Input {...inputProps(field, normalize)} {...props} />
+		</CellField>
+	);
+}
+
 export function TextFormField({
 	type = "text",
 	placeholder,
@@ -78,7 +118,7 @@ export function TextFormField({
 	suffix,
 	...base
 }: BaseProps & {
-	type?: "text" | "email" | "tel" | "number" | "date";
+	type?: "text" | "email" | "tel" | "number" | "date" | "datetime-local";
 	placeholder?: string;
 	autoComplete?: string;
 	maxLength?: number;

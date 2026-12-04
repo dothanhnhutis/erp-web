@@ -24,12 +24,10 @@ export type User = {
 	created_at: string;
 	updated_at: string;
 	avatar: UserAvatar | null;
-	/**
-	 * Mã quyền của user hiện tại. BE CHƯA trả về (cần bổ sung vào MeResponse);
-	 * khi vắng mặt, FE không ẩn chức năng nào và dựa vào 403 từ BE.
-	 */
-	permissions?: string[];
-	roles?: RoleRef[];
+	/** Mã quyền đang có hiệu lực (gộp từ mọi vai trò ACTIVE), sắp theo chữ cái */
+	permissions: string[];
+	/** Các vai trò ACTIVE đang được gán */
+	roles: RoleRef[];
 };
 
 export type DeviceType = "web" | "desktop" | "mobile";

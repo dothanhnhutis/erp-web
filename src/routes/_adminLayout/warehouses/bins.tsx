@@ -1,17 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import type { RowSelectionState } from "@tanstack/react-table";
 import { PlusIcon } from "lucide-react";
+import { useState } from "react";
 import * as z from "zod";
 import type { Bin } from "#/api/warehouse-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
+	selectionColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
 import { SearchInput } from "#/components/common/search-input";
 import { ActiveBadge, StatusBadge } from "#/components/common/status-badge";
 import { Button } from "#/components/ui/button";
 import { Can } from "#/features/auth/permissions";
+import { PrintBinsButton } from "#/features/labels/components/print-buttons";
 import { BinDialog } from "#/features/warehouse/components/bin-dialog";
 import {
 	LocationFilter,
@@ -27,6 +31,7 @@ import {
 	activeFilterOptions,
 	activeSearchSchema,
 	listSearchSchema,
+	listSearchSetters,
 	toActiveFilter,
 } from "#/lib/list-search";
 
@@ -55,39 +60,49 @@ export const Route = createFileRoute("/_adminLayout/warehouses/bins")({
 	component: BinsPage,
 });
 
-const columns: DataTableColumn<Bin>[] = [
-	{
-		id: "code",
-		header: "Mã",
-		sortKey: "code",
-		className: "font-mono text-xs",
-		cell: (x) => x.code,
-	},
-	{ id: "name", header: "Tên vị trí", sortKey: "name", cell: (x) => x.name },
-	{
-		id: "zone",
-		header: "Kho / Khu vực",
-		sortKey: "location_code",
-		cell: (x) => (
-			<span
-				className="font-mono text-xs"
-				title={`${x.location.name} / ${x.zone.name}`}
-			>
-				{x.location.code} / {x.zone.code}
-			</span>
-		),
-	},
-	{
-		id: "bin_type",
-		header: "Loại",
-		sortKey: "bin_type",
-		cell: (x) => <StatusBadge status={x.bin_type} map={binTypeMap} />,
-	},
-	{
-		id: "status",
-		header: "Trạng thái",
-		cell: (x) => <ActiveBadge active={x.is_active} usable={x.is_usable} />,
-	},
+const col = createDataTableColumns<Bin>();
+const columns = [
+	selectionColumn<Bin>(),
+	...col.columns([
+		col.accessor("code", {
+			enableSorting: true,
+			meta: { className: "font-mono text-xs" },
+			header: "Mã",
+			cell: ({ row: { original: x } }) => x.code,
+		}),
+		col.accessor("name", {
+			enableSorting: true,
+			header: "Tên vị trí",
+			cell: ({ row: { original: x } }) => x.name,
+		}),
+		col.accessor((bin) => bin.location.code, {
+			id: "location_code",
+			enableSorting: true,
+			header: "Kho / Khu vực",
+			cell: ({ row: { original: x } }) => (
+				<span
+					className="font-mono text-xs"
+					title={`${x.location.name} / ${x.zone.name}`}
+				>
+					{x.location.code} / {x.zone.code}
+				</span>
+			),
+		}),
+		col.accessor("bin_type", {
+			enableSorting: true,
+			header: "Loại",
+			cell: ({ row: { original: x } }) => (
+				<StatusBadge status={x.bin_type} map={binTypeMap} />
+			),
+		}),
+		col.display({
+			id: "status",
+			header: "Trạng thái",
+			cell: ({ row: { original: x } }) => (
+				<ActiveBadge active={x.is_active} usable={x.is_usable} />
+			),
+		}),
+	]),
 ];
 
 function BinsPage() {
@@ -95,15 +110,20 @@ function BinsPage() {
 	const navigate = Route.useNavigate();
 	const dialog = useDialogState<Bin>();
 	const list = useQuery(binsListQueryOptions(toQuery(search)));
+	const [selection, setSelection] = useState<RowSelectionState>({});
+	const selectedIds = Object.keys(selection).filter((id) => selection[id]);
 	const zone = useQuery({
 		...zoneQueryOptions(search.zone_id ?? ""),
 		enabled: !!search.zone_id,
 	});
 
-	const setSearch = (patch: Partial<Search>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	const setFilter = (patch: Partial<Search>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter: applyFilter } =
+		listSearchSetters<Search>(navigate);
+	// Đổi bộ lọc → bỏ các dòng đang chọn
+	const setFilter = (patch: Partial<Search>) => {
+		setSelection({});
+		applyFilter(patch);
+	};
 
 	const filtered =
 		search.q ||
@@ -145,12 +165,22 @@ function BinsPage() {
 					options={activeFilterOptions}
 					allLabel="Tất cả trạng thái"
 				/>
-				<Can perm="WAREHOUSE_CREATE">
-					<Button className="ml-auto" onClick={dialog.openCreate}>
-						<PlusIcon />
-						Thêm vị trí
-					</Button>
-				</Can>
+				<div className="ml-auto flex flex-wrap gap-2">
+					<PrintBinsButton
+						binIds={selectedIds}
+						label={
+							selectedIds.length > 0
+								? `In nhãn vị trí (${selectedIds.length})`
+								: "In nhãn vị trí"
+						}
+					/>
+					<Can perm="WAREHOUSE_CREATE">
+						<Button onClick={dialog.openCreate}>
+							<PlusIcon />
+							Thêm vị trí
+						</Button>
+					</Can>
+				</div>
 			</div>
 
 			<DataTable
@@ -168,6 +198,9 @@ function BinsPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
+				rowSelection={selection}
+				onRowSelectionChange={setSelection}
+				enableRowSelection
 				onRowClick={dialog.openEdit}
 				emptyMessage={
 					filtered ? "Không có vị trí nào khớp bộ lọc" : "Chưa có vị trí nào"

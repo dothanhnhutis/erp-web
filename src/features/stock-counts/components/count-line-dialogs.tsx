@@ -1,0 +1,258 @@
+import { useForm } from "@tanstack/react-form";
+import * as z from "zod";
+import type {
+	StockCountDetail,
+	StockCountLine,
+	UpdateCountLineInput,
+} from "#/api/stock-count-api";
+import { FormDialog } from "#/components/common/form-dialog";
+import {
+	FormField,
+	TextareaFormField,
+	TextFormField,
+} from "#/components/common/form-fields";
+import { Field, FieldLabel } from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import { toast } from "#/components/ui/toast";
+import {
+	LotCombobox,
+	type LotOption,
+} from "#/features/lots/components/lot-combobox";
+import { binPath } from "#/features/stock-docs/components/line-cells";
+import { BASE_QTY_LIMIT } from "#/features/stock-docs/constants";
+import {
+	BinCombobox,
+	type BinOption,
+} from "#/features/warehouse/components/warehouse-comboboxes";
+import { applyServerErrors } from "#/lib/form-errors";
+import {
+	decimalSchema,
+	normalizeDecimal,
+	optionalTextSchema,
+	sameDecimal,
+} from "#/lib/master-data";
+import { useCountMutations } from "../hooks";
+
+/** Số đếm: ≥ 0, đơn vị cơ sở */
+export const COUNT_QTY_LIMIT = { ...BASE_QTY_LIMIT, allowZero: true };
+export const COUNT_QTY_MESSAGE =
+	"Số đếm phải từ 0 trở lên, tối đa 12 chữ số phần nguyên và 6 chữ số thập phân";
+
+const editSchema = z.object({
+	counted: decimalSchema(COUNT_QTY_LIMIT, COUNT_QTY_MESSAGE),
+	notes: optionalTextSchema(500, "Ghi chú dòng"),
+});
+
+/** Sửa số đếm + ghi chú của một dòng (phiếu đang đếm) */
+export function CountLineDialog({
+	open,
+	onOpenChange,
+	count,
+	line,
+}: {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	count: StockCountDetail;
+	line: StockCountLine | null;
+}) {
+	const { updateLine } = useCountMutations(count.id);
+	const form = useForm({
+		defaultValues: {
+			counted: line?.counted_qty_base ?? "",
+			notes: line?.notes ?? "",
+		},
+		validators: { onSubmit: editSchema },
+		onSubmit: async ({ value }) => {
+			if (!line) return;
+			const counted = normalizeDecimal(value.counted);
+			const notes = value.notes.trim();
+			const patch: UpdateCountLineInput = {};
+			if (
+				line.counted_qty_base === null ||
+				!sameDecimal(counted, line.counted_qty_base)
+			)
+				patch.counted_qty_base = counted;
+			if (notes !== (line.notes ?? "")) patch.notes = notes;
+			try {
+				if (Object.keys(patch).length > 0)
+					await updateLine.mutateAsync({ lineId: line.id, input: patch });
+				toast.add({
+					type: "success",
+					title: `Đã cập nhật dòng ${line.line_no}`,
+				});
+				onOpenChange(false);
+			} catch (error) {
+				applyServerErrors(form, error);
+			}
+		},
+	});
+
+	return (
+		<FormDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			form={form}
+			title={line ? `Dòng ${line.line_no}` : "Dòng đếm"}
+			description="Số đếm theo đơn vị cơ sở của hàng."
+			submitLabel="Lưu"
+		>
+			{line && (
+				<div className="grid gap-4 sm:grid-cols-2">
+					<Field>
+						<FieldLabel>Hàng / lô</FieldLabel>
+						<Input
+							value={`${line.item.code} · ${line.lot.lot_code}`}
+							disabled
+						/>
+					</Field>
+					<Field>
+						<FieldLabel>Vị trí</FieldLabel>
+						<Input value={binPath(line.bin)} disabled />
+					</Field>
+				</div>
+			)}
+			<form.Field name="counted">
+				{(field) => (
+					<TextFormField
+						field={field}
+						label="Số đếm"
+						required
+						inputMode="decimal"
+						suffix={line?.item.base_uom_code}
+					/>
+				)}
+			</form.Field>
+			<form.Field name="notes">
+				{(field) => (
+					<TextareaFormField
+						field={field}
+						label="Ghi chú dòng"
+						rows={2}
+						maxLength={500}
+						placeholder="vd Thùng móp, nhãn mờ..."
+					/>
+				)}
+			</form.Field>
+		</FormDialog>
+	);
+}
+
+const addSchema = z.object({
+	lot: z.custom<LotOption | null>().refine((v) => !!v, "Vui lòng chọn lô"),
+	bin: z.custom<BinOption | null>().refine((v) => !!v, "Vui lòng chọn vị trí"),
+	counted: decimalSchema(
+		BASE_QTY_LIMIT,
+		"Số đếm phải lớn hơn 0, tối đa 12 chữ số phần nguyên và 6 chữ số thập phân",
+	),
+	notes: optionalTextSchema(500, "Ghi chú dòng"),
+});
+
+/** Lô tìm thấy ngoài danh sách đếm (vị trí trong phạm vi của phiếu) */
+export function AddFoundLotDialog({
+	open,
+	onOpenChange,
+	count,
+}: {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	count: StockCountDetail;
+}) {
+	const { addLine } = useCountMutations(count.id);
+	const form = useForm({
+		defaultValues: {
+			lot: null as LotOption | null,
+			bin: null as BinOption | null,
+			counted: "",
+			notes: "",
+		},
+		validators: { onSubmit: addSchema },
+		onSubmit: async ({ value }) => {
+			const notes = value.notes.trim();
+			try {
+				await addLine.mutateAsync({
+					lot_id: (value.lot as LotOption).id,
+					storage_bin_id: (value.bin as BinOption).id,
+					counted_qty_base: normalizeDecimal(value.counted),
+					notes: notes || null,
+				});
+				toast.add({ type: "success", title: "Đã thêm lô tìm thấy" });
+				onOpenChange(false);
+				form.reset();
+			} catch (error) {
+				applyServerErrors(form, error);
+			}
+		},
+	});
+
+	return (
+		<FormDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			form={form}
+			title="Thêm lô tìm thấy"
+			description="Lô có trên kệ nhưng không có trong danh sách đếm (tồn sổ = 0 tại vị trí đó). Vị trí phải nằm trong phạm vi kiểm kê."
+			submitLabel="Thêm dòng"
+			className="sm:max-w-2xl"
+		>
+			<div className="grid gap-4 sm:grid-cols-2">
+				<form.Field name="lot">
+					{(field) => (
+						<FormField field={field} label="Lô" required>
+							<LotCombobox
+								id={field.name}
+								value={field.state.value}
+								onChange={field.handleChange}
+								invalid={field.state.meta.errors.length > 0}
+							/>
+						</FormField>
+					)}
+				</form.Field>
+				<form.Field name="bin">
+					{(field) => (
+						<FormField field={field} label="Vị trí" required>
+							<form.Subscribe selector={(s) => s.values.lot}>
+								{(lot) => (
+									<BinCombobox
+										id={field.name}
+										value={field.state.value}
+										onChange={field.handleChange}
+										itemType={lot?.item.item_type}
+										locationId={count.location.id}
+										zoneId={count.zone?.id}
+										isBinDisabled={(b) => !!count.bin && b.id !== count.bin.id}
+										invalid={field.state.meta.errors.length > 0}
+									/>
+								)}
+							</form.Subscribe>
+						</FormField>
+					)}
+				</form.Field>
+			</div>
+			<form.Subscribe selector={(s) => s.values.lot}>
+				{(lot) => (
+					<form.Field name="counted">
+						{(field) => (
+							<TextFormField
+								field={field}
+								label="Số đếm"
+								required
+								inputMode="decimal"
+								suffix={lot?.item.base_uom_code}
+							/>
+						)}
+					</form.Field>
+				)}
+			</form.Subscribe>
+			<form.Field name="notes">
+				{(field) => (
+					<TextareaFormField
+						field={field}
+						label="Ghi chú dòng"
+						rows={2}
+						maxLength={500}
+					/>
+				)}
+			</form.Field>
+		</FormDialog>
+	);
+}

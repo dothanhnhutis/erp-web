@@ -16,7 +16,7 @@ export function DateRangeFilter({
 	label?: string;
 }) {
 	return (
-		<div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+		<div className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
 			<span className="whitespace-nowrap">{label}</span>
 			<Input
 				type="date"

@@ -24,6 +24,7 @@ export const PERMISSION_GROUPS: { label: string; prefixes: string[] }[] = [
 	{ label: "Hàng hoá & đơn vị tính", prefixes: ["ITEM_"] },
 	{ label: "Nhà cung cấp", prefixes: ["VENDOR_"] },
 	{ label: "Phiếu mua hàng", prefixes: ["PURCHASE_ORDER_"] },
+	{ label: "Hoá đơn nhà cung cấp", prefixes: ["VENDOR_INVOICE_"] },
 	{ label: "Tồn kho & lô (QC)", prefixes: ["STOCK_VIEW", "LOT_"] },
 	{ label: "Tồn đầu kỳ", prefixes: ["STOCK_OPENING_"] },
 	{ label: "Nhập kho", prefixes: ["GOODS_RECEIPT_"] },

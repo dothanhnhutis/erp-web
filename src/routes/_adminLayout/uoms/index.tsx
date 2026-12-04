@@ -4,8 +4,8 @@ import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { Uom } from "#/api/uom-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
@@ -28,6 +28,7 @@ import {
 	activeFilterOptions,
 	activeSearchSchema,
 	listSearchSchema,
+	listSearchSetters,
 	toActiveFilter,
 } from "#/lib/list-search";
 
@@ -56,46 +57,44 @@ export const Route = createFileRoute("/_adminLayout/uoms/")({
 	component: UomsPage,
 });
 
-const columns: DataTableColumn<Uom>[] = [
-	{
-		id: "code",
+const col = createDataTableColumns<Uom>();
+const columns = col.columns([
+	col.accessor("code", {
+		enableSorting: true,
+		meta: { className: "font-mono text-xs" },
 		header: "Mã",
-		sortKey: "code",
-		className: "font-mono text-xs",
-		cell: (u) => u.code,
-	},
-	{
-		id: "name",
+		cell: ({ row: { original: u } }) => u.code,
+	}),
+	col.accessor("name", {
+		enableSorting: true,
 		header: "Tên",
-		sortKey: "name",
-		cell: (u) => (
+		cell: ({ row: { original: u } }) => (
 			<span className="flex items-center gap-2">
 				{u.name}
 				{u.is_system && <Badge variant="outline">Chuẩn</Badge>}
 			</span>
 		),
-	},
-	{
-		id: "dimension",
+	}),
+	col.accessor("dimension", {
+		enableSorting: true,
 		header: "Nhóm",
-		sortKey: "dimension",
-		cell: (u) => dimensionLabels[u.dimension],
-	},
-	{
+		cell: ({ row: { original: u } }) => dimensionLabels[u.dimension],
+	}),
+	col.display({
 		id: "ratio",
+		meta: { className: "text-muted-foreground" },
 		header: "Tỉ lệ",
-		className: "text-muted-foreground",
-		cell: (u) =>
+		cell: ({ row: { original: u } }) =>
 			u.ratio_to_anchor
 				? `1 ${u.code} = ${formatNumber(u.ratio_to_anchor)} ${dimensionAnchor[u.dimension]}`
 				: "Theo từng hàng hoá",
-	},
-	{
+	}),
+	col.display({
 		id: "status",
 		header: "Trạng thái",
-		cell: (u) => <ActiveBadge active={u.is_active} />,
-	},
-];
+		cell: ({ row: { original: u } }) => <ActiveBadge active={u.is_active} />,
+	}),
+]);
 
 function UomsPage() {
 	const search = Route.useSearch();
@@ -103,10 +102,7 @@ function UomsPage() {
 	const dialog = useDialogState<Uom>();
 	const list = useQuery(uomsListQueryOptions(toQuery(search)));
 
-	const setSearch = (patch: Partial<Search>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	const setFilter = (patch: Partial<Search>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
 
 	return (
 		<div className="space-y-6 p-4 md:p-6">

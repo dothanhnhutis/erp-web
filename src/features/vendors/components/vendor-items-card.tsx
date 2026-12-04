@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { VendorItem } from "#/api/vendor-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { SearchInput } from "#/components/common/search-input";
 import { ActiveBadge } from "#/components/common/status-badge";
@@ -28,6 +28,8 @@ import { itemTypeLabels } from "#/features/items/constants";
 import { getErrorMessage } from "#/lib/form-errors";
 import { useVendorItemMutations } from "../hooks";
 import { vendorItemsQueryOptions } from "../queries";
+
+const col = createDataTableColumns<VendorItem>();
 
 /** Hàng NCC cung cấp: phiếu mua hàng chỉ đặt được hàng có trong danh sách này */
 export function VendorItemsCard({ vendorId }: { vendorId: string }) {
@@ -59,74 +61,85 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 		}
 	};
 
-	const removeItem = async (row: VendorItem) => {
-		try {
-			await remove.mutateAsync(row.item.id);
-			toast.add({
-				type: "success",
-				title: `Đã bỏ ${row.item.code} khỏi danh sách`,
-			});
-		} catch (error) {
-			toast.add({ type: "error", title: getErrorMessage(error) });
-		}
-	};
+	const { mutateAsync: removeMutate } = remove;
+	const removeItem = useCallback(
+		async (row: VendorItem) => {
+			try {
+				await removeMutate(row.item.id);
+				toast.add({
+					type: "success",
+					title: `Đã bỏ ${row.item.code} khỏi danh sách`,
+				});
+			} catch (error) {
+				toast.add({ type: "error", title: getErrorMessage(error) });
+			}
+		},
+		[removeMutate],
+	);
 
-	const columns: DataTableColumn<VendorItem>[] = [
-		{
-			id: "code",
-			header: "Mã hàng",
-			className: "font-mono text-xs",
-			cell: (row) =>
-				canViewItems ? (
-					<Link
-						to="/items/$itemId"
-						params={{ itemId: row.item.id }}
-						className="hover:underline"
-					>
-						{row.item.code}
-					</Link>
-				) : (
-					row.item.code
-				),
-		},
-		{ id: "name", header: "Tên hàng", cell: (row) => row.item.name },
-		{
-			id: "type",
-			header: "Loại",
-			cell: (row) => itemTypeLabels[row.item.item_type],
-		},
-		{
-			id: "uom",
-			header: "ĐV chính",
-			cell: (row) => row.item.base_uom_code,
-		},
-		{
-			id: "status",
-			header: "Trạng thái",
-			cell: (row) => <ActiveBadge active={row.item.is_active} />,
-		},
-		...(canEdit
-			? [
-					{
-						id: "actions",
-						header: "",
-						className: "w-10 text-right",
-						cell: (row: VendorItem) => (
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label={`Bỏ ${row.item.code}`}
-								title="Bỏ khỏi danh sách"
-								disabled={remove.isPending}
-								onClick={() => removeItem(row)}
+	const columns = useMemo(
+		() =>
+			col.columns([
+				col.display({
+					id: "code",
+					header: "Mã hàng",
+					meta: { className: "font-mono text-xs" },
+					cell: ({ row: { original: row } }) =>
+						canViewItems ? (
+							<Link
+								to="/items/$itemId"
+								params={{ itemId: row.item.id }}
+								className="hover:underline"
 							>
-								<XIcon />
-							</Button>
+								{row.item.code}
+							</Link>
+						) : (
+							row.item.code
 						),
-					},
-				]
-			: []),
-	];
+				}),
+				col.accessor((row) => row.item.name, {
+					id: "name",
+					header: "Tên hàng",
+				}),
+				col.accessor((row) => itemTypeLabels[row.item.item_type], {
+					id: "type",
+					header: "Loại",
+				}),
+				col.accessor((row) => row.item.base_uom_code, {
+					id: "uom",
+					header: "ĐV chính",
+				}),
+				col.display({
+					id: "status",
+					header: "Trạng thái",
+					cell: ({ row: { original: row } }) => (
+						<ActiveBadge active={row.item.is_active} />
+					),
+				}),
+				...(canEdit
+					? [
+							col.display({
+								id: "actions",
+								header: "",
+								meta: { className: "w-10 text-right" },
+								cell: ({ row: { original: row } }) => (
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={`Bỏ ${row.item.code}`}
+										title="Bỏ khỏi danh sách"
+										disabled={remove.isPending}
+										onClick={() => removeItem(row)}
+									>
+										<XIcon />
+									</Button>
+								),
+							}),
+						]
+					: []),
+			]),
+		[canViewItems, canEdit, remove.isPending, removeItem],
+	);
 
 	return (
 		<Card>

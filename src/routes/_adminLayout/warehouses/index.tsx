@@ -4,8 +4,8 @@ import { PlusIcon } from "lucide-react";
 import type * as z from "zod";
 import type { Location } from "#/api/warehouse-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
 import { SearchInput } from "#/components/common/search-input";
@@ -19,6 +19,7 @@ import {
 	activeFilterOptions,
 	activeSearchSchema,
 	listSearchSchema,
+	listSearchSetters,
 	toActiveFilter,
 } from "#/lib/list-search";
 
@@ -41,26 +42,29 @@ export const Route = createFileRoute("/_adminLayout/warehouses/")({
 	component: LocationsPage,
 });
 
-const columns: DataTableColumn<Location>[] = [
-	{
-		id: "code",
+const col = createDataTableColumns<Location>();
+const columns = col.columns([
+	col.accessor("code", {
+		enableSorting: true,
+		meta: { className: "font-mono text-xs" },
 		header: "Mã",
-		sortKey: "code",
-		className: "font-mono text-xs",
-		cell: (x) => x.code,
-	},
-	{ id: "name", header: "Tên kho", sortKey: "name", cell: (x) => x.name },
-	{
+		cell: ({ row: { original: x } }) => x.code,
+	}),
+	col.accessor("name", {
+		enableSorting: true,
+		header: "Tên kho",
+		cell: ({ row: { original: x } }) => x.name,
+	}),
+	col.display({
 		id: "address",
+		meta: { className: "max-w-64 truncate text-muted-foreground" },
 		header: "Địa chỉ",
-		className: "max-w-64 truncate text-muted-foreground",
-		cell: (x) => x.address ?? "—",
-	},
-	{
-		id: "zone_count",
+		cell: ({ row: { original: x } }) => x.address ?? "—",
+	}),
+	col.accessor("zone_count", {
+		enableSorting: true,
 		header: "Khu vực",
-		sortKey: "zone_count",
-		cell: (x) => (
+		cell: ({ row: { original: x } }) => (
 			<Link
 				to="/warehouses/zones"
 				search={{ location_id: x.id }}
@@ -70,11 +74,11 @@ const columns: DataTableColumn<Location>[] = [
 				{x.zone_count} khu vực
 			</Link>
 		),
-	},
-	{
+	}),
+	col.display({
 		id: "bin_count",
 		header: "Vị trí",
-		cell: (x) => (
+		cell: ({ row: { original: x } }) => (
 			<Link
 				to="/warehouses/bins"
 				search={{ location_id: x.id }}
@@ -84,13 +88,13 @@ const columns: DataTableColumn<Location>[] = [
 				{x.bin_count} vị trí
 			</Link>
 		),
-	},
-	{
+	}),
+	col.display({
 		id: "status",
 		header: "Trạng thái",
-		cell: (x) => <ActiveBadge active={x.is_active} />,
-	},
-];
+		cell: ({ row: { original: x } }) => <ActiveBadge active={x.is_active} />,
+	}),
+]);
 
 function LocationsPage() {
 	const search = Route.useSearch();
@@ -98,10 +102,7 @@ function LocationsPage() {
 	const dialog = useDialogState<Location>();
 	const list = useQuery(locationsListQueryOptions(toQuery(search)));
 
-	const setSearch = (patch: Partial<Search>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	const setFilter = (patch: Partial<Search>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
 
 	return (
 		<div className="space-y-4">

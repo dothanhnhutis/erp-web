@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ImageIcon, PlusIcon } from "lucide-react";
-import * as z from "zod";
+import type * as z from "zod";
 import type { Item } from "#/api/item-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
@@ -15,27 +15,24 @@ import { Badge } from "#/components/ui/badge";
 import { buttonVariants } from "#/components/ui/button";
 import { requirePermission } from "#/features/auth/guards";
 import { Can } from "#/features/auth/permissions";
-import { itemTypeMap, itemTypeOptions } from "#/features/items/constants";
+import {
+	ITEM_TYPES,
+	itemTypeMap,
+	itemTypeOptions,
+} from "#/features/items/constants";
 import { itemsListQueryOptions } from "#/features/items/queries";
 import {
 	activeFilterOptions,
 	activeSearchSchema,
+	enumSearch,
 	listSearchSchema,
+	listSearchSetters,
 	toActiveFilter,
 } from "#/lib/list-search";
 
 const searchSchema = listSearchSchema.extend({
 	active: activeSearchSchema,
-	item_type: z
-		.enum([
-			"RAW_MATERIAL",
-			"PACKAGING",
-			"FINISHED_GOOD",
-			"SEMI_FINISHED",
-			"SOLVENT",
-		])
-		.optional()
-		.catch(undefined),
+	item_type: enumSearch(ITEM_TYPES),
 });
 type Search = z.infer<typeof searchSchema>;
 
@@ -57,12 +54,12 @@ export const Route = createFileRoute("/_adminLayout/items/")({
 	component: ItemsPage,
 });
 
-const columns: DataTableColumn<Item>[] = [
-	{
-		id: "item",
+const col = createDataTableColumns<Item>();
+const columns = col.columns([
+	col.accessor("code", {
+		enableSorting: true,
 		header: "Hàng hoá",
-		sortKey: "code",
-		cell: (x) => (
+		cell: ({ row: { original: x } }) => (
 			<div className="flex items-center gap-3">
 				<div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted">
 					{x.image ? (
@@ -85,23 +82,24 @@ const columns: DataTableColumn<Item>[] = [
 				</div>
 			</div>
 		),
-	},
-	{
-		id: "item_type",
+	}),
+	col.accessor("item_type", {
+		enableSorting: true,
 		header: "Loại",
-		sortKey: "item_type",
-		cell: (x) => <StatusBadge status={x.item_type} map={itemTypeMap} />,
-	},
-	{
-		id: "base_uom",
+		cell: ({ row: { original: x } }) => (
+			<StatusBadge status={x.item_type} map={itemTypeMap} />
+		),
+	}),
+	col.accessor((item) => item.base_uom.code, {
+		id: "base_uom_code",
+		enableSorting: true,
 		header: "ĐV chính",
-		sortKey: "base_uom_code",
-		cell: (x) => x.base_uom.code,
-	},
-	{
+		cell: ({ row: { original: x } }) => x.base_uom.code,
+	}),
+	col.display({
 		id: "flags",
 		header: "Quản lý",
-		cell: (x) =>
+		cell: ({ row: { original: x } }) =>
 			!x.is_stock_tracked ? (
 				<Badge variant="outline">Không tồn kho</Badge>
 			) : (
@@ -110,23 +108,20 @@ const columns: DataTableColumn<Item>[] = [
 					{x.requires_qc && <Badge variant="outline">QC</Badge>}
 				</div>
 			),
-	},
-	{
+	}),
+	col.display({
 		id: "status",
 		header: "Trạng thái",
-		cell: (x) => <ActiveBadge active={x.is_active} />,
-	},
-];
+		cell: ({ row: { original: x } }) => <ActiveBadge active={x.is_active} />,
+	}),
+]);
 
 function ItemsPage() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const list = useQuery(itemsListQueryOptions(toQuery(search)));
 
-	const setSearch = (patch: Partial<Search>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	const setFilter = (patch: Partial<Search>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
 
 	return (
 		<div className="space-y-6 p-4 md:p-6">

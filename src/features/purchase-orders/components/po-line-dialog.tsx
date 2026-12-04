@@ -1,6 +1,4 @@
 import { useForm } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
 import * as z from "zod";
 import type {
 	PurchaseOrderDetail,
@@ -13,30 +11,15 @@ import {
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
-import {
-	Field,
-	FieldDescription,
-	FieldError,
-	FieldLabel,
-} from "#/components/ui/field";
+import { Field, FieldError, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "#/components/ui/select";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { ItemCombobox } from "#/features/items/components/item-combobox";
-import { itemDetailQueryOptions } from "#/features/items/queries";
+import { UnitSelect } from "#/features/items/components/unit-select";
 import { VendorItemCombobox } from "#/features/vendors/components/vendor-item-combobox";
-import {
-	applyServerErrors,
-	getErrorMessage,
-	toFieldErrors,
-} from "#/lib/form-errors";
+import { dec } from "#/lib/decimal";
+import { applyServerErrors, toFieldErrors } from "#/lib/form-errors";
 import { formatMoney, formatNumber } from "#/lib/format";
 import {
 	decimalSchema,
@@ -69,10 +52,7 @@ const schema = z.object({
 	vat_rate_pct: optionalDecimalSchema(
 		VAT_LIMIT,
 		"Thuế suất VAT phải từ 0 đến 100, tối đa 2 chữ số thập phân",
-	).refine(
-		(v) => !v.trim() || Number(normalizeDecimal(v)) <= 100,
-		"Thuế suất VAT tối đa 100%",
-	),
+	).refine((v) => !v.trim() || dec.lte(v, 100), "Thuế suất VAT tối đa 100%"),
 	notes: optionalTextSchema(500, "Ghi chú dòng"),
 });
 
@@ -302,90 +282,6 @@ export function PoLineDialog({
 	);
 }
 
-/**
- * Đơn vị đặt mua: đơn vị chính, đơn vị cùng nhóm hoặc đơn vị đã khai báo quy đổi của hàng
- * (lấy từ `units` của chi tiết hàng hoá). Chọn hàng mới → mặc định đơn vị chính.
- */
-function UnitSelect({
-	id,
-	itemId,
-	value,
-	onChange,
-	current,
-	invalid,
-}: {
-	id: string;
-	itemId: string | undefined;
-	value: string;
-	onChange: (uomId: string) => void;
-	/** Đơn vị đang lưu của dòng (giữ hiển thị dù đơn vị đã tắt) */
-	current?: { id: string; code: string };
-	invalid?: boolean;
-}) {
-	const detail = useQuery({
-		...itemDetailQueryOptions(itemId ?? ""),
-		enabled: !!itemId,
-	});
-	const units = (detail.data?.units ?? []).filter(
-		(u) => u.uom.is_active || u.uom.id === current?.id,
-	);
-	const base = detail.data?.base_uom;
-
-	React.useEffect(() => {
-		if (!value && base) onChange(base.id);
-	}, [value, base, onChange]);
-
-	const options = units.map((u) => ({
-		value: u.uom.id,
-		label: `${u.uom.code} — ${u.uom.name}`,
-		hint:
-			u.source === "BASE"
-				? "Đơn vị chính"
-				: `= ${formatNumber(u.factor_to_base)} ${base?.code ?? ""}`,
-	}));
-	// Chưa tải xong: vẫn hiện nhãn đơn vị đang lưu
-	if (current && !options.some((o) => o.value === current.id))
-		options.push({ value: current.id, label: current.code, hint: "" });
-
-	return (
-		<>
-			<Select<string | null>
-				value={value || null}
-				onValueChange={(next) => onChange(next ?? "")}
-				items={options}
-				disabled={!itemId}
-			>
-				<SelectTrigger id={id} className="w-full" aria-invalid={invalid}>
-					<SelectValue
-						placeholder={
-							!itemId
-								? "Chọn hàng trước"
-								: detail.isPending
-									? "Đang tải..."
-									: "Chọn đơn vị"
-						}
-					/>
-				</SelectTrigger>
-				<SelectContent>
-					{options.map((o) => (
-						<SelectItem key={o.value} value={o.value}>
-							<span className="flex w-full justify-between gap-4">
-								<span>{o.label}</span>
-								<span className="text-xs text-muted-foreground">{o.hint}</span>
-							</span>
-						</SelectItem>
-					))}
-				</SelectContent>
-			</Select>
-			{detail.isError && (
-				<FieldDescription className="text-destructive">
-					{getErrorMessage(detail.error, "Không tải được đơn vị của hàng")}
-				</FieldDescription>
-			)}
-		</>
-	);
-}
-
 /** Thành tiền tạm tính để người nhập đối chiếu; số chính xác do BE tính khi lưu */
 function LinePreview({
 	qty,
@@ -400,29 +296,26 @@ function LinePreview({
 }) {
 	if (!isValidDecimal(qty, QTY_LIMIT) || !isValidDecimal(price, PRICE_LIMIT))
 		return null;
-	const amount =
-		Number(normalizeDecimal(qty)) * Number(normalizeDecimal(price));
-	const rate = isValidDecimal(vat, VAT_LIMIT)
-		? Number(normalizeDecimal(vat))
-		: 0;
-	const vatAmount = (amount * rate) / 100;
+	const amount = dec.mul(qty, price, 2);
+	const rate = isValidDecimal(vat, VAT_LIMIT) ? dec.str(vat) : "0";
+	const vatAmount = dec.div(dec.mul(amount, rate), 100, 2);
 	return (
 		<div className="rounded-2xl bg-muted/50 px-4 py-3 text-sm">
 			<div className="flex justify-between">
 				<span className="text-muted-foreground">Thành tiền (tạm tính)</span>
-				<span>{formatMoney(amount.toFixed(2), currency)}</span>
+				<span>{formatMoney(amount, currency)}</span>
 			</div>
-			{rate > 0 && (
+			{dec.sign(rate) > 0 && (
 				<div className="flex justify-between">
 					<span className="text-muted-foreground">
 						VAT {formatNumber(rate)}%
 					</span>
-					<span>{formatMoney(vatAmount.toFixed(2), currency)}</span>
+					<span>{formatMoney(vatAmount, currency)}</span>
 				</div>
 			)}
 			<div className="flex justify-between font-medium">
 				<span>Cộng</span>
-				<span>{formatMoney((amount + vatAmount).toFixed(2), currency)}</span>
+				<span>{formatMoney(dec.add(amount, vatAmount), currency)}</span>
 			</div>
 		</div>
 	);

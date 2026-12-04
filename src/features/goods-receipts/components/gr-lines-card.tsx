@@ -1,0 +1,273 @@
+import { PencilIcon, PlusIcon } from "lucide-react";
+import { useMemo } from "react";
+import type {
+	GoodsReceiptDetail,
+	GoodsReceiptLine,
+} from "#/api/goods-receipt-api";
+import {
+	createDataTableColumns,
+	DataTable,
+} from "#/components/common/data-table";
+import { DeleteAction } from "#/components/common/delete-action";
+import { DocTotals } from "#/components/common/doc-totals";
+import { Button } from "#/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "#/components/ui/card";
+import { usePermission } from "#/features/auth/permissions";
+import {
+	BinCell,
+	ItemCell,
+	LotLink,
+	QtyCell,
+	VendorLotCell,
+} from "#/features/stock-docs/components/line-cells";
+import { useDialogState } from "#/hooks/use-dialog-state";
+import { formatMoney, formatNumber } from "#/lib/format";
+import { sameDecimal } from "#/lib/master-data";
+import { useGrMutations } from "../hooks";
+import { GrLineDialog } from "./gr-line-dialog";
+
+const col = createDataTableColumns<GoodsReceiptLine>();
+const right = {
+	className: "text-right whitespace-nowrap",
+	headerClassName: "text-right",
+};
+
+/** Dòng nhận hàng + tổng tiền. Chỉ phiếu nháp thêm / sửa / xoá được dòng */
+export function GrLinesCard({
+	gr,
+	actions,
+}: {
+	gr: GoodsReceiptDetail;
+	/** Nút thêm trên đầu card (vd in nhãn thùng) */
+	actions?: React.ReactNode;
+}) {
+	const canEdit =
+		usePermission("GOODS_RECEIPT_UPDATE") && gr.status === "DRAFT";
+	const posted = gr.status !== "DRAFT";
+	const dialog = useDialogState<GoodsReceiptLine>();
+	const { openEdit } = dialog;
+	const { removeLine } = useGrMutations(gr.id);
+	const { mutateAsync: removeLineAsync } = removeLine;
+	const currency = gr.currency;
+	const byPo = gr.source_type === "PURCHASE_ORDER";
+
+	const columns = useMemo(() => {
+		const money = (value: string) => formatMoney(value, currency);
+		return col.columns([
+			col.accessor("line_no", {
+				header: "#",
+				meta: {
+					className: "w-10 text-muted-foreground",
+					headerClassName: "w-10",
+				},
+			}),
+			...(byPo
+				? [
+						col.display({
+							id: "po_line",
+							header: "Dòng PO",
+							meta: { className: "whitespace-nowrap" },
+							cell: ({ row: { original: line } }) =>
+								line.po_line ? (
+									<div>
+										<div className="font-mono text-xs">
+											{line.po_line.po_number} · {line.po_line.line_no}
+										</div>
+										<div className="text-xs text-muted-foreground">
+											Đã nhận {formatNumber(line.po_line.received_qty_base)} /{" "}
+											{formatNumber(line.po_line.ordered_qty_base)}{" "}
+											{line.item.base_uom_code}
+										</div>
+									</div>
+								) : (
+									"—"
+								),
+						}),
+					]
+				: []),
+			col.display({
+				id: "item",
+				header: "Hàng hoá",
+				cell: ({ row: { original: line } }) => (
+					<ItemCell item={line.item} notes={line.notes} />
+				),
+			}),
+			col.display({
+				id: "qty",
+				header: "Số lượng",
+				meta: right,
+				cell: ({ row: { original: line } }) => (
+					<QtyCell
+						qty={line.received_qty}
+						uomCode={line.uom_code}
+						qtyBase={line.received_qty_base}
+						baseUomCode={line.item.base_uom_code}
+					/>
+				),
+			}),
+			col.display({
+				id: "bin",
+				header: "Vị trí",
+				cell: ({ row: { original: line } }) => <BinCell bin={line.bin} />,
+			}),
+			col.display({
+				id: "vendor_lot",
+				header: "Lô NCC",
+				cell: ({ row: { original: line } }) => (
+					<VendorLotCell vendorLot={line.vendor_lot} />
+				),
+			}),
+			col.accessor("unit_cost", {
+				header: "Đơn giá",
+				meta: right,
+				cell: ({ getValue }) => money(getValue()),
+			}),
+			col.accessor("line_amount", {
+				header: "Thành tiền",
+				meta: right,
+				cell: ({ getValue }) => money(getValue()),
+			}),
+			...(posted
+				? [
+						col.accessor("allocated_cost", {
+							header: "CP phân bổ",
+							meta: right,
+							cell: ({ getValue }) => money(getValue()),
+						}),
+					]
+				: []),
+			col.accessor("package_count", {
+				header: "Thùng",
+				meta: right,
+				cell: ({ getValue }) => getValue() ?? "—",
+			}),
+			...(posted
+				? [
+						col.display({
+							id: "lot",
+							header: "Lô",
+							cell: ({ row: { original: line } }) =>
+								line.lot ? (
+									<LotLink lot={line.lot} status={line.lot.status} />
+								) : (
+									"—"
+								),
+						}),
+					]
+				: [
+						col.display({
+							id: "qc",
+							header: "QC",
+							cell: ({ row: { original: line } }) =>
+								line.requires_qc ? (
+									<span className="text-xs text-amber-700 dark:text-amber-400">
+										Cần QC
+									</span>
+								) : (
+									<span className="text-xs text-muted-foreground">Không</span>
+								),
+						}),
+					]),
+			...(canEdit
+				? [
+						col.display({
+							id: "actions",
+							header: "",
+							meta: { className: "w-20" },
+							cell: ({ row: { original: line } }) => (
+								<div className="flex justify-end">
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={`Sửa dòng ${line.line_no}`}
+										onClick={() => openEdit(line)}
+									>
+										<PencilIcon />
+									</Button>
+									<DeleteAction
+										size="sm"
+										iconOnly
+										label="Xoá dòng"
+										title={`Xoá dòng ${line.line_no} (${line.item.code})?`}
+										description={undefined}
+										successMessage="Đã xoá dòng"
+										onDelete={() => removeLineAsync(line.id)}
+									/>
+								</div>
+							),
+						}),
+					]
+				: []),
+		]);
+	}, [currency, byPo, posted, canEdit, openEdit, removeLineAsync]);
+
+	const money = (value: string) => formatMoney(value, gr.currency);
+
+	return (
+		<Card>
+			<CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
+				<div className="space-y-1.5">
+					<CardTitle>Hàng nhận</CardTitle>
+					<CardDescription>
+						{gr.lines.length} dòng · Đơn giá và tiền theo {gr.currency}
+						{gr.status === "DRAFT" &&
+							". Ghi sổ sau khi kiểm đủ số lượng, vị trí và lô NCC."}
+					</CardDescription>
+				</div>
+				<div className="flex flex-wrap gap-2">
+					{actions}
+					{canEdit && (
+						<Button variant="outline" onClick={dialog.openCreate}>
+							<PlusIcon />
+							Thêm dòng
+						</Button>
+					)}
+				</div>
+			</CardHeader>
+			<CardContent className="space-y-4">
+				<DataTable
+					columns={columns}
+					data={gr.lines}
+					getRowId={(line) => line.id}
+					emptyMessage="Chưa có dòng nào."
+				/>
+				{gr.lines.length > 0 && (
+					<DocTotals
+						rows={[
+							{ label: "Tiền hàng", value: money(gr.goods_amount) },
+							{
+								label: gr.extra_cost_notes
+									? `Chi phí mua thêm (${gr.extra_cost_notes})`
+									: "Chi phí mua thêm",
+								value: money(gr.extra_cost),
+								hidden: sameDecimal(gr.extra_cost, "0"),
+							},
+							{
+								label:
+									gr.currency === "VND"
+										? "Tổng cộng"
+										: `Tổng quy đổi VND (tỉ giá ${formatNumber(gr.exchange_rate)})`,
+								value: formatMoney(gr.total_amount_vnd, "VND"),
+								strong: true,
+							},
+						]}
+					/>
+				)}
+			</CardContent>
+
+			<GrLineDialog
+				key={dialog.key}
+				open={dialog.open}
+				onOpenChange={dialog.onOpenChange}
+				gr={gr}
+				line={dialog.target ?? undefined}
+			/>
+		</Card>
+	);
+}

@@ -18,6 +18,13 @@ function toDate(value: string | Date | null | undefined): Date | null {
 }
 
 /** `03/12/2026, 14:05` */
+/** Tên hiển thị của người dùng (tên, không có thì email); `null` → "—" */
+export function userName(
+	user: { username: string | null; email: string } | null | undefined,
+) {
+	return user ? (user.username ?? user.email) : "—";
+}
+
 export function formatDateTime(value: string | Date | null | undefined) {
 	const date = toDate(value);
 	return date ? dateTimeFormat.format(date) : "—";
@@ -137,4 +144,20 @@ export function todayVN() {
 	return new Intl.DateTimeFormat("en-CA", {
 		timeZone: "Asia/Ho_Chi_Minh",
 	}).format(new Date());
+}
+
+/** ISO datetime → giá trị `<input type="datetime-local">` theo giờ máy (`YYYY-MM-DDTHH:mm`) */
+export function toDateTimeLocal(value: string | null | undefined) {
+	if (!value) return "";
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return "";
+	const pad = (n: number) => String(n).padStart(2, "0");
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Giá trị `datetime-local` (giờ máy) → ISO UTC cho BE; rỗng → undefined */
+export function fromDateTimeLocal(value: string) {
+	if (!value) return undefined;
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }

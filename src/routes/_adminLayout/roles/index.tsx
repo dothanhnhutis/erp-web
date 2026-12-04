@@ -4,8 +4,8 @@ import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { RoleSummary } from "#/api/role-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
@@ -18,7 +18,7 @@ import { Can } from "#/features/auth/permissions";
 import { roleStatusMap, roleStatusOptions } from "#/features/roles/constants";
 import { rolesListQueryOptions } from "#/features/roles/queries";
 import { formatDate } from "#/lib/format";
-import { listSearchSchema } from "#/lib/list-search";
+import { listSearchSchema, listSearchSetters } from "#/lib/list-search";
 
 const rolesSearchSchema = listSearchSchema.extend({
 	status: z.enum(["ACTIVE", "DEACTIVATED"]).optional().catch(undefined),
@@ -37,12 +37,12 @@ export const Route = createFileRoute("/_adminLayout/roles/")({
 	component: RolesPage,
 });
 
-const columns: DataTableColumn<RoleSummary>[] = [
-	{
-		id: "name",
+const col = createDataTableColumns<RoleSummary>();
+const columns = col.columns([
+	col.accessor("name", {
+		enableSorting: true,
 		header: "Vai trò",
-		sortKey: "name",
-		cell: (role) => (
+		cell: ({ row: { original: role } }) => (
 			<div className="min-w-0">
 				<div className="flex items-center gap-2 font-medium">
 					{role.name}
@@ -55,45 +55,40 @@ const columns: DataTableColumn<RoleSummary>[] = [
 				)}
 			</div>
 		),
-	},
-	{
-		id: "status",
+	}),
+	col.accessor("status", {
+		enableSorting: true,
 		header: "Trạng thái",
-		sortKey: "status",
-		cell: (role) => <StatusBadge status={role.status} map={roleStatusMap} />,
-	},
-	{
-		id: "permission_count",
+		cell: ({ row: { original: role } }) => (
+			<StatusBadge status={role.status} map={roleStatusMap} />
+		),
+	}),
+	col.accessor("permission_count", {
+		enableSorting: true,
+		meta: { className: "tabular-nums" },
 		header: "Số quyền",
-		sortKey: "permission_count",
-		className: "tabular-nums",
-		cell: (role) => role.permission_count,
-	},
-	{
-		id: "user_count",
+		cell: ({ row: { original: role } }) => role.permission_count,
+	}),
+	col.accessor("user_count", {
+		enableSorting: true,
+		meta: { className: "tabular-nums" },
 		header: "Người dùng",
-		sortKey: "user_count",
-		className: "tabular-nums",
-		cell: (role) => role.user_count,
-	},
-	{
-		id: "updated_at",
+		cell: ({ row: { original: role } }) => role.user_count,
+	}),
+	col.accessor("updated_at", {
+		enableSorting: true,
+		meta: { className: "whitespace-nowrap text-muted-foreground" },
 		header: "Cập nhật",
-		sortKey: "updated_at",
-		className: "whitespace-nowrap text-muted-foreground",
-		cell: (role) => formatDate(role.updated_at),
-	},
-];
+		cell: ({ row: { original: role } }) => formatDate(role.updated_at),
+	}),
+]);
 
 function RolesPage() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const roles = useQuery(rolesListQueryOptions(search));
 
-	const setSearch = (patch: Partial<RolesSearch>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	const setFilter = (patch: Partial<RolesSearch>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter } = listSearchSetters<RolesSearch>(navigate);
 
 	return (
 		<div className="space-y-6 p-4 md:p-6">

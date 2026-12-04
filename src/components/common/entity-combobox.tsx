@@ -24,6 +24,8 @@ export type EntityComboboxProps<T> = {
 	/** Chữ hiện trong ô nhập khi đã chọn */
 	getLabel: (item: T) => string;
 	renderItem?: (item: T) => React.ReactNode;
+	/** Hiện nhưng không cho chọn (vd vị trí sai loại) */
+	isItemDisabled?: (item: T) => boolean;
 	placeholder?: string;
 	disabled?: boolean;
 	/** Có nút xoá lựa chọn */
@@ -46,6 +48,7 @@ export function EntityCombobox<T>({
 	getId,
 	getLabel,
 	renderItem,
+	isItemDisabled,
 	placeholder = "Chọn...",
 	disabled,
 	clearable,
@@ -103,7 +106,11 @@ export function EntityCombobox<T>({
 				</ComboboxEmpty>
 				<ComboboxList>
 					{(item: T) => (
-						<ComboboxItem key={getId(item)} value={item}>
+						<ComboboxItem
+							key={getId(item)}
+							value={item}
+							disabled={isItemDisabled?.(item)}
+						>
 							{renderItem ? renderItem(item) : getLabel(item)}
 						</ComboboxItem>
 					)}

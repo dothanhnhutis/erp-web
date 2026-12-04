@@ -6,6 +6,14 @@ import type { StatusMap } from "#/components/common/status-badge";
 /** Mã hàng hoá tối đa 40 ký tự */
 export const ITEM_CODE_MAX = 40;
 
+export const ITEM_TYPES = [
+	"RAW_MATERIAL",
+	"PACKAGING",
+	"FINISHED_GOOD",
+	"SEMI_FINISHED",
+	"SOLVENT",
+] as const satisfies readonly ItemType[];
+
 export const itemTypeLabels: Record<ItemType, string> = {
 	RAW_MATERIAL: "Nguyên liệu",
 	PACKAGING: "Bao bì",

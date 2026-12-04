@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { BellIcon, ChevronDownIcon, type LucideIcon } from "lucide-react";
+import { ChevronDownIcon, type LucideIcon } from "lucide-react";
 import { Fragment, useMemo } from "react";
+import { NotificationBell } from "#/features/notifications/components/notification-bell";
 import {
 	Breadcrumb,
 	BreadcrumbEllipsis,
@@ -10,7 +11,6 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "./ui/breadcrumb";
-import { Button } from "./ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -94,9 +94,116 @@ const warehouses: NavBreadcrumb[] = [
 	{ type: "link", label: "Kho bãi", url: "/warehouses" },
 ];
 
+const stockDocGroup: NavBreadcrumb = {
+	type: "dropdown",
+	label: "Phiếu kho",
+	items: [
+		{ label: "Tồn đầu kỳ", url: "/stock-openings" },
+		{ label: "Nhập kho", url: "/goods-receipts" },
+		{ label: "Chuyển kho", url: "/stock-transfers" },
+		{ label: "Xuất kho", url: "/stock-issues" },
+		{ label: "Điều chỉnh tồn", url: "/stock-adjustments" },
+		{ label: "Kiểm kê", url: "/stock-counts" },
+	],
+};
+const stockOpenings: NavBreadcrumb[] = [
+	stockDocGroup,
+	{ type: "link", label: "Tồn đầu kỳ", url: "/stock-openings" },
+];
+const goodsReceipts: NavBreadcrumb[] = [
+	stockDocGroup,
+	{ type: "link", label: "Nhập kho", url: "/goods-receipts" },
+];
+const stockTransfers: NavBreadcrumb[] = [
+	stockDocGroup,
+	{ type: "link", label: "Chuyển kho", url: "/stock-transfers" },
+];
+const stockIssues: NavBreadcrumb[] = [
+	stockDocGroup,
+	{ type: "link", label: "Xuất kho", url: "/stock-issues" },
+];
+const stockAdjustments: NavBreadcrumb[] = [
+	stockDocGroup,
+	{ type: "link", label: "Điều chỉnh tồn", url: "/stock-adjustments" },
+];
+const stockCounts: NavBreadcrumb[] = [
+	stockDocGroup,
+	{ type: "link", label: "Kiểm kê", url: "/stock-counts" },
+];
+
+const lotGroup: NavBreadcrumb = {
+	type: "dropdown",
+	label: "Lô & QC",
+	items: [
+		{ label: "Lô hàng", url: "/lots" },
+		{ label: "Lô nhà cung cấp", url: "/vendor-lots" },
+		{ label: "Quét mã thùng", url: "/packages/scan" },
+	],
+};
+const lots: NavBreadcrumb[] = [
+	lotGroup,
+	{ type: "link", label: "Lô hàng", url: "/lots" },
+];
+const vendorLots: NavBreadcrumb[] = [
+	lotGroup,
+	{ type: "link", label: "Lô nhà cung cấp", url: "/vendor-lots" },
+];
+
+const purchaseGroup: NavBreadcrumb = {
+	type: "dropdown",
+	label: "Mua hàng",
+	items: [
+		{ label: "Phiếu mua hàng", url: "/purchase-orders" },
+		{ label: "Hoá đơn NCC", url: "/vendor-invoices" },
+		{ label: "Hàng chưa có hoá đơn", url: "/vendor-invoices/uninvoiced" },
+	],
+};
 const purchaseOrders: NavBreadcrumb[] = [
-	{ type: "link", label: "Mua hàng", url: "/purchase-orders" },
+	purchaseGroup,
 	{ type: "link", label: "Phiếu mua hàng", url: "/purchase-orders" },
+];
+const vendorInvoices: NavBreadcrumb[] = [
+	purchaseGroup,
+	{ type: "link", label: "Hoá đơn NCC", url: "/vendor-invoices" },
+];
+const reportGroup: NavBreadcrumb = {
+	type: "dropdown",
+	label: "Báo cáo kho",
+	items: [
+		{ label: "Tồn kho", url: "/stock/balances" },
+		{ label: "Sổ kho", url: "/stock/movements" },
+		{ label: "Thẻ kho", url: "/stock/card" },
+		{ label: "Nhập – xuất – tồn", url: "/stock/summary" },
+		{ label: "Điều chỉnh giá vốn", url: "/cost-adjustments" },
+		{ label: "Cảnh báo", url: "/stock/alerts" },
+		{ label: "Khoá sổ kho", url: "/inventory-periods" },
+	],
+};
+const costAdjustments: NavBreadcrumb[] = [
+	reportGroup,
+	{ type: "link", label: "Điều chỉnh giá vốn", url: "/cost-adjustments" },
+];
+const report = (label: string, url: string): NavBreadcrumb[] => [
+	reportGroup,
+	{ type: "link", label, url },
+];
+const inventoryPeriods = report("Khoá sổ kho", "/inventory-periods");
+
+const productionGroup: NavBreadcrumb = {
+	type: "dropdown",
+	label: "Sản xuất",
+	items: [
+		{ label: "Công thức (BOM)", url: "/boms" },
+		{ label: "Lệnh sản xuất", url: "/production-orders" },
+	],
+};
+const boms: NavBreadcrumb[] = [
+	productionGroup,
+	{ type: "link", label: "Công thức (BOM)", url: "/boms" },
+];
+const productionOrders: NavBreadcrumb[] = [
+	productionGroup,
+	{ type: "link", label: "Lệnh sản xuất", url: "/production-orders" },
 ];
 
 const settingGroup: NavBreadcrumb = {
@@ -165,6 +272,147 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		pattern: "/purchase-orders/$id",
 		crumbs: () => [...purchaseOrders, { type: "page", label: "Chi tiết" }],
 	},
+	{ pattern: "/vendor-invoices", crumbs: () => vendorInvoices },
+	// "/vendor-invoices/new", "/uninvoiced" phải đứng trước "/vendor-invoices/$id"
+	{
+		pattern: "/vendor-invoices/new",
+		crumbs: () => [...vendorInvoices, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/vendor-invoices/uninvoiced",
+		crumbs: () => [
+			purchaseGroup,
+			{ type: "page", label: "Hàng chưa có hoá đơn" },
+		],
+	},
+	{
+		pattern: "/vendor-invoices/$id",
+		crumbs: () => [...vendorInvoices, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/cost-adjustments", crumbs: () => costAdjustments },
+	{ pattern: "/boms", crumbs: () => boms },
+	// "/boms/new" phải đứng trước "/boms/$id"
+	{
+		pattern: "/boms/new",
+		crumbs: () => [...boms, { type: "page", label: "Thêm mới" }],
+	},
+	{
+		pattern: "/boms/$id",
+		crumbs: () => [...boms, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/production-orders", crumbs: () => productionOrders },
+	// "/production-orders/new" phải đứng trước "/production-orders/$id"
+	{
+		pattern: "/production-orders/new",
+		crumbs: () => [...productionOrders, { type: "page", label: "Thêm mới" }],
+	},
+	{
+		pattern: "/production-orders/$id",
+		crumbs: () => [...productionOrders, { type: "page", label: "Chi tiết" }],
+	},
+	{
+		pattern: "/stock/balances",
+		crumbs: () => report("Tồn kho", "/stock/balances"),
+	},
+	{
+		pattern: "/stock/movements",
+		crumbs: () => report("Sổ kho", "/stock/movements"),
+	},
+	{ pattern: "/stock/card", crumbs: () => report("Thẻ kho", "/stock/card") },
+	{
+		pattern: "/stock/summary",
+		crumbs: () => report("Nhập – xuất – tồn", "/stock/summary"),
+	},
+	{
+		pattern: "/stock/alerts",
+		crumbs: () => report("Cảnh báo", "/stock/alerts"),
+	},
+	{ pattern: "/inventory-periods", crumbs: () => inventoryPeriods },
+	{
+		pattern: "/inventory-periods/$id",
+		crumbs: ({ id }) => [
+			...inventoryPeriods,
+			{ type: "page", label: `Kỳ ${id.slice(5, 7)}/${id.slice(0, 4)}` },
+		],
+	},
+	{
+		pattern: "/cost-adjustments/$id",
+		crumbs: () => [...costAdjustments, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/stock-openings", crumbs: () => stockOpenings },
+	// "/stock-openings/new" phải đứng trước "/stock-openings/$id"
+	{
+		pattern: "/stock-openings/new",
+		crumbs: () => [...stockOpenings, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/stock-openings/$id",
+		crumbs: () => [...stockOpenings, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/goods-receipts", crumbs: () => goodsReceipts },
+	// "/goods-receipts/new" phải đứng trước "/goods-receipts/$id"
+	{
+		pattern: "/goods-receipts/new",
+		crumbs: () => [...goodsReceipts, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/goods-receipts/$id",
+		crumbs: () => [...goodsReceipts, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/stock-transfers", crumbs: () => stockTransfers },
+	// "/stock-transfers/new" phải đứng trước "/stock-transfers/$id"
+	{
+		pattern: "/stock-transfers/new",
+		crumbs: () => [...stockTransfers, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/stock-transfers/$id",
+		crumbs: () => [...stockTransfers, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/stock-issues", crumbs: () => stockIssues },
+	// "/stock-issues/new" phải đứng trước "/stock-issues/$id"
+	{
+		pattern: "/stock-issues/new",
+		crumbs: () => [...stockIssues, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/stock-issues/$id",
+		crumbs: () => [...stockIssues, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/stock-adjustments", crumbs: () => stockAdjustments },
+	// "/stock-adjustments/new" phải đứng trước "/stock-adjustments/$id"
+	{
+		pattern: "/stock-adjustments/new",
+		crumbs: () => [...stockAdjustments, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/stock-adjustments/$id",
+		crumbs: () => [...stockAdjustments, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/stock-counts", crumbs: () => stockCounts },
+	// "/stock-counts/new" phải đứng trước "/stock-counts/$id"
+	{
+		pattern: "/stock-counts/new",
+		crumbs: () => [...stockCounts, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/stock-counts/$id",
+		crumbs: () => [...stockCounts, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/lots", crumbs: () => lots },
+	{
+		pattern: "/lots/$id",
+		crumbs: () => [...lots, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/vendor-lots", crumbs: () => vendorLots },
+	{
+		pattern: "/vendor-lots/$id",
+		crumbs: () => [...vendorLots, { type: "page", label: "Chi tiết" }],
+	},
+	{
+		pattern: "/packages/scan",
+		crumbs: () => [lotGroup, { type: "page", label: "Quét mã thùng" }],
+	},
 	{ pattern: "/warehouses", crumbs: () => warehouses },
 	{
 		pattern: "/warehouses/zones",
@@ -185,6 +433,10 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 	{
 		pattern: "/settings/notification",
 		crumbs: () => notification,
+	},
+	{
+		pattern: "/notifications",
+		crumbs: () => [{ type: "page", label: "Thông báo" }],
 	},
 ];
 
@@ -324,9 +576,7 @@ const NavHeader = () => {
 				<NavBreadcrumbs items={breadcrumbs} />
 			</div>
 			<div className="ml-auto px-4">
-				<Button variant="outline" size="icon-lg">
-					<BellIcon />
-				</Button>
+				<NotificationBell />
 			</div>
 		</header>
 	);

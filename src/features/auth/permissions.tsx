@@ -78,6 +78,12 @@ export const PERMISSIONS = [
 	"PRODUCTION_ORDER_DELETE",
 	"PRODUCTION_ORDER_RELEASE",
 	"PRODUCTION_ORDER_COMPLETE",
+	"VENDOR_INVOICE_VIEW",
+	"VENDOR_INVOICE_CREATE",
+	"VENDOR_INVOICE_UPDATE",
+	"VENDOR_INVOICE_DELETE",
+	"VENDOR_INVOICE_POST",
+	"VENDOR_INVOICE_APPROVE",
 	"LABEL_PRINT",
 ] as const;
 
@@ -91,11 +97,9 @@ export function hasPermission(
 	required: PermissionRequirement,
 ): boolean {
 	if (!user) return false;
-	// BE chưa trả `permissions` trong /me → không ẩn gì, BE vẫn chặn bằng 403.
-	if (!user.permissions) return true;
 	const codes: readonly Permission[] =
 		typeof required === "string" ? [required] : required;
-	return codes.some((code) => user.permissions?.includes(code));
+	return codes.some((code) => user.permissions.includes(code));
 }
 
 export function usePermission(required: PermissionRequirement): boolean {

@@ -20,6 +20,7 @@ export const warehouseKeys = {
 	bins: () => [...warehouseKeys.all, "bins"] as const,
 	binList: (query: BinListQuery) =>
 		[...warehouseKeys.bins(), "list", query] as const,
+	bin: (id: string) => [...warehouseKeys.bins(), "detail", id] as const,
 };
 
 export const locationsListQueryOptions = (query: LocationListQuery) =>
@@ -54,4 +55,10 @@ export const binsListQueryOptions = (query: BinListQuery) =>
 		queryKey: warehouseKeys.binList(query),
 		queryFn: async () => (await globalServices.warehouse.listBins(query)).data,
 		placeholderData: keepPreviousData,
+	});
+
+export const binQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: warehouseKeys.bin(id),
+		queryFn: async () => (await globalServices.warehouse.getBin(id)).data,
 	});

@@ -4,14 +4,15 @@ import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { Zone } from "#/api/warehouse-api";
 import {
+	createDataTableColumns,
 	DataTable,
-	type DataTableColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
 import { SearchInput } from "#/components/common/search-input";
 import { ActiveBadge } from "#/components/common/status-badge";
 import { Button } from "#/components/ui/button";
 import { Can } from "#/features/auth/permissions";
+import { ITEM_TYPES } from "#/features/items/constants";
 import { LocationFilter } from "#/features/warehouse/components/warehouse-filters";
 import { ZoneDialog } from "#/features/warehouse/components/zone-dialog";
 import {
@@ -26,23 +27,16 @@ import { useDialogState } from "#/hooks/use-dialog-state";
 import {
 	activeFilterOptions,
 	activeSearchSchema,
+	enumSearch,
 	listSearchSchema,
+	listSearchSetters,
 	toActiveFilter,
 } from "#/lib/list-search";
 
 const searchSchema = listSearchSchema.extend({
 	active: activeSearchSchema,
 	location_id: z.uuid().optional().catch(undefined),
-	zone_type: z
-		.enum([
-			"RAW_MATERIAL",
-			"PACKAGING",
-			"FINISHED_GOOD",
-			"SEMI_FINISHED",
-			"SOLVENT",
-		])
-		.optional()
-		.catch(undefined),
+	zone_type: enumSearch(ITEM_TYPES),
 });
 type Search = z.infer<typeof searchSchema>;
 
@@ -62,36 +56,38 @@ export const Route = createFileRoute("/_adminLayout/warehouses/zones")({
 	component: ZonesPage,
 });
 
-const columns: DataTableColumn<Zone>[] = [
-	{
-		id: "code",
+const col = createDataTableColumns<Zone>();
+const columns = col.columns([
+	col.accessor("code", {
+		enableSorting: true,
+		meta: { className: "font-mono text-xs" },
 		header: "Mã",
-		sortKey: "code",
-		className: "font-mono text-xs",
-		cell: (x) => x.code,
-	},
-	{ id: "name", header: "Tên khu vực", sortKey: "name", cell: (x) => x.name },
-	{
-		id: "location",
+		cell: ({ row: { original: x } }) => x.code,
+	}),
+	col.accessor("name", {
+		enableSorting: true,
+		header: "Tên khu vực",
+		cell: ({ row: { original: x } }) => x.name,
+	}),
+	col.accessor((zone) => zone.location.code, {
+		id: "location_code",
+		enableSorting: true,
 		header: "Kho",
-		sortKey: "location_code",
-		cell: (x) => (
+		cell: ({ row: { original: x } }) => (
 			<span title={x.location.name}>
 				<span className="font-mono text-xs">{x.location.code}</span>
 			</span>
 		),
-	},
-	{
-		id: "zone_type",
+	}),
+	col.accessor("zone_type", {
+		enableSorting: true,
 		header: "Loại",
-		sortKey: "zone_type",
-		cell: (x) => zoneTypeLabels[x.zone_type],
-	},
-	{
-		id: "bin_count",
+		cell: ({ row: { original: x } }) => zoneTypeLabels[x.zone_type],
+	}),
+	col.accessor("bin_count", {
+		enableSorting: true,
 		header: "Vị trí",
-		sortKey: "bin_count",
-		cell: (x) => (
+		cell: ({ row: { original: x } }) => (
 			<Link
 				to="/warehouses/bins"
 				search={{ zone_id: x.id }}
@@ -101,13 +97,15 @@ const columns: DataTableColumn<Zone>[] = [
 				{x.bin_count} vị trí
 			</Link>
 		),
-	},
-	{
+	}),
+	col.display({
 		id: "status",
 		header: "Trạng thái",
-		cell: (x) => <ActiveBadge active={x.is_active} usable={x.is_usable} />,
-	},
-];
+		cell: ({ row: { original: x } }) => (
+			<ActiveBadge active={x.is_active} usable={x.is_usable} />
+		),
+	}),
+]);
 
 function ZonesPage() {
 	const search = Route.useSearch();
@@ -120,10 +118,7 @@ function ZonesPage() {
 		enabled: !!search.location_id,
 	});
 
-	const setSearch = (patch: Partial<Search>) =>
-		navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-	const setFilter = (patch: Partial<Search>) =>
-		setSearch({ ...patch, page: undefined });
+	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
 
 	const filtered =
 		search.q || search.active || search.location_id || search.zone_type;
