@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "#/components/common/page-header";
+import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { Badge } from "#/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
@@ -93,7 +94,7 @@ function AlertsPage() {
 					})
 				}
 			>
-				<TabsList className="max-w-full justify-start overflow-x-auto">
+				<TabsList className={SCROLL_TABS_LIST}>
 					<TabsTrigger value="expiring">
 						Hết hạn / sắp hết hạn
 						<CountBadge

@@ -157,6 +157,7 @@ function ZonesPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(x) => x.id}

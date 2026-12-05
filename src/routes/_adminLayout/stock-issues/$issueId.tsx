@@ -73,6 +73,7 @@ function StockIssueDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={issue.issue_number}
 				back={{ to: "/stock-issues", label: "Xuất kho" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">

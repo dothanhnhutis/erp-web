@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import {
 	EllipsisVerticalIcon,
 	PackageXIcon,
@@ -156,7 +156,6 @@ export function ExpiringTab({
 	/** Ngưỡng mặc định của hệ thống (hàng không đặt ngưỡng riêng) */
 	defaultDays?: number;
 }) {
-	const navigate = useNavigate();
 	const list = useQuery(expiringAlertsQueryOptions(toExpiringQuery(search)));
 
 	return (
@@ -212,9 +211,7 @@ export function ExpiringTab({
 				onPageSizeChange={(page_size) =>
 					onSearch({ page_size, page: undefined })
 				}
-				onRowClick={(r) =>
-					navigate({ to: "/lots/$lotId", params: { lotId: r.lot.id } })
-				}
+				rowLink={(r) => ({ to: "/lots/$lotId", params: { lotId: r.lot.id } })}
 				emptyMessage="Không có lô nào sắp hoặc đã hết hạn còn tồn"
 			/>
 		</div>

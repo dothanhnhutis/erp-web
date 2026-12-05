@@ -8,9 +8,12 @@ import { toast } from "#/components/ui/toast";
 import { getErrorMessage } from "#/lib/form-errors";
 import { type LabelCodes, renderManyLabelCodes } from "./barcodes";
 import { LabelSheet } from "./components/label-sheet";
+import type { LabelLayout } from "./layouts";
 
 type Request = { kind: LabelKind; ids: string[]; copies?: number };
-type Sheet = PrintLabelsResult & { codes: Map<string, LabelCodes> };
+/** Cách dàn nhãn khi in (không gửi BE) */
+type Placement = { layout: LabelLayout; startAt: number };
+type Sheet = PrintLabelsResult & Placement & { codes: Map<string, LabelCodes> };
 
 /** BE trả 422 khi có nhãn đã in mà chưa ghi lý do in lại */
 function isReprintReasonError(error: unknown) {
@@ -30,6 +33,7 @@ export function usePrintLabels() {
 	const [sheet, setSheet] = useState<Sheet | null>(null);
 	const [pending, setPending] = useState<{
 		request: Request;
+		placement: Placement;
 		message: string;
 	} | null>(null);
 	const printedRef = useRef(false);
@@ -54,7 +58,11 @@ export function usePrintLabels() {
 		return () => window.clearTimeout(timer);
 	}, [sheet]);
 
-	const run = async (request: Request, reason?: string) => {
+	const run = async (
+		request: Request,
+		placement: Placement,
+		reason?: string,
+	) => {
 		try {
 			const result = await mutation.mutateAsync({ ...request, reason });
 			const reprints = result.labels.filter((l) => l.is_reprint).length;
@@ -65,10 +73,10 @@ export function usePrintLabels() {
 					reprints > 0 ? `${reprints} nhãn in lại (đã ghi lý do).` : undefined,
 			});
 			printedRef.current = false;
-			setSheet(result);
+			setSheet({ ...result, ...placement });
 		} catch (error) {
 			if (!reason && isReprintReasonError(error)) {
-				setPending({ request, message: getErrorMessage(error) });
+				setPending({ request, placement, message: getErrorMessage(error) });
 				return;
 			}
 			toast.add({ type: "error", title: getErrorMessage(error) });
@@ -89,13 +97,14 @@ export function usePrintLabels() {
 				reasonMaxLength={500}
 				onConfirm={async (reason) => {
 					if (!pending) return;
-					await run(pending.request, reason);
+					await run(pending.request, pending.placement, reason);
 					setPending(null);
 				}}
 			/>
 			{sheet && (
 				<LabelSheet
-					kind={sheet.kind}
+					layout={sheet.layout}
+					startAt={sheet.startAt}
 					labels={sheet.labels}
 					copies={sheet.copies}
 					codes={sheet.codes}
@@ -105,7 +114,7 @@ export function usePrintLabels() {
 	);
 
 	return {
-		print: (request: Request) => run(request),
+		print: (request: Request, placement: Placement) => run(request, placement),
 		isPending: mutation.isPending,
 		element,
 	};

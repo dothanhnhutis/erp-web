@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { PurchaseOrder } from "#/api/purchase-order-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -174,6 +175,7 @@ function PurchaseOrdersPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(po) => po.id}
@@ -188,9 +190,11 @@ function PurchaseOrdersPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(po) =>
-					navigate({ to: "/purchase-orders/$poId", params: { poId: po.id } })
-				}
+				rowLink={(po) => ({
+					to: "/purchase-orders/$poId",
+					params: { poId: po.id },
+				})}
+				rowActions={(po) => [copyAction("số phiếu", po.po_number)]}
 				emptyMessage={
 					filtered
 						? "Không có phiếu nào khớp bộ lọc"

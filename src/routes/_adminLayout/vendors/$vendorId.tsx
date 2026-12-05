@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { Vendor } from "#/api/vendor-api";
+import { CardForm } from "#/components/common/card-form";
 import { DeleteAction } from "#/components/common/delete-action";
 import { PageHeader } from "#/components/common/page-header";
 import { ActiveBadge } from "#/components/common/status-badge";
@@ -43,6 +44,7 @@ function VendorDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={vendor.code}
 				back={{ to: "/vendors", label: "Nhà cung cấp" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">
@@ -91,13 +93,7 @@ function VendorInfoCard({ vendor }: { vendor: Vendor }) {
 			<CardHeader>
 				<CardTitle>Thông tin</CardTitle>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<VendorFormFields form={form} disabled={!canEdit} showStatus />
@@ -126,7 +122,7 @@ function VendorInfoCard({ vendor }: { vendor: Vendor }) {
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

@@ -8,11 +8,13 @@ import type {
 	UpdateStockTransferInput,
 } from "#/api/stock-transfer-api";
 import type { StockBin } from "#/api/stock-types";
+import { CardForm } from "#/components/common/card-form";
 import {
 	FormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { StatusBadge } from "#/components/common/status-badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -40,7 +42,12 @@ import {
 } from "#/features/warehouse/components/warehouse-comboboxes";
 import { binTypeMap } from "#/features/warehouse/constants";
 import { applyServerErrors } from "#/lib/form-errors";
-import { formatNumber, fromDateTimeLocal, toDateTimeLocal } from "#/lib/format";
+import {
+	formatDateTime,
+	formatNumber,
+	fromDateTimeLocal,
+	toDateTimeLocal,
+} from "#/lib/format";
 import { optionalTextSchema } from "#/lib/master-data";
 import { useCreateTransfer, useTransferMutations } from "../hooks";
 
@@ -213,6 +220,22 @@ export function TransferHeaderForm({
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (transfer && !editable)
+		return (
+			<InfoCard
+				title="Thông tin phiếu"
+				items={[
+					{
+						label: "Thời điểm chuyển",
+						value: formatDateTime(transfer.transferred_at),
+					},
+					{ label: "Lý do chuyển", value: transfer.reason, wide: true },
+					{ label: "Ghi chú", value: transfer.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -223,13 +246,7 @@ export function TransferHeaderForm({
 					huỷ.
 				</CardDescription>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<div className="grid gap-4 sm:grid-cols-2">
@@ -407,7 +424,7 @@ export function TransferHeaderForm({
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

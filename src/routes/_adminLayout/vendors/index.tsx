@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import type * as z from "zod";
 import type { Vendor } from "#/api/vendor-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -134,6 +135,7 @@ function VendorsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(v) => v.id}
@@ -148,9 +150,11 @@ function VendorsPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(v) =>
-					navigate({ to: "/vendors/$vendorId", params: { vendorId: v.id } })
-				}
+				rowLink={(v) => ({
+					to: "/vendors/$vendorId",
+					params: { vendorId: v.id },
+				})}
+				rowActions={(v) => [copyAction("mã NCC", v.code)]}
 				emptyMessage={
 					search.q || search.active
 						? "Không có nhà cung cấp nào khớp bộ lọc"

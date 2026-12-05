@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LockIcon } from "lucide-react";
+import { auditEvent } from "#/components/common/audit-timeline";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import {
@@ -37,6 +38,7 @@ function StockCountDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={count.count_number}
 				back={{ to: "/stock-counts", label: "Kiểm kê" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">
@@ -87,13 +89,9 @@ function StockCountDetailPage() {
 						doc={count}
 						createdBy={count.created_by}
 						extraEvents={[
-							count.started_by && count.started_at
-								? {
-										label: "Bắt đầu đếm",
-										by: count.started_by,
-										at: count.started_at,
-									}
-								: null,
+							auditEvent("Bắt đầu đếm", count.started_by, count.started_at, {
+								tone: "info",
+							}),
 						]}
 					/>
 				</div>

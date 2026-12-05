@@ -33,6 +33,8 @@ export type EntityComboboxProps<T> = {
 	id?: string;
 	invalid?: boolean;
 	className?: string;
+	/** Class thêm cho khung danh sách (vd rộng hơn khi mỗi dòng nhiều thông tin) */
+	contentClassName?: string;
 };
 
 /**
@@ -55,6 +57,7 @@ export function EntityCombobox<T>({
 	id,
 	invalid,
 	className,
+	contentClassName,
 }: EntityComboboxProps<T>) {
 	const [open, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
@@ -96,7 +99,8 @@ export function EntityCombobox<T>({
 				disabled={disabled}
 				className={cn("w-full", className)}
 			/>
-			<ComboboxContent>
+			{/* Danh sách rộng hơn ô nhập, mỗi dòng cao để dễ đọc / dễ chạm */}
+			<ComboboxContent className={cn("min-w-72", contentClassName)}>
 				<ComboboxEmpty>
 					{query.isFetching
 						? "Đang tải..."
@@ -110,6 +114,7 @@ export function EntityCombobox<T>({
 							key={getId(item)}
 							value={item}
 							disabled={isItemDisabled?.(item)}
+							className="min-h-10 py-2"
 						>
 							{renderItem ? renderItem(item) : getLabel(item)}
 						</ComboboxItem>
@@ -120,25 +125,28 @@ export function EntityCombobox<T>({
 	);
 }
 
-/** Dòng gợi ý dạng `MÃ  Tên` */
+/** Dòng gợi ý 2 tầng: tên ở trên, mã ở dưới */
 export function CodeNameItem({
 	code,
 	name,
+	meta,
 	inactive,
 }: {
 	code: string;
 	name: string;
+	/** Thông tin phụ cạnh mã (vd loại hàng) — đặt ở dòng dưới để không chiếm chỗ của tên */
+	meta?: React.ReactNode;
 	inactive?: boolean;
 }) {
 	return (
-		<span className="flex min-w-0 items-baseline gap-2">
-			<span className="shrink-0 font-mono text-xs text-muted-foreground">
-				{code}
+		<span className="flex min-w-0 flex-1 flex-col">
+			{/* Tên dài xuống tối đa 2 dòng thay vì bị cắt */}
+			<span className="line-clamp-2 break-words">{name}</span>
+			<span className="text-xs text-muted-foreground">
+				<span className="font-mono">{code}</span>
+				{meta && <> · {meta}</>}
+				{inactive && " · đã tắt"}
 			</span>
-			<span className="truncate">{name}</span>
-			{inactive && (
-				<span className="shrink-0 text-xs text-muted-foreground">(đã tắt)</span>
-			)}
 		</span>
 	);
 }

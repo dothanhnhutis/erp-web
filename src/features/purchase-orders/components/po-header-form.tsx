@@ -7,11 +7,13 @@ import type {
 } from "#/api/purchase-order-api";
 import type { Currency } from "#/api/types";
 import type { VendorRef } from "#/api/vendor-api";
+import { CardForm } from "#/components/common/card-form";
 import {
 	SelectFormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -33,7 +35,7 @@ import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { VendorCombobox } from "#/features/vendors/components/vendor-combobox";
 import { applyServerErrors, toFieldErrors } from "#/lib/form-errors";
-import { todayVN } from "#/lib/format";
+import { formatDate, formatMoney, formatNumber, todayVN } from "#/lib/format";
 import {
 	isValidDecimal,
 	normalizeDecimal,
@@ -189,6 +191,39 @@ export function PoHeaderForm({ po }: { po?: PurchaseOrderDetail }) {
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (po && !editable)
+		return (
+			<InfoCard
+				title="Thông tin phiếu"
+				items={[
+					{
+						label: "Nhà cung cấp",
+						value: `${po.vendor.code} — ${po.vendor.name}`,
+					},
+					{ label: "Ngày đặt hàng", value: formatDate(po.order_date) },
+					{
+						label: "Ngày giao dự kiến",
+						value: formatDate(po.expected_delivery_date),
+					},
+					{ label: "Loại tiền", value: po.currency },
+					po.currency !== "VND" && {
+						label: "Tỉ giá",
+						value: formatNumber(po.exchange_rate),
+					},
+					{
+						label: "Phí vận chuyển",
+						value: formatMoney(po.shipping_fee, po.currency),
+					},
+					{
+						label: "Chiết khấu",
+						value: formatMoney(po.discount_amount, po.currency),
+					},
+					{ label: "Ghi chú", value: po.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -199,13 +234,7 @@ export function PoHeaderForm({ po }: { po?: PurchaseOrderDetail }) {
 					</CardDescription>
 				)}
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<form.Field name="vendor">
@@ -356,7 +385,7 @@ export function PoHeaderForm({ po }: { po?: PurchaseOrderDetail }) {
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

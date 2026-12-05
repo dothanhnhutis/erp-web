@@ -2,6 +2,7 @@ import {
 	ChartColumnIcon,
 	FactoryIcon,
 	FlaskConicalIcon,
+	LayoutDashboardIcon,
 	type LucideIcon,
 	PackageIcon,
 	SettingsIcon,
@@ -37,6 +38,8 @@ export type NavSiderBarItem = {
 // Menu theo các module của erp-be. Trang chưa làm sẽ hiện "không tìm thấy trang"
 // (xem defaultNotFoundComponent trong router.tsx) cho tới khi được xây dựng.
 export const navMain: NavSideBar[] = [
+	// Mọi user đăng nhập đều xem được (nội dung bên trong lọc theo quyền) → trang đích mặc định
+	{ title: "Tổng quan", url: "/dashboard", icon: LayoutDashboardIcon },
 	{
 		title: "Người dùng & Vai trò",
 		icon: UserKeyIcon,
@@ -67,11 +70,6 @@ export const navMain: NavSideBar[] = [
 			{
 				title: "Hoá đơn NCC",
 				url: "/vendor-invoices",
-				perm: "VENDOR_INVOICE_VIEW",
-			},
-			{
-				title: "Hàng chưa có hoá đơn",
-				url: "/vendor-invoices/uninvoiced",
 				perm: "VENDOR_INVOICE_VIEW",
 			},
 		],

@@ -6,12 +6,12 @@ import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
+import { DatePicker } from "#/components/common/date-pickers";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { StatusBadge } from "#/components/common/status-badge";
 import { Checkbox } from "#/components/ui/checkbox";
-import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { requirePermission } from "#/features/auth/guards";
 import { ItemFilter } from "#/features/items/components/item-filter";
@@ -35,7 +35,12 @@ import {
 	ZoneFilter,
 } from "#/features/warehouse/components/warehouse-filters";
 import { binTypeMap, binTypeOptions } from "#/features/warehouse/constants";
-import { formatDate, formatMoney, formatNumber } from "#/lib/format";
+import {
+	formatDate,
+	formatMoney,
+	formatNumber,
+	formatUnitCost,
+} from "#/lib/format";
 import {
 	enumSearch,
 	idSearchSchema,
@@ -150,7 +155,7 @@ const columns = col.columns([
 	col.accessor("unit_cost_vnd", {
 		header: "Đơn giá vốn",
 		meta: numberCell,
-		cell: ({ getValue }) => formatMoney(getValue(), "VND"),
+		cell: ({ getValue }) => formatUnitCost(getValue()),
 	}),
 	col.accessor("value_vnd", {
 		header: "Giá trị",
@@ -237,18 +242,14 @@ function BalancesPage() {
 					options={binTypeOptions}
 					allLabel="Mọi loại vị trí"
 				/>
-				<div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-					<span className="whitespace-nowrap">HSD trước</span>
-					<Input
-						type="date"
-						aria-label="Hạn dùng trước ngày"
-						className="w-38"
-						value={search.expires_before ?? ""}
-						onChange={(e) =>
-							setFilter({ expires_before: e.target.value || undefined })
-						}
-					/>
-				</div>
+				<DatePicker
+					aria-label="Hạn dùng trước ngày"
+					className="w-full sm:w-52"
+					placeholder="HSD trước ngày..."
+					value={search.expires_before ?? ""}
+					onChange={(v) => setFilter({ expires_before: v || undefined })}
+					clearable
+				/>
 				<Label className="flex items-center gap-2 text-sm font-normal">
 					<Checkbox
 						checked={!!search.include_zero}
@@ -261,6 +262,7 @@ function BalancesPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(b) => `${b.lot.id}:${b.bin.id}`}
@@ -275,9 +277,7 @@ function BalancesPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(b) =>
-					navigate({ to: "/lots/$lotId", params: { lotId: b.lot.id } })
-				}
+				rowLink={(b) => ({ to: "/lots/$lotId", params: { lotId: b.lot.id } })}
 				emptyMessage="Không có dòng tồn nào khớp bộ lọc"
 			/>
 		</div>

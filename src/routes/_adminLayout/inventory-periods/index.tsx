@@ -7,12 +7,12 @@ import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
+import { MonthPicker } from "#/components/common/date-pickers";
 import { InfoItem } from "#/components/common/info-item";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { Button, buttonVariants } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
-import { Input } from "#/components/ui/input";
 import { requirePermission } from "#/features/auth/guards";
 import {
 	formatPeriod,
@@ -170,13 +170,12 @@ function InventoryPeriodsPage() {
 				}}
 			>
 				<span className="text-sm text-muted-foreground">Xem kỳ</span>
-				<Input
-					type="month"
+				<MonthPicker
 					aria-label="Kỳ (tháng)"
 					className="w-44"
 					value={month}
 					max={data?.current_period}
-					onChange={(e) => setMonth(e.target.value)}
+					onChange={setMonth}
 				/>
 				<Button
 					type="submit"
@@ -188,6 +187,7 @@ function InventoryPeriodsPage() {
 			</form>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={data?.items}
 				getRowId={(p) => p.period}
@@ -195,12 +195,10 @@ function InventoryPeriodsPage() {
 				isFetching={list.isFetching}
 				error={list.error}
 				onRetry={() => list.refetch()}
-				onRowClick={(p) =>
-					navigate({
-						to: "/inventory-periods/$period",
-						params: { period: p.period },
-					})
-				}
+				rowLink={(p) => ({
+					to: "/inventory-periods/$period",
+					params: { period: p.period },
+				})}
 				emptyMessage="Chưa khoá sổ kỳ nào"
 			/>
 		</div>

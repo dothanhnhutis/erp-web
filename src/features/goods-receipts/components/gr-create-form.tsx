@@ -6,6 +6,7 @@ import type { PurchaseOrder } from "#/api/purchase-order-api";
 import type { Currency } from "#/api/types";
 import type { VendorRef } from "#/api/vendor-api";
 import type { Location } from "#/api/warehouse-api";
+import { CardForm } from "#/components/common/card-form";
 import {
 	FormField,
 	SelectFormField,
@@ -181,13 +182,7 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 					Phiếu được tạo ở trạng thái nháp; tồn kho chỉ thay đổi khi ghi sổ.
 				</CardDescription>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<form.Field
@@ -439,7 +434,7 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 						)}
 					</form.Subscribe>
 				</CardFooter>
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

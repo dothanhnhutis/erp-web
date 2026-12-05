@@ -28,7 +28,7 @@ import {
 } from "#/features/stock-docs/components/line-cells";
 import { lotStatusMap } from "#/features/stock-docs/constants";
 import { useDialogState } from "#/hooks/use-dialog-state";
-import { formatMoney, formatNumber } from "#/lib/format";
+import { formatMoney, formatNumber, formatUnitCost } from "#/lib/format";
 import { useOpeningMutations } from "../hooks";
 import { OpeningLineDialog } from "./opening-line-dialog";
 
@@ -114,7 +114,7 @@ export function OpeningLinesCard({ opening }: { opening: StockOpeningDetail }) {
 				col.accessor("unit_cost_vnd", {
 					header: "Giá vốn / ĐV cơ sở",
 					meta: right,
-					cell: ({ getValue }) => formatNumber(getValue()),
+					cell: ({ getValue }) => formatUnitCost(getValue()),
 				}),
 				col.accessor("value_vnd", {
 					header: "Giá trị (VND)",

@@ -21,7 +21,7 @@ import {
 import { usePermission } from "#/features/auth/permissions";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { dec } from "#/lib/decimal";
-import { formatMoney, formatNumber } from "#/lib/format";
+import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { sameDecimal } from "#/lib/master-data";
 import { cn } from "#/lib/utils";
 import { usePoMutations } from "../hooks";
@@ -96,7 +96,7 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 			col.accessor("unit_price", {
 				header: "Đơn giá",
 				meta: right,
-				cell: ({ getValue }) => money(getValue()),
+				cell: ({ getValue }) => formatPrice(getValue(), currency),
 			}),
 			col.accessor("vat_rate_pct", {
 				header: "VAT",

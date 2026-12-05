@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { RowSelectionState } from "@tanstack/react-table";
-import { ArrowRightLeftIcon } from "lucide-react";
+import { ArrowRightLeftIcon, GitBranchIcon, HistoryIcon } from "lucide-react";
 import { useState } from "react";
 import * as z from "zod";
 import type { Lot, LotListQuery } from "#/api/lot-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 	selectionColumn,
@@ -199,8 +200,8 @@ function LotsPage() {
 							lotIds={selectedIds}
 							label={
 								selectedIds.length > 0
-									? `In nhãn trạng thái (${selectedIds.length})`
-									: "In nhãn trạng thái"
+									? `In nhãn lô (${selectedIds.length})`
+									: "In nhãn lô"
 							}
 						/>
 						{/* Chọn lô (vd tab chờ cất hàng) → phiếu chuyển kho điền sẵn các chỗ tồn */}
@@ -275,6 +276,7 @@ function LotsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(lot) => lot.id}
@@ -292,9 +294,30 @@ function LotsPage() {
 				rowSelection={selection}
 				onRowSelectionChange={setSelection}
 				enableRowSelection
-				onRowClick={(lot) =>
-					navigate({ to: "/lots/$lotId", params: { lotId: lot.id } })
-				}
+				rowLink={(lot) => ({ to: "/lots/$lotId", params: { lotId: lot.id } })}
+				rowActions={(lot) => [
+					{
+						label: "Xem truy xuất",
+						icon: GitBranchIcon,
+						onSelect: () =>
+							navigate({
+								to: "/lots/$lotId",
+								params: { lotId: lot.id },
+								search: { tab: "trace" },
+							}),
+					},
+					{
+						label: "Xem thẻ kho của lô",
+						icon: HistoryIcon,
+						onSelect: () =>
+							navigate({
+								to: "/lots/$lotId",
+								params: { lotId: lot.id },
+								search: { tab: "movements" },
+							}),
+					},
+					copyAction("mã lô", lot.lot_code),
+				]}
 				emptyMessage={
 					preset === "qc"
 						? "Không có lô nào chờ QC"

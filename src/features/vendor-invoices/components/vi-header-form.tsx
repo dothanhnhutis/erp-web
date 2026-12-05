@@ -5,11 +5,13 @@ import type {
 	UpdateVendorInvoiceInput,
 	VendorInvoiceDetail,
 } from "#/api/vendor-invoice-api";
+import { CardForm } from "#/components/common/card-form";
 import {
 	SelectFormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -25,6 +27,7 @@ import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { currencyOptions } from "#/features/purchase-orders/constants";
 import { applyServerErrors } from "#/lib/form-errors";
+import { formatDate, formatNumber } from "#/lib/format";
 import { normalizeDecimal, sameDecimal } from "#/lib/master-data";
 import { useVendorInvoiceMutations } from "../hooks";
 import { invoiceHeaderFields, refineInvoiceHeader } from "../schema";
@@ -94,6 +97,30 @@ export function ViHeaderForm({ invoice }: { invoice: VendorInvoiceDetail }) {
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (invoice && !editable)
+		return (
+			<InfoCard
+				title="Thông tin hoá đơn"
+				items={[
+					{ label: "Ký hiệu", value: invoice.series },
+					{ label: "Số hoá đơn", value: invoice.number },
+					{ label: "Ngày hoá đơn", value: formatDate(invoice.invoice_date) },
+					{
+						label: "Ngày nhận hoá đơn",
+						value: formatDate(invoice.received_date),
+					},
+					{ label: "Hạn thanh toán", value: formatDate(invoice.due_date) },
+					{ label: "Loại tiền", value: invoice.currency },
+					invoice.currency !== "VND" && {
+						label: "Tỉ giá",
+						value: formatNumber(invoice.exchange_rate),
+					},
+					{ label: "Ghi chú", value: invoice.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -105,13 +132,7 @@ export function ViHeaderForm({ invoice }: { invoice: VendorInvoiceDetail }) {
 					</CardDescription>
 				)}
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<div className="grid gap-4 sm:grid-cols-3">
@@ -240,7 +261,7 @@ export function ViHeaderForm({ invoice }: { invoice: VendorInvoiceDetail }) {
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

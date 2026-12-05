@@ -78,25 +78,29 @@ export function LotCombobox({
 				(!!allowedStatuses && !allowedStatuses.includes(x.status)) ||
 				(!!rejectExpired && x.is_expired)
 			}
+			contentClassName="min-w-96"
 			renderItem={(x) => (
-				<span className="flex w-full items-center justify-between gap-3">
-					<span className="flex min-w-0 flex-col">
-						<span className="truncate font-mono text-sm">{x.lot_code}</span>
-						<span className="truncate text-xs text-muted-foreground">
-							{x.item.code} — {x.item.name}
+				// 3 tầng: mã lô + trạng thái / tên hàng / mã hàng · HSD · tồn
+				<span className="flex w-full min-w-0 flex-col gap-0.5">
+					<span className="flex items-center justify-between gap-2">
+						<span className="truncate font-mono text-sm font-semibold">
+							{x.lot_code}
 						</span>
-					</span>
-					<span className="flex shrink-0 flex-col items-end gap-0.5 text-xs">
 						<StatusBadge status={x.status} map={lotStatusMap} />
-						<span
-							className={
-								x.is_expired ? "text-destructive" : "text-muted-foreground"
-							}
-						>
+					</span>
+					<span className="truncate text-sm">{x.item.name}</span>
+					<span className="flex items-center gap-2 text-xs text-muted-foreground">
+						<span className="font-mono">{x.item.code}</span>
+						<span aria-hidden>·</span>
+						<span className={x.is_expired ? "text-destructive" : undefined}>
 							HSD {formatPartialDate(x.expiry_date)}
-							{x.qty_base !== undefined &&
-								` · ${formatNumber(x.qty_base)} ${x.item.base_uom_code}`}
+							{x.is_expired && " (hết hạn)"}
 						</span>
+						{x.qty_base !== undefined && (
+							<span className="ml-auto font-medium text-foreground tabular-nums">
+								{formatNumber(x.qty_base)} {x.item.base_uom_code}
+							</span>
+						)}
 					</span>
 				</span>
 			)}

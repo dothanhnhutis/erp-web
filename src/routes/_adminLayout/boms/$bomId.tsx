@@ -36,6 +36,7 @@ function BomDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={`${bom.item.code} v${bom.version}`}
 				back={{ to: "/boms", label: "Công thức" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">

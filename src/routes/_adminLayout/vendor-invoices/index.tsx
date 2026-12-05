@@ -1,30 +1,37 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileClockIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { VendorInvoice } from "#/api/vendor-invoice-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
+import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { SearchInput } from "#/components/common/search-input";
 import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
 import { Can, usePermission } from "#/features/auth/permissions";
 import { ItemFilter } from "#/features/items/components/item-filter";
+import { UninvoicedTab } from "#/features/vendor-invoices/components/uninvoiced-tab";
 import {
 	invoiceStatusMap,
 	invoiceStatusOptions,
 	matchStatusMap,
 	matchStatusOptions,
 } from "#/features/vendor-invoices/constants";
-import { viListQueryOptions } from "#/features/vendor-invoices/queries";
+import {
+	uninvoicedQueryOptions,
+	viListQueryOptions,
+} from "#/features/vendor-invoices/queries";
 import { VendorFilter } from "#/features/vendors/components/vendor-filter";
-import { formatDate, formatMoney, todayVN } from "#/lib/format";
+import { formatDate, formatMoney, formatNumber, todayVN } from "#/lib/format";
 import {
 	idSearchSchema,
 	listSearchSchema,
@@ -44,8 +51,17 @@ const searchSchema = listSearchSchema.extend({
 	item_id: idSearchSchema,
 	date_from: dateSchema,
 	date_to: dateSchema,
+	/** Tab: vắng = danh sách hoá đơn; `uninvoiced` = hàng chưa có hoá đơn */
+	view: z.enum(["uninvoiced"]).optional().catch(undefined),
 });
 type Search = z.infer<typeof searchSchema>;
+
+const uninvoicedQuery = (s: Search) => ({
+	q: s.q,
+	vendor_id: s.vendor_id,
+	page: s.page,
+	page_size: s.page_size,
+});
 
 export const Route = createFileRoute("/_adminLayout/vendor-invoices/")({
 	validateSearch: searchSchema,
@@ -53,7 +69,11 @@ export const Route = createFileRoute("/_adminLayout/vendor-invoices/")({
 		requirePermission(context.queryClient, location, "VENDOR_INVOICE_VIEW"),
 	loaderDeps: ({ search }) => search,
 	loader: ({ context, deps }) => {
-		void context.queryClient.prefetchQuery(viListQueryOptions(deps));
+		if (deps.view === "uninvoiced")
+			void context.queryClient.prefetchQuery(
+				uninvoicedQueryOptions(uninvoicedQuery(deps)),
+			);
+		else void context.queryClient.prefetchQuery(viListQueryOptions(deps));
 	},
 	component: VendorInvoicesPage,
 });
@@ -149,13 +169,87 @@ const columns = col.columns([
 	}),
 ]);
 
+/**
+ * Hoá đơn NCC, 2 tab:
+ * - "Hoá đơn": chứng từ hoá đơn (nháp → gửi ghi sổ, đối chiếu 3 bên → chờ duyệt khi lệch →
+ *   ghi sổ điều chỉnh giá vốn lô → huỷ điều chỉnh ngược).
+ * - "Hàng chưa có hoá đơn": hàng đợi dòng phiếu nhập theo PO chưa lập đủ hoá đơn.
+ */
 function VendorInvoicesPage() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
+	const view = search.view ?? "invoices";
+	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
+	// Số dòng chờ trên tab (chỉ cần tổng)
+	const pending = useQuery(uninvoicedQueryOptions({ page: 1, page_size: 1 }));
+	const pendingCount = pending.data?.pagination.total ?? 0;
+
+	return (
+		<div className="space-y-6 p-4 md:p-6">
+			<PageHeader
+				title="Hoá đơn nhà cung cấp"
+				description="Đối chiếu hoá đơn với phiếu mua hàng và phiếu nhập; ghi sổ để điều chỉnh giá vốn lô theo giá thực tế."
+				actions={
+					<Can perm="VENDOR_INVOICE_CREATE">
+						<Link to="/vendor-invoices/new" className={buttonVariants()}>
+							<PlusIcon />
+							Tạo hoá đơn
+						</Link>
+					</Can>
+				}
+			/>
+
+			<Tabs
+				value={view}
+				// Đổi tab: bỏ bộ lọc của tab kia
+				onValueChange={(next) =>
+					navigate({
+						search: next === "uninvoiced" ? { view: "uninvoiced" } : {},
+						replace: true,
+					})
+				}
+			>
+				<TabsList className={SCROLL_TABS_LIST}>
+					<TabsTrigger value="invoices">Hoá đơn</TabsTrigger>
+					<TabsTrigger value="uninvoiced">
+						Hàng chưa có hoá đơn
+						{pendingCount > 0 && (
+							<span className="rounded-full bg-amber-500/15 px-1.5 text-xs text-amber-800 tabular-nums dark:text-amber-300">
+								{formatNumber(pendingCount)}
+							</span>
+						)}
+					</TabsTrigger>
+				</TabsList>
+			</Tabs>
+
+			{view === "uninvoiced" ? (
+				<UninvoicedTab
+					search={search}
+					setSearch={setSearch}
+					setFilter={setFilter}
+				/>
+			) : (
+				<InvoicesTab
+					search={search}
+					setSearch={setSearch}
+					setFilter={setFilter}
+				/>
+			)}
+		</div>
+	);
+}
+
+function InvoicesTab({
+	search,
+	setSearch,
+	setFilter,
+}: {
+	search: Search;
+	setSearch: (patch: Partial<Search>) => void;
+	setFilter: (patch: Partial<Search>) => void;
+}) {
 	const canViewVendors = usePermission("VENDOR_VIEW");
 	const list = useQuery(viListQueryOptions(search));
-
-	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
 	const filtered =
 		search.q ||
 		search.status ||
@@ -167,29 +261,7 @@ function VendorInvoicesPage() {
 		search.date_to;
 
 	return (
-		<div className="space-y-6 p-4 md:p-6">
-			<PageHeader
-				title="Hoá đơn nhà cung cấp"
-				description="Đối chiếu hoá đơn với phiếu mua hàng và phiếu nhập; ghi sổ để điều chỉnh giá vốn lô theo giá thực tế."
-				actions={
-					<>
-						<Link
-							to="/vendor-invoices/uninvoiced"
-							className={buttonVariants({ variant: "outline" })}
-						>
-							<FileClockIcon />
-							Hàng chưa có hoá đơn
-						</Link>
-						<Can perm="VENDOR_INVOICE_CREATE">
-							<Link to="/vendor-invoices/new" className={buttonVariants()}>
-								<PlusIcon />
-								Tạo hoá đơn
-							</Link>
-						</Can>
-					</>
-				}
-			/>
-
+		<div className="space-y-4">
 			<div className="flex flex-wrap items-center gap-2">
 				<SearchInput
 					className="w-full sm:w-72"
@@ -231,6 +303,7 @@ function VendorInvoicesPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(vi) => vi.id}
@@ -245,12 +318,14 @@ function VendorInvoicesPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(vi) =>
-					navigate({
-						to: "/vendor-invoices/$invoiceId",
-						params: { invoiceId: vi.id },
-					})
-				}
+				rowLink={(vi) => ({
+					to: "/vendor-invoices/$invoiceId",
+					params: { invoiceId: vi.id },
+				})}
+				rowActions={(vi) => [
+					copyAction("số nội bộ", vi.invoice_number),
+					copyAction("số hoá đơn", vi.number),
+				]}
 				emptyMessage={
 					filtered
 						? "Không có hoá đơn nào khớp bộ lọc"

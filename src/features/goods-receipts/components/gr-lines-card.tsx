@@ -27,7 +27,7 @@ import {
 	VendorLotCell,
 } from "#/features/stock-docs/components/line-cells";
 import { useDialogState } from "#/hooks/use-dialog-state";
-import { formatMoney, formatNumber } from "#/lib/format";
+import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { sameDecimal } from "#/lib/master-data";
 import { useGrMutations } from "../hooks";
 import { GrLineDialog } from "./gr-line-dialog";
@@ -126,7 +126,7 @@ export function GrLinesCard({
 			col.accessor("unit_cost", {
 				header: "Đơn giá",
 				meta: right,
-				cell: ({ getValue }) => money(getValue()),
+				cell: ({ getValue }) => formatPrice(getValue(), currency),
 			}),
 			col.accessor("line_amount", {
 				header: "Thành tiền",

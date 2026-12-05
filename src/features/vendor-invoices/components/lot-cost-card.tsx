@@ -10,7 +10,7 @@ import {
 } from "#/components/ui/card";
 import { Skeleton } from "#/components/ui/skeleton";
 import { getErrorMessage } from "#/lib/form-errors";
-import { formatDateTime, formatMoney } from "#/lib/format";
+import { formatDateTime, formatUnitCost } from "#/lib/format";
 import { costAdjListQueryOptions } from "../queries";
 import { SignedMoney } from "./signed-money";
 
@@ -58,8 +58,8 @@ export function LotCostCard({
 								</div>
 								<div className="text-xs text-muted-foreground">
 									{formatDateTime(adj.adjusted_at)} ·{" "}
-									{formatMoney(adj.old_unit_cost_vnd, "VND")} →{" "}
-									{formatMoney(adj.new_unit_cost_vnd, "VND")} / {baseUomCode}
+									{formatUnitCost(adj.old_unit_cost_vnd)} →{" "}
+									{formatUnitCost(adj.new_unit_cost_vnd)} / {baseUomCode}
 								</div>
 								{adj.reverses_adjustment_id && (
 									<Badge variant="outline" className="mt-1">

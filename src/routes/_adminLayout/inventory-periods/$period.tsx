@@ -9,6 +9,12 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { InventoryPeriodDetail } from "#/api/inventory-period-api";
+import {
+	EventBadge,
+	HistoryCard,
+	Timeline,
+	TimelineItem,
+} from "#/components/common/audit-timeline";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { InfoItem } from "#/components/common/info-item";
 import { PageHeader } from "#/components/common/page-header";
@@ -75,6 +81,7 @@ function PeriodDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={label}
 				back={{ to: "/inventory-periods", label: "Khoá sổ kho" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">
@@ -292,29 +299,27 @@ function DraftsCard({ detail }: { detail: InventoryPeriodDetail }) {
 function EventsCard({ detail }: { detail: InventoryPeriodDetail }) {
 	if (detail.events.length === 0) return null;
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Lịch sử khoá / mở lại</CardTitle>
-			</CardHeader>
-			<CardContent>
-				<ol className="space-y-3">
-					{detail.events.map((e) => (
-						<li key={e.id} className="text-sm">
-							<div className="font-medium">
-								{e.action === "CLOSE" ? "Khoá sổ" : "Mở lại"}
-							</div>
-							<div className="text-xs text-muted-foreground">
-								{userName(e.created_by)} · {formatDateTime(e.created_at)}
-							</div>
-							{e.reason && (
-								<div className="mt-1 rounded-xl bg-muted/50 px-3 py-2 text-xs">
-									Lý do: {e.reason}
-								</div>
-							)}
-						</li>
+		<HistoryCard title="Lịch sử khoá / mở lại">
+			<Timeline>
+				{[...detail.events]
+					.sort((a, b) => b.created_at.localeCompare(a.created_at))
+					.map((e) => (
+						<TimelineItem
+							key={e.id}
+							title={
+								e.action === "CLOSE" ? (
+									<EventBadge label="Khoá sổ" tone="info" />
+								) : (
+									<EventBadge label="Mở lại" tone="warning" />
+								)
+							}
+							by={e.created_by}
+							at={e.created_at}
+							note={e.reason}
+							notePrefix="Lý do: "
+						/>
 					))}
-				</ol>
-			</CardContent>
-		</Card>
+			</Timeline>
+		</HistoryCard>
 	);
 }

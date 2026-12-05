@@ -57,6 +57,7 @@ function VendorInvoiceDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={invoice.invoice_number}
 				back={{ to: "/vendor-invoices", label: "Hoá đơn NCC" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">

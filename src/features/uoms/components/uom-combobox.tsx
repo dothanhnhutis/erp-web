@@ -45,12 +45,11 @@ export function UomCombobox({
 			getId={(u) => u.id}
 			getLabel={(u) => `${u.code} — ${u.name}`}
 			renderItem={(u) => (
-				<span className="flex w-full items-baseline justify-between gap-2">
-					<CodeNameItem code={u.code} name={u.name} />
-					<span className="shrink-0 text-xs text-muted-foreground">
-						{dimensionLabels[u.dimension]}
-					</span>
-				</span>
+				<CodeNameItem
+					code={u.code}
+					name={u.name}
+					meta={dimensionLabels[u.dimension]}
+				/>
 			)}
 		/>
 	);

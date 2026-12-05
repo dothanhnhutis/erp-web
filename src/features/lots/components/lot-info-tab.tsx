@@ -11,6 +11,11 @@ import * as z from "zod";
 import type { LotBalance, LotDetail, LotStatusEvent } from "#/api/lot-api";
 import type { VendorLotRef } from "#/api/stock-types";
 import {
+	HistoryCard,
+	Timeline,
+	TimelineItem,
+} from "#/components/common/audit-timeline";
+import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -42,6 +47,7 @@ import {
 	formatDateTime,
 	formatMoney,
 	formatNumber,
+	formatUnitCost,
 	todayVN,
 	userName,
 } from "#/lib/format";
@@ -90,7 +96,7 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 						</span>
 					</InfoItem>
 					<InfoItem label="Giá vốn / đơn vị">
-						{formatMoney(lot.unit_cost_vnd, "VND")} / {base}
+						{formatUnitCost(lot.unit_cost_vnd)} / {base}
 					</InfoItem>
 					<InfoItem label="Chứng từ nguồn">
 						{lot.source ? <DocLink doc={lot.source} /> : "—"}
@@ -436,42 +442,31 @@ function LotBalancesCard({ lot }: { lot: LotDetail }) {
 
 function QcHistoryCard({ events }: { events: LotStatusEvent[] }) {
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Lịch sử QC</CardTitle>
-			</CardHeader>
-			<CardContent>
-				<ol className="relative space-y-4 border-l pl-4">
-					{[...events].reverse().map((event) => (
-						<li key={event.id} className="text-sm">
-							<span className="absolute -left-1.5 mt-1.5 size-3 rounded-full border-2 border-background bg-muted-foreground/40" />
-							<div className="flex flex-wrap items-center gap-1.5">
-								{event.from_status ? (
-									<>
-										<StatusBadge
-											status={event.from_status}
-											map={lotStatusMap}
-										/>
-										<span className="text-muted-foreground">→</span>
-									</>
-								) : (
+		<HistoryCard title="Lịch sử QC">
+			<Timeline>
+				{[...events].reverse().map((event) => (
+					<TimelineItem
+						key={event.id}
+						title={
+							event.from_status ? (
+								<>
+									<StatusBadge status={event.from_status} map={lotStatusMap} />
+									<span className="text-muted-foreground">→</span>
+									<StatusBadge status={event.to_status} map={lotStatusMap} />
+								</>
+							) : (
+								<>
 									<span className="text-muted-foreground">Tạo lô:</span>
-								)}
-								<StatusBadge status={event.to_status} map={lotStatusMap} />
-							</div>
-							<div className="mt-1 text-xs text-muted-foreground">
-								{userName(event.created_by)} ·{" "}
-								{formatDateTime(event.created_at)}
-							</div>
-							{event.notes && (
-								<div className="mt-1 rounded-xl bg-muted/50 px-3 py-2 text-xs whitespace-pre-line">
-									{event.notes}
-								</div>
-							)}
-						</li>
-					))}
-				</ol>
-			</CardContent>
-		</Card>
+									<StatusBadge status={event.to_status} map={lotStatusMap} />
+								</>
+							)
+						}
+						by={event.created_by}
+						at={event.created_at}
+						note={event.notes}
+					/>
+				))}
+			</Timeline>
+		</HistoryCard>
 	);
 }

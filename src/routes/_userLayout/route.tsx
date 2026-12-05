@@ -3,6 +3,7 @@ import { HomeIcon } from "lucide-react";
 import { getHomePath } from "#/config/navigation";
 import { requireAuth } from "#/features/auth/guards";
 import { NavBreadcrumbs, useBreadcrumbs } from "#/components/nav-header";
+import { ThemeToggle } from "#/components/common/theme-toggle";
 import { NotificationBell } from "#/features/notifications/components/notification-bell";
 import { buttonVariants } from "#/components/ui/button";
 import { Separator } from "#/components/ui/separator";
@@ -23,7 +24,7 @@ function RouteComponent() {
 
   return (
     <div>
-      <header className="sticky top-0 flex h-16 shrink-0 items-center gap-2 backdrop-blur-md">
+      <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 bg-background/80 backdrop-blur-md">
         <div className="flex items-center gap-2 px-4">
           <Link
             to={getHomePath(user)}
@@ -39,7 +40,8 @@ function RouteComponent() {
           />
           <NavBreadcrumbs items={breadcrumbs} />
         </div>
-        <div className="ml-auto px-4">
+        <div className="ml-auto flex items-center gap-2 px-4">
+          <ThemeToggle />
           <NotificationBell />
         </div>
       </header>

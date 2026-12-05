@@ -27,7 +27,7 @@ import {
 	QtyCell,
 } from "#/features/stock-docs/components/line-cells";
 import { useDialogState } from "#/hooks/use-dialog-state";
-import { formatMoney, formatNumber } from "#/lib/format";
+import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { lineTypeLabels } from "../constants";
 import { useVendorInvoiceMutations } from "../hooks";
 import { ViChargeLineDialog, ViGoodsLineDialog } from "./vi-line-dialogs";
@@ -141,10 +141,10 @@ export function ViLinesCard({ invoice }: { invoice: VendorInvoiceDetail }) {
 				meta: right,
 				cell: ({ row: { original: line } }) => (
 					<>
-						{money(line.unit_price)}
+						{formatPrice(line.unit_price, currency)}
 						{line.gr_line && (
 							<div className="text-xs text-muted-foreground">
-								Phiếu nhập {money(line.gr_line.unit_cost)}
+								Phiếu nhập {formatPrice(line.gr_line.unit_cost, currency)}
 							</div>
 						)}
 					</>

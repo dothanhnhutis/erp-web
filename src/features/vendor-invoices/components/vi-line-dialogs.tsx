@@ -22,7 +22,7 @@ import {
 } from "#/features/purchase-orders/constants";
 import { dec } from "#/lib/decimal";
 import { applyServerErrors } from "#/lib/form-errors";
-import { formatMoney, formatNumber } from "#/lib/format";
+import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import {
 	decimalSchema,
 	isValidDecimal,
@@ -223,7 +223,7 @@ export function ViGoodsLineDialog({
 						{formatNumber(line.gr_line.received_qty)} {line.uom_code}
 					</InfoItem>
 					<InfoItem label="Đơn giá phiếu nhập">
-						{formatMoney(line.gr_line.unit_cost, invoice.currency)}
+						{formatPrice(line.gr_line.unit_cost, invoice.currency)}
 					</InfoItem>
 				</dl>
 			) : (
@@ -261,7 +261,7 @@ export function ViGoodsLineDialog({
 						{formatNumber(picked.invoiced_qty)} {picked.uom_code}
 					</InfoItem>
 					<InfoItem label="Đơn giá phiếu nhập">
-						{formatMoney(picked.unit_cost, picked.currency)}
+						{formatPrice(picked.unit_cost, picked.currency)}
 					</InfoItem>
 				</dl>
 			)}

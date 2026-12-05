@@ -4,6 +4,7 @@ import { ImageIcon, PlusIcon } from "lucide-react";
 import type * as z from "zod";
 import type { Item } from "#/api/item-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -160,6 +161,7 @@ function ItemsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(x) => x.id}
@@ -174,9 +176,8 @@ function ItemsPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(x) =>
-					navigate({ to: "/items/$itemId", params: { itemId: x.id } })
-				}
+				rowLink={(x) => ({ to: "/items/$itemId", params: { itemId: x.id } })}
+				rowActions={(x) => [copyAction("mã hàng", x.code)]}
 				emptyMessage={
 					search.q || search.item_type || search.active
 						? "Không có hàng hoá nào khớp bộ lọc"

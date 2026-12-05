@@ -85,11 +85,36 @@ function NotificationsPage() {
 	const columns = useMemo(
 		() =>
 			col.columns([
+				col.accessor("created_at", {
+					header: "Thời gian",
+					meta: { className: "w-32 whitespace-nowrap text-sm" },
+					cell: ({ getValue }) => (
+						<span title={formatDateTime(getValue())}>
+							{formatRelativeTime(getValue())}
+						</span>
+					),
+				}),
+				col.display({
+					id: "source",
+					header: "Nguồn",
+					meta: { className: "w-36 min-w-28 whitespace-normal text-sm" },
+					cell: ({ row: { original: n } }) =>
+						n.created_by?.username ?? "Hệ thống",
+				}),
+				col.display({
+					id: "type",
+					header: "Loại",
+					meta: { className: "w-48 min-w-36 whitespace-normal text-sm" },
+					cell: ({ row: { original: n } }) => typeLabel.get(n.type) ?? n.type,
+				}),
 				col.display({
 					id: "content",
 					header: "Thông báo",
-					// Cột chính: xuống dòng thay vì kéo bảng rộng ra (màn hình hẹp)
-					meta: { className: "min-w-64 whitespace-normal" },
+					// Cột chính, rộng nhất: chiếm phần còn lại, xuống dòng thay vì kéo bảng rộng ra
+					meta: {
+						className: "w-full min-w-72 whitespace-normal",
+						mobile: "title",
+					},
 					cell: ({ row: { original: n } }) => (
 						<div className="flex gap-3">
 							<span
@@ -106,28 +131,6 @@ function NotificationsPage() {
 								</div>
 							</div>
 						</div>
-					),
-				}),
-				col.display({
-					id: "type",
-					header: "Loại",
-					meta: { className: "whitespace-nowrap text-sm" },
-					cell: ({ row: { original: n } }) => typeLabel.get(n.type) ?? n.type,
-				}),
-				col.display({
-					id: "from",
-					header: "Từ",
-					meta: { className: "whitespace-nowrap text-sm" },
-					cell: ({ row: { original: n } }) =>
-						n.created_by?.username ?? "Hệ thống",
-				}),
-				col.accessor("created_at", {
-					header: "Thời gian",
-					meta: { className: "whitespace-nowrap text-sm" },
-					cell: ({ getValue }) => (
-						<span title={formatDateTime(getValue())}>
-							{formatRelativeTime(getValue())}
-						</span>
 					),
 				}),
 				col.display({
@@ -211,10 +214,12 @@ function NotificationsPage() {
 					onChange={(type) => setFilter({ type })}
 					options={typeOptions}
 					allLabel="Mọi loại"
+					className="w-full min-w-44 sm:w-auto sm:min-w-60"
 				/>
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(n) => n.id}
@@ -228,6 +233,13 @@ function NotificationsPage() {
 					setSearch({ page_size, page: undefined })
 				}
 				onRowClick={open}
+				rowActions={(n) => [
+					!n.read_at && {
+						label: "Đánh dấu đã đọc",
+						icon: CheckIcon,
+						onSelect: () => markRead.mutate(n.id),
+					},
+				]}
 				emptyMessage={
 					search.unread || search.type
 						? "Không có thông báo nào khớp bộ lọc"

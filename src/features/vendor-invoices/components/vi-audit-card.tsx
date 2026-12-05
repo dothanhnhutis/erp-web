@@ -8,25 +8,26 @@ import {
 export function ViAuditCard({ invoice }: { invoice: VendorInvoice }) {
 	return (
 		<AuditTimelineCard
-			sorted
 			updatedAt={invoice.updated_at}
 			events={[
 				auditEvent("Lập hoá đơn", invoice.created_by, invoice.created_at),
-				auditEvent("Gửi ghi sổ", invoice.submitted_by, invoice.submitted_at),
-				auditEvent(
-					"Trả lại",
-					invoice.rejected_by,
-					invoice.rejected_at,
-					invoice.reject_reason,
-				),
-				auditEvent("Duyệt", invoice.approved_by, invoice.approved_at),
-				auditEvent("Ghi sổ", invoice.posted_by, invoice.posted_at),
-				auditEvent(
-					"Huỷ hoá đơn",
-					invoice.cancelled_by,
-					invoice.cancelled_at,
-					invoice.cancel_reason,
-				),
+				auditEvent("Gửi ghi sổ", invoice.submitted_by, invoice.submitted_at, {
+					tone: "warning",
+				}),
+				auditEvent("Trả lại", invoice.rejected_by, invoice.rejected_at, {
+					note: invoice.reject_reason,
+					tone: "danger",
+				}),
+				auditEvent("Duyệt", invoice.approved_by, invoice.approved_at, {
+					tone: "success",
+				}),
+				auditEvent("Ghi sổ", invoice.posted_by, invoice.posted_at, {
+					tone: "success",
+				}),
+				auditEvent("Huỷ hoá đơn", invoice.cancelled_by, invoice.cancelled_at, {
+					note: invoice.cancel_reason,
+					tone: "danger",
+				}),
 			]}
 		/>
 	);

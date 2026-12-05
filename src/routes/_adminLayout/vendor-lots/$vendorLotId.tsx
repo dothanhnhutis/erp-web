@@ -89,6 +89,7 @@ function VendorLotDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={vendorLot.vendor_lot_code}
 				back={{ to: "/vendor-lots", label: "Lô nhà cung cấp" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">
@@ -190,9 +191,10 @@ function VendorLotDetailPage() {
 								isLoading={lots.isPending}
 								error={lots.error}
 								onRetry={() => lots.refetch()}
-								onRowClick={(lot) =>
-									navigate({ to: "/lots/$lotId", params: { lotId: lot.id } })
-								}
+								rowLink={(lot) => ({
+									to: "/lots/$lotId",
+									params: { lotId: lot.id },
+								})}
 								emptyMessage="Chưa có lô nào gắn lô NCC này."
 							/>
 						</CardContent>

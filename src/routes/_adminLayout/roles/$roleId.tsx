@@ -49,6 +49,7 @@ function RoleDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={role.name}
 				back={{ to: "/roles", label: "Vai trò" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">

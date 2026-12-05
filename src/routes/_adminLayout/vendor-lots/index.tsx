@@ -4,6 +4,7 @@ import { FileCheck2Icon, PlusIcon } from "lucide-react";
 import type * as z from "zod";
 import type { VendorLot } from "#/api/vendor-lot-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -213,6 +214,7 @@ function VendorLotsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(v) => v.id}
@@ -227,12 +229,11 @@ function VendorLotsPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(v) =>
-					navigate({
-						to: "/vendor-lots/$vendorLotId",
-						params: { vendorLotId: v.id },
-					})
-				}
+				rowLink={(v) => ({
+					to: "/vendor-lots/$vendorLotId",
+					params: { vendorLotId: v.id },
+				})}
+				rowActions={(v) => [copyAction("mã lô NCC", v.vendor_lot_code)]}
 				emptyMessage={
 					filtered
 						? "Không có lô NCC nào khớp bộ lọc"

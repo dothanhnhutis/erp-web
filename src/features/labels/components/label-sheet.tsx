@@ -1,97 +1,229 @@
+import type React from "react";
 import { createPortal } from "react-dom";
-import type {
-	Label,
-	LabelKind,
-	LotStatusLabel,
-	PackageLabel,
-} from "#/api/lot-api";
-import type { LotStatus, StockBin } from "#/api/stock-types";
-import { formatDateTime, formatNumber } from "#/lib/format";
+import type { Label, LotStatusLabel, PackageLabel } from "#/api/lot-api";
+import type { StockBin } from "#/api/stock-types";
+import { formatDate, formatNumber } from "#/lib/format";
 import { formatPartialDate } from "#/lib/partial-date";
 import type { LabelCodes } from "../barcodes";
+import type { LabelLayout } from "../layouts";
 
-/** Khổ nhãn (mm). Chỉnh theo khổ giấy của máy in nhãn thực tế */
-export const LABEL_SIZE: Record<LabelKind, { width: number; height: number }> =
-	{
-		PACKAGE: { width: 100, height: 70 },
-		LOT_STATUS: { width: 100, height: 70 },
-		BIN: { width: 100, height: 50 },
+// Nhãn không in trạng thái QC: mã trên nhãn (mã thùng / mã lô / đường dẫn vị trí) không đổi
+// theo trạng thái → quét QR để tra trạng thái mới nhất, khỏi in lại nhãn khi QC đổi.
+
+/**
+ * Kích thước các phần của nhãn (mm / pt) theo ô và mức chi tiết. Bố cục: dòng 1 là Code128 (rộng
+ * hết nhãn, có chữ bên dưới), dòng 2 là QR cỡ vừa + thông tin.
+ */
+function metrics(layout: LabelLayout) {
+	const { width, height } = layout.cell;
+	const d = layout.density;
+	const short = height <= 40;
+	const pad = d === "lg" ? 3 : d === "sm" ? 1.5 : short ? 2 : 2.5;
+	/** Chiều cao dòng Code128 (không in chữ dưới vạch: mã đã có trong phần thông tin) */
+	const barcode = d === "lg" ? 14 : d === "sm" ? 7 : short ? 8 : 10;
+	/** Khoảng cách giữa 2 dòng */
+	const gap = d === "sm" ? 0.8 : 1.5;
+	const qrCap = d === "lg" ? 22 : d === "sm" ? 14 : short ? 14 : 18;
+	const qr = Math.min(height - 2 * pad - barcode - gap, width * 0.3, qrCap);
+	const font =
+		d === "lg"
+			? { title: 10, body: 8 }
+			: d === "sm"
+				? { title: 6.5, body: 5.5 }
+				: short
+					? { title: 7.5, body: 6 }
+					: { title: 8.5, body: 6.5 };
+	const qrGap = d === "sm" ? 1.5 : 2;
+	/** Bề ngang phần chữ bên phải QR (mm) */
+	const textWidth = width - 2 * pad - qr - qrGap;
+	return {
+		pad,
+		barcode,
+		gap,
+		qr,
+		qrGap,
+		font,
+		textWidth,
+		density: d,
 	};
+}
 
-const statusText: Record<LotStatus, string> = {
-	QUARANTINE: "CHỜ QC",
-	RELEASED: "ĐẠT",
-	REJECTED: "KHÔNG ĐẠT",
-};
+type Metrics = ReturnType<typeof metrics>;
 
-const statusStyle: Record<LotStatus, React.CSSProperties> = {
-	QUARANTINE: { background: "#fde68a", color: "#78350f" },
-	RELEASED: { background: "#bbf7d0", color: "#14532d" },
-	REJECTED: { background: "#fecaca", color: "#7f1d1d" },
+type Placement = {
+	layout: LabelLayout;
+	labels: Label[];
+	copies: number;
+	/** Ô bắt đầu (1 = ô đầu tiên) trên tờ decal */
+	startAt?: number;
 };
 
 /**
- * Trang in nhãn: render vào `#print-root` (ngoài cây React của app) để `@media print`
- * chỉ in nhãn. Mỗi nhãn một trang theo `LABEL_SIZE`, lặp `copies` lần.
+ * Chia nhãn thành các trang: tờ decal xếp theo lưới, bỏ trống `startAt - 1` ô đầu (tờ đã dùng
+ * dở); cuộn mỗi nhãn một trang. Mỗi nhãn lặp `copies` lần. `null` = ô trống.
  */
-export function LabelSheet({
-	kind,
+export function paginateLabels({
+	layout,
 	labels,
 	copies,
-	codes,
-}: {
-	kind: LabelKind;
-	labels: Label[];
-	copies: number;
-	codes: Map<string, LabelCodes>;
-}) {
-	const root = getPrintRoot();
-	const size = LABEL_SIZE[kind];
-	const pages = labels.flatMap((label) =>
-		Array.from({ length: copies }, (_, copy) => ({ label, copy })),
-	);
+	startAt = 1,
+}: Placement): (Label | null)[][] {
+	const perPage = layout.cols * layout.rows;
+	const items: (Label | null)[] = [
+		...Array.from({ length: Math.max(0, startAt - 1) }, () => null),
+		...labels.flatMap((label) => Array.from({ length: copies }, () => label)),
+	];
+	const pages: (Label | null)[][] = [];
+	for (let i = 0; i < items.length; i += perPage)
+		pages.push(items.slice(i, i + perPage));
+	return pages;
+}
 
+/**
+ * Một trang nhãn đúng kích thước thật (mm). `outline`: viền đứt quanh từng ô (chỉ dùng khi xem
+ * trước trên màn hình).
+ */
+export function LabelPage({
+	layout,
+	cells,
+	codes,
+	outline,
+}: {
+	layout: LabelLayout;
+	cells: (Label | null)[];
+	codes: Map<string, LabelCodes>;
+	outline?: boolean;
+}) {
+	const m = metrics(layout);
+	const perPage = layout.cols * layout.rows;
+	// Xem trước: vẽ đủ ô của tờ để thấy chỗ trống
+	const all = outline
+		? [...cells, ...Array.from({ length: perPage - cells.length }, () => null)]
+		: cells;
+	const cellOutline: React.CSSProperties | undefined = outline
+		? { outline: "1px dashed #c4c4c4", outlineOffset: "-0.5px" }
+		: undefined;
+	return (
+		<div
+			style={{
+				width: `${layout.page.width}mm`,
+				height: `${layout.page.height}mm`,
+				boxSizing: "border-box",
+				paddingTop: `${layout.offset.top}mm`,
+				paddingLeft: `${layout.offset.left}mm`,
+				display: "grid",
+				gridTemplateColumns: `repeat(${layout.cols}, ${layout.cell.width}mm)`,
+				gridAutoRows: `${layout.cell.height}mm`,
+				alignContent: "start",
+				overflow: "hidden",
+				breakAfter: "page",
+				background: "#fff",
+			}}
+		>
+			{all.map((label, i) =>
+				label ? (
+					<LabelCell
+						// biome-ignore lint/suspicious/noArrayIndexKey: ô trong trang in tĩnh
+						key={i}
+						label={label}
+						code={codes.get(label.barcode)}
+						m={m}
+						style={cellOutline}
+					/>
+				) : (
+					// biome-ignore lint/suspicious/noArrayIndexKey: ô trống tĩnh
+					<div key={i} style={cellOutline} />
+				),
+			)}
+		</div>
+	);
+}
+
+/**
+ * Trang in nhãn: render vào `#print-root` (ngoài cây React của app) để `@media print` chỉ in
+ * nhãn.
+ */
+export function LabelSheet({
+	codes,
+	...placement
+}: Placement & { codes: Map<string, LabelCodes> }) {
+	const { layout } = placement;
 	return createPortal(
 		<>
-			<style>{`@page { size: ${size.width}mm ${size.height}mm; margin: 0; }`}</style>
-			{pages.map(({ label, copy }) => {
-				const code = codes.get(label.barcode);
-				return (
-					<div
-						key={`${label.print_id}-${copy}`}
-						style={{
-							width: `${size.width}mm`,
-							height: `${size.height}mm`,
-							padding: "3mm",
-							boxSizing: "border-box",
-							overflow: "hidden",
-							breakAfter: "page",
-							fontFamily: "Arial, Helvetica, sans-serif",
-							color: "#000",
-							background: "#fff",
-							display: "flex",
-							flexDirection: "column",
-							gap: "1.5mm",
-						}}
-					>
-						{label.package && (
-							<PackageLabelBody data={label.package} code={code} />
-						)}
-						{label.lot_status && (
-							<LotStatusLabelBody data={label.lot_status} code={code} />
-						)}
-						{label.bin && (
-							<BinLabelBody
-								data={label.bin}
-								barcode={label.barcode}
-								code={code}
-							/>
-						)}
-					</div>
-				);
-			})}
+			<style>{`@page { size: ${layout.page.width}mm ${layout.page.height}mm; margin: 0; }`}</style>
+			{paginateLabels(placement).map((cells, p) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: trang in tĩnh
+				<LabelPage key={p} layout={layout} cells={cells} codes={codes} />
+			))}
 		</>,
-		root,
+		getPrintRoot(),
+	);
+}
+
+function LabelCell({
+	label,
+	code,
+	m,
+	style,
+}: {
+	label: Label;
+	code?: LabelCodes;
+	m: Metrics;
+	style?: React.CSSProperties;
+}) {
+	return (
+		<div
+			style={{
+				...style,
+				padding: `${m.pad}mm`,
+				boxSizing: "border-box",
+				overflow: "hidden",
+				fontFamily: "Arial, Helvetica, sans-serif",
+				fontSize: `${m.font.body}pt`,
+				lineHeight: 1.25,
+				color: "#000",
+				background: "#fff",
+				display: "flex",
+				flexDirection: "column",
+				gap: `${m.gap}mm`,
+			}}
+		>
+			{/* Dòng 1: mã vạch Code128 (vạch giãn ngang, chừa lề yên tĩnh 2 bên) */}
+			<Svg
+				svg={code?.code128}
+				style={{
+					height: `${m.barcode}mm`,
+					width: "90%",
+					alignSelf: "center",
+					flexShrink: 0,
+				}}
+			/>
+			{/* Dòng 2: QR + thông tin */}
+			<div
+				style={{
+					display: "flex",
+					gap: `${m.qrGap}mm`,
+					flex: 1,
+					minHeight: 0,
+				}}
+			>
+				<Svg
+					svg={code?.qr}
+					style={{
+						width: `${m.qr}mm`,
+						height: `${m.qr}mm`,
+						flexShrink: 0,
+					}}
+				/>
+				<div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
+					{label.package && <PackageText data={label.package} m={m} />}
+					{label.lot_status && <LotText data={label.lot_status} m={m} />}
+					{label.bin && (
+						<BinText data={label.bin} barcode={label.barcode} m={m} />
+					)}
+				</div>
+			</div>
+		</div>
 	);
 }
 
@@ -118,143 +250,130 @@ function Svg({ svg, style }: { svg?: string; style: React.CSSProperties }) {
 	);
 }
 
-const small: React.CSSProperties = { fontSize: "8pt", lineHeight: 1.25 };
+/** Tên hàng: tối đa 2 dòng, cắt phần thừa */
+function Title({ children, m }: { children: React.ReactNode; m: Metrics }) {
+	return (
+		<div
+			style={{
+				fontSize: `${m.font.title}pt`,
+				fontWeight: 700,
+				lineHeight: 1.15,
+				display: "-webkit-box",
+				WebkitLineClamp: 2,
+				WebkitBoxOrient: "vertical",
+				overflow: "hidden",
+			}}
+		>
+			{children}
+		</div>
+	);
+}
 
-function PackageLabelBody({
-	data,
-	code,
-}: {
-	data: PackageLabel;
-	code?: LabelCodes;
-}) {
+const mono: React.CSSProperties = {
+	fontFamily: "ui-monospace, Consolas, monospace",
+};
+
+function PackageText({ data, m }: { data: PackageLabel; m: Metrics }) {
+	const qty = `${formatNumber(data.qty_base)} ${data.base_uom_code}`;
+	const pkg = `${data.package_index}/${data.package_total}`;
+	if (m.density === "sm")
+		return (
+			<>
+				<Title m={m}>{data.item_name}</Title>
+				<div>
+					Lô <b>{data.lot_code}</b> · {data.package_index}/{data.package_total}
+				</div>
+				<div>HSD {formatPartialDate(data.expiry_date)}</div>
+			</>
+		);
 	return (
 		<>
-			<div style={{ display: "flex", gap: "2.5mm", flex: 1, minHeight: 0 }}>
-				<Svg
-					svg={code?.qr}
-					style={{ width: "26mm", height: "26mm", flexShrink: 0 }}
-				/>
-				<div style={{ flex: 1, minWidth: 0, ...small }}>
-					<div style={{ fontSize: "10pt", fontWeight: 700, lineHeight: 1.2 }}>
-						{data.item_name}
-					</div>
-					<div>{data.item_code}</div>
-					<div style={{ marginTop: "1mm" }}>
-						Lô: <b>{data.lot_code}</b>
-						{data.vendor_lot_code && ` · Lô NCC: ${data.vendor_lot_code}`}
-					</div>
-					{data.manufacturer && <div>NSX bởi: {data.manufacturer}</div>}
-					<div>
-						NSX: {formatPartialDate(data.mfg_date)} · HSD:{" "}
-						<b>{formatPartialDate(data.expiry_date)}</b>
-					</div>
-					<div>
-						SL:{" "}
-						<b>
-							{formatNumber(data.qty_base)} {data.base_uom_code}
-						</b>{" "}
-						· Thùng{" "}
-						<b>
-							{data.package_index}/{data.package_total}
-						</b>
-					</div>
-					<div>
-						{data.source_number && `${data.source_number} · `}
-						{formatDateTime(data.received_at)}
-					</div>
-				</div>
-				<div
-					style={{
-						...statusStyle[data.lot_status],
-						alignSelf: "flex-start",
-						padding: "0.5mm 1.5mm",
-						fontSize: "8pt",
-						fontWeight: 700,
-						borderRadius: "1mm",
-					}}
-				>
-					{statusText[data.lot_status]}
-				</div>
+			<Title m={m}>{data.item_name}</Title>
+			<div>
+				{data.item_code} · Lô <b>{data.lot_code}</b>
 			</div>
-			<Svg svg={code?.code128} style={{ height: "14mm", width: "100%" }} />
+			{data.vendor_lot_code && <div>Lô NCC: {data.vendor_lot_code}</div>}
+			{m.density === "lg" && data.manufacturer && (
+				<div>Nhà SX: {data.manufacturer}</div>
+			)}
+			<div>
+				{m.density === "lg" && `NSX ${formatPartialDate(data.mfg_date)} · `}
+				HSD <b>{formatPartialDate(data.expiry_date)}</b>
+			</div>
+			<div>
+				<b>{qty}</b> · Thùng <b>{pkg}</b>
+			</div>
+			{m.density === "lg" && (
+				<div>
+					{data.source_number && `${data.source_number} · `}
+					{formatDate(data.received_at)}
+				</div>
+			)}
 		</>
 	);
 }
 
-function LotStatusLabelBody({
-	data,
-	code,
-}: {
-	data: LotStatusLabel;
-	code?: LabelCodes;
-}) {
+/** Nhãn lô (kind `LOT_STATUS` của BE): mã lô + hàng + hạn dùng, không in trạng thái */
+function LotText({ data, m }: { data: LotStatusLabel; m: Metrics }) {
 	return (
 		<>
 			<div
 				style={{
-					...statusStyle[data.status],
-					textAlign: "center",
-					fontSize: "22pt",
+					...mono,
+					fontSize: `${m.font.title + (m.density === "sm" ? 0 : 2)}pt`,
 					fontWeight: 800,
-					padding: "1mm",
-					borderRadius: "1mm",
 				}}
 			>
-				{statusText[data.status]}
+				{data.lot_code}
 			</div>
-			<div style={{ display: "flex", gap: "2.5mm", flex: 1, minHeight: 0 }}>
-				<Svg
-					svg={code?.qr}
-					style={{ width: "22mm", height: "22mm", flexShrink: 0 }}
-				/>
-				<div style={{ flex: 1, minWidth: 0, ...small }}>
-					<div style={{ fontSize: "11pt", fontWeight: 700 }}>
-						{data.lot_code}
-					</div>
-					<div style={{ fontWeight: 700 }}>{data.item_name}</div>
-					<div>{data.item_code}</div>
-					{data.vendor_lot_code && <div>Lô NCC: {data.vendor_lot_code}</div>}
-					<div>HSD: {formatPartialDate(data.expiry_date)}</div>
-					{data.status_at && (
-						<div>
-							QC: {data.status_by?.username ?? data.status_by?.email ?? ""} ·{" "}
-							{formatDateTime(data.status_at)}
-						</div>
-					)}
-				</div>
+			<Title m={m}>{data.item_name}</Title>
+			{m.density !== "sm" && <div>{data.item_code}</div>}
+			{m.density !== "sm" && data.vendor_lot_code && (
+				<div>Lô NCC: {data.vendor_lot_code}</div>
+			)}
+			<div>
+				HSD <b>{formatPartialDate(data.expiry_date)}</b>
 			</div>
-			<Svg svg={code?.code128} style={{ height: "11mm", width: "100%" }} />
 		</>
 	);
 }
 
-function BinLabelBody({
+function BinText({
 	data,
 	barcode,
-	code,
+	m,
 }: {
 	data: StockBin;
 	barcode: string;
-	code?: LabelCodes;
+	m: Metrics;
 }) {
+	// Đường dẫn `kho/khu/vị trí` phải nằm trọn một dòng: co chữ theo độ dài
+	// (bề ngang ký tự đậm ≈ 0,62em; 1pt = 0,3528mm)
+	const fit = m.textWidth / (barcode.length * 0.62 * 0.3528);
+	const big = Math.min(
+		m.density === "lg" ? 20 : m.density === "sm" ? 9 : 14,
+		fit,
+	);
 	return (
 		<>
-			<div style={{ display: "flex", gap: "3mm", flex: 1, minHeight: 0 }}>
-				<Svg
-					svg={code?.qr}
-					style={{ width: "24mm", height: "24mm", flexShrink: 0 }}
-				/>
-				<div style={{ flex: 1, minWidth: 0 }}>
-					<div style={{ fontSize: "20pt", fontWeight: 800, lineHeight: 1.1 }}>
-						{barcode}
-					</div>
-					<div style={{ fontSize: "10pt", marginTop: "1mm" }}>{data.name}</div>
-					<div style={small}>
-						{data.location.name} · {data.zone.name}
-					</div>
-				</div>
+			<div
+				style={{
+					fontSize: `${big.toFixed(1)}pt`,
+					fontWeight: 800,
+					lineHeight: 1.1,
+					whiteSpace: "nowrap",
+				}}
+			>
+				{barcode}
 			</div>
-			<Svg svg={code?.code128} style={{ height: "11mm", width: "100%" }} />
+			<div style={{ fontSize: `${m.font.title}pt`, marginTop: "0.5mm" }}>
+				{data.name}
+			</div>
+			{m.density !== "sm" && (
+				<div>
+					{data.location.name} · {data.zone.name}
+				</div>
+			)}
 		</>
 	);
 }

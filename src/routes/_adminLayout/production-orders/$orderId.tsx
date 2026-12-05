@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import * as z from "zod";
 import { PageHeader } from "#/components/common/page-header";
+import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { StatusBadge } from "#/components/common/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
@@ -67,6 +68,7 @@ function ProductionOrderDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={order.order_number}
 				back={{ to: "/production-orders", label: "Lệnh sản xuất" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">
@@ -115,7 +117,7 @@ function ProductionOrderDetailPage() {
 					}
 					className="min-w-0"
 				>
-					<TabsList className="max-w-full justify-start overflow-x-auto">
+					<TabsList className={SCROLL_TABS_LIST}>
 						<TabsTrigger value="info">Thông tin</TabsTrigger>
 						<TabsTrigger value="materials">Vật tư</TabsTrigger>
 						<TabsTrigger value="reservations">

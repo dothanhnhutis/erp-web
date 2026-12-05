@@ -8,6 +8,7 @@ import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { getErrorMessage } from "#/lib/form-errors";
 import { usePrintLabels } from "../use-print-labels";
+import { PrintOptionsDialog } from "./print-options-dialog";
 
 type ButtonProps = {
 	label?: string;
@@ -16,7 +17,7 @@ type ButtonProps = {
 	size?: "default" | "sm";
 };
 
-/** Nút in nhãn chung: ẩn khi thiếu quyền LABEL_PRINT */
+/** Nút in nhãn chung: lấy danh sách → chọn khổ in / ô bắt đầu / số bản → in. Ẩn khi thiếu LABEL_PRINT */
 function PrintButton({
 	kind,
 	getIds,
@@ -25,32 +26,36 @@ function PrintButton({
 	variant = "outline",
 	size = "default",
 	emptyMessage,
+	lotIds,
 }: ButtonProps & {
 	kind: "PACKAGE" | "LOT_STATUS" | "BIN";
 	getIds: () => string[] | Promise<string[]>;
 	label: string;
 	emptyMessage: string;
+	/** Nhãn thùng: lô chứa các thùng (để dựng bản xem trước) */
+	lotIds?: string[];
 }) {
 	const canPrint = usePermission("LABEL_PRINT");
 	const { print, isPending, element } = usePrintLabels();
 	const [loading, setLoading] = useState(false);
+	const [ids, setIds] = useState<string[] | null>(null);
 	if (!canPrint) return null;
 
 	const onClick = async () => {
 		setLoading(true);
 		try {
-			const ids = await getIds();
-			if (ids.length === 0) {
+			const all = await getIds();
+			if (all.length === 0) {
 				toast.add({ type: "info", title: emptyMessage });
 				return;
 			}
 			// BE nhận tối đa 200 nhãn mỗi lần
-			await print({ kind, ids: ids.slice(0, 200) });
-			if (ids.length > 200)
+			if (all.length > 200)
 				toast.add({
 					type: "info",
-					title: `Chỉ in 200 nhãn đầu tiên (tổng ${ids.length}); in phần còn lại ở lần sau.`,
+					title: `Chỉ in 200 nhãn đầu tiên (tổng ${all.length}); in phần còn lại ở lần sau.`,
 				});
+			setIds(all.slice(0, 200));
 		} catch (error) {
 			toast.add({ type: "error", title: getErrorMessage(error) });
 		} finally {
@@ -69,6 +74,19 @@ function PrintButton({
 				{loading || isPending ? <Spinner /> : <PrinterIcon />}
 				{label}
 			</Button>
+			{ids && (
+				<PrintOptionsDialog
+					open
+					onOpenChange={(open) => !open && setIds(null)}
+					kind={kind}
+					preview={{ kind, ids, lotIds }}
+					pending={isPending}
+					onConfirm={async ({ layout, startAt, copies }) => {
+						await print({ kind, ids, copies }, { layout, startAt });
+						setIds(null);
+					}}
+				/>
+			)}
 			{element}
 		</>
 	);
@@ -77,13 +95,15 @@ function PrintButton({
 /** In nhãn các thùng đã chọn (id thùng) */
 export function PrintPackagesButton({
 	packageIds,
+	lotId,
 	label = "In nhãn thùng",
 	...props
-}: ButtonProps & { packageIds: string[] }) {
+}: ButtonProps & { packageIds: string[]; lotId: string }) {
 	return (
 		<PrintButton
 			{...props}
 			kind="PACKAGE"
+			lotIds={[lotId]}
 			label={label}
 			getIds={() => packageIds}
 			disabled={props.disabled || packageIds.length === 0}
@@ -101,6 +121,7 @@ export function PrintLotPackagesButton({
 		<PrintButton
 			{...props}
 			kind="PACKAGE"
+			lotIds={lotIds}
 			label={props.label ?? "In nhãn thùng"}
 			disabled={props.disabled || lotIds.length === 0}
 			getIds={async () => {
@@ -127,10 +148,10 @@ export function PrintGrPackagesButton({
 	return <PrintLotPackagesButton {...props} lotIds={lotIds} />;
 }
 
-/** In nhãn trạng thái QC của lô (dán lên hàng) */
+/** In nhãn lô (mã lô + hàng + HSD; không in trạng thái QC — quét mã để tra) */
 export function PrintLotStatusButton({
 	lotIds,
-	label = "In nhãn trạng thái",
+	label = "In nhãn lô",
 	...props
 }: ButtonProps & { lotIds: string[] }) {
 	return (

@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PlusIcon } from "lucide-react";
+import { PackageIcon, PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { ProductionOrder } from "#/api/production-order-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
+import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { SearchInput } from "#/components/common/search-input";
 import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
@@ -159,7 +161,7 @@ function ProductionOrdersPage() {
 					})
 				}
 			>
-				<TabsList className="max-w-full justify-start overflow-x-auto">
+				<TabsList className={SCROLL_TABS_LIST}>
 					<TabsTrigger value="all">Tất cả</TabsTrigger>
 					{STATUSES.map((s) => (
 						<TabsTrigger key={s} value={s}>
@@ -212,6 +214,7 @@ function ProductionOrdersPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(o) => o.id}
@@ -226,12 +229,24 @@ function ProductionOrdersPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(o) =>
-					navigate({
-						to: "/production-orders/$orderId",
-						params: { orderId: o.id },
-					})
-				}
+				rowLink={(o) => ({
+					to: "/production-orders/$orderId",
+					params: { orderId: o.id },
+				})}
+				rowActions={(o) => [
+					{
+						label: "Xem vật tư",
+						icon: PackageIcon,
+						onSelect: () =>
+							navigate({
+								to: "/production-orders/$orderId",
+								params: { orderId: o.id },
+								search: { tab: "materials" },
+							}),
+					},
+					copyAction("số lệnh", o.order_number),
+					copyAction("số lô ra", o.batch_no),
+				]}
 				emptyMessage="Không có lệnh sản xuất nào khớp bộ lọc"
 			/>
 		</div>

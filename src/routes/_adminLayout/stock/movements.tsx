@@ -31,7 +31,7 @@ import {
 	BinFilter,
 	LocationFilter,
 } from "#/features/warehouse/components/warehouse-filters";
-import { formatDateTime, formatMoney } from "#/lib/format";
+import { formatDateTime, formatMoney, formatUnitCost } from "#/lib/format";
 import { idSearchSchema, listSearchSetters } from "#/lib/list-search";
 import { sameDecimal } from "#/lib/master-data";
 
@@ -118,7 +118,7 @@ const columns = col.columns([
 		header: "Đơn giá vốn",
 		meta: numberCell,
 		cell: ({ row: { original: m } }) =>
-			sameDecimal(m.qty_base, "0") ? "—" : formatMoney(m.unit_cost_vnd, "VND"),
+			sameDecimal(m.qty_base, "0") ? "—" : formatUnitCost(m.unit_cost_vnd),
 	}),
 	col.accessor("value_vnd", {
 		header: "Giá trị",
@@ -183,6 +183,7 @@ function MovementsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(m) => m.id}

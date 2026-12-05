@@ -5,11 +5,13 @@ import type {
 	ProductionOrderDetail,
 	UpdateProductionOrderInput,
 } from "#/api/production-order-api";
+import { CardForm } from "#/components/common/card-form";
 import {
 	FormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -35,7 +37,7 @@ import {
 import { UnitSelect } from "#/features/items/components/unit-select";
 import { lotCodeError } from "#/features/stock-docs/constants";
 import { applyServerErrors } from "#/lib/form-errors";
-import { todayVN } from "#/lib/format";
+import { formatDate, formatNumber, todayVN } from "#/lib/format";
 import {
 	decimalSchema,
 	normalizeDecimal,
@@ -162,6 +164,29 @@ export function OrderHeaderForm({
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (order && !editable)
+		return (
+			<InfoCard
+				title="Thông tin lệnh"
+				items={[
+					{
+						label: "Hàng ra",
+						value: `${order.item.code} — ${order.item.name}`,
+					},
+					{ label: "Công thức", value: `v${order.bom_version}` },
+					{ label: "Số lô ra", value: order.batch_no },
+					{
+						label: "Lượng sản xuất",
+						value: `${formatNumber(order.planned_qty)} ${order.uom_code}`,
+					},
+					{ label: "Bắt đầu kế hoạch", value: formatDate(order.planned_start) },
+					{ label: "Kết thúc kế hoạch", value: formatDate(order.planned_end) },
+					{ label: "Ghi chú", value: order.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -171,13 +196,7 @@ export function OrderHeaderForm({
 					từ công thức khi phát lệnh.
 				</CardDescription>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<div className="grid gap-4 sm:grid-cols-2">
@@ -351,7 +370,7 @@ export function OrderHeaderForm({
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

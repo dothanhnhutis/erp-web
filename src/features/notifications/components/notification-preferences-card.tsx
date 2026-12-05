@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "#/components/ui/badge";
 import {
 	Card,
 	CardContent,
@@ -7,9 +6,10 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Checkbox } from "#/components/ui/checkbox";
 import { Label } from "#/components/ui/label";
 import { Skeleton } from "#/components/ui/skeleton";
+import { Spinner } from "#/components/ui/spinner";
+import { Switch } from "#/components/ui/switch";
 import { toast } from "#/components/ui/toast";
 import { getErrorMessage } from "#/lib/form-errors";
 import { useUpdatePreferences } from "../hooks";
@@ -50,48 +50,55 @@ export function NotificationPreferencesCard() {
 					</p>
 				) : (
 					<ul className="divide-y">
-						{prefs.data.map((p) => (
-							<li
-								key={p.type}
-								className="flex items-center justify-between gap-4 py-3"
-							>
-								<Label
-									htmlFor={`pref-${p.type}`}
-									className="flex flex-wrap items-center gap-2 font-normal"
+						{prefs.data.map((p) => {
+							const saving =
+								update.isPending && update.variables?.items[0]?.type === p.type;
+							return (
+								<li
+									key={p.type}
+									className="flex items-center justify-between gap-4 py-3"
 								>
-									{p.label}
-									{p.email_enabled !== p.email_default && (
-										<Badge variant="outline" className="text-xs">
+									<div className="min-w-0 space-y-0.5">
+										<Label htmlFor={`pref-${p.type}`} className="font-normal">
+											{p.label}
+										</Label>
+										<p className="text-xs text-muted-foreground">
 											Mặc định: {p.email_default ? "bật" : "tắt"}
-										</Badge>
-									)}
-								</Label>
-								<Checkbox
-									id={`pref-${p.type}`}
-									checked={p.email_enabled}
-									disabled={update.isPending}
-									onCheckedChange={(checked) =>
-										update.mutate(
-											{ items: [{ type: p.type, email_enabled: checked }] },
-											{
-												onSuccess: () =>
-													toast.add({
-														type: "success",
-														title: checked
-															? `Đã bật email: ${p.label}`
-															: `Đã tắt email: ${p.label}`,
-													}),
-												onError: (error) =>
-													toast.add({
-														type: "error",
-														title: getErrorMessage(error),
-													}),
-											},
-										)
-									}
-								/>
-							</li>
-						))}
+										</p>
+									</div>
+									<div className="flex shrink-0 items-center gap-2">
+										{saving && <Spinner className="size-4" />}
+										<Switch
+											id={`pref-${p.type}`}
+											checked={p.email_enabled}
+											disabled={saving}
+											onCheckedChange={(checked) =>
+												update.mutate(
+													{
+														items: [{ type: p.type, email_enabled: checked }],
+													},
+													{
+														onSuccess: () =>
+															toast.add({
+																type: "success",
+																title: checked
+																	? `Đã bật email: ${p.label}`
+																	: `Đã tắt email: ${p.label}`,
+															}),
+														onError: (error) =>
+															toast.add({
+																type: "error",
+																title: `Không lưu được "${p.label}"`,
+																description: getErrorMessage(error),
+															}),
+													},
+												)
+											}
+										/>
+									</div>
+								</li>
+							);
+						})}
 					</ul>
 				)}
 			</CardContent>

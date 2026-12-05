@@ -20,7 +20,7 @@ export function FilterSelect<V extends string>({
 	onChange,
 	options,
 	allLabel,
-	className = "w-44",
+	className = "w-auto min-w-44 max-w-full",
 	disabled,
 }: {
 	value: V | undefined;
@@ -41,9 +41,14 @@ export function FilterSelect<V extends string>({
 			<SelectTrigger className={className}>
 				<SelectValue />
 			</SelectTrigger>
-			<SelectContent>
+			{/* Danh sách rộng ít nhất bằng ô, đủ để hiện nhãn dài */}
+			<SelectContent className="w-auto min-w-(--anchor-width)">
 				{items.map((item) => (
-					<SelectItem key={item.value ?? "__all__"} value={item.value}>
+					<SelectItem
+						key={item.value ?? "__all__"}
+						value={item.value}
+						className="min-h-9 py-2"
+					>
 						{item.label}
 					</SelectItem>
 				))}

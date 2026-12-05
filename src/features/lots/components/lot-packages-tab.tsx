@@ -113,6 +113,7 @@ export function LotPackagesTab({ lot }: { lot: LotDetail }) {
 					)}
 					<PrintPackagesButton
 						packageIds={selectedIds}
+						lotId={lot.id}
 						label={
 							selectedIds.length > 0
 								? `In nhãn (${selectedIds.length})`

@@ -23,7 +23,12 @@ import { issueTypeLabels } from "#/features/stock-docs/constants";
 import { movementTypeMap } from "#/features/stock-reports/constants";
 import { SignedMoney } from "#/features/vendor-invoices/components/signed-money";
 import { costAdjDetailQueryOptions } from "#/features/vendor-invoices/queries";
-import { formatDateTime, formatMoney, formatNumber } from "#/lib/format";
+import {
+	formatDateTime,
+	formatMoney,
+	formatNumber,
+	formatUnitCost,
+} from "#/lib/format";
 
 export const Route = createFileRoute(
 	"/_adminLayout/cost-adjustments/$adjustmentId",
@@ -90,6 +95,7 @@ function CostAdjustmentDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={adj.lot.lot_code}
 				back={{ to: "/cost-adjustments", label: "Điều chỉnh giá vốn" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">
@@ -137,13 +143,13 @@ function CostAdjustmentDetailPage() {
 							</span>
 						</InfoItem>
 						<InfoItem label={`Giá vốn / ${base}`}>
-							{formatMoney(adj.old_unit_cost_vnd, "VND")} →{" "}
+							{formatUnitCost(adj.old_unit_cost_vnd)} →{" "}
 							<span className="font-medium">
-								{formatMoney(adj.new_unit_cost_vnd, "VND")}
+								{formatUnitCost(adj.new_unit_cost_vnd)}
 							</span>{" "}
 							<span className="text-xs text-muted-foreground">
 								({Number(adj.unit_cost_delta_vnd) > 0 ? "+" : ""}
-								{formatMoney(adj.unit_cost_delta_vnd, "VND")})
+								{formatUnitCost(adj.unit_cost_delta_vnd)})
 							</span>
 						</InfoItem>
 						<InfoItem label="Lượng nhận của lô">

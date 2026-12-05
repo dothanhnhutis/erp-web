@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { StockIssue } from "#/api/stock-issue-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -185,6 +186,7 @@ function StockIssuesPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(o) => o.id}
@@ -199,12 +201,11 @@ function StockIssuesPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(o) =>
-					navigate({
-						to: "/stock-issues/$issueId",
-						params: { issueId: o.id },
-					})
-				}
+				rowLink={(o) => ({
+					to: "/stock-issues/$issueId",
+					params: { issueId: o.id },
+				})}
+				rowActions={(o) => [copyAction("số phiếu", o.issue_number)]}
 				emptyMessage={
 					filtered
 						? "Không có phiếu nào khớp bộ lọc"

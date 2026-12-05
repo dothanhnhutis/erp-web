@@ -12,7 +12,7 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { ItemCell } from "#/features/stock-docs/components/line-cells";
-import { formatMoney, formatNumber } from "#/lib/format";
+import { formatNumber, formatPrice } from "#/lib/format";
 import { cn } from "#/lib/utils";
 import { describeMatchIssue, signedPct } from "../constants";
 
@@ -70,7 +70,7 @@ const columns = col.columns([
 					{formatNumber(line.gr_line.received_qty)} {line.uom_code}
 				</div>
 				<div className="text-xs text-muted-foreground">
-					{formatMoney(line.gr_line.unit_cost, line.gr_currency)}
+					{formatPrice(line.gr_line.unit_cost, line.gr_currency)}
 				</div>
 			</>
 		),

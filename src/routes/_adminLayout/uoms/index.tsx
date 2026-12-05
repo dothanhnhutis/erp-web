@@ -141,6 +141,7 @@ function UomsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(u) => u.id}

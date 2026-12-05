@@ -40,12 +40,11 @@ export function VendorItemCombobox({
 			getId={(x) => x.id}
 			getLabel={(x) => `${x.code} — ${x.name}`}
 			renderItem={(x) => (
-				<span className="flex w-full items-baseline justify-between gap-2">
-					<CodeNameItem code={x.code} name={x.name} />
-					<span className="shrink-0 text-xs text-muted-foreground">
-						{itemTypeLabels[x.item_type]} · {x.base_uom_code}
-					</span>
-				</span>
+				<CodeNameItem
+					code={x.code}
+					name={x.name}
+					meta={`${itemTypeLabels[x.item_type]} · ${x.base_uom_code}`}
+				/>
 			)}
 		/>
 	);

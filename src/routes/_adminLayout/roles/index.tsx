@@ -121,6 +121,7 @@ function RolesPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={roles.data?.items}
 				getRowId={(role) => role.id}
@@ -135,9 +136,10 @@ function RolesPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(role) =>
-					navigate({ to: "/roles/$roleId", params: { roleId: role.id } })
-				}
+				rowLink={(role) => ({
+					to: "/roles/$roleId",
+					params: { roleId: role.id },
+				})}
 				emptyMessage={
 					search.q || search.status
 						? "Không có vai trò nào khớp bộ lọc"

@@ -145,6 +145,7 @@ function UsersPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={users.data?.items}
 				getRowId={(user) => user.id}
@@ -159,9 +160,10 @@ function UsersPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(user) =>
-					navigate({ to: "/users/$userId", params: { userId: user.id } })
-				}
+				rowLink={(user) => ({
+					to: "/users/$userId",
+					params: { userId: user.id },
+				})}
 				emptyMessage={
 					search.q || search.status || search.role_id
 						? "Không có người dùng nào khớp bộ lọc"

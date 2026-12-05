@@ -139,6 +139,37 @@ export function formatMoney(
 	return format.format(value as unknown as number);
 }
 
+const priceFormats = new Map<string, Intl.NumberFormat>();
+
+/**
+ * Đơn giá: nhiều số lẻ hơn tiền (đơn giá mua NUMERIC(15, 4); giá vốn VND / đơn vị cơ sở
+ * NUMERIC(18, 6)) — vd `0,0185 US$`, không làm tròn thành `0,02 US$`.
+ * `maxDigits`: 4 cho đơn giá mua (mặc định), 6 cho giá vốn VND.
+ */
+export function formatPrice(
+	value: string | number | null | undefined,
+	currency = "VND",
+	maxDigits = 4,
+) {
+	if (value == null || value === "") return "—";
+	const key = `${currency}:${maxDigits}`;
+	let format = priceFormats.get(key);
+	if (!format) {
+		format = new Intl.NumberFormat("vi-VN", {
+			style: "currency",
+			currency,
+			minimumFractionDigits: 0,
+			maximumFractionDigits: maxDigits,
+		});
+		priceFormats.set(key, format);
+	}
+	return format.format(value as unknown as number);
+}
+
+/** Giá vốn VND / đơn vị cơ sở (tối đa 6 số lẻ) */
+export const formatUnitCost = (value: string | number | null | undefined) =>
+	formatPrice(value, "VND", 6);
+
 /** Hôm nay theo giờ Việt Nam, dạng `YYYY-MM-DD` (giá trị mặc định của ô ngày) */
 export function todayVN() {
 	return new Intl.DateTimeFormat("en-CA", {

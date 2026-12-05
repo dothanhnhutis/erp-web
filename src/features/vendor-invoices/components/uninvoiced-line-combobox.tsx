@@ -4,7 +4,7 @@ import {
 	EntityCombobox,
 	type EntityComboboxProps,
 } from "#/components/common/entity-combobox";
-import { formatMoney, formatNumber } from "#/lib/format";
+import { formatNumber, formatPrice } from "#/lib/format";
 import { viKeys } from "../queries";
 
 /**
@@ -60,7 +60,7 @@ export function UninvoicedLineCombobox({
 					<span className="shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground">
 						Còn {formatNumber(x.remaining_qty)} {x.uom_code}
 						<span className="block">
-							{formatMoney(x.unit_cost, x.currency)} / {x.uom_code}
+							{formatPrice(x.unit_cost, x.currency)} / {x.uom_code}
 						</span>
 					</span>
 				</span>

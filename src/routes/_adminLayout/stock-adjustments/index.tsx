@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { StockAdjustment } from "#/api/stock-adjustment-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -177,6 +178,7 @@ function StockAdjustmentsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(o) => o.id}
@@ -191,12 +193,11 @@ function StockAdjustmentsPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(o) =>
-					navigate({
-						to: "/stock-adjustments/$adjustmentId",
-						params: { adjustmentId: o.id },
-					})
-				}
+				rowLink={(o) => ({
+					to: "/stock-adjustments/$adjustmentId",
+					params: { adjustmentId: o.id },
+				})}
+				rowActions={(o) => [copyAction("số phiếu", o.adjustment_number)]}
 				emptyMessage={
 					filtered
 						? "Không có phiếu nào khớp bộ lọc"

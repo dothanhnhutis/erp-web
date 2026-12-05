@@ -212,17 +212,15 @@ function StockSummaryPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(r) =>
-					navigate({
-						to: "/stock/card",
-						search: {
-							item_id: r.item.id,
-							from: query.from,
-							to: query.to,
-							location_id: search.location_id,
-						},
-					})
-				}
+				rowLink={(r) => ({
+					to: "/stock/card",
+					search: {
+						item_id: r.item.id,
+						from: query.from,
+						to: query.to,
+						location_id: search.location_id,
+					},
+				})}
 				emptyMessage="Không có hàng nào có tồn hoặc biến động trong khoảng ngày này"
 			/>
 		</div>

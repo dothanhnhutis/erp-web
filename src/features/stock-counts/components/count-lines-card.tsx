@@ -123,7 +123,7 @@ function CountQtyInput({
 				{state === "saving" ? (
 					<Spinner className="size-4" />
 				) : saved && state === "idle" ? (
-					<CheckIcon className="size-4 text-emerald-600" />
+					<CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
 				) : null}
 			</span>
 		</div>
@@ -312,7 +312,9 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 							<div
 								className={cn(
 									"h-full rounded-full transition-all",
-									counted === total ? "bg-emerald-500" : "bg-primary",
+									counted === total
+										? "bg-emerald-500 dark:bg-emerald-400"
+										: "bg-primary",
 								)}
 								style={{ width: `${(counted / total) * 100}%` }}
 							/>

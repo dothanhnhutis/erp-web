@@ -55,6 +55,7 @@ function ItemDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={item.code}
 				back={{ to: "/items", label: "Hàng hoá" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">

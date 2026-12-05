@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Input } from "#/components/ui/input";
 import { isMonthOnly } from "#/lib/partial-date";
 import { cn } from "#/lib/utils";
+import { DatePicker, MonthPicker } from "./date-pickers";
 
 const MODES = [
 	{ month: false, label: "Ngày" },
@@ -42,16 +42,33 @@ export function PartialDateInput({
 
 	return (
 		<div className={cn("flex gap-2", className)}>
-			<Input
-				id={id}
-				type={monthMode ? "month" : "date"}
-				value={value}
-				onChange={(e) => onChange(e.target.value)}
-				onBlur={onBlur}
-				disabled={disabled}
-				aria-invalid={invalid || undefined}
-				className="min-w-0 flex-1"
-			/>
+			{monthMode ? (
+				<MonthPicker
+					id={id}
+					value={value}
+					onChange={(v) => {
+						onChange(v);
+						onBlur?.();
+					}}
+					disabled={disabled}
+					invalid={invalid}
+					clearable
+					className="min-w-0 flex-1"
+				/>
+			) : (
+				<DatePicker
+					id={id}
+					value={value}
+					onChange={(v) => {
+						onChange(v);
+						onBlur?.();
+					}}
+					disabled={disabled}
+					invalid={invalid}
+					clearable
+					className="min-w-0 flex-1"
+				/>
+			)}
 			<div className="flex shrink-0 items-center rounded-lg border p-0.5 text-xs">
 				{MODES.map((mode) => (
 					<button

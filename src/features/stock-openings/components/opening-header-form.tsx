@@ -5,10 +5,12 @@ import type {
 	StockOpeningDetail,
 	UpdateStockOpeningInput,
 } from "#/api/stock-opening-api";
+import { CardForm } from "#/components/common/card-form";
 import {
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -23,7 +25,7 @@ import { Spinner } from "#/components/ui/spinner";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { applyServerErrors } from "#/lib/form-errors";
-import { todayVN } from "#/lib/format";
+import { formatDate, todayVN } from "#/lib/format";
 import { optionalTextSchema } from "#/lib/master-data";
 import { useCreateOpening, useOpeningMutations } from "../hooks";
 
@@ -91,6 +93,18 @@ export function OpeningHeaderForm({
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (opening && !editable)
+		return (
+			<InfoCard
+				title="Thông tin phiếu"
+				items={[
+					{ label: "Ngày chốt tồn", value: formatDate(opening.opening_date) },
+					{ label: "Ghi chú", value: opening.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -100,13 +114,7 @@ export function OpeningHeaderForm({
 					Biến động được ghi vào đầu ngày chốt tồn.
 				</CardDescription>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<form.Field name="opening_date">
@@ -161,7 +169,7 @@ export function OpeningHeaderForm({
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

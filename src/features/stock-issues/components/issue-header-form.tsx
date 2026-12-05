@@ -1,17 +1,19 @@
 import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import * as z from "zod";
 import type {
 	StockIssueDetail,
 	UpdateStockIssueInput,
 } from "#/api/stock-issue-api";
 import type { IssueType, VendorRef } from "#/api/stock-types";
+import { CardForm } from "#/components/common/card-form";
 import {
 	FormField,
 	SelectFormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -37,7 +39,11 @@ import {
 } from "#/features/stock-docs/constants";
 import { VendorCombobox } from "#/features/vendors/components/vendor-combobox";
 import { applyServerErrors } from "#/lib/form-errors";
-import { fromDateTimeLocal, toDateTimeLocal } from "#/lib/format";
+import {
+	formatDateTime,
+	fromDateTimeLocal,
+	toDateTimeLocal,
+} from "#/lib/format";
 import { optionalTextSchema } from "#/lib/master-data";
 import { useCreateIssue, useIssueMutations } from "../hooks";
 
@@ -167,6 +173,40 @@ export function IssueHeaderForm({
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (issue && !editable)
+		return (
+			<InfoCard
+				title="Thông tin phiếu"
+				items={[
+					{ label: "Loại xuất", value: issueTypeLabels[issue.issue_type] },
+					{ label: "Thời điểm xuất", value: formatDateTime(issue.issued_at) },
+					issue.production_order && {
+						label: "Lệnh sản xuất",
+						value: (
+							<Link
+								to="/production-orders/$orderId"
+								params={{ orderId: issue.production_order.id }}
+								className="font-mono underline-offset-4 hover:underline"
+							>
+								{issue.production_order.order_number}
+							</Link>
+						),
+					},
+					issue.vendor && {
+						label: "Nhà cung cấp",
+						value: `${issue.vendor.code} — ${issue.vendor.name}`,
+					},
+					!!issue.counterparty && {
+						label: "Bên nhận",
+						value: issue.counterparty,
+					},
+					{ label: "Lý do xuất", value: issue.reason, wide: true },
+					{ label: "Ghi chú", value: issue.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -177,13 +217,7 @@ export function IssueHeaderForm({
 					hạn, ở vị trí lưu trữ.
 				</CardDescription>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<div className="grid gap-4 sm:grid-cols-2">
@@ -341,7 +375,7 @@ export function IssueHeaderForm({
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

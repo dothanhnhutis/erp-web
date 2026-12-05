@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import type { RetestDueLot } from "#/api/stock-api";
 import {
 	createDataTableColumns,
@@ -66,7 +65,6 @@ export function RetestTab({
 	onSearch,
 	defaultDays,
 }: AlertTabProps & { defaultDays?: number }) {
-	const navigate = useNavigate();
 	const list = useQuery(retestAlertsQueryOptions(toRetestQuery(search)));
 
 	return (
@@ -109,9 +107,7 @@ export function RetestTab({
 				onPageSizeChange={(page_size) =>
 					onSearch({ page_size, page: undefined })
 				}
-				onRowClick={(r) =>
-					navigate({ to: "/lots/$lotId", params: { lotId: r.lot.id } })
-				}
+				rowLink={(r) => ({ to: "/lots/$lotId", params: { lotId: r.lot.id } })}
 				emptyMessage="Không có lô nào đến hạn kiểm lại"
 			/>
 		</div>

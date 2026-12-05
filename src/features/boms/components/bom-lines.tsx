@@ -1,10 +1,12 @@
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import type React from "react";
 import type { ProductionType } from "#/api/production-order-api";
 import { CellField, CellInput } from "#/components/common/form-fields";
 import { Button } from "#/components/ui/button";
 import { Textarea } from "#/components/ui/textarea";
 import { ItemCombobox } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
+import { cn } from "#/lib/utils";
 import { emptyLine, type PhaseValue } from "../bom-form";
 import { componentItemTypes } from "../constants";
 import type { BomForm } from "./bom-editor";
@@ -30,6 +32,24 @@ export function LinesHeader() {
 	);
 }
 
+/** Một ô của dòng: trên điện thoại có nhãn phía trên (máy tính dùng tiêu đề bảng) */
+function LineCell({
+	label,
+	className,
+	children,
+}: {
+	label: string;
+	className?: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<div className={cn("min-w-0 space-y-1", className)}>
+			<div className="text-xs text-muted-foreground md:hidden">{label}</div>
+			{children}
+		</div>
+	);
+}
+
 /** Một dòng thành phần (`index` trong `lines`, `no` = số thứ tự hiển thị trong pha) */
 export function LineRow({
 	form,
@@ -42,12 +62,28 @@ export function LineRow({
 	no: number;
 	type: ProductionType;
 }) {
+	const remove = (className: string) => (
+		<Button
+			type="button"
+			variant="ghost"
+			size="icon-sm"
+			className={className}
+			aria-label={`Xoá dòng ${no}`}
+			onClick={() => form.removeFieldValue("lines", index)}
+		>
+			<Trash2Icon />
+		</Button>
+	);
 	return (
 		<div
-			className={`grid grid-cols-1 gap-2 border-b py-3 last:border-0 ${LINE_GRID} md:items-start`}
+			className={`grid grid-cols-2 gap-x-2 gap-y-3 border-b py-3 last:border-0 md:gap-y-2 ${LINE_GRID} md:items-start`}
 		>
-			<div className="pt-2 text-sm text-muted-foreground tabular-nums">
-				{no}
+			<div className="col-span-2 flex items-center justify-between md:col-span-1 md:block md:pt-2">
+				<span className="text-sm text-muted-foreground tabular-nums">
+					<span className="md:hidden">Dòng </span>
+					{no}
+				</span>
+				{remove("md:hidden")}
 			</div>
 			<form.Field
 				name={`lines[${index}].component`}
@@ -56,27 +92,38 @@ export function LineRow({
 				}}
 			>
 				{(field) => (
-					<CellField field={field}>
-						<form.Subscribe selector={(s) => s.values.item?.id}>
-							{(outputId) => (
-								<ItemCombobox
-									id={field.name}
-									value={field.state.value}
-									onChange={field.handleChange}
-									filter={{ is_stock_tracked: undefined }}
-									allowedTypes={componentItemTypes[type]}
-									isItemDisabled={(x) => x.id === outputId}
-									placeholder="Chọn hàng thành phần..."
-									invalid={field.state.meta.errors.length > 0}
-								/>
-							)}
-						</form.Subscribe>
-					</CellField>
+					<LineCell
+						label="Hàng thành phần"
+						className="col-span-2 md:col-span-1"
+					>
+						<CellField field={field}>
+							<form.Subscribe selector={(s) => s.values.item?.id}>
+								{(outputId) => (
+									<ItemCombobox
+										id={field.name}
+										value={field.state.value}
+										onChange={field.handleChange}
+										filter={{ is_stock_tracked: undefined }}
+										allowedTypes={componentItemTypes[type]}
+										isItemDisabled={(x) => x.id === outputId}
+										placeholder="Chọn hàng thành phần..."
+										invalid={field.state.meta.errors.length > 0}
+									/>
+								)}
+							</form.Subscribe>
+						</CellField>
+					</LineCell>
 				)}
 			</form.Field>
 			<form.Field name={`lines[${index}].qty`}>
 				{(field) => (
-					<CellInput field={field} placeholder="Định mức" inputMode="decimal" />
+					<LineCell label="Định mức">
+						<CellInput
+							field={field}
+							placeholder="Định mức"
+							inputMode="decimal"
+						/>
+					</LineCell>
 				)}
 			</form.Field>
 			<form.Subscribe
@@ -85,40 +132,39 @@ export function LineRow({
 				{(componentId) => (
 					<form.Field name={`lines[${index}].uom_id`}>
 						{(field) => (
-							<UnitSelect
-								id={field.name}
-								itemId={componentId || undefined}
-								value={field.state.value}
-								onChange={field.handleChange}
-								current={form.state.values.lines[index]?.current_uom}
-								invalid={field.state.meta.errors.length > 0}
-							/>
+							<LineCell label="Đơn vị">
+								<UnitSelect
+									id={field.name}
+									itemId={componentId || undefined}
+									value={field.state.value}
+									onChange={field.handleChange}
+									current={form.state.values.lines[index]?.current_uom}
+									invalid={field.state.meta.errors.length > 0}
+								/>
+							</LineCell>
 						)}
 					</form.Field>
 				)}
 			</form.Subscribe>
 			<form.Field name={`lines[${index}].scrap_pct`}>
 				{(field) => (
-					<CellInput
-						field={field}
-						placeholder="Hao hụt %"
-						inputMode="decimal"
-					/>
+					<LineCell label="Hao hụt %">
+						<CellInput
+							field={field}
+							placeholder="Hao hụt %"
+							inputMode="decimal"
+						/>
+					</LineCell>
 				)}
 			</form.Field>
 			<form.Field name={`lines[${index}].notes`}>
-				{(field) => <CellInput field={field} placeholder="Ghi chú" />}
+				{(field) => (
+					<LineCell label="Ghi chú">
+						<CellInput field={field} placeholder="Ghi chú" />
+					</LineCell>
+				)}
 			</form.Field>
-			<Button
-				type="button"
-				variant="ghost"
-				size="icon-sm"
-				className="mt-1"
-				aria-label={`Xoá dòng ${no}`}
-				onClick={() => form.removeFieldValue("lines", index)}
-			>
-				<Trash2Icon />
-			</Button>
+			{remove("mt-1 hidden md:inline-flex")}
 		</div>
 	);
 }

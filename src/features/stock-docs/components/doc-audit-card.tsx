@@ -24,13 +24,11 @@ export function DocAuditCard({
 			events={[
 				auditEvent(createdLabel, createdBy, doc.created_at),
 				...extraEvents,
-				auditEvent("Ghi sổ", doc.posted_by, doc.posted_at),
-				auditEvent(
-					"Huỷ phiếu",
-					doc.cancelled_by,
-					doc.cancelled_at,
-					doc.cancel_reason,
-				),
+				auditEvent("Ghi sổ", doc.posted_by, doc.posted_at, { tone: "success" }),
+				auditEvent("Huỷ phiếu", doc.cancelled_by, doc.cancelled_at, {
+					note: doc.cancel_reason,
+					tone: "danger",
+				}),
 			]}
 		/>
 	);

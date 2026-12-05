@@ -44,8 +44,8 @@ import { getErrorMessage } from "#/lib/form-errors";
 import {
 	formatDate,
 	formatDateTime,
-	formatMoney,
 	formatNumber,
+	formatUnitCost,
 } from "#/lib/format";
 import { reservationStatusMap } from "../constants";
 import { useOrderMutations } from "../hooks";
@@ -428,7 +428,7 @@ export function ReceiptTab({ order }: { order: ProductionOrderDetail }) {
 					</InfoItem>
 					<InfoItem label="NSX">{formatDate(receipt.mfg_date)}</InfoItem>
 					<InfoItem label="Giá vốn / đơn vị chính">
-						{formatMoney(receipt.unit_cost_vnd, "VND")}
+						{formatUnitCost(receipt.unit_cost_vnd)}
 					</InfoItem>
 					{receipt.notes && (
 						<InfoItem label="Ghi chú">{receipt.notes}</InfoItem>

@@ -15,6 +15,7 @@ import { Route as UserLayoutRouteRouteImport } from './routes/_userLayout/route'
 import { Route as ActivateRouteImport } from './routes/activate'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AdminLayoutDashboardRouteImport } from './routes/_adminLayout/dashboard'
 import { Route as AdminLayoutNotificationsRouteImport } from './routes/_adminLayout/notifications'
 import { Route as AdminLayoutWarehousesRouteRouteImport } from './routes/_adminLayout/warehouses/route'
 import { Route as UserLayoutSettingsRouteRouteImport } from './routes/_userLayout/settings/route'
@@ -77,6 +78,7 @@ import { Route as AdminLayoutWarehousesIndexRouteImport } from './routes/_adminL
 import { Route as AdminLayoutWarehousesBinsRouteImport } from './routes/_adminLayout/warehouses/bins'
 import { Route as AdminLayoutWarehousesZonesRouteImport } from './routes/_adminLayout/warehouses/zones'
 import { Route as UserLayoutSettingsIndexRouteImport } from './routes/_userLayout/settings/index'
+import { Route as UserLayoutSettingsAppearanceRouteImport } from './routes/_userLayout/settings/appearance'
 import { Route as UserLayoutSettingsNotificationRouteImport } from './routes/_userLayout/settings/notification'
 import { Route as UserLayoutSettingsSessionsRouteImport } from './routes/_userLayout/settings/sessions'
 import { Route as AdminLayoutUsersUserIdIndexRouteImport } from './routes/_adminLayout/users/$userId/index'
@@ -108,6 +110,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLayoutDashboardRoute = AdminLayoutDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AdminLayoutRouteRoute,
 } as any)
 const AdminLayoutNotificationsRoute =
   AdminLayoutNotificationsRouteImport.update({
@@ -461,6 +468,12 @@ const UserLayoutSettingsIndexRoute = UserLayoutSettingsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => UserLayoutSettingsRouteRoute,
 } as any)
+const UserLayoutSettingsAppearanceRoute =
+  UserLayoutSettingsAppearanceRouteImport.update({
+    id: '/appearance',
+    path: '/appearance',
+    getParentRoute: () => UserLayoutSettingsRouteRoute,
+  } as any)
 const UserLayoutSettingsNotificationRoute =
   UserLayoutSettingsNotificationRouteImport.update({
     id: '/notification',
@@ -487,6 +500,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/warehouses': typeof AdminLayoutWarehousesRouteRouteWithChildren
   '/settings': typeof UserLayoutSettingsRouteRouteWithChildren
+  '/dashboard': typeof AdminLayoutDashboardRoute
   '/notifications': typeof AdminLayoutNotificationsRoute
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
@@ -526,6 +540,7 @@ export interface FileRoutesByFullPath {
   '/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
+  '/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/boms/': typeof AdminLayoutBomsIndexRoute
@@ -556,6 +571,7 @@ export interface FileRoutesByTo {
   '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/dashboard': typeof AdminLayoutDashboardRoute
   '/notifications': typeof AdminLayoutNotificationsRoute
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
@@ -595,6 +611,7 @@ export interface FileRoutesByTo {
   '/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
+  '/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/boms': typeof AdminLayoutBomsIndexRoute
@@ -630,6 +647,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_adminLayout/warehouses': typeof AdminLayoutWarehousesRouteRouteWithChildren
   '/_userLayout/settings': typeof UserLayoutSettingsRouteRouteWithChildren
+  '/_adminLayout/dashboard': typeof AdminLayoutDashboardRoute
   '/_adminLayout/notifications': typeof AdminLayoutNotificationsRoute
   '/_adminLayout/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/_adminLayout/boms/new': typeof AdminLayoutBomsNewRoute
@@ -669,6 +687,7 @@ export interface FileRoutesById {
   '/_adminLayout/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/_adminLayout/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/_adminLayout/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
+  '/_userLayout/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/_userLayout/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/_userLayout/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/_adminLayout/boms/': typeof AdminLayoutBomsIndexRoute
@@ -703,6 +722,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/warehouses'
     | '/settings'
+    | '/dashboard'
     | '/notifications'
     | '/boms/$bomId'
     | '/boms/new'
@@ -742,6 +762,7 @@ export interface FileRouteTypes {
     | '/vendors/$vendorId'
     | '/warehouses/bins'
     | '/warehouses/zones'
+    | '/settings/appearance'
     | '/settings/notification'
     | '/settings/sessions'
     | '/boms/'
@@ -772,6 +793,7 @@ export interface FileRouteTypes {
     | '/activate'
     | '/forgot-password'
     | '/reset-password'
+    | '/dashboard'
     | '/notifications'
     | '/boms/$bomId'
     | '/boms/new'
@@ -811,6 +833,7 @@ export interface FileRouteTypes {
     | '/vendors/$vendorId'
     | '/warehouses/bins'
     | '/warehouses/zones'
+    | '/settings/appearance'
     | '/settings/notification'
     | '/settings/sessions'
     | '/boms'
@@ -845,6 +868,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_adminLayout/warehouses'
     | '/_userLayout/settings'
+    | '/_adminLayout/dashboard'
     | '/_adminLayout/notifications'
     | '/_adminLayout/boms/$bomId'
     | '/_adminLayout/boms/new'
@@ -884,6 +908,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/vendors/$vendorId'
     | '/_adminLayout/warehouses/bins'
     | '/_adminLayout/warehouses/zones'
+    | '/_userLayout/settings/appearance'
     | '/_userLayout/settings/notification'
     | '/_userLayout/settings/sessions'
     | '/_adminLayout/boms/'
@@ -962,6 +987,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_adminLayout/dashboard': {
+      id: '/_adminLayout/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AdminLayoutDashboardRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/notifications': {
       id: '/_adminLayout/notifications'
@@ -1397,6 +1429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserLayoutSettingsIndexRouteImport
       parentRoute: typeof UserLayoutSettingsRouteRoute
     }
+    '/_userLayout/settings/appearance': {
+      id: '/_userLayout/settings/appearance'
+      path: '/appearance'
+      fullPath: '/settings/appearance'
+      preLoaderRoute: typeof UserLayoutSettingsAppearanceRouteImport
+      parentRoute: typeof UserLayoutSettingsRouteRoute
+    }
     '/_userLayout/settings/notification': {
       id: '/_userLayout/settings/notification'
       path: '/notification'
@@ -1441,6 +1480,7 @@ const AdminLayoutWarehousesRouteRouteWithChildren =
 
 interface AdminLayoutRouteRouteChildren {
   AdminLayoutWarehousesRouteRoute: typeof AdminLayoutWarehousesRouteRouteWithChildren
+  AdminLayoutDashboardRoute: typeof AdminLayoutDashboardRoute
   AdminLayoutNotificationsRoute: typeof AdminLayoutNotificationsRoute
   AdminLayoutBomsBomIdRoute: typeof AdminLayoutBomsBomIdRoute
   AdminLayoutBomsNewRoute: typeof AdminLayoutBomsNewRoute
@@ -1502,6 +1542,7 @@ interface AdminLayoutRouteRouteChildren {
 
 const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutWarehousesRouteRoute: AdminLayoutWarehousesRouteRouteWithChildren,
+  AdminLayoutDashboardRoute: AdminLayoutDashboardRoute,
   AdminLayoutNotificationsRoute: AdminLayoutNotificationsRoute,
   AdminLayoutBomsBomIdRoute: AdminLayoutBomsBomIdRoute,
   AdminLayoutBomsNewRoute: AdminLayoutBomsNewRoute,
@@ -1573,6 +1614,7 @@ const AdminLayoutRouteRouteWithChildren =
   AdminLayoutRouteRoute._addFileChildren(AdminLayoutRouteRouteChildren)
 
 interface UserLayoutSettingsRouteRouteChildren {
+  UserLayoutSettingsAppearanceRoute: typeof UserLayoutSettingsAppearanceRoute
   UserLayoutSettingsNotificationRoute: typeof UserLayoutSettingsNotificationRoute
   UserLayoutSettingsSessionsRoute: typeof UserLayoutSettingsSessionsRoute
   UserLayoutSettingsIndexRoute: typeof UserLayoutSettingsIndexRoute
@@ -1580,6 +1622,7 @@ interface UserLayoutSettingsRouteRouteChildren {
 
 const UserLayoutSettingsRouteRouteChildren: UserLayoutSettingsRouteRouteChildren =
   {
+    UserLayoutSettingsAppearanceRoute: UserLayoutSettingsAppearanceRoute,
     UserLayoutSettingsNotificationRoute: UserLayoutSettingsNotificationRoute,
     UserLayoutSettingsSessionsRoute: UserLayoutSettingsSessionsRoute,
     UserLayoutSettingsIndexRoute: UserLayoutSettingsIndexRoute,

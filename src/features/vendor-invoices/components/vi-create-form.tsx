@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import * as z from "zod";
 import type { Currency } from "#/api/types";
 import type { VendorRef } from "#/api/vendor-api";
+import { CardForm } from "#/components/common/card-form";
 import {
 	FormField,
 	SelectFormField,
@@ -133,13 +134,7 @@ export function ViCreateForm({
 					sổ.
 				</CardDescription>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<form.Field
@@ -317,7 +312,7 @@ export function ViCreateForm({
 						)}
 					</form.Subscribe>
 				</CardFooter>
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

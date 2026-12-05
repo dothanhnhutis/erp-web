@@ -1,7 +1,8 @@
 /**
  * Vẽ mã QR + Code128 cho cùng một chuỗi (SVG). bwip-js khá nặng nên chỉ tải khi in
  * (dynamic import, tách chunk riêng). QR cho camera điện thoại / app mobile; Code128 cho
- * máy quét laser 1D. Chữ dưới mã vạch được vẽ thành path (không phải text HTML).
+ * máy quét laser 1D. Code128 vẽ không kèm chữ và được kéo giãn ngang cho rộng hết nhãn (vạch
+ * giãn đều nên vẫn quét được); không in chữ dưới vạch vì mã đã có trong phần thông tin nhãn.
  */
 export type LabelCodes = { qr: string; code128: string };
 
@@ -12,17 +13,9 @@ export async function renderLabelCodes(text: string): Promise<LabelCodes> {
 		drawingSVG(),
 	);
 	const bar = code128(
-		{
-			bcid: "code128",
-			text,
-			scale: 2,
-			height: 10,
-			includetext: true,
-			textxalign: "center",
-			textsize: 9,
-		},
+		{ bcid: "code128", text, scale: 2, height: 10 },
 		drawingSVG(),
-	);
+	).replace("<svg ", '<svg preserveAspectRatio="none" ');
 	return { qr, code128: bar };
 }
 

@@ -56,7 +56,13 @@ body {
   --sidebar-ring: oklch(0.723 0.014 214.4);
 }
 
+/* Ô ngày, thanh cuộn... của trình duyệt đổi theo giao diện */
+:root {
+  color-scheme: light;
+}
+
 .dark {
+  color-scheme: dark;
   --background: oklch(0.148 0.004 228.8);
   --foreground: oklch(0.987 0.002 197.1);
   --card: oklch(0.218 0.008 223.9);

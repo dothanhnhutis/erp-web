@@ -49,6 +49,7 @@ function StockAdjustmentDetailPage() {
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
 			<PageHeader
+				crumb={adjustment.adjustment_number}
 				back={{ to: "/stock-adjustments", label: "Điều chỉnh tồn" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">

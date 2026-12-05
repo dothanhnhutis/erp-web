@@ -69,13 +69,15 @@ export function ItemCombobox({
 							!!isItemDisabled?.(x)
 					: undefined
 			}
+			contentClassName="min-w-80"
 			renderItem={(x) => (
-				<span className="flex w-full items-baseline justify-between gap-2">
-					<CodeNameItem code={x.code} name={x.name} inactive={!x.is_active} />
-					<span className="shrink-0 text-xs text-muted-foreground">
-						{itemTypeLabels[x.item_type]}
-					</span>
-				</span>
+				// Loại hàng nằm cạnh mã ở dòng dưới: tên hàng có trọn bề ngang
+				<CodeNameItem
+					code={x.code}
+					name={x.name}
+					meta={itemTypeLabels[x.item_type]}
+					inactive={!x.is_active}
+				/>
 			)}
 		/>
 	);

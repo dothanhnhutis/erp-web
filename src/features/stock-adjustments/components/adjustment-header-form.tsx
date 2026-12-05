@@ -6,11 +6,13 @@ import type {
 	UpdateStockAdjustmentInput,
 } from "#/api/stock-adjustment-api";
 import type { AdjustmentReason } from "#/api/stock-types";
+import { CardForm } from "#/components/common/card-form";
 import {
 	SelectFormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -31,7 +33,11 @@ import {
 	docTimeNotFuture,
 } from "#/features/stock-docs/constants";
 import { applyServerErrors } from "#/lib/form-errors";
-import { fromDateTimeLocal, toDateTimeLocal } from "#/lib/format";
+import {
+	formatDateTime,
+	fromDateTimeLocal,
+	toDateTimeLocal,
+} from "#/lib/format";
 import { optionalTextSchema } from "#/lib/master-data";
 import { useAdjustmentMutations, useCreateAdjustment } from "../hooks";
 
@@ -132,6 +138,26 @@ export function AdjustmentHeaderForm({
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (adjustment && !editable)
+		return (
+			<InfoCard
+				title="Thông tin phiếu"
+				items={[
+					{
+						label: "Lý do",
+						value: adjustmentReasonLabels[adjustment.reason_code],
+					},
+					{
+						label: "Thời điểm điều chỉnh",
+						value: formatDateTime(adjustment.adjusted_at),
+					},
+					{ label: "Diễn giải", value: adjustment.reason, wide: true },
+					{ label: "Ghi chú", value: adjustment.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -142,13 +168,7 @@ export function AdjustmentHeaderForm({
 					khác thì tăng hoặc giảm.
 				</CardDescription>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<div className="grid gap-4 sm:grid-cols-2">
@@ -229,7 +249,7 @@ export function AdjustmentHeaderForm({
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

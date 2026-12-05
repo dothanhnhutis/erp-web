@@ -5,11 +5,13 @@ import type {
 	UpdateGoodsReceiptInput,
 } from "#/api/goods-receipt-api";
 import type { Currency } from "#/api/types";
+import { CardForm } from "#/components/common/card-form";
 import {
 	SelectFormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -29,7 +31,15 @@ import {
 	RATE_LIMIT,
 } from "#/features/purchase-orders/constants";
 import { applyServerErrors } from "#/lib/form-errors";
-import { fromDateTimeLocal, toDateTimeLocal, todayVN } from "#/lib/format";
+import {
+	formatDate,
+	formatDateTime,
+	formatMoney,
+	formatNumber,
+	fromDateTimeLocal,
+	toDateTimeLocal,
+	todayVN,
+} from "#/lib/format";
 import {
 	isValidDecimal,
 	normalizeDecimal,
@@ -156,6 +166,35 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (gr && !editable)
+		return (
+			<InfoCard
+				title="Thông tin phiếu"
+				items={[
+					!gr.vendor && { label: "Tên người bán", value: gr.seller_name },
+					{ label: "Số hoá đơn", value: gr.invoice_no },
+					{ label: "Ngày hoá đơn", value: formatDate(gr.invoice_date) },
+					{ label: "Số phiếu giao hàng", value: gr.delivery_note_no },
+					{
+						label: "Thời điểm nhận hàng",
+						value: formatDateTime(gr.received_at),
+					},
+					{ label: "Loại tiền", value: gr.currency },
+					gr.currency !== "VND" && {
+						label: "Tỉ giá",
+						value: formatNumber(gr.exchange_rate),
+					},
+					{
+						label: "Chi phí mua thêm",
+						value: formatMoney(gr.extra_cost, gr.currency),
+					},
+					{ label: "Ghi chú chi phí", value: gr.extra_cost_notes },
+					{ label: "Ghi chú phiếu", value: gr.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -167,13 +206,7 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 					</CardDescription>
 				)}
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						{gr.source_type === "DIRECT" && (
@@ -329,7 +362,7 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }

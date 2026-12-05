@@ -156,8 +156,12 @@ export function BomAuditCard({ bom }: { bom: BomDetail }) {
 			updatedAt={bom.updated_at}
 			events={[
 				auditEvent("Lập công thức", bom.created_by, bom.created_at),
-				auditEvent("Gửi duyệt", bom.submitted_by, bom.submitted_at),
-				auditEvent("Duyệt", bom.approved_by, bom.approved_at),
+				auditEvent("Gửi duyệt", bom.submitted_by, bom.submitted_at, {
+					tone: "warning",
+				}),
+				auditEvent("Duyệt", bom.approved_by, bom.approved_at, {
+					tone: "success",
+				}),
 				auditEvent("Ngưng dùng", bom.obsoleted_by, bom.obsoleted_at),
 			]}
 		>

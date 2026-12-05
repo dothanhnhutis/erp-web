@@ -7,12 +7,13 @@ import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
+import { DatePicker } from "#/components/common/date-pickers";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
+import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { SearchInput } from "#/components/common/search-input";
 import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
 import { Can } from "#/features/auth/permissions";
@@ -160,7 +161,7 @@ function BomsPage() {
 					setFilter({ preset: next === "all" ? undefined : (next as Preset) })
 				}
 			>
-				<TabsList className="max-w-full justify-start overflow-x-auto">
+				<TabsList className={SCROLL_TABS_LIST}>
 					<TabsTrigger value="all">Tất cả</TabsTrigger>
 					<TabsTrigger value="pending">Chờ duyệt</TabsTrigger>
 					<TabsTrigger value="draft">Nháp</TabsTrigger>
@@ -193,21 +194,18 @@ function BomsPage() {
 					options={productionTypeOptions}
 					allLabel="Mọi loại SX"
 				/>
-				<div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-					<span className="whitespace-nowrap">Hiệu lực ngày</span>
-					<Input
-						type="date"
-						aria-label="Đang dùng, có hiệu lực tại ngày"
-						className="w-38"
-						value={search.effective_on ?? ""}
-						onChange={(e) =>
-							setFilter({ effective_on: e.target.value || undefined })
-						}
-					/>
-				</div>
+				<DatePicker
+					aria-label="Đang dùng, có hiệu lực tại ngày"
+					className="w-full sm:w-52"
+					placeholder="Hiệu lực tại ngày..."
+					value={search.effective_on ?? ""}
+					onChange={(v) => setFilter({ effective_on: v || undefined })}
+					clearable
+				/>
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(b) => b.id}
@@ -222,9 +220,7 @@ function BomsPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(b) =>
-					navigate({ to: "/boms/$bomId", params: { bomId: b.id } })
-				}
+				rowLink={(b) => ({ to: "/boms/$bomId", params: { bomId: b.id } })}
 				emptyMessage={
 					preset === "pending"
 						? "Không có công thức nào chờ duyệt"

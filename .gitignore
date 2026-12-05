@@ -11,3 +11,6 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+
+# Cấu hình Claude Code riêng của từng người
+.claude/settings.local.json

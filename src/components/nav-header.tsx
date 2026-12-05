@@ -1,7 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { ChevronDownIcon, type LucideIcon } from "lucide-react";
 import { Fragment, useMemo } from "react";
+import { ThemeToggle } from "#/components/common/theme-toggle";
 import { NotificationBell } from "#/features/notifications/components/notification-bell";
+import { useDocCrumb } from "#/hooks/use-doc-crumb";
 import {
 	Breadcrumb,
 	BreadcrumbEllipsis,
@@ -155,7 +157,6 @@ const purchaseGroup: NavBreadcrumb = {
 	items: [
 		{ label: "Phiếu mua hàng", url: "/purchase-orders" },
 		{ label: "Hoá đơn NCC", url: "/vendor-invoices" },
-		{ label: "Hàng chưa có hoá đơn", url: "/vendor-invoices/uninvoiced" },
 	],
 };
 const purchaseOrders: NavBreadcrumb[] = [
@@ -213,6 +214,7 @@ const settingGroup: NavBreadcrumb = {
 		{ label: "Tài khoản", url: "/settings" },
 		{ label: "Phiên đăng nhập", url: "/settings/sessions" },
 		{ label: "Thông báo", url: "/settings/notification" },
+		{ label: "Giao diện", url: "/settings/appearance" },
 	],
 };
 
@@ -273,17 +275,11 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...purchaseOrders, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/vendor-invoices", crumbs: () => vendorInvoices },
-	// "/vendor-invoices/new", "/uninvoiced" phải đứng trước "/vendor-invoices/$id"
+	// "/vendor-invoices/new" phải đứng trước "/vendor-invoices/$id"
+	// ("/vendor-invoices/uninvoiced" chỉ chuyển hướng sang tab của /vendor-invoices)
 	{
 		pattern: "/vendor-invoices/new",
 		crumbs: () => [...vendorInvoices, { type: "page", label: "Tạo mới" }],
-	},
-	{
-		pattern: "/vendor-invoices/uninvoiced",
-		crumbs: () => [
-			purchaseGroup,
-			{ type: "page", label: "Hàng chưa có hoá đơn" },
-		],
 	},
 	{
 		pattern: "/vendor-invoices/$id",
@@ -435,6 +431,17 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => notification,
 	},
 	{
+		pattern: "/settings/appearance",
+		crumbs: () => [
+			settingGroup,
+			{ type: "link", label: "Giao diện", url: "/settings/appearance" },
+		],
+	},
+	{
+		pattern: "/dashboard",
+		crumbs: () => [{ type: "page", label: "Tổng quan" }],
+	},
+	{
 		pattern: "/notifications",
 		crumbs: () => [{ type: "page", label: "Thông báo" }],
 	},
@@ -480,17 +487,26 @@ const withSeparators = (items: NavBreadcrumb[]): NavBreadcrumb[] => {
 	return [...ancestors, current];
 };
 
+/** Trang chi tiết: "Chi tiết" ở cuối → tên chứng từ đang mở (nếu trang đã đặt) */
+const withDocCrumb = (crumbs: NavBreadcrumb[], doc: string | undefined) => {
+	const last = crumbs.at(-1);
+	if (!doc || last?.type !== "page" || last.label !== "Chi tiết") return crumbs;
+	return [...crumbs.slice(0, -1), { ...last, label: doc }];
+};
+
 export const useBreadcrumbs = () => {
 	const pathname = useLocation({ select: (location) => location.pathname });
+	const doc = useDocCrumb();
 
 	return useMemo(() => {
 		const path = pathname.replace(/\/+$/, "") || "/";
 		for (const route of breadcrumbRoutes) {
 			const params = matchPath(route.pattern, path);
-			if (params) return withSeparators(route.crumbs(params));
+			if (params)
+				return withSeparators(withDocCrumb(route.crumbs(params), doc));
 		}
 		return withSeparators(fromSegments(path));
-	}, [pathname]);
+	}, [pathname, doc]);
 };
 
 const renderItem = (nav: NavBreadcrumb) => {
@@ -566,7 +582,7 @@ const NavHeader = () => {
 	const breadcrumbs = useBreadcrumbs();
 
 	return (
-		<header className="sticky top-0 flex h-16 shrink-0 items-center gap-2 backdrop-blur-md">
+		<header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 bg-background/80 backdrop-blur-md">
 			<div className="flex items-center gap-2 px-4">
 				<SidebarTrigger className="-ml-1" />
 				<Separator
@@ -575,7 +591,8 @@ const NavHeader = () => {
 				/>
 				<NavBreadcrumbs items={breadcrumbs} />
 			</div>
-			<div className="ml-auto px-4">
+			<div className="ml-auto flex items-center gap-2 px-4">
+				<ThemeToggle />
 				<NotificationBell />
 			</div>
 		</header>

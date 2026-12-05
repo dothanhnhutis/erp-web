@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import * as z from "zod";
 import type { GoodsReceipt } from "#/api/goods-receipt-api";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -198,6 +199,7 @@ function GoodsReceiptsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(gr) => gr.id}
@@ -212,9 +214,11 @@ function GoodsReceiptsPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(gr) =>
-					navigate({ to: "/goods-receipts/$grId", params: { grId: gr.id } })
-				}
+				rowLink={(gr) => ({
+					to: "/goods-receipts/$grId",
+					params: { grId: gr.id },
+				})}
+				rowActions={(gr) => [copyAction("số phiếu", gr.gr_number)]}
 				emptyMessage={
 					filtered
 						? "Không có phiếu nhập nào khớp bộ lọc"

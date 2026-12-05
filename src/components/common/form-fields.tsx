@@ -18,6 +18,7 @@ import {
 } from "#/components/ui/select";
 import { Textarea } from "#/components/ui/textarea";
 import { toFieldErrors } from "#/lib/form-errors";
+import { DatePicker, DateTimePicker } from "./date-pickers";
 import { PasswordInput } from "./password-input";
 
 // Các ô nhập dùng chung cho TanStack Form: label + input + mô tả + lỗi (zod hoặc từ server).
@@ -116,6 +117,8 @@ export function TextFormField({
 	normalize,
 	inputMode,
 	suffix,
+	min,
+	max,
 	...base
 }: BaseProps & {
 	type?: "text" | "email" | "tel" | "number" | "date" | "datetime-local";
@@ -128,7 +131,35 @@ export function TextFormField({
 	inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
 	/** Chữ phía sau ô nhập (vd đơn vị tính) */
 	suffix?: React.ReactNode;
+	/** Ô ngày: giới hạn `YYYY-MM-DD` (ngày giờ: `YYYY-MM-DDTHH:mm`) */
+	min?: string;
+	max?: string;
 }) {
+	const pickerProps = {
+		id: base.field.name,
+		value: (base.field.state.value ?? "") as string,
+		onChange: (v: string) => {
+			base.field.handleChange(v);
+			base.field.handleBlur();
+		},
+		disabled,
+		invalid: base.field.state.meta.errors.length > 0,
+		clearable: !base.required,
+		placeholder,
+	};
+	// Ngày / ngày giờ: bộ chọn shadcn (giá trị vẫn là chuỗi `YYYY-MM-DD` / `YYYY-MM-DDTHH:mm`)
+	if (type === "date")
+		return (
+			<FormField {...base}>
+				<DatePicker {...pickerProps} min={min} max={max} />
+			</FormField>
+		);
+	if (type === "datetime-local")
+		return (
+			<FormField {...base}>
+				<DateTimePicker {...pickerProps} min={min} max={max} />
+			</FormField>
+		);
 	const input = (
 		<Input
 			{...inputProps(base.field, normalize)}

@@ -17,7 +17,12 @@ import { ItemCell, LotLink } from "#/features/stock-docs/components/line-cells";
 import { SignedMoney } from "#/features/vendor-invoices/components/signed-money";
 import { costAdjListQueryOptions } from "#/features/vendor-invoices/queries";
 import { VendorFilter } from "#/features/vendors/components/vendor-filter";
-import { formatDateTime, formatMoney, formatNumber } from "#/lib/format";
+import {
+	formatDateTime,
+	formatMoney,
+	formatNumber,
+	formatUnitCost,
+} from "#/lib/format";
 import {
 	idSearchSchema,
 	listSearchSchema,
@@ -101,9 +106,9 @@ const columns = col.columns([
 		cell: ({ row: { original: adj } }) => (
 			<>
 				<div>
-					{formatMoney(adj.old_unit_cost_vnd, "VND")} →{" "}
+					{formatUnitCost(adj.old_unit_cost_vnd)} →{" "}
 					<span className="font-medium">
-						{formatMoney(adj.new_unit_cost_vnd, "VND")}
+						{formatUnitCost(adj.new_unit_cost_vnd)}
 					</span>
 				</div>
 				<div className="text-xs text-muted-foreground">
@@ -186,6 +191,7 @@ function CostAdjustmentsPage() {
 			</div>
 
 			<DataTable
+				mobileCards
 				columns={columns}
 				data={list.data?.items}
 				getRowId={(adj) => adj.id}
@@ -198,12 +204,10 @@ function CostAdjustmentsPage() {
 				onPageSizeChange={(page_size) =>
 					setSearch({ page_size, page: undefined })
 				}
-				onRowClick={(adj) =>
-					navigate({
-						to: "/cost-adjustments/$adjustmentId",
-						params: { adjustmentId: adj.id },
-					})
-				}
+				rowLink={(adj) => ({
+					to: "/cost-adjustments/$adjustmentId",
+					params: { adjustmentId: adj.id },
+				})}
 				emptyMessage={
 					filtered
 						? "Không có điều chỉnh nào khớp bộ lọc"

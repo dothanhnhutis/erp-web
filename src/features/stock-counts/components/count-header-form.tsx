@@ -6,7 +6,9 @@ import type {
 	UpdateStockCountInput,
 } from "#/api/stock-count-api";
 import type { Location, Zone } from "#/api/warehouse-api";
+import { CardForm } from "#/components/common/card-form";
 import { FormField, TextareaFormField } from "#/components/common/form-fields";
+import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -128,6 +130,33 @@ export function CountHeaderForm({ count }: { count?: StockCountDetail }) {
 		},
 	});
 
+	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
+	if (count && !editable)
+		return (
+			<InfoCard
+				title="Phạm vi kiểm kê"
+				items={[
+					{
+						label: "Kho",
+						value: `${count.location.code} — ${count.location.name}`,
+					},
+					{
+						label: "Khu vực",
+						value: count.zone
+							? `${count.zone.code} — ${count.zone.name}`
+							: "Cả kho",
+					},
+					{
+						label: "Vị trí",
+						value: count.bin
+							? `${count.bin.code} — ${count.bin.name}`
+							: "Mọi vị trí",
+					},
+					{ label: "Ghi chú", value: count.notes, wide: true },
+				]}
+			/>
+		);
+
 	return (
 		<Card>
 			<CardHeader>
@@ -138,13 +167,7 @@ export function CountHeaderForm({ count }: { count?: StockCountDetail }) {
 					hoặc huỷ phiếu.
 				</CardDescription>
 			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<CardForm onSubmit={() => form.handleSubmit()}>
 				<CardContent>
 					<FieldGroup>
 						<form.Subscribe
@@ -262,7 +285,7 @@ export function CountHeaderForm({ count }: { count?: StockCountDetail }) {
 						</form.Subscribe>
 					</CardFooter>
 				)}
-			</form>
+			</CardForm>
 		</Card>
 	);
 }
