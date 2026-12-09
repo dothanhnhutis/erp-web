@@ -155,6 +155,8 @@ export type CreateGoodsReceiptInput = {
 	/** Điền sẵn dòng từ các PO (cần `location_id`, không gửi kèm `lines`) */
 	po_ids?: string[];
 	location_id?: string;
+	/** Vị trí tạm trữ nhận mặc định, tối đa một mỗi loại khu (thiếu → vị trí đầu tiên của khu) */
+	receiving_bin_ids?: string[];
 	currency?: Currency;
 	exchange_rate?: Decimal;
 	invoice_no?: string | null;

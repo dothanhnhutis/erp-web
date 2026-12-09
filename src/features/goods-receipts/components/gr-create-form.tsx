@@ -1,5 +1,6 @@
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import * as z from "zod";
 import type { GrSourceType } from "#/api/goods-receipt-api";
 import type { PurchaseOrder } from "#/api/purchase-order-api";
@@ -43,7 +44,15 @@ import {
 } from "#/lib/master-data";
 import { grSourceOptions } from "../constants";
 import { useCreateGr } from "../hooks";
+import type { ReceivingNeed } from "../receiving-plan";
 import { OpenPoChecklist } from "./open-po-checklist";
+import {
+	type ReceivingBins,
+	ReceivingBinsField,
+	useReceivingPlan,
+} from "./receiving-bins-field";
+
+const NO_IDS: string[] = [];
 
 /** Lựa chọn "loại tiền theo PO" (không gửi `currency`, BE lấy theo các PO) */
 const PO_CURRENCY = "PO";
@@ -55,6 +64,7 @@ const schema = z
 		seller_name: optionalTextSchema(255, "Tên người bán"),
 		po_ids: z.array(z.string()),
 		location: z.custom<Location | null>(),
+		receiving_bins: z.custom<ReceivingBins>(),
 		currency: z.string(),
 		exchange_rate: z.string(),
 		invoice_no: optionalTextSchema(50, "Số hoá đơn"),
@@ -107,6 +117,11 @@ const schema = z
  */
 export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 	const navigate = useNavigate();
+	// onSubmit của form tạo một lần: đọc kế hoạch nhận mới nhất qua object ổn định này
+	const [planRef] = useState<{
+		needs: ReceivingNeed[] | null;
+		problems: ReceivingNeed[];
+	}>(() => ({ needs: null, problems: [] }));
 	const create = useCreateGr();
 
 	const form = useForm({
@@ -116,6 +131,7 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 			seller_name: "",
 			po_ids: initialPo ? [initialPo.id] : ([] as string[]),
 			location: null as Location | null,
+			receiving_bins: {} as ReceivingBins,
 			currency: PO_CURRENCY as string,
 			exchange_rate: "",
 			invoice_no: "",
@@ -131,6 +147,20 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 			const source = value.source_type as GrSourceType;
 			const byPo = source === "PURCHASE_ORDER";
 			const prefill = byPo && value.po_ids.length > 0;
+			if (prefill && planRef.problems.length > 0) {
+				toast.add({
+					type: "error",
+					title: "Có hàng chưa có chỗ nhận trong kho đã chọn",
+					description: planRef.problems.map((n) => n.problem).join("; "),
+				});
+				return;
+			}
+			// Chỉ gửi vị trí của các loại khu mà dòng PO cần
+			const receivingBinIds = prefill
+				? (planRef.needs ?? [])
+						.map((n) => value.receiving_bins[n.zoneType]?.id)
+						.filter((id): id is string => !!id)
+				: [];
 			const currency =
 				value.currency === PO_CURRENCY
 					? undefined
@@ -143,6 +173,8 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 					seller_name: byPo ? undefined : text(value.seller_name),
 					po_ids: prefill ? value.po_ids : undefined,
 					location_id: prefill ? value.location?.id : undefined,
+					receiving_bin_ids:
+						receivingBinIds.length > 0 ? receivingBinIds : undefined,
 					currency,
 					exchange_rate:
 						currency === "USD"
@@ -173,6 +205,14 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 			}
 		},
 	});
+
+	const poIds = useStore(form.store, (s) =>
+		s.values.source_type === "PURCHASE_ORDER" ? s.values.po_ids : NO_IDS,
+	);
+	const location = useStore(form.store, (s) => s.values.location);
+	const plan = useReceivingPlan(poIds, poIds.length > 0 ? location : null);
+	planRef.needs = plan.needs;
+	planRef.problems = plan.problems;
 
 	return (
 		<Card>
@@ -266,26 +306,46 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 												>
 													{(prefill) =>
 														prefill && (
-															<form.Field name="location">
-																{(field) => (
-																	<FormField
-																		field={field}
-																		label="Kho nhận"
-																		required
-																		description="Dòng được đặt vào vị trí tạm trữ đầu tiên của khu phù hợp loại hàng; sửa lại được sau."
-																	>
-																		<LocationCombobox
-																			id={field.name}
-																			value={field.state.value}
-																			onChange={field.handleChange}
-																			usableOnly
-																			invalid={
-																				field.state.meta.errors.length > 0
-																			}
-																		/>
-																	</FormField>
+															<>
+																<form.Field
+																	name="location"
+																	listeners={{
+																		onChange: () =>
+																			form.setFieldValue("receiving_bins", {}),
+																	}}
+																>
+																	{(field) => (
+																		<FormField
+																			field={field}
+																			label="Kho nhận"
+																			required
+																			description="Mỗi loại hàng vào vị trí tạm trữ chọn bên dưới (bỏ trống = vị trí tạm trữ đầu tiên của khu); sửa từng dòng được sau."
+																		>
+																			<LocationCombobox
+																				id={field.name}
+																				value={field.state.value}
+																				onChange={field.handleChange}
+																				usableOnly
+																				invalid={
+																					field.state.meta.errors.length > 0
+																				}
+																			/>
+																		</FormField>
+																	)}
+																</form.Field>
+																{location && (
+																	<form.Field name="receiving_bins">
+																		{(field) => (
+																			<ReceivingBinsField
+																				location={location}
+																				plan={plan}
+																				value={field.state.value}
+																				onChange={field.handleChange}
+																			/>
+																		)}
+																	</form.Field>
 																)}
-															</form.Field>
+															</>
 														)
 													}
 												</form.Subscribe>
