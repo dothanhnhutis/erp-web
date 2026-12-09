@@ -1,5 +1,6 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
+import { useRef } from "react";
 import * as z from "zod";
 import type {
 	GoodsReceiptDetail,
@@ -53,6 +54,7 @@ import { applyServerErrors, getErrorMessage } from "#/lib/form-errors";
 import { formatMoney, formatNumber } from "#/lib/format";
 import {
 	decimalSchema,
+	isValidDecimal,
 	normalizeDecimal,
 	optionalDecimalSchema,
 	optionalIntSchema,
@@ -76,6 +78,7 @@ const baseSchema = z
 		po_line: z.custom<PurchaseOrderLine | null>(),
 		item: z.custom<ItemOption | null>(),
 		uom_id: z.string(),
+		invoice_qty: decimalSchema(QTY_LIMIT, QTY_MESSAGE),
 		received_qty: decimalSchema(QTY_LIMIT, QTY_MESSAGE),
 		unit_cost: optionalDecimalSchema(PRICE_LIMIT, PRICE_MESSAGE),
 		bin: z
@@ -140,6 +143,7 @@ export function GrLineDialog({
 			po_line: null as PurchaseOrderLine | null,
 			item: (line?.item ?? null) as ItemOption | null,
 			uom_id: line?.uom_id ?? "",
+			invoice_qty: line?.invoice_qty ?? "",
 			received_qty: line?.received_qty ?? "",
 			unit_cost: line?.unit_cost ?? "",
 			bin: (line?.bin ?? null) as BinOption | null,
@@ -183,6 +187,7 @@ export function GrLineDialog({
 						}
 					: undefined;
 			const qty = normalizeDecimal(value.received_qty);
+			const invoiceQty = normalizeDecimal(value.invoice_qty);
 			const unitCost = toOptionalDecimal(value.unit_cost);
 			const packages = toOptionalInt(value.package_count);
 			const notes = value.notes.trim();
@@ -191,6 +196,7 @@ export function GrLineDialog({
 				if (!line) {
 					const input: GrLineInput = {
 						received_qty: qty,
+						invoice_qty: invoiceQty,
 						storage_bin_id: binId,
 						unit_cost: unitCost,
 						vendor_lot_id:
@@ -212,6 +218,8 @@ export function GrLineDialog({
 					if (!poMode && value.uom_id !== line.uom_id)
 						patch.uom_id = value.uom_id;
 					if (!sameDecimal(qty, line.received_qty)) patch.received_qty = qty;
+					if (!sameDecimal(invoiceQty, line.invoice_qty))
+						patch.invoice_qty = invoiceQty;
 					if (unitCost && !sameDecimal(unitCost, line.unit_cost))
 						patch.unit_cost = unitCost;
 					if (mode === "none" && line.vendor_lot) patch.vendor_lot_id = null;
@@ -239,6 +247,15 @@ export function GrLineDialog({
 			}
 		},
 	});
+
+	// SL thực nhận chạy theo SL hoá đơn tới khi người dùng tự sửa khác đi
+	const lastInvoice = useRef(line?.invoice_qty ?? "");
+	const followInvoice = (value: string) => {
+		const received = form.getFieldValue("received_qty");
+		if (!received || sameDecimal(received, lastInvoice.current))
+			form.setFieldValue("received_qty", value);
+		lastInvoice.current = value;
+	};
 
 	// Dữ liệu phụ thuộc lựa chọn trong form
 	const poId = useStore(form.store, (s) => s.values.po_id);
@@ -341,7 +358,7 @@ export function GrLineDialog({
 						listeners={{
 							// Gợi ý lượng còn lại theo đơn vị đặt mua
 							onChange: ({ value }) => {
-								if (!value || form.getFieldValue("received_qty")) return;
+								if (!value || form.getFieldValue("invoice_qty")) return;
 								// Làm tròn xuống 3 chữ số (giới hạn lượng nhập) để không vượt phần còn lại
 								const left = dec.div(
 									poLineRemaining(value),
@@ -349,7 +366,9 @@ export function GrLineDialog({
 									9,
 								);
 								const qty = dec.trunc(left, 3);
-								if (dec.sign(qty) > 0) form.setFieldValue("received_qty", qty);
+								if (dec.sign(qty) <= 0) return;
+								form.setFieldValue("invoice_qty", qty);
+								followInvoice(qty);
 							},
 						}}
 					>
@@ -445,19 +464,47 @@ export function GrLineDialog({
 				</form.Field>
 			)}
 
-			{/* ---- Số lượng, đơn vị, đơn giá ---- */}
+			{/* ---- Số lượng (hoá đơn / thực nhận), đơn vị, đơn giá ---- */}
 			<div className="grid gap-4 sm:grid-cols-2">
+				<form.Field
+					name="invoice_qty"
+					listeners={{ onChange: ({ value }) => followInvoice(value) }}
+				>
+					{(field) => (
+						<TextFormField
+							field={field}
+							label="SL theo hoá đơn"
+							required
+							inputMode="decimal"
+							suffix={poMode ? (poLine?.uom_code ?? line?.uom_code) : undefined}
+							description="Tính thành tiền, PO và hoá đơn NCC."
+						/>
+					)}
+				</form.Field>
 				<form.Field name="received_qty">
 					{(field) => (
 						<TextFormField
 							field={field}
-							label="Số lượng nhận"
+							label="SL thực nhận (kiểm lại)"
 							required
 							inputMode="decimal"
 							suffix={poMode ? (poLine?.uom_code ?? line?.uom_code) : undefined}
+							description={
+								<form.Subscribe
+									selector={(s) =>
+										[s.values.invoice_qty, s.values.received_qty] as const
+									}
+								>
+									{([invoice, received]) => (
+										<ReceiveDiff invoice={invoice} received={received} />
+									)}
+								</form.Subscribe>
+							}
 						/>
 					)}
 				</form.Field>
+			</div>
+			<div className="grid gap-4 sm:grid-cols-2">
 				{poMode ? (
 					<form.Field name="unit_cost">
 						{(field) => (
@@ -469,7 +516,7 @@ export function GrLineDialog({
 								placeholder={
 									poLine ? formatNumber(poLine.unit_price) : "Theo PO"
 								}
-								description="Bỏ trống = theo đơn giá PO; sửa nếu hoá đơn khác giá."
+								description="Bỏ trống = theo đơn giá PO; sửa nếu hoá đơn khác giá. Thành tiền = SL hoá đơn × đơn giá."
 							/>
 						)}
 					</form.Field>
@@ -502,6 +549,7 @@ export function GrLineDialog({
 								required
 								inputMode="decimal"
 								suffix={gr.currency}
+								description="Thành tiền = SL hoá đơn × đơn giá."
 							/>
 						)}
 					</form.Field>
@@ -654,5 +702,31 @@ export function GrLineDialog({
 				)}
 			</form.Field>
 		</FormDialog>
+	);
+}
+
+/** Chênh lệch thực nhận − hoá đơn: dư (xanh) / hụt (đỏ); tồn / lô / số thùng theo SL thực nhận */
+function ReceiveDiff({
+	invoice,
+	received,
+}: {
+	invoice: string;
+	received: string;
+}) {
+	if (
+		!isValidDecimal(invoice, QTY_LIMIT) ||
+		!isValidDecimal(received, QTY_LIMIT)
+	)
+		return <>Vào tồn / lô / số thùng.</>;
+	const diff = dec.sub(received, invoice);
+	if (dec.sign(diff) === 0) return <>Khớp hoá đơn.</>;
+	return dec.sign(diff) > 0 ? (
+		<span className="text-emerald-700 dark:text-emerald-400">
+			Dư {formatNumber(diff)} so với hoá đơn.
+		</span>
+	) : (
+		<span className="text-destructive">
+			Hụt {formatNumber(dec.abs(diff))} so với hoá đơn.
+		</span>
 	);
 }

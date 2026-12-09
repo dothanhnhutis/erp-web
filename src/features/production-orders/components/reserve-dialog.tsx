@@ -1,7 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { PlusIcon, Trash2Icon, WandSparklesIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as z from "zod";
 import globalServices from "#/api/global";
 import type {
@@ -88,10 +88,16 @@ export function ReserveDialog({
 	open,
 	onOpenChange,
 	order,
+	itemIds,
+	autoSuggest,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	order: ProductionOrderDetail;
+	/** Chỉ các hàng này (chọn từ tab Vật tư) */
+	itemIds?: string[];
+	/** Mở ra là gợi ý FEFO ngay */
+	autoSuggest?: boolean;
 }) {
 	const { reserve } = useOrderMutations(order.id);
 	const shortages = useQuery({
@@ -100,6 +106,7 @@ export function ReserveDialog({
 	});
 	const needs = (shortages.data ?? [])
 		.filter((s) => s.is_lot_managed)
+		.filter((s) => !itemIds || itemIds.includes(s.item.id))
 		.map((s) => ({ shortage: s, need: needToReserve(s) }));
 	const [suggesting, setSuggesting] = useState(false);
 
@@ -176,6 +183,18 @@ export function ReserveDialog({
 			setSuggesting(false);
 		}
 	};
+
+	// Gợi ý một lần khi mở (chọn nhiều vật tư từ tab Vật tư)
+	const suggested = useRef(false);
+	useEffect(() => {
+		if (!open) {
+			suggested.current = false;
+			return;
+		}
+		if (!autoSuggest || suggested.current || !shortages.data) return;
+		suggested.current = true;
+		void suggest();
+	});
 
 	return (
 		<FormDialog

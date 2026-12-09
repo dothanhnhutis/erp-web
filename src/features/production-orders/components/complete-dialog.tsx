@@ -1,11 +1,14 @@
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import * as z from "zod";
 import type {
+	CompletionDefaults,
 	MaterialUsageInput,
 	OrderMaterial,
 	ProductionOrderDetail,
 } from "#/api/production-order-api";
+import { DecimalInput } from "#/components/common/decimal-input";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	CellField,
@@ -26,14 +29,22 @@ import { toast } from "#/components/ui/toast";
 import { UnitSelect } from "#/features/items/components/unit-select";
 import { itemDetailQueryOptions } from "#/features/items/queries";
 import { ItemCell } from "#/features/stock-docs/components/line-cells";
-import { MAX_PACKAGES } from "#/features/stock-docs/constants";
+import {
+	MAX_PACKAGES,
+	marketLotCodeError,
+} from "#/features/stock-docs/constants";
 import {
 	BinCombobox,
 	type BinOption,
 } from "#/features/warehouse/components/warehouse-comboboxes";
 import { dec } from "#/lib/decimal";
 import { applyServerErrors } from "#/lib/form-errors";
-import { formatNumber, fromDateTimeLocal, todayVN } from "#/lib/format";
+import {
+	formatDate,
+	formatNumber,
+	fromDateTimeLocal,
+	todayVN,
+} from "#/lib/format";
 import {
 	isValidDecimal,
 	normalizeDecimal,
@@ -41,6 +52,7 @@ import {
 } from "#/lib/master-data";
 import { ORDER_QTY_LIMIT, USAGE_QTY_LIMIT } from "../constants";
 import { useOrderMutations } from "../hooks";
+import { completionDefaultsQueryOptions } from "../queries";
 
 type Usage = {
 	material_id: string;
@@ -52,6 +64,24 @@ type Usage = {
 /** Lệch = (đã xuất − đã trả) − dùng − hỏng (ô trống / sai = 0) */
 const variance = (m: OrderMaterial, u: Usage) =>
 	dec.sub(dec.sub(m.net_issued_qty_base, u.used), u.damaged);
+
+/** NSX mặc định của BE: ngày nhập kho (giờ VN), bỏ trống = hôm nay */
+function effectiveMfg(completedAt: string): string {
+	return completedAt ? completedAt.slice(0, 10) : todayVN();
+}
+
+function expiryHint(d: CompletionDefaults | undefined): string {
+	if (!d) return "Bỏ trống = NSX + hạn dùng của hàng.";
+	const parts: string[] = [];
+	if (d.shelf_life_months == null)
+		parts.push("Hàng chưa khai hạn dùng (tháng): nhập HSD tay.");
+	else parts.push(`Hạn dùng của hàng: ${d.shelf_life_months} tháng.`);
+	if (d.bulk_expiry_min)
+		parts.push(
+			`Không quá HSD bán thành phẩm ${formatDate(d.bulk_expiry_min)}.`,
+		);
+	return parts.join(" ");
+}
 
 /**
  * Hoàn thành lệnh đang sản xuất: nhập lô ra (mã = số lô ra) vào vị trí (hàng cần QC → tạm trữ,
@@ -88,6 +118,8 @@ export function CompleteDialog({
 			bin: z.custom<BinOption | null>().refine((v) => !!v, "Chọn vị trí nhập"),
 			completed_at: z.string(),
 			mfg_date: z.string(),
+			expiry_date: z.string(),
+			market_lot_code: z.string(),
 			package_count: z.string(),
 			notes: z.string().max(2000, "Ghi chú tối đa 2000 ký tự"),
 			usages: z.array(z.custom<Usage>()),
@@ -107,6 +139,17 @@ export function CompleteDialog({
 				issue(["completed_at"], "Thời điểm nhập không được sau hiện tại");
 			if (v.mfg_date && v.mfg_date > todayVN())
 				issue(["mfg_date"], "NSX không được sau hôm nay");
+			const mfg = v.mfg_date || effectiveMfg(v.completed_at);
+			if (v.expiry_date && v.expiry_date <= mfg)
+				issue(["expiry_date"], "HSD phải sau NSX");
+			const bulk = defaults.data?.bulk_expiry_min;
+			if (v.expiry_date && bulk && v.expiry_date > bulk)
+				issue(
+					["expiry_date"],
+					`Không được sau HSD bán thành phẩm (${formatDate(bulk)})`,
+				);
+			const lotError = marketLotCodeError(v.market_lot_code);
+			if (lotError) issue(["market_lot_code"], lotError);
 			if (v.package_count.trim()) {
 				const n = Number(v.package_count);
 				if (!Number.isInteger(n) || n < 1 || n > MAX_PACKAGES)
@@ -137,6 +180,8 @@ export function CompleteDialog({
 			bin: null as BinOption | null,
 			completed_at: "",
 			mfg_date: "",
+			expiry_date: "",
+			market_lot_code: order.market_lot_code ?? "",
 			package_count: "",
 			notes: "",
 			usages: materials.map<Usage>((m) => ({
@@ -163,6 +208,9 @@ export function CompleteDialog({
 					storage_bin_id: (value.bin as BinOption).id,
 					completed_at: fromDateTimeLocal(value.completed_at),
 					mfg_date: value.mfg_date || undefined,
+					expiry_date: value.expiry_date || undefined,
+					market_lot_code:
+						value.market_lot_code.trim().toUpperCase() || undefined,
 					package_count: value.package_count.trim()
 						? Number(value.package_count)
 						: undefined,
@@ -183,13 +231,32 @@ export function CompleteDialog({
 		},
 	});
 
+	// HSD điền sẵn theo NSX (bỏ trống = ngày nhập kho), tới khi người dùng tự sửa ô HSD.
+	const mfgInput = useStore(form.store, (s) => s.values.mfg_date);
+	const completedAt = useStore(form.store, (s) => s.values.completed_at);
+	const mfg = mfgInput || effectiveMfg(completedAt);
+	const defaults = useQuery({
+		...completionDefaultsQueryOptions(order.id, mfg),
+		enabled: open && mfg <= todayVN(),
+	});
+	const suggested = defaults.isPlaceholderData
+		? undefined
+		: defaults.data?.expiry_date;
+	useEffect(() => {
+		if (suggested === undefined || form.getFieldMeta("expiry_date")?.isTouched)
+			return;
+		form.setFieldValue("expiry_date", suggested ?? "", {
+			dontUpdateMeta: true,
+		});
+	}, [suggested, form]);
+
 	return (
 		<FormDialog
 			open={open}
 			onOpenChange={onOpenChange}
 			form={form}
 			title={`Hoàn thành lệnh ${order.order_number}`}
-			description={`Nhập lô ra ${order.batch_no} vào kho. Phải trả hết hoặc khai dùng / hỏng phần nguyên vật liệu đã xuất; phiếu xuất nháp của lệnh phải ghi sổ hoặc xoá trước.`}
+			description={`Nhập lô ra ${order.batch_no} vào kho (NSX / HSD sửa lại được ở trang lô). Phải trả hết hoặc khai dùng / hỏng phần nguyên vật liệu đã xuất; phiếu xuất nháp của lệnh phải ghi sổ hoặc xoá trước.`}
 			submitLabel="Hoàn thành"
 			className="sm:max-w-5xl"
 		>
@@ -264,13 +331,35 @@ export function CompleteDialog({
 						/>
 					)}
 				</form.Field>
+				<form.Field name="expiry_date">
+					{(field) => (
+						<TextFormField
+							field={field}
+							label="HSD"
+							type="date"
+							description={expiryHint(defaults.data)}
+						/>
+					)}
+				</form.Field>
+			</div>
+			<div className="grid gap-4 sm:grid-cols-3">
+				<form.Field name="market_lot_code">
+					{(field) => (
+						<TextFormField
+							field={field}
+							label="Số lô thị trường"
+							maxLength={50}
+							description="In trên bao bì; nhiều mẻ có thể dùng chung một số."
+						/>
+					)}
+				</form.Field>
 				<form.Field name="package_count">
 					{(field) => (
 						<TextFormField
 							field={field}
 							label="Số thùng"
 							inputMode="numeric"
-							description="Chia lượng nhập thành các thùng để in nhãn."
+							description="Chia lượng nhập thành các thùng để in nhãn (bỏ trống được, chia sau)."
 						/>
 					)}
 				</form.Field>
@@ -313,14 +402,11 @@ export function CompleteDialog({
 												<form.Field name={`usages[${i}].${key}`}>
 													{(field) => (
 														<CellField field={field}>
-															<Input
+															<DecimalInput
 																id={field.name}
-																inputMode="decimal"
 																value={field.state.value}
 																onBlur={field.handleBlur}
-																onChange={(e) =>
-																	field.handleChange(e.target.value)
-																}
+																onValueChange={field.handleChange}
 																aria-invalid={
 																	field.state.meta.errors.length > 0
 																}

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ScanLineIcon } from "lucide-react";
+import { CameraIcon, ScanLineIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as z from "zod";
 import globalServices from "#/api/global";
@@ -21,6 +21,7 @@ import { Input } from "#/components/ui/input";
 import { Skeleton } from "#/components/ui/skeleton";
 import { requirePermission } from "#/features/auth/guards";
 import { lotKeys } from "#/features/lots/queries";
+import { ScannerDialog } from "#/features/scan/scanner-dialog";
 import { DocLink } from "#/features/stock-docs/components/doc-link";
 import { binPath } from "#/features/stock-docs/components/line-cells";
 import { lotStatusMap } from "#/features/stock-docs/constants";
@@ -70,6 +71,7 @@ function PackageScanPage() {
 	const navigate = Route.useNavigate();
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [text, setText] = useState("");
+	const [cameraOpen, setCameraOpen] = useState(false);
 	const [history, setHistory] = useState<string[]>(readHistory);
 	const normalized = code?.trim().toUpperCase() ?? "";
 
@@ -128,7 +130,28 @@ function PackageScanPage() {
 					<ScanLineIcon />
 					Tra cứu
 				</Button>
+				<Button
+					type="button"
+					size="lg"
+					variant="outline"
+					className="h-12"
+					aria-label="Quét bằng camera"
+					title="Quét bằng camera"
+					onClick={() => setCameraOpen(true)}
+				>
+					<CameraIcon />
+				</Button>
 			</form>
+			<ScannerDialog
+				open={cameraOpen}
+				onOpenChange={setCameraOpen}
+				title="Quét mã thùng"
+				description="Đưa nhãn thùng vào khung hình."
+				onScan={(scanned) => {
+					submit(scanned);
+					return undefined;
+				}}
+			/>
 
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
 				<div className="min-w-0">

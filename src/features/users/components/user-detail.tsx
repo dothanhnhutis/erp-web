@@ -42,7 +42,10 @@ import {
 import { usePermission } from "#/features/auth/permissions";
 import { authQueryOptions } from "#/features/auth/queries";
 import { usernameSchema } from "#/features/auth/schemas";
-import { RoleCheckboxList } from "#/features/roles/components/role-checkbox-list";
+import {
+	AssignedRoleList,
+	RoleCheckboxList,
+} from "#/features/roles/components/role-checkbox-list";
 import { applyServerErrors, getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime } from "#/lib/format";
 import { runAction } from "#/lib/run-action";
@@ -265,8 +268,9 @@ function sameSet(a: string[], b: string[]) {
 }
 
 function UserInfoCard({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
+	// Tên hiển thị cần USER_UPDATE, vai trò cần USER_ROLE_ASSIGN (BE kiểm theo từng trường)
 	const canUpdate = usePermission("USER_UPDATE");
-	const canViewRoles = usePermission("ROLE_VIEW");
+	const canAssign = usePermission("USER_ROLE_ASSIGN");
 	const update = useUpdateUser(user.id);
 	const initialRoleIds = user.roles.map((r) => r.id);
 
@@ -280,8 +284,9 @@ function UserInfoCard({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 			// Chỉ gửi trường đã đổi (BE bắt buộc có ít nhất một trường)
 			const input: UpdateUserInput = {};
 			const username = value.username.trim();
-			if (username !== (user.username ?? "")) input.username = username;
-			if (!isSelf && !sameSet(value.role_ids, initialRoleIds))
+			if (canUpdate && username !== (user.username ?? ""))
+				input.username = username;
+			if (canAssign && !isSelf && !sameSet(value.role_ids, initialRoleIds))
 				input.role_ids = value.role_ids;
 			if (Object.keys(input).length === 0) return;
 
@@ -294,7 +299,7 @@ function UserInfoCard({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 		},
 	});
 
-	const readOnly = !canUpdate;
+	const readOnly = !canUpdate && !canAssign;
 
 	return (
 		<Card>
@@ -319,7 +324,7 @@ function UserInfoCard({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 									field={field}
 									label="Tên hiển thị"
 									maxLength={100}
-									disabled={readOnly}
+									disabled={!canUpdate}
 								/>
 							)}
 						</form.Field>
@@ -328,17 +333,14 @@ function UserInfoCard({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 							{(field) => (
 								<Field>
 									<FieldLabel>Vai trò</FieldLabel>
-									{canViewRoles ? (
+									{canAssign && !isSelf ? (
 										<RoleCheckboxList
 											value={field.state.value}
 											onChange={field.handleChange}
 											assigned={user.roles}
-											disabled={readOnly || isSelf}
 										/>
 									) : (
-										<p className="text-sm">
-											{user.roles.map((r) => r.name).join(", ") || "—"}
-										</p>
+										<AssignedRoleList roles={user.roles} />
 									)}
 									{isSelf && (
 										<FieldDescription>

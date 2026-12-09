@@ -72,12 +72,19 @@ export type GoodsReceiptLine = {
 	uom_code: string;
 	uom_name: string;
 	conversion_factor: Decimal;
+	/** SL thực nhận khi kiểm lại: vào tồn / lô / số thùng */
 	received_qty: Decimal;
 	received_qty_base: Decimal;
+	/** SL theo hoá đơn: thành tiền, PO, hoá đơn NCC */
+	invoice_qty: Decimal;
+	invoice_qty_base: Decimal;
+	/** Thực nhận − hoá đơn (> 0 dư, < 0 hụt) */
+	diff_qty: Decimal;
 	bin: StockBin;
 	vendor_lot: VendorLotRef | null;
-	/** Đơn giá theo loại tiền của phiếu / 1 đơn vị nhận */
+	/** Đơn giá theo loại tiền của phiếu / 1 đơn vị */
 	unit_cost: Decimal;
+	/** SL hoá đơn × đơn giá */
 	line_amount: Decimal;
 	/** Phần chi phí thêm phân bổ cho dòng (có khi ghi sổ) */
 	allocated_cost: Decimal;
@@ -115,7 +122,10 @@ export type GrLineInput = {
 	po_line_id?: string;
 	item_id?: string;
 	uom_id?: string;
+	/** SL thực nhận */
 	received_qty: Decimal;
+	/** SL theo hoá đơn; vắng = bằng SL thực nhận */
+	invoice_qty?: Decimal;
 	storage_bin_id: string;
 	vendor_lot_id?: string;
 	new_vendor_lot?: NewVendorLotInput;
@@ -130,6 +140,7 @@ export type UpdateGrLineInput = {
 	/** Chỉ dòng mua trực tiếp */
 	uom_id?: string;
 	received_qty?: Decimal;
+	invoice_qty?: Decimal;
 	vendor_lot_id?: string | null;
 	new_vendor_lot?: NewVendorLotInput;
 	unit_cost?: Decimal;

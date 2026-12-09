@@ -45,6 +45,10 @@ export type Lot = {
 	qty_base: Decimal;
 	/** Chứng từ tạo ra lô: GOODS_RECEIPT / PRODUCTION_RECEIPT / OPENING */
 	source: StockDocRef | null;
+	/** Lệnh sản xuất ra lô (lô tự sản xuất) */
+	production_order_id: string | null;
+	/** Số lô thị trường (lô tự sản xuất; nhiều mẻ dùng chung) */
+	market_lot_code: string | null;
 	created_at: string;
 	updated_at: string;
 };
@@ -122,6 +126,7 @@ export type TraceLot = {
 	qty_base: Decimal;
 	source: StockDocRef | null;
 	production_order_id: string | null;
+	market_lot_code: string | null;
 	/** Chỉ khi truy ngược (lô mua vào) */
 	receipt: {
 		vendor: VendorRef | null;
@@ -131,7 +136,7 @@ export type TraceLot = {
 		has_invoice_file: boolean;
 		purchase_order: { id: string; po_number: string } | null;
 	} | null;
-	/** Chỉ khi truy xuôi: đã xuất cho ai (không tính xuất sản xuất) */
+	/** Truy xuôi, hoặc các mẻ của số lô thị trường: đã xuất cho ai (không tính xuất sản xuất) */
 	distributions:
 		| {
 				issue: StockDocRef;
@@ -142,7 +147,7 @@ export type TraceLot = {
 				qty_base: Decimal;
 		  }[]
 		| null;
-	/** Chỉ khi truy xuôi: còn tồn ở đâu */
+	/** Truy xuôi, hoặc các mẻ của số lô thị trường: còn tồn ở đâu */
 	balances:
 		| { bin: StockBin; qty_base: Decimal; reserved_qty_base: Decimal }[]
 		| null;
@@ -190,6 +195,47 @@ export type ReplacePackagesInput =
 /** Kết quả quét mã thùng */
 export type PackageScan = Package & { lot: LotDetail };
 
+/** Kết quả quét mã bất kỳ trên nhãn (`code` = mã đã chuẩn hoá) */
+export type ScanResult =
+	| { kind: "PACKAGE"; code: string; package: Package; lot: LotDetail }
+	| { kind: "LOT"; code: string; lot: LotDetail }
+	| { kind: "BIN"; code: string; bin: StockBin }
+	| { kind: "ITEM"; code: string; item: ItemRef };
+
+// ----------------------------------------------------------------------------
+// Số lô thị trường
+// ----------------------------------------------------------------------------
+
+/** Một số lô thị trường của một mặt hàng (gom các mẻ dùng chung số) */
+export type MarketLotSummary = {
+	market_lot_code: string;
+	item: ItemRef;
+	/** Số mẻ (lô nội bộ) */
+	batch_count: number;
+	produced_qty_base: Decimal;
+	on_hand_qty_base: Decimal;
+	sold_qty_base: Decimal;
+	first_mfg_date: DateString | null;
+	last_mfg_date: DateString | null;
+};
+
+/** `from` / `to`: ngày sản xuất */
+export type MarketLotListQuery = PageQuery & {
+	item_id?: string;
+	from?: DateString;
+	to?: DateString;
+};
+
+/**
+ * `trace` = truy ngược từ mọi mẻ: lô depth 0 = các mẻ (kèm `distributions` + `balances`),
+ * sâu hơn = bán thành phẩm / nguyên liệu.
+ */
+export type MarketLotDetail = {
+	market_lot_code: string;
+	summaries: MarketLotSummary[];
+	trace: LotTrace;
+};
+
 // ----------------------------------------------------------------------------
 // Nhãn
 // ----------------------------------------------------------------------------
@@ -217,6 +263,7 @@ export type PackageLabel = {
 	lot_code: string;
 	lot_status: LotStatus;
 	vendor_lot_code: string | null;
+	market_lot_code: string | null;
 	manufacturer: string | null;
 	mfg_date: PartialDate | null;
 	expiry_date: PartialDate | null;
@@ -232,6 +279,7 @@ export type LotStatusLabel = {
 	status_at: string | null;
 	status_by: UserRef | null;
 	vendor_lot_code: string | null;
+	market_lot_code: string | null;
 	expiry_date: PartialDate | null;
 };
 
@@ -297,6 +345,21 @@ export class LotApi {
 		});
 	}
 
+	/** LOT_QC. Chỉ lô tự sản xuất; chiết rót: HSD không quá HSD bán thành phẩm */
+	setDates(id: string, mfgDate: DateString, expiryDate: DateString | null) {
+		return this.http.put<LotDetail>(`/${id}/dates`, {
+			mfg_date: mfgDate,
+			expiry_date: expiryDate,
+		});
+	}
+
+	/** LOT_UPDATE. Chỉ lô tự sản xuất chưa xuất bán; `null` = bỏ */
+	setMarketLotCode(id: string, code: string | null) {
+		return this.http.put<LotDetail>(`/${id}/market-lot-code`, {
+			market_lot_code: code,
+		});
+	}
+
 	trace(id: string, direction: TraceDirection) {
 		return this.http.get<LotTrace>(`/${id}/trace`, { params: { direction } });
 	}
@@ -312,6 +375,31 @@ export class LotApi {
 	/** LOT_UPDATE. Đã in nhãn thùng → 409 */
 	replacePackages(id: string, input: ReplacePackagesInput) {
 		return this.http.put<Package[]>(`/${id}/packages`, input);
+	}
+}
+
+export class MarketLotApi {
+	constructor(private readonly http: FetchAPI) {}
+
+	/** STOCK_VIEW */
+	list(query: MarketLotListQuery) {
+		return this.http.get<Page<MarketLotSummary>>("", { params: query });
+	}
+
+	/** STOCK_VIEW. Không có lô nào → 404 */
+	get(code: string, itemId?: string) {
+		return this.http.get<MarketLotDetail>(`/${encodeURIComponent(code)}`, {
+			params: { item_id: itemId },
+		});
+	}
+}
+
+export class ScanApi {
+	constructor(private readonly http: FetchAPI) {}
+
+	/** STOCK_VIEW. Thùng → lô → vị trí `kho/khu/vị trí` → mã hàng; không khớp → 404 */
+	resolve(code: string) {
+		return this.http.get<ScanResult>(`/${encodeURIComponent(code.trim())}`);
 	}
 }
 

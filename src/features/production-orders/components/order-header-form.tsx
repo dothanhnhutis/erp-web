@@ -1,5 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
+import { PencilIcon } from "lucide-react";
+import { useState } from "react";
 import * as z from "zod";
 import type {
 	ProductionOrderDetail,
@@ -35,7 +37,11 @@ import {
 	type ItemOption,
 } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
-import { lotCodeError } from "#/features/stock-docs/constants";
+import { MarketLotCodeDialog } from "#/features/market-lots/components/market-lot-code-dialog";
+import {
+	lotCodeError,
+	marketLotCodeError,
+} from "#/features/stock-docs/constants";
 import { applyServerErrors } from "#/lib/form-errors";
 import { formatDate, formatNumber, todayVN } from "#/lib/format";
 import {
@@ -63,6 +69,10 @@ const buildSchema = (currentBatch?: string) =>
 			batch_no: z.string().superRefine((v, ctx) => {
 				if (v.trim().toUpperCase() === currentBatch) return;
 				const message = lotCodeError(v);
+				if (message) ctx.addIssue({ code: "custom", message });
+			}),
+			market_lot_code: z.string().superRefine((v, ctx) => {
+				const message = marketLotCodeError(v);
 				if (message) ctx.addIssue({ code: "custom", message });
 			}),
 			planned_qty: decimalSchema(ORDER_QTY_LIMIT, ORDER_QTY_MESSAGE),
@@ -95,6 +105,12 @@ export function OrderHeaderForm({
 	const create = useCreateOrder();
 	const { update } = useOrderMutations(order?.id ?? "");
 	const editable = canSave && (!order || order.status === "DRAFT");
+	/** Đã phát / đang sản xuất: chỉ sửa được số lô thị trường */
+	const marketLotEditable =
+		canSave &&
+		!!order &&
+		(order.status === "RELEASED" || order.status === "IN_PROGRESS");
+	const [marketLotOpen, setMarketLotOpen] = useState(false);
 
 	const form = useForm({
 		defaultValues: {
@@ -108,6 +124,7 @@ export function OrderHeaderForm({
 					}
 				: (initialBom ?? null)) as BomOption | null,
 			batch_no: order?.batch_no ?? "",
+			market_lot_code: order?.market_lot_code ?? "",
 			planned_qty: order?.planned_qty ?? "",
 			uom_id: order?.uom_id ?? "",
 			planned_start: order?.planned_start ?? todayVN(),
@@ -117,6 +134,7 @@ export function OrderHeaderForm({
 		validators: { onSubmit: buildSchema(order?.batch_no) },
 		onSubmit: async ({ value }) => {
 			const batchNo = value.batch_no.trim().toUpperCase();
+			const marketLot = value.market_lot_code.trim().toUpperCase();
 			const notes = value.notes.trim();
 			try {
 				if (!order) {
@@ -125,6 +143,7 @@ export function OrderHeaderForm({
 							? { bom_id: value.bom.id }
 							: { item_id: (value.item as ItemOption).id }),
 						batch_no: batchNo || undefined,
+						market_lot_code: marketLot || undefined,
 						planned_qty: normalizeDecimal(value.planned_qty),
 						uom_id: value.uom_id || undefined,
 						planned_start: value.planned_start,
@@ -147,6 +166,8 @@ export function OrderHeaderForm({
 				if (value.bom && value.bom.id !== order.bom_id)
 					patch.bom_id = value.bom.id;
 				if (batchNo && batchNo !== order.batch_no) patch.batch_no = batchNo;
+				if (marketLot !== (order.market_lot_code ?? ""))
+					patch.market_lot_code = marketLot;
 				if (!sameDecimal(value.planned_qty, order.planned_qty))
 					patch.planned_qty = normalizeDecimal(value.planned_qty);
 				if (value.uom_id !== order.uom_id) patch.uom_id = value.uom_id;
@@ -167,24 +188,63 @@ export function OrderHeaderForm({
 	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (order && !editable)
 		return (
-			<InfoCard
-				title="Thông tin lệnh"
-				items={[
-					{
-						label: "Hàng ra",
-						value: `${order.item.code} — ${order.item.name}`,
-					},
-					{ label: "Công thức", value: `v${order.bom_version}` },
-					{ label: "Số lô ra", value: order.batch_no },
-					{
-						label: "Lượng sản xuất",
-						value: `${formatNumber(order.planned_qty)} ${order.uom_code}`,
-					},
-					{ label: "Bắt đầu kế hoạch", value: formatDate(order.planned_start) },
-					{ label: "Kết thúc kế hoạch", value: formatDate(order.planned_end) },
-					{ label: "Ghi chú", value: order.notes, wide: true },
-				]}
-			/>
+			<>
+				<InfoCard
+					title="Thông tin lệnh"
+					items={[
+						{
+							label: "Hàng ra",
+							value: `${order.item.code} — ${order.item.name}`,
+						},
+						{ label: "Công thức", value: `v${order.bom_version}` },
+						{ label: "Số lô ra", value: order.batch_no },
+						{
+							label: "Số lô thị trường",
+							value: marketLotEditable ? (
+								<span className="inline-flex items-center gap-1">
+									{order.market_lot_code ?? "—"}
+									<Button
+										variant="ghost"
+										size="icon-xs"
+										aria-label="Sửa số lô thị trường"
+										title="Sửa số lô thị trường"
+										onClick={() => setMarketLotOpen(true)}
+									>
+										<PencilIcon />
+									</Button>
+								</span>
+							) : (
+								order.market_lot_code
+							),
+						},
+						{
+							label: "Lượng sản xuất",
+							value: `${formatNumber(order.planned_qty)} ${order.uom_code}`,
+						},
+						{
+							label: "Bắt đầu kế hoạch",
+							value: formatDate(order.planned_start),
+						},
+						{
+							label: "Kết thúc kế hoạch",
+							value: formatDate(order.planned_end),
+						},
+						{ label: "Ghi chú", value: order.notes, wide: true },
+					]}
+				/>
+				{marketLotEditable && (
+					<MarketLotCodeDialog
+						open={marketLotOpen}
+						onOpenChange={setMarketLotOpen}
+						title={`Số lô thị trường — lệnh ${order.order_number}`}
+						description="Chép sang lô ra khi hoàn thành. Nhiều mẻ (lệnh) có thể dùng chung một số."
+						current={order.market_lot_code}
+						onSave={(code) =>
+							update.mutateAsync({ market_lot_code: code ?? "" })
+						}
+					/>
+				)}
+			</>
 		);
 
 	return (
@@ -304,7 +364,19 @@ export function OrderHeaderForm({
 								)}
 							</form.Field>
 						</div>
-						<div className="grid gap-4 sm:grid-cols-2">
+						<div className="grid gap-4 sm:grid-cols-3">
+							<form.Field name="market_lot_code">
+								{(field) => (
+									<TextFormField
+										field={field}
+										label="Số lô thị trường"
+										maxLength={50}
+										normalize={(v) => v.toUpperCase()}
+										disabled={!editable}
+										description="In trên bao bì; nhiều mẻ dùng chung được. Sửa được tới khi hoàn thành."
+									/>
+								)}
+							</form.Field>
 							<form.Field name="planned_start">
 								{(field) => (
 									<TextFormField

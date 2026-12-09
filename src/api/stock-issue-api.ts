@@ -42,11 +42,17 @@ export type StockIssueLine = {
 	uom_code: string;
 	uom_name: string;
 	conversion_factor: Decimal;
+	/** SL ghi sổ: sau khi cân = số cân thực tế */
 	qty: Decimal;
 	qty_base: Decimal;
+	/** SL theo công thức do kho lập (đơn vị `uom_code`) */
+	planned_qty: Decimal;
 	/** Dòng định mức của lệnh sản xuất */
 	material_id: string | null;
-	/** Người kiểm cân (xuất cho lệnh pha chế) */
+	/** Người nhập số cân thực tế */
+	weighed_by: UserRef | null;
+	weighed_at: string | null;
+	/** Người xác nhận cân (khác người cân) */
 	verified_by: UserRef | null;
 	verified_at: string | null;
 	notes: string | null;
@@ -88,7 +94,7 @@ export type IssueLineInput = {
 	notes?: string | null;
 };
 
-/** Không đổi được hàng / lô / vị trí (xoá rồi thêm lại) */
+/** Đổi đơn vị / SL sau khi đã cân → xoá số cân + xác nhận, SL về theo công thức. Không đổi được hàng / lô / vị trí (xoá rồi thêm lại) */
 export type UpdateIssueLineInput = {
 	uom_id?: string;
 	qty?: Decimal;
@@ -157,14 +163,26 @@ export class StockIssueApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
-	/** STOCK_ISSUE_UPDATE. Người kiểm cân phải khác người lập phiếu; sửa dòng sau đó phải kiểm lại */
+	/** STOCK_ISSUE_UPDATE. Tối đa 200 dòng; một dòng lỗi → không thêm dòng nào */
+	addLines(id: string, lines: IssueLineInput[]) {
+		return this.http.post<StockIssueDetail>(`/${id}/lines/bulk`, { lines });
+	}
+
+	/** STOCK_ISSUE_WEIGH. Phiếu xuất sản xuất nháp: số cân thực tế (đơn vị của dòng), xoá xác nhận cũ */
+	weighLine(id: string, lineId: string, qty: Decimal) {
+		return this.http.post<StockIssueDetail>(`/${id}/lines/${lineId}/weigh`, {
+			qty,
+		});
+	}
+
+	/** STOCK_ISSUE_WEIGH. Dòng đã cân; người xác nhận phải khác người cân */
 	verifyLine(id: string, lineId: string) {
 		return this.http.post<StockIssueDetail>(`/${id}/lines/${lineId}/verify`);
 	}
 
 	/**
 	 * STOCK_ISSUE_POST. Lô / vị trí không còn hợp luật → 422; không đủ tồn → 409;
-	 * lệnh pha chế còn dòng chưa kiểm cân → 422
+	 * lệnh pha chế còn dòng chưa cân / chưa xác nhận → 422
 	 */
 	post(id: string) {
 		return this.http.post<StockIssueDetail>(`/${id}/post`);

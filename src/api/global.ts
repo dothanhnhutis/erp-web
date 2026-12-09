@@ -8,7 +8,7 @@ import { BomApi } from "./bom-api";
 import { GoodsReceiptApi } from "./goods-receipt-api";
 import { InventoryPeriodApi } from "./inventory-period-api";
 import { ItemApi } from "./item-api";
-import { LotApi, PackageApi } from "./lot-api";
+import { LotApi, MarketLotApi, PackageApi, ScanApi } from "./lot-api";
 import { NotificationApi } from "./notification-api";
 import { ProductionOrderApi } from "./production-order-api";
 import { PurchaseOrderApi } from "./purchase-order-api";
@@ -92,6 +92,8 @@ class GlobalServices {
 	public goodsReceipt = new GoodsReceiptApi(createHttp("/goods-receipts"));
 	public lot = new LotApi(createHttp("/lots"));
 	public vendorLot = new VendorLotApi(createHttp("/vendor-lots"));
+	public marketLot = new MarketLotApi(createHttp("/market-lots"));
+	public scan = new ScanApi(createHttp("/scan"));
 	public packages = new PackageApi(
 		createHttp("/packages"),
 		createHttp("/labels"),

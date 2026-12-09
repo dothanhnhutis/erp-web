@@ -47,9 +47,16 @@ function ItemDetailPage() {
 	const canViewStock = usePermission("STOCK_VIEW");
 	const canViewBom = usePermission("BOM_VIEW");
 	const canViewOrders = usePermission("PRODUCTION_ORDER_VIEW");
+	// BTP / TP: công thức + lệnh SX làm ra hàng này; hàng khác: công thức + lệnh SX dùng hàng này
 	const producible = ["SEMI_FINISHED", "FINISHED_GOOD"].includes(
 		item.item_type,
 	);
+	const bomSearch = producible
+		? { item_id: item.id }
+		: { component_item_id: item.id };
+	const orderSearch = producible
+		? { item_id: item.id }
+		: { material_item_id: item.id };
 	const remove = useDeleteItem();
 
 	return (
@@ -93,20 +100,30 @@ function ItemDetailPage() {
 								</Link>
 							</>
 						)}
-						{producible && canViewBom && (
+						{canViewBom && (
 							<Link
 								to="/boms"
-								search={{ item_id: item.id }}
+								search={bomSearch}
+								title={
+									producible
+										? "Công thức làm ra hàng này"
+										: "Công thức dùng hàng này"
+								}
 								className={buttonVariants({ variant: "outline" })}
 							>
 								<FlaskConicalIcon />
 								Công thức
 							</Link>
 						)}
-						{producible && canViewOrders && (
+						{canViewOrders && (
 							<Link
 								to="/production-orders"
-								search={{ item_id: item.id }}
+								search={orderSearch}
+								title={
+									producible
+										? "Lệnh sản xuất làm ra hàng này"
+										: "Lệnh sản xuất dùng hàng này"
+								}
 								className={buttonVariants({ variant: "outline" })}
 							>
 								<FactoryIcon />

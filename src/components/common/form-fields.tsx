@@ -19,6 +19,7 @@ import {
 import { Textarea } from "#/components/ui/textarea";
 import { toFieldErrors } from "#/lib/form-errors";
 import { DatePicker, DateTimePicker } from "./date-pickers";
+import { DecimalInput } from "./decimal-input";
 import { PasswordInput } from "./password-input";
 
 // Các ô nhập dùng chung cho TanStack Form: label + input + mô tả + lỗi (zod hoặc từ server).
@@ -69,6 +70,18 @@ function inputProps(field: AnyFieldApi, normalize?: (value: string) => string) {
 	};
 }
 
+/** Ô số (`inputMode="decimal"`): hiển thị `1.250.000,5`, giá trị form vẫn là `1250000.5` */
+function decimalProps(field: AnyFieldApi) {
+	return {
+		id: field.name,
+		name: field.name,
+		value: (field.state.value ?? "") as string,
+		onBlur: field.handleBlur,
+		onValueChange: (value: string) => field.handleChange(value),
+		"aria-invalid": field.state.meta.errors.length > 0,
+	};
+}
+
 /** Ô trong bảng (không label): nội dung tuỳ ý + lỗi của trường ngay bên dưới */
 export function CellField({
 	field,
@@ -92,6 +105,7 @@ export function CellInput({
 	field,
 	normalize,
 	className,
+	inputMode,
 	...props
 }: Omit<
 	React.ComponentProps<typeof Input>,
@@ -103,7 +117,15 @@ export function CellInput({
 }) {
 	return (
 		<CellField field={field} className={className}>
-			<Input {...inputProps(field, normalize)} {...props} />
+			{inputMode === "decimal" ? (
+				<DecimalInput {...decimalProps(field)} {...props} />
+			) : (
+				<Input
+					{...inputProps(field, normalize)}
+					inputMode={inputMode}
+					{...props}
+				/>
+			)}
 		</CellField>
 	);
 }
@@ -160,17 +182,24 @@ export function TextFormField({
 				<DateTimePicker {...pickerProps} min={min} max={max} />
 			</FormField>
 		);
-	const input = (
-		<Input
-			{...inputProps(base.field, normalize)}
-			type={type}
-			placeholder={placeholder}
-			autoComplete={autoComplete}
-			maxLength={maxLength}
-			disabled={disabled}
-			inputMode={inputMode}
-		/>
-	);
+	const input =
+		inputMode === "decimal" ? (
+			<DecimalInput
+				{...decimalProps(base.field)}
+				placeholder={placeholder}
+				disabled={disabled}
+			/>
+		) : (
+			<Input
+				{...inputProps(base.field, normalize)}
+				type={type}
+				placeholder={placeholder}
+				autoComplete={autoComplete}
+				maxLength={maxLength}
+				disabled={disabled}
+				inputMode={inputMode}
+			/>
+		);
 	return (
 		<FormField {...base}>
 			{suffix ? (

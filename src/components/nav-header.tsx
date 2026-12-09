@@ -196,6 +196,7 @@ const productionGroup: NavBreadcrumb = {
 	items: [
 		{ label: "Công thức (BOM)", url: "/boms" },
 		{ label: "Lệnh sản xuất", url: "/production-orders" },
+		{ label: "Lô thị trường", url: "/market-lots" },
 	],
 };
 const boms: NavBreadcrumb[] = [
@@ -205,6 +206,10 @@ const boms: NavBreadcrumb[] = [
 const productionOrders: NavBreadcrumb[] = [
 	productionGroup,
 	{ type: "link", label: "Lệnh sản xuất", url: "/production-orders" },
+];
+const marketLots: NavBreadcrumb[] = [
+	productionGroup,
+	{ type: "link", label: "Lô thị trường", url: "/market-lots" },
 ];
 
 const settingGroup: NavBreadcrumb = {
@@ -305,6 +310,11 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 	{
 		pattern: "/production-orders/$id",
 		crumbs: () => [...productionOrders, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/market-lots", crumbs: () => marketLots },
+	{
+		pattern: "/market-lots/$id",
+		crumbs: () => [...marketLots, { type: "page", label: "Chi tiết" }],
 	},
 	{
 		pattern: "/stock/balances",

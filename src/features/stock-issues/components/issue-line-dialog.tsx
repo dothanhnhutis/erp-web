@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { SparklesIcon } from "lucide-react";
 import { useState } from "react";
 import * as z from "zod";
@@ -41,6 +42,9 @@ import {
 	LotCombobox,
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
+import { lotFieldScan } from "#/features/scan/lot-field-scan";
+import type { ScanPrefill } from "#/features/scan/prefill";
+import { ScanFieldButton } from "#/features/scan/scan-button";
 import { binPath } from "#/features/stock-docs/components/line-cells";
 import {
 	issueLotStatuses,
@@ -113,6 +117,15 @@ function toLineInput(v: Values): IssueLineInput | null {
 	};
 }
 
+/** Dòng định mức duy nhất của hàng (nhiều dòng cùng hàng → người dùng chọn) */
+function materialFor(
+	materials: readonly ProductionOrderDetail["materials"][number][],
+	itemId: string,
+) {
+	const matches = materials.filter((m) => m.item.id === itemId);
+	return matches.length === 1 ? matches[0] : undefined;
+}
+
 /**
  * Thêm / sửa dòng xuất (phiếu nháp).
  * Thêm: hàng (xuất sản xuất: chọn theo dòng định mức của lệnh) + số lượng; lô / vị trí bỏ trống
@@ -127,6 +140,8 @@ export function IssueLineDialog({
 	order,
 	orderError,
 	initialLot,
+	prefill,
+	onSaved,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -137,11 +152,17 @@ export function IssueLineDialog({
 	orderError?: unknown;
 	/** Lô chọn sẵn khi thêm dòng (mở từ trang chi tiết lô) */
 	initialLot?: LotOption;
+	/** Điền sẵn từ nhãn thùng / lô vừa quét */
+	prefill?: ScanPrefill;
+	/** Lưu xong (thêm / sửa) — vd quét liên tục mở lại camera */
+	onSaved?: () => void;
 }) {
+	const queryClient = useQueryClient();
 	const { addLine, updateLine } = useIssueMutations(issue.id);
 	const type = issue.issue_type;
 	const strict = issueStrict(type);
 	const materials = (order?.materials ?? []).filter((m) => m.is_stock_tracked);
+	const scanLot = prefill?.lot;
 	const [preview, setPreview] = useState<{
 		key: string;
 		result: PickSuggestion;
@@ -150,12 +171,20 @@ export function IssueLineDialog({
 
 	const form = useForm({
 		defaultValues: {
-			material_id: line?.material_id ?? "",
-			item: (line?.item ?? initialLot?.item ?? null) as ItemOption | null,
+			material_id:
+				line?.material_id ??
+				(scanLot && type === "PRODUCTION"
+					? (materialFor(materials, scanLot.item.id)?.id ?? "")
+					: ""),
+			item: (line?.item ??
+				initialLot?.item ??
+				scanLot?.item ??
+				null) as ItemOption | null,
 			uom_id: line?.uom_id ?? "",
-			qty: line?.qty ?? "",
-			lot: (initialLot ?? null) as LotOption | null,
-			from: null as LotBinOption | null,
+			// Đã cân: sửa SL theo công thức (lưu → xoá số cân + xác nhận)
+			qty: line?.planned_qty ?? prefill?.qty ?? "",
+			lot: (initialLot ?? scanLot ?? null) as LotOption | null,
+			from: (prefill?.from ?? null) as LotBinOption | null,
 			location: null as Location | null,
 			notes: line?.notes ?? "",
 		} satisfies Values as Values,
@@ -184,7 +213,7 @@ export function IssueLineDialog({
 					const patch: UpdateIssueLineInput = {};
 					if (value.uom_id && value.uom_id !== line.uom_id)
 						patch.uom_id = value.uom_id;
-					if (!sameDecimal(qty, line.qty)) patch.qty = qty;
+					if (!sameDecimal(qty, line.planned_qty)) patch.qty = qty;
 					if (notes !== (line.notes ?? "")) patch.notes = notes;
 					if (Object.keys(patch).length > 0)
 						await updateLine.mutateAsync({ lineId: line.id, input: patch });
@@ -198,11 +227,55 @@ export function IssueLineDialog({
 				}
 				onOpenChange(false);
 				form.reset();
+				onSaved?.();
 			} catch (error) {
 				applyServerErrors(form, error);
 			}
 		},
 	});
+
+	/** Quét trong dialog: nhãn thùng / lô → hàng + lô (+ vị trí, SL thùng); nhãn vị trí → vị trí */
+	const applyScan = async (result: Parameters<typeof lotFieldScan>[0]) => {
+		const values = form.state.values;
+		const scan = await lotFieldScan(result, {
+			queryClient,
+			currentLotId: values.lot?.id,
+			currentBinId: values.from?.bin.id,
+			allowedBinTypes: strict ? ["PRESERVATION"] : undefined,
+			allowedStatuses: issueLotStatuses[type],
+			rejectExpired: strict,
+		});
+		if (scan.kind === "error") return scan.feedback;
+		if (scan.kind === "bin") {
+			form.setFieldValue("from", scan.from);
+			return scan.feedback;
+		}
+		const { lot, from, qty } = scan.prefill;
+		if (type === "PRODUCTION" && order) {
+			const matches = materials.filter((m) => m.item.id === lot.item.id);
+			if (matches.length === 0)
+				return {
+					tone: "error" as const,
+					text: `Hàng ${lot.item.code} không có trong định mức của lệnh`,
+				};
+			if (values.item?.id !== lot.item.id) {
+				form.setFieldValue("item", lot.item);
+				form.setFieldValue(
+					"material_id",
+					materialFor(materials, lot.item.id)?.id ?? "",
+					{
+						dontRunListeners: true,
+					},
+				);
+			}
+		} else if (values.item?.id !== lot.item.id) {
+			form.setFieldValue("item", lot.item);
+		}
+		form.setFieldValue("lot", lot);
+		form.setFieldValue("from", from);
+		if (qty) form.setFieldValue("qty", qty);
+		return scan.feedback;
+	};
 
 	const runPreview = async () => {
 		const input = toLineInput(form.state.values);
@@ -239,7 +312,7 @@ export function IssueLineDialog({
 			title={line ? `Dòng ${line.line_no}` : "Thêm dòng xuất"}
 			description={
 				line
-					? "Chỉ sửa được số lượng / đơn vị / ghi chú. Muốn đổi lô / vị trí: xoá dòng rồi thêm lại."
+					? `Chỉ sửa được số lượng / đơn vị / ghi chú. Muốn đổi lô / vị trí: xoá dòng rồi thêm lại.${line.weighed_by ? " Dòng đã cân: đổi số lượng / đơn vị sẽ xoá số cân và xác nhận cân." : ""}`
 					: "Bỏ trống lô / vị trí để hệ thống chọn theo FEFO (hết hạn trước xuất trước); một chỗ không đủ thì tách thành nhiều dòng."
 			}
 			submitLabel={line ? "Lưu" : "Thêm dòng"}
@@ -420,18 +493,28 @@ export function IssueLineDialog({
 													: "Bỏ trống: chọn theo FEFO."
 											}
 										>
-											<LotCombobox
-												id={field.name}
-												value={field.state.value}
-												onChange={field.handleChange}
-												filter={{ item_id: item?.id, has_stock: true }}
-												allowedStatuses={issueLotStatuses[type]}
-												rejectExpired={strict}
-												disabled={!item}
-												clearable
-												placeholder={item ? undefined : "Chọn hàng trước"}
-												invalid={field.state.meta.errors.length > 0}
-											/>
+											<div className="flex gap-2">
+												<LotCombobox
+													id={field.name}
+													className="min-w-0 flex-1"
+													value={field.state.value}
+													onChange={field.handleChange}
+													filter={{ item_id: item?.id, has_stock: true }}
+													allowedStatuses={issueLotStatuses[type]}
+													rejectExpired={strict}
+													disabled={!item}
+													clearable
+													placeholder={
+														item ? undefined : "Chọn hàng / quét nhãn"
+													}
+													invalid={field.state.meta.errors.length > 0}
+												/>
+												<ScanFieldButton
+													accept={["PACKAGE", "LOT", "BIN"]}
+													title="Quét nhãn thùng / lô / vị trí"
+													onResult={applyScan}
+												/>
+											</div>
 										</FormField>
 									)}
 								</form.Field>

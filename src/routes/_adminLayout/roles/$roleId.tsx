@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Trash2Icon } from "lucide-react";
+import { PowerIcon, PowerOffIcon, Trash2Icon } from "lucide-react";
 import React from "react";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { PageHeader } from "#/components/common/page-header";
@@ -12,7 +12,7 @@ import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
 import { RoleForm } from "#/features/roles/components/role-form";
 import { roleStatusMap } from "#/features/roles/constants";
-import { useDeleteRole } from "#/features/roles/hooks";
+import { useDeleteRole, useUpdateRole } from "#/features/roles/hooks";
 import {
 	permissionsQueryOptions,
 	roleDetailQueryOptions,
@@ -36,8 +36,12 @@ function RoleDetailPage() {
 	const navigate = useNavigate();
 	const { data: role } = useSuspenseQuery(roleDetailQueryOptions(roleId));
 	const canDelete = usePermission("ROLE_DELETE");
+	const canUpdate = usePermission("ROLE_UPDATE");
 	const remove = useDeleteRole();
+	const update = useUpdateRole(role.id);
 	const [confirmDelete, setConfirmDelete] = React.useState(false);
+	const [confirmToggle, setConfirmToggle] = React.useState(false);
+	const isActive = role.status === "ACTIVE";
 
 	// BE từ chối xoá vai trò hệ thống hoặc vai trò còn người dùng (409)
 	const deleteBlockedReason = role.is_system
@@ -60,22 +64,64 @@ function RoleDetailPage() {
 				}
 				description={`${role.permission_count} quyền · ${role.user_count} người dùng`}
 				actions={
-					canDelete && (
-						<Button
-							variant="destructive"
-							disabled={!!deleteBlockedReason}
-							title={deleteBlockedReason}
-							onClick={() => setConfirmDelete(true)}
-						>
-							<Trash2Icon />
-							Xoá vai trò
-						</Button>
-					)
+					<>
+						{/* Vai trò hệ thống luôn hoạt động */}
+						{canUpdate && !role.is_system && (
+							<Button variant="outline" onClick={() => setConfirmToggle(true)}>
+								{isActive ? <PowerOffIcon /> : <PowerIcon />}
+								{isActive ? "Vô hiệu hoá" : "Kích hoạt lại"}
+							</Button>
+						)}
+						{canDelete && (
+							<Button
+								variant="destructive"
+								disabled={!!deleteBlockedReason}
+								title={deleteBlockedReason}
+								onClick={() => setConfirmDelete(true)}
+							>
+								<Trash2Icon />
+								Xoá vai trò
+							</Button>
+						)}
+					</>
 				}
 			/>
 
 			{/* key: nạp lại form sau khi lưu (updated_at đổi) */}
 			<RoleForm key={role.updated_at} role={role} />
+
+			<ConfirmDialog
+				open={confirmToggle}
+				onOpenChange={setConfirmToggle}
+				title={
+					isActive
+						? `Vô hiệu hoá vai trò "${role.name}"?`
+						: `Kích hoạt lại vai trò "${role.name}"?`
+				}
+				description={
+					isActive
+						? `${role.user_count} người đang giữ vai trò này sẽ mất các quyền của nó ngay. Vai trò không gán được cho người khác cho đến khi kích hoạt lại.`
+						: "Người đang giữ vai trò này sẽ có lại các quyền của nó ngay."
+				}
+				confirmLabel={isActive ? "Vô hiệu hoá" : "Kích hoạt lại"}
+				destructive={isActive}
+				onConfirm={async () => {
+					try {
+						await update.mutateAsync({
+							status: isActive ? "DEACTIVATED" : "ACTIVE",
+						});
+						toast.add({
+							type: "success",
+							title: isActive
+								? "Đã vô hiệu hoá vai trò"
+								: "Đã kích hoạt lại vai trò",
+						});
+					} catch (error) {
+						toast.add({ type: "error", title: getErrorMessage(error) });
+						throw error;
+					}
+				}}
+			/>
 
 			<ConfirmDialog
 				open={confirmDelete}

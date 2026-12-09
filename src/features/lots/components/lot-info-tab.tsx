@@ -5,6 +5,7 @@ import {
 	CalendarClockIcon,
 	Link2Icon,
 	PackageMinusIcon,
+	PencilIcon,
 	SlidersHorizontalIcon,
 } from "lucide-react";
 import * as z from "zod";
@@ -34,6 +35,7 @@ import {
 } from "#/components/ui/card";
 import { toast } from "#/components/ui/toast";
 import { Can, usePermission } from "#/features/auth/permissions";
+import { MarketLotCodeDialog } from "#/features/market-lots/components/market-lot-code-dialog";
 import { DocLink } from "#/features/stock-docs/components/doc-link";
 import { BinCell } from "#/features/stock-docs/components/line-cells";
 import { lotStatusMap } from "#/features/stock-docs/constants";
@@ -75,6 +77,10 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 	const canUpdate = usePermission("LOT_UPDATE");
 	const vendorLotDialog = useDialogState<never>();
 	const retestDialog = useDialogState<never>();
+	const datesDialog = useDialogState<never>();
+	const marketLotDialog = useDialogState<never>();
+	const { setMarketLotCode } = useLotMutations(lot.id);
+	const produced = !!lot.production_order_id;
 	const base = lot.item.base_uom_code;
 	// BE: lô đã qua QC chỉ gắn được lô NCC lần đầu, không đổi / gỡ được
 	const vendorLotLocked = !!lot.vendor_lot && lot.status !== "QUARANTINE";
@@ -100,12 +106,11 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 					</InfoItem>
 					<InfoItem label="Chứng từ nguồn">
 						{lot.source ? <DocLink doc={lot.source} /> : "—"}
-						{/* Lô ra của lệnh SX: mã lô = số lô ra → tìm lệnh theo số lô */}
-						{lot.source?.kind === "PRODUCTION_RECEIPT" && (
+						{lot.production_order_id && (
 							<Can perm="PRODUCTION_ORDER_VIEW">
 								<Link
-									to="/production-orders"
-									search={{ q: lot.lot_code }}
+									to="/production-orders/$orderId"
+									params={{ orderId: lot.production_order_id }}
 									className="block text-xs text-muted-foreground hover:underline"
 								>
 									Xem lệnh sản xuất →
@@ -117,11 +122,23 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 						{formatDateTime(lot.received_at)}
 					</InfoItem>
 					<InfoItem label="Hạn dùng">
-						<span
-							className={cn(lot.is_expired && "font-medium text-destructive")}
-						>
-							{formatPartialDate(lot.expiry_date)}
-							{lot.is_expired && " (đã hết hạn)"}
+						<span className="flex flex-wrap items-center gap-2">
+							<span
+								className={cn(lot.is_expired && "font-medium text-destructive")}
+							>
+								{formatPartialDate(lot.expiry_date)}
+								{lot.is_expired && " (đã hết hạn)"}
+							</span>
+							{produced && canQc && (
+								<Button
+									variant="ghost"
+									size="sm"
+									onClick={datesDialog.openCreate}
+								>
+									<CalendarClockIcon />
+									Sửa NSX / HSD
+								</Button>
+							)}
 						</span>
 					</InfoItem>
 					{lot.mfg_date && (
@@ -129,27 +146,57 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 							{formatDate(lot.mfg_date)}
 						</InfoItem>
 					)}
-					<InfoItem label="Lô NCC" className="sm:col-span-2">
-						<div className="flex flex-wrap items-center gap-2">
-							<VendorLotSummary vendorLot={lot.vendor_lot} />
-							{canUpdate && (
-								<Button
-									variant="ghost"
-									size="sm"
-									disabled={vendorLotLocked}
-									title={
-										vendorLotLocked
-											? "Lô đã qua QC: không đổi / gỡ lô NCC được"
-											: undefined
-									}
-									onClick={vendorLotDialog.openCreate}
-								>
-									<Link2Icon />
-									{lot.vendor_lot ? "Đổi" : "Gắn lô NCC"}
-								</Button>
-							)}
-						</div>
-					</InfoItem>
+					{produced && (
+						<InfoItem label="Số lô thị trường">
+							<span className="flex flex-wrap items-center gap-2">
+								{lot.market_lot_code ? (
+									<Link
+										to="/market-lots/$code"
+										params={{ code: lot.market_lot_code }}
+										search={{ item_id: lot.item.id }}
+										className="font-mono hover:underline"
+									>
+										{lot.market_lot_code}
+									</Link>
+								) : (
+									<span className="text-muted-foreground">Chưa có</span>
+								)}
+								{canUpdate && (
+									<Button
+										variant="ghost"
+										size="sm"
+										onClick={marketLotDialog.openCreate}
+									>
+										<PencilIcon />
+										{lot.market_lot_code ? "Đổi" : "Đặt"}
+									</Button>
+								)}
+							</span>
+						</InfoItem>
+					)}
+					{!produced && (
+						<InfoItem label="Lô NCC" className="sm:col-span-2">
+							<div className="flex flex-wrap items-center gap-2">
+								<VendorLotSummary vendorLot={lot.vendor_lot} />
+								{canUpdate && (
+									<Button
+										variant="ghost"
+										size="sm"
+										disabled={vendorLotLocked}
+										title={
+											vendorLotLocked
+												? "Lô đã qua QC: không đổi / gỡ lô NCC được"
+												: undefined
+										}
+										onClick={vendorLotDialog.openCreate}
+									>
+										<Link2Icon />
+										{lot.vendor_lot ? "Đổi" : "Gắn lô NCC"}
+									</Button>
+								)}
+							</div>
+						</InfoItem>
+					)}
 					{lot.status === "RELEASED" && (
 						<InfoItem label="Ngày kiểm lại">
 							<div className="flex flex-wrap items-center gap-2">
@@ -205,6 +252,25 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 				onOpenChange={retestDialog.onOpenChange}
 				lot={lot}
 			/>
+			{produced && (
+				<LotDatesDialog
+					key={`dt-${datesDialog.key}`}
+					open={datesDialog.open}
+					onOpenChange={datesDialog.onOpenChange}
+					lot={lot}
+				/>
+			)}
+			{produced && (
+				<MarketLotCodeDialog
+					key={`ml-${marketLotDialog.key}`}
+					open={marketLotDialog.open}
+					onOpenChange={marketLotDialog.onOpenChange}
+					title={`Số lô thị trường — lô ${lot.lot_code}`}
+					description="Chỉ đổi được khi lô chưa có phiếu xuất bán đã ghi sổ."
+					current={lot.market_lot_code}
+					onSave={(code) => setMarketLotCode.mutateAsync(code)}
+				/>
+			)}
 		</Card>
 	);
 }
@@ -332,6 +398,70 @@ function RetestDateDialog({
 					<TextFormField field={field} label="Ngày kiểm lại" type="date" />
 				)}
 			</form.Field>
+		</FormDialog>
+	);
+}
+
+/** NSX / HSD của lô tự sản xuất (LOT_QC); lô chiết rót: HSD không quá HSD bán thành phẩm (BE kiểm) */
+function LotDatesDialog({
+	open,
+	onOpenChange,
+	lot,
+}: {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	lot: LotDetail;
+}) {
+	const { setDates } = useLotMutations(lot.id);
+	const form = useForm({
+		defaultValues: {
+			mfg_date: lot.mfg_date ?? "",
+			expiry_date:
+				lot.expiry_date && lot.expiry_date.length === 10 ? lot.expiry_date : "",
+		},
+		validators: {
+			onSubmit: z
+				.object({
+					mfg_date: z.iso.date("Vui lòng chọn NSX"),
+					expiry_date: z.string(),
+				})
+				.refine((v) => !v.expiry_date || v.expiry_date > v.mfg_date, {
+					path: ["expiry_date"],
+					message: "HSD phải sau NSX",
+				}),
+		},
+		onSubmit: async ({ value }) => {
+			try {
+				await setDates.mutateAsync({
+					mfg_date: value.mfg_date,
+					expiry_date: value.expiry_date || null,
+				});
+				toast.add({ type: "success", title: "Đã cập nhật NSX / HSD" });
+				onOpenChange(false);
+			} catch (error) {
+				applyServerErrors(form, error);
+			}
+		},
+	});
+	return (
+		<FormDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			form={form}
+			title={`NSX / HSD lô ${lot.lot_code}`}
+			description={`NSX không sau ngày nhập kho (${formatDate(lot.received_at)}). Bỏ trống HSD = lô không có hạn.`}
+			submitLabel="Lưu"
+		>
+			<div className="grid gap-4 sm:grid-cols-2">
+				<form.Field name="mfg_date">
+					{(field) => (
+						<TextFormField field={field} label="NSX" type="date" required />
+					)}
+				</form.Field>
+				<form.Field name="expiry_date">
+					{(field) => <TextFormField field={field} label="HSD" type="date" />}
+				</form.Field>
+			</div>
 		</FormDialog>
 	);
 }

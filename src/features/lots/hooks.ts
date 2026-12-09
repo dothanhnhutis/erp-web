@@ -10,7 +10,8 @@ import { vendorLotKeys } from "#/features/vendor-lots/queries";
 import { lotKeys } from "./queries";
 
 /**
- * Thao tác trên một lô: QC, ngày kiểm lại, gắn lô NCC, chia thùng.
+ * Thao tác trên một lô: QC, ngày kiểm lại, gắn lô NCC, NSX / HSD và số lô thị trường (lô tự
+ * sản xuất), chia thùng.
  * Kết quả (chi tiết lô) ghi thẳng vào cache; danh sách lô / phiếu nhập làm mới lại.
  */
 export function useLotMutations(id: string) {
@@ -39,6 +40,20 @@ export function useLotMutations(id: string) {
 		setRetestDate: useMutation({
 			mutationFn: (date: DateString | null) => api.setRetestDate(id, date),
 			onSuccess: ({ data }) => apply(data),
+		}),
+		setDates: useMutation({
+			mutationFn: (input: {
+				mfg_date: DateString;
+				expiry_date: DateString | null;
+			}) => api.setDates(id, input.mfg_date, input.expiry_date),
+			onSuccess: ({ data }) => apply(data),
+		}),
+		setMarketLotCode: useMutation({
+			mutationFn: (code: string | null) => api.setMarketLotCode(id, code),
+			onSuccess: ({ data }) => {
+				void queryClient.invalidateQueries({ queryKey: ["market-lots"] });
+				return apply(data);
+			},
 		}),
 		setVendorLot: useMutation({
 			mutationFn: (vendorLotId: string | null) =>

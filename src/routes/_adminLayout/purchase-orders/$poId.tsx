@@ -40,9 +40,8 @@ function PurchaseOrderDetailPage() {
 	const [dialog, setDialog] = useState<"confirm" | "cancel" | null>(null);
 
 	const isDraft = po.status === "DRAFT";
-	// BE: chỉ huỷ được phiếu nháp hoặc đã xác nhận mà chưa có phiếu nhập
-	const cancellable =
-		(isDraft || po.status === "CONFIRMED") && po.receipts.length === 0;
+	// Nháp: chỉ xoá. Đã xác nhận mà chưa có phiếu nhập: chỉ huỷ (BE vẫn cho huỷ nháp, UI không mở)
+	const cancellable = po.status === "CONFIRMED" && po.receipts.length === 0;
 
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">

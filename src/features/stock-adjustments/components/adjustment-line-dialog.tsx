@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import * as z from "zod";
 import type {
 	StockAdjustmentDetail,
@@ -21,6 +22,9 @@ import {
 	LotCombobox,
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
+import { lotFieldScan } from "#/features/scan/lot-field-scan";
+import type { ScanPrefill } from "#/features/scan/prefill";
+import { ScanFieldButton } from "#/features/scan/scan-button";
 import { binPath } from "#/features/stock-docs/components/line-cells";
 import {
 	type AdjustmentDirection,
@@ -69,6 +73,8 @@ export function AdjustmentLineDialog({
 	adjustment,
 	line,
 	initialLot,
+	prefill,
+	onSaved,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -76,8 +82,13 @@ export function AdjustmentLineDialog({
 	line?: StockAdjustmentLine;
 	/** Lô chọn sẵn khi thêm dòng (mở từ trang chi tiết lô) */
 	initialLot?: LotOption;
+	/** Điền sẵn lô / vị trí từ nhãn thùng / lô vừa quét */
+	prefill?: ScanPrefill;
+	/** Lưu xong — vd quét liên tục mở lại camera */
+	onSaved?: () => void;
 }) {
 	const { addLine, updateLine } = useAdjustmentMutations(adjustment.id);
+	const queryClient = useQueryClient();
 	const directions = adjustmentDirections[adjustment.reason_code];
 	const split = splitDelta(line?.qty_delta_base);
 
@@ -132,11 +143,11 @@ export function AdjustmentLineDialog({
 		defaultValues: {
 			lot: (line
 				? { ...line.lot, item: line.item }
-				: (initialLot ?? null)) as LotOption | null,
+				: (initialLot ?? prefill?.lot ?? null)) as LotOption | null,
 			direction: (split.direction ??
 				(directions.length === 1 ? directions[0] : "")) as string,
-			from: null as LotBinOption | null,
-			bin: null as BinOption | null,
+			from: (prefill?.from ?? null) as LotBinOption | null,
+			bin: (prefill?.from?.bin ?? null) as BinOption | null,
 			qty: split.qty,
 			notes: line?.notes ?? "",
 		},
@@ -173,11 +184,38 @@ export function AdjustmentLineDialog({
 				}
 				onOpenChange(false);
 				form.reset();
+				onSaved?.();
 			} catch (error) {
 				applyServerErrors(form, error);
 			}
 		},
 	});
+
+	/** Quét: nhãn thùng / lô → lô (+ vị trí nếu lô chỉ ở một chỗ); nhãn vị trí → vị trí */
+	const applyScan = async (result: Parameters<typeof lotFieldScan>[0]) => {
+		const values = form.state.values;
+		if (result.kind === "BIN" && values.direction === "increase") {
+			if (!result.bin.is_usable)
+				return { tone: "error" as const, text: "Vị trí đang ngừng dùng" };
+			form.setFieldValue("bin", result.bin);
+			return undefined;
+		}
+		const scan = await lotFieldScan(result, {
+			queryClient,
+			currentLotId: values.lot?.id,
+			currentBinId: values.from?.bin.id ?? values.bin?.id,
+			requireStock: !directions.includes("increase"),
+		});
+		if (scan.kind === "error") return scan.feedback;
+		if (scan.kind === "bin") {
+			form.setFieldValue("from", scan.from);
+			return scan.feedback;
+		}
+		form.setFieldValue("lot", scan.prefill.lot);
+		form.setFieldValue("from", scan.prefill.from);
+		if (scan.prefill.from) form.setFieldValue("bin", scan.prefill.from.bin);
+		return scan.feedback;
+	};
 
 	return (
 		<FormDialog
@@ -204,19 +242,29 @@ export function AdjustmentLineDialog({
 				>
 					{(field) => (
 						<FormField field={field} label="Lô" required>
-							<LotCombobox
-								id={field.name}
-								value={field.state.value}
-								onChange={field.handleChange}
-								// Chỉ tăng: lô đã hết tồn vẫn chọn được
-								filter={
-									directions.includes("increase")
-										? undefined
-										: { has_stock: true }
-								}
-								disabled={!!line}
-								invalid={field.state.meta.errors.length > 0}
-							/>
+							<div className="flex gap-2">
+								<LotCombobox
+									id={field.name}
+									className="min-w-0 flex-1"
+									value={field.state.value}
+									onChange={field.handleChange}
+									// Chỉ tăng: lô đã hết tồn vẫn chọn được
+									filter={
+										directions.includes("increase")
+											? undefined
+											: { has_stock: true }
+									}
+									disabled={!!line}
+									invalid={field.state.meta.errors.length > 0}
+								/>
+								{!line && (
+									<ScanFieldButton
+										accept={["PACKAGE", "LOT", "BIN"]}
+										title="Quét nhãn thùng / lô / vị trí"
+										onResult={applyScan}
+									/>
+								)}
+							</div>
 						</FormField>
 					)}
 				</form.Field>

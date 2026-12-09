@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { PlusIcon, XIcon } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { PencilIcon, PlusIcon, XIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 import type { VendorItem } from "#/api/vendor-api";
+import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import {
+	copyAction,
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
@@ -17,17 +19,13 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Spinner } from "#/components/ui/spinner";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
-import {
-	ItemCombobox,
-	type ItemOption,
-} from "#/features/items/components/item-combobox";
 import { itemTypeLabels } from "#/features/items/constants";
 import { getErrorMessage } from "#/lib/form-errors";
 import { useVendorItemMutations } from "../hooks";
 import { vendorItemsQueryOptions } from "../queries";
+import { VendorItemDialog } from "./vendor-item-dialog";
 
 const col = createDataTableColumns<VendorItem>();
 
@@ -37,45 +35,14 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 	const canViewItems = usePermission("ITEM_VIEW");
 	const [q, setQ] = useState<string>();
 	const [page, setPage] = useState(1);
-	const [picked, setPicked] = useState<ItemOption | null>(null);
+	// Hộp thoại thêm (`"new"`) / sửa (dòng đang sửa); dòng đang chờ xác nhận bỏ
+	const [editing, setEditing] = useState<VendorItem | "new" | null>(null);
+	const [removing, setRemoving] = useState<VendorItem | null>(null);
 
 	const list = useQuery(
 		vendorItemsQueryOptions(vendorId, { q, page, page_size: 20 }),
 	);
-	const { add, remove } = useVendorItemMutations(vendorId);
-
-	const addItem = async () => {
-		if (!picked) return;
-		try {
-			const { status } = await add.mutateAsync(picked.id);
-			toast.add({
-				type: status === 201 ? "success" : "info",
-				title:
-					status === 201
-						? `Đã thêm ${picked.code}`
-						: `${picked.code} đã có trong danh sách`,
-			});
-			setPicked(null);
-		} catch (error) {
-			toast.add({ type: "error", title: getErrorMessage(error) });
-		}
-	};
-
-	const { mutateAsync: removeMutate } = remove;
-	const removeItem = useCallback(
-		async (row: VendorItem) => {
-			try {
-				await removeMutate(row.item.id);
-				toast.add({
-					type: "success",
-					title: `Đã bỏ ${row.item.code} khỏi danh sách`,
-				});
-			} catch (error) {
-				toast.add({ type: "error", title: getErrorMessage(error) });
-			}
-		},
-		[removeMutate],
-	);
+	const { remove } = useVendorItemMutations(vendorId);
 
 	const columns = useMemo(
 		() =>
@@ -101,6 +68,15 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 					id: "name",
 					header: "Tên hàng",
 				}),
+				col.accessor((row) => row.vendor_item_code ?? "—", {
+					id: "vendor_item_code",
+					header: "Mã của NCC",
+					meta: { className: "font-mono text-xs" },
+				}),
+				col.accessor((row) => row.vendor_item_name ?? "—", {
+					id: "vendor_item_name",
+					header: "Tên của NCC",
+				}),
 				col.accessor((row) => itemTypeLabels[row.item.item_type], {
 					id: "type",
 					header: "Loại",
@@ -121,24 +97,34 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 							col.display({
 								id: "actions",
 								header: "",
-								meta: { className: "w-10 text-right" },
+								meta: { className: "w-20 text-right" },
 								cell: ({ row: { original: row } }) => (
-									<Button
-										variant="ghost"
-										size="icon-sm"
-										aria-label={`Bỏ ${row.item.code}`}
-										title="Bỏ khỏi danh sách"
-										disabled={remove.isPending}
-										onClick={() => removeItem(row)}
-									>
-										<XIcon />
-									</Button>
+									<div className="flex justify-end">
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											aria-label={`Sửa ${row.item.code}`}
+											title="Sửa mã / tên của NCC"
+											onClick={() => setEditing(row)}
+										>
+											<PencilIcon />
+										</Button>
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											aria-label={`Bỏ ${row.item.code}`}
+											title="Bỏ khỏi danh sách"
+											onClick={() => setRemoving(row)}
+										>
+											<XIcon />
+										</Button>
+									</div>
 								),
 							}),
 						]
 					: []),
 			]),
-		[canViewItems, canEdit, remove.isPending, removeItem],
+		[canViewItems, canEdit],
 	);
 
 	return (
@@ -161,20 +147,10 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 						placeholder="Tìm hàng trong danh sách..."
 					/>
 					{canEdit && canViewItems && (
-						<div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
-							<ItemCombobox
-								value={picked}
-								onChange={setPicked}
-								// Hàng không quản lý tồn kho không mua được
-								filter={{ is_stock_tracked: true }}
-								placeholder="Chọn hàng để thêm..."
-								className="sm:w-72"
-							/>
-							<Button disabled={!picked || add.isPending} onClick={addItem}>
-								{add.isPending ? <Spinner /> : <PlusIcon />}
-								Thêm
-							</Button>
-						</div>
+						<Button className="sm:ml-auto" onClick={() => setEditing("new")}>
+							<PlusIcon />
+							Thêm hàng
+						</Button>
 					)}
 				</div>
 				<DataTable
@@ -187,9 +163,59 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 					onRetry={() => list.refetch()}
 					pagination={list.data?.pagination}
 					onPageChange={setPage}
+					rowActions={(row) => [
+						copyAction("mã hàng", row.item.code),
+						!!row.vendor_item_code &&
+							copyAction("mã của NCC", row.vendor_item_code),
+						canEdit && {
+							label: "Sửa mã / tên của NCC",
+							icon: PencilIcon,
+							onSelect: () => setEditing(row),
+							separated: true,
+						},
+						canEdit && {
+							label: "Bỏ khỏi danh sách",
+							icon: XIcon,
+							variant: "destructive",
+							onSelect: () => setRemoving(row),
+						},
+					]}
 					emptyMessage={q ? "Không có hàng nào khớp" : "Chưa khai báo hàng nào"}
 				/>
 			</CardContent>
+
+			{editing && (
+				<VendorItemDialog
+					// key: mở dòng khác → form nạp lại giá trị
+					key={editing === "new" ? "new" : editing.item.id}
+					open
+					onOpenChange={(open) => !open && setEditing(null)}
+					vendorId={vendorId}
+					row={editing === "new" ? undefined : editing}
+				/>
+			)}
+
+			<ConfirmDialog
+				open={!!removing}
+				onOpenChange={(open) => !open && setRemoving(null)}
+				title={`Bỏ ${removing?.item.code ?? ""} khỏi danh sách hàng của NCC?`}
+				description="Phiếu mua hàng của NCC này sẽ không đặt được hàng này nữa, và phiếu nháp đang có hàng này sẽ không xác nhận được. Phiếu đã xác nhận không bị ảnh hưởng."
+				confirmLabel="Bỏ khỏi danh sách"
+				destructive
+				onConfirm={async () => {
+					if (!removing) return;
+					try {
+						await remove.mutateAsync(removing.item.id);
+						toast.add({
+							type: "success",
+							title: `Đã bỏ ${removing.item.code} khỏi danh sách`,
+						});
+					} catch (error) {
+						toast.add({ type: "error", title: getErrorMessage(error) });
+						throw error;
+					}
+				}}
+			/>
 		</Card>
 	);
 }

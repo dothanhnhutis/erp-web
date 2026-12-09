@@ -18,6 +18,8 @@ import {
 	LotCombobox,
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
+import { lotProblem } from "#/features/scan/prefill";
+import { ScanFieldButton } from "#/features/scan/scan-button";
 import { binPath } from "#/features/stock-docs/components/line-cells";
 import { BASE_QTY_LIMIT } from "#/features/stock-docs/constants";
 import {
@@ -147,22 +149,42 @@ const addSchema = z.object({
 	notes: optionalTextSchema(500, "Ghi chú dòng"),
 });
 
+/** Vị trí nằm ngoài phạm vi kiểm kê của phiếu → lý do */
+export function countScopeProblem(count: StockCountDetail, bin: BinOption) {
+	if (bin.location.id !== count.location.id)
+		return `Vị trí ${binPath(bin)} không thuộc kho ${count.location.code} của phiếu`;
+	if (count.zone && bin.zone.id !== count.zone.id)
+		return `Vị trí ${binPath(bin)} không thuộc khu vực ${count.zone.code} của phiếu`;
+	if (count.bin && bin.id !== count.bin.id)
+		return `Phiếu chỉ kiểm vị trí ${count.bin.code}`;
+	return null;
+}
+
+/** Điền sẵn "Thêm lô tìm thấy" từ nhãn vừa quét */
+export type FoundLotPrefill = {
+	lot: LotOption;
+	bin: BinOption | null;
+	counted?: string;
+};
+
 /** Lô tìm thấy ngoài danh sách đếm (vị trí trong phạm vi của phiếu) */
 export function AddFoundLotDialog({
 	open,
 	onOpenChange,
 	count,
+	prefill,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	count: StockCountDetail;
+	prefill?: FoundLotPrefill;
 }) {
 	const { addLine } = useCountMutations(count.id);
 	const form = useForm({
 		defaultValues: {
-			lot: null as LotOption | null,
-			bin: null as BinOption | null,
-			counted: "",
+			lot: (prefill?.lot ?? null) as LotOption | null,
+			bin: (prefill?.bin ?? null) as BinOption | null,
+			counted: prefill?.counted ?? "",
 			notes: "",
 		},
 		validators: { onSubmit: addSchema },
@@ -198,12 +220,32 @@ export function AddFoundLotDialog({
 				<form.Field name="lot">
 					{(field) => (
 						<FormField field={field} label="Lô" required>
-							<LotCombobox
-								id={field.name}
-								value={field.state.value}
-								onChange={field.handleChange}
-								invalid={field.state.meta.errors.length > 0}
-							/>
+							<div className="flex gap-2">
+								<LotCombobox
+									id={field.name}
+									className="min-w-0 flex-1"
+									value={field.state.value}
+									onChange={field.handleChange}
+									invalid={field.state.meta.errors.length > 0}
+								/>
+								<ScanFieldButton
+									accept={["PACKAGE", "LOT"]}
+									title="Quét nhãn thùng / lô"
+									onResult={(result) => {
+										if (result.kind !== "PACKAGE" && result.kind !== "LOT")
+											return undefined;
+										const problem = lotProblem(result.lot, {});
+										if (problem) return { tone: "error", text: problem };
+										field.handleChange(result.lot);
+										if (
+											result.kind === "PACKAGE" &&
+											!form.getFieldValue("counted")
+										)
+											form.setFieldValue("counted", result.package.qty_base);
+										return undefined;
+									}}
+								/>
+							</div>
 						</FormField>
 					)}
 				</form.Field>
@@ -212,16 +254,32 @@ export function AddFoundLotDialog({
 						<FormField field={field} label="Vị trí" required>
 							<form.Subscribe selector={(s) => s.values.lot}>
 								{(lot) => (
-									<BinCombobox
-										id={field.name}
-										value={field.state.value}
-										onChange={field.handleChange}
-										itemType={lot?.item.item_type}
-										locationId={count.location.id}
-										zoneId={count.zone?.id}
-										isBinDisabled={(b) => !!count.bin && b.id !== count.bin.id}
-										invalid={field.state.meta.errors.length > 0}
-									/>
+									<div className="flex gap-2">
+										<BinCombobox
+											id={field.name}
+											className="min-w-0 flex-1"
+											value={field.state.value}
+											onChange={field.handleChange}
+											itemType={lot?.item.item_type}
+											locationId={count.location.id}
+											zoneId={count.zone?.id}
+											isBinDisabled={(b) =>
+												!!count.bin && b.id !== count.bin.id
+											}
+											invalid={field.state.meta.errors.length > 0}
+										/>
+										<ScanFieldButton
+											accept={["BIN"]}
+											title="Quét nhãn vị trí"
+											onResult={(result) => {
+												if (result.kind !== "BIN") return undefined;
+												const problem = countScopeProblem(count, result.bin);
+												if (problem) return { tone: "error", text: problem };
+												field.handleChange(result.bin);
+												return undefined;
+											}}
+										/>
+									</div>
 								)}
 							</form.Subscribe>
 						</FormField>

@@ -44,15 +44,24 @@ function StockIssueDetailPage() {
 		[routeNavigate],
 	);
 
-	// Lệnh sản xuất: dòng định mức (thêm dòng) + loại lệnh (pha chế phải kiểm cân đủ)
+	// Lệnh sản xuất: dòng định mức (thêm dòng) + loại lệnh (pha chế phải cân + xác nhận đủ)
 	const canViewOrder = usePermission("PRODUCTION_ORDER_VIEW");
 	const orderId = issue.production_order?.id;
 	const order = useQuery({
 		...productionOrderDetailQueryOptions(orderId ?? ""),
 		enabled: !!orderId && canViewOrder,
 	});
-	const unverified = issue.lines.filter((l) => !l.verified_by).length;
+	const unweighed = issue.lines.filter((l) => !l.weighed_by).length;
+	const unverified = issue.lines.filter(
+		(l) => l.weighed_by && !l.verified_by,
+	).length;
 	const compounding = order.data?.production_type === "COMPOUNDING";
+	const weighBlocked = [
+		unweighed > 0 && `${unweighed} dòng chưa cân`,
+		unverified > 0 && `${unverified} dòng chưa xác nhận cân`,
+	]
+		.filter(Boolean)
+		.join(", ");
 
 	const recipient = issue.production_order ? (
 		canViewOrder ? (
@@ -98,8 +107,8 @@ function StockIssueDetailPage() {
 						postBlockedReason={
 							issue.lines.length === 0
 								? "Phiếu chưa có dòng nào"
-								: compounding && unverified > 0
-									? `Lệnh pha chế: còn ${unverified} dòng chưa kiểm cân`
+								: compounding && weighBlocked
+									? `Lệnh pha chế: còn ${weighBlocked}`
 									: undefined
 						}
 						postDescription={`Trừ tồn ${issue.lines.length} dòng theo lô / vị trí đã chọn. Lô / vị trí được kiểm lại theo luật xuất hiện tại; thiếu tồn thì không ghi sổ được.`}

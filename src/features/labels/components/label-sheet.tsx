@@ -292,6 +292,11 @@ function PackageText({ data, m }: { data: PackageLabel; m: Metrics }) {
 			<div>
 				{data.item_code} · Lô <b>{data.lot_code}</b>
 			</div>
+			{data.market_lot_code && (
+				<div>
+					Lô TT: <b>{data.market_lot_code}</b>
+				</div>
+			)}
 			{data.vendor_lot_code && <div>Lô NCC: {data.vendor_lot_code}</div>}
 			{m.density === "lg" && data.manufacturer && (
 				<div>Nhà SX: {data.manufacturer}</div>
@@ -328,6 +333,11 @@ function LotText({ data, m }: { data: LotStatusLabel; m: Metrics }) {
 			</div>
 			<Title m={m}>{data.item_name}</Title>
 			{m.density !== "sm" && <div>{data.item_code}</div>}
+			{m.density !== "sm" && data.market_lot_code && (
+				<div>
+					Lô TT: <b>{data.market_lot_code}</b>
+				</div>
+			)}
 			{m.density !== "sm" && data.vendor_lot_code && (
 				<div>Lô NCC: {data.vendor_lot_code}</div>
 			)}

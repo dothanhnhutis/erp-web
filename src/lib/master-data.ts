@@ -53,7 +53,8 @@ export type DecimalLimit = {
 
 /** Bỏ khoảng trắng, chấp nhận dấu phẩy thập phân (`1,5` → `1.5`) */
 export function normalizeDecimal(value: string) {
-	return value.trim().replace(/\s/g, "").replace(",", ".");
+	// `12.` (vừa gõ dấu thập phân ở ô số) = 12
+	return value.trim().replace(/\s/g, "").replace(",", ".").replace(/\.$/, "");
 }
 
 export function isValidDecimal(value: string, limit: DecimalLimit) {

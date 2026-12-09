@@ -43,7 +43,7 @@ export function CreateUserDialog({
 }) {
 	const navigate = useNavigate();
 	const create = useCreateUser();
-	const canViewRoles = usePermission("ROLE_VIEW");
+	const canAssignRoles = usePermission("USER_ROLE_ASSIGN");
 
 	const form = useForm({
 		defaultValues: { email: "", username: "", role_ids: [] as string[] },
@@ -119,7 +119,7 @@ export function CreateUserDialog({
 								/>
 							)}
 						</form.Field>
-						{canViewRoles && (
+						{canAssignRoles && (
 							<form.Field name="role_ids">
 								{(field) => (
 									<Field>
@@ -129,8 +129,7 @@ export function CreateUserDialog({
 											onChange={field.handleChange}
 										/>
 										<FieldDescription>
-											Có thể gán sau. Không gán được vai trò có quyền mà bạn
-											không có.
+											Có thể gán sau. Chỉ hiện các vai trò bạn được phép gán.
 										</FieldDescription>
 										<FieldError
 											errors={toFieldErrors(field.state.meta.errors)}

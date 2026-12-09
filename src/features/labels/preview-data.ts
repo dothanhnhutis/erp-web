@@ -40,6 +40,7 @@ function packageLabel(lot: LotDetail, packages: Package[], p: Package): Label {
 			lot_code: lot.lot_code,
 			lot_status: lot.status,
 			vendor_lot_code: lot.vendor_lot?.vendor_lot_code ?? null,
+			market_lot_code: lot.market_lot_code,
 			manufacturer: lot.vendor_lot?.manufacturer ?? null,
 			mfg_date: lot.mfg_date ?? lot.vendor_lot?.mfg_date ?? null,
 			expiry_date: lot.expiry_date ?? lot.vendor_lot?.expiry_date ?? null,
@@ -62,6 +63,7 @@ function lotLabel(lot: LotDetail): Label {
 			status_at: null,
 			status_by: null,
 			vendor_lot_code: lot.vendor_lot?.vendor_lot_code ?? null,
+			market_lot_code: lot.market_lot_code,
 			expiry_date: lot.expiry_date ?? lot.vendor_lot?.expiry_date ?? null,
 		},
 	};

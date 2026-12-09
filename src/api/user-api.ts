@@ -1,5 +1,5 @@
 import type { FetchAPI } from "./api";
-import type { Page, PageQuery } from "./types";
+import type { Page, PageQuery, UserRef } from "./types";
 
 export type UserAvatar = {
 	url: string;
@@ -12,6 +12,22 @@ export type RoleRef = {
 	id: string;
 	name: string;
 	/** Có giá trị = vai trò hệ thống (vd SUPER_ADMIN) */
+	code: string | null;
+};
+
+/** Vai trò user đang giữ, kèm ai gán và gán lúc nào */
+export type AssignedRole = RoleRef & {
+	granted_at: string;
+	/** `null` = gán trước khi có thông tin người gán, hoặc do hệ thống */
+	granted_by: UserRef | null;
+};
+
+/** Một vai trò người gọi gán được (`GET /users/assignable-roles`) */
+export type RoleOption = {
+	id: string;
+	name: string;
+	description: string;
+	/** Có giá trị = vai trò hệ thống (chỉ Super Admin thấy) */
 	code: string | null;
 };
 
@@ -53,7 +69,7 @@ export type UserDetail = {
 	email: string;
 	username: string | null;
 	status: UserStatus;
-	roles: RoleRef[];
+	roles: AssignedRole[];
 	deactivated_at: string | null;
 	created_at: string;
 	updated_at: string;
@@ -130,8 +146,8 @@ export default class UserApi {
 	}
 
 	// ---- Quản trị người dùng ----
-	// BE chặn (403): thao tác lên chính mình, lên user có quyền cao hơn mình,
-	// gán vai trò có quyền mình không có. 409: làm mất Super Admin cuối cùng.
+	// BE chặn (403): thao tác lên chính mình, lên user đang giữ vai trò mình không gán được
+	// (kể cả người cùng vai trò), gán vai trò ngoài phạm vi. 409: làm mất Super Admin cuối cùng.
 
 	/** USER_VIEW */
 	list(query: UserListQuery) {
@@ -143,7 +159,12 @@ export default class UserApi {
 		return this.http.get<UserDetail>(`/${id}`);
 	}
 
-	/** USER_CREATE. User mới ở trạng thái PENDING_PASSWORD, email mời được gửi ngầm */
+	/** USER_ROLE_ASSIGN. Vai trò mình gán được (bắc cầu); Super Admin gán được mọi vai trò */
+	assignableRoles() {
+		return this.http.get<RoleOption[]>("/assignable-roles");
+	}
+
+	/** USER_CREATE (+ USER_ROLE_ASSIGN nếu có `role_ids`). User mới ở trạng thái PENDING_PASSWORD, email mời được gửi ngầm */
 	create(input: CreateUserInput) {
 		// Path rỗng: BE chỉ khớp `/users`, không khớp `/users/` (404)
 		return this.http.post<
@@ -151,7 +172,7 @@ export default class UserApi {
 		>("", input);
 	}
 
-	/** USER_UPDATE */
+	/** `username` cần USER_UPDATE, `role_ids` cần USER_ROLE_ASSIGN */
 	update(id: string, input: UpdateUserInput) {
 		return this.http.patch<UserDetail>(`/${id}`, input);
 	}

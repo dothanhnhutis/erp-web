@@ -5,12 +5,12 @@ import { useMemo } from "react";
 import * as z from "zod";
 import type { LowStockItem } from "#/api/stock-api";
 import type { VendorRef } from "#/api/vendor-api";
+import { DecimalInput } from "#/components/common/decimal-input";
 import { FormDialog } from "#/components/common/form-dialog";
 import { FormField } from "#/components/common/form-fields";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { FieldError } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import {
 	Table,
 	TableBody,
@@ -218,13 +218,12 @@ export function CreatePoDialog({
 				{(field) => (
 					<div className="space-y-1">
 						<div className="flex items-center gap-1">
-							<Input
+							<DecimalInput
 								id={field.name}
-								inputMode="decimal"
 								value={field.state.value}
 								placeholder={placeholder}
 								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
+								onValueChange={field.handleChange}
 								aria-invalid={field.state.meta.errors.length > 0}
 							/>
 							{suffix && (

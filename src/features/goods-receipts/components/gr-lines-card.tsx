@@ -27,6 +27,7 @@ import {
 	VendorLotCell,
 } from "#/features/stock-docs/components/line-cells";
 import { useDialogState } from "#/hooks/use-dialog-state";
+import { dec } from "#/lib/decimal";
 import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { sameDecimal } from "#/lib/master-data";
 import { useGrMutations } from "../hooks";
@@ -99,8 +100,21 @@ export function GrLinesCard({
 				),
 			}),
 			col.display({
+				id: "invoice_qty",
+				header: "SL hoá đơn",
+				meta: right,
+				cell: ({ row: { original: line } }) => (
+					<QtyCell
+						qty={line.invoice_qty}
+						uomCode={line.uom_code}
+						qtyBase={line.invoice_qty_base}
+						baseUomCode={line.item.base_uom_code}
+					/>
+				),
+			}),
+			col.display({
 				id: "qty",
-				header: "Số lượng",
+				header: "Thực nhận",
 				meta: right,
 				cell: ({ row: { original: line } }) => (
 					<QtyCell
@@ -110,6 +124,12 @@ export function GrLinesCard({
 						baseUomCode={line.item.base_uom_code}
 					/>
 				),
+			}),
+			col.display({
+				id: "diff_qty",
+				header: "Chênh lệch",
+				meta: right,
+				cell: ({ row: { original: line } }) => <DiffCell line={line} />,
 			}),
 			col.display({
 				id: "bin",
@@ -269,5 +289,23 @@ export function GrLinesCard({
 				line={dialog.target ?? undefined}
 			/>
 		</Card>
+	);
+}
+
+/** Thực nhận − hoá đơn: dư xanh, hụt đỏ */
+function DiffCell({ line }: { line: GoodsReceiptLine }) {
+	const sign = dec.sign(line.diff_qty);
+	if (sign === 0) return <span className="text-muted-foreground">—</span>;
+	return (
+		<span
+			className={
+				sign > 0
+					? "text-emerald-700 tabular-nums dark:text-emerald-400"
+					: "text-destructive tabular-nums"
+			}
+		>
+			{sign > 0 ? "+" : "−"}
+			{formatNumber(dec.abs(line.diff_qty))} {line.uom_code}
+		</span>
 	);
 }

@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import * as z from "zod";
 import type {
 	StockTransferDetail,
@@ -19,6 +20,9 @@ import {
 	LotCombobox,
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
+import { lotFieldScan } from "#/features/scan/lot-field-scan";
+import type { ScanPrefill } from "#/features/scan/prefill";
+import { ScanFieldButton } from "#/features/scan/scan-button";
 import {
 	QTY_LIMIT,
 	QTY_MESSAGE,
@@ -67,27 +71,54 @@ const schema = z
 			});
 	});
 
+/** Vị trí đến không dùng được cho lô → lý do */
+export function toBinProblem(
+	lot: Pick<LotOption, "status">,
+	from: LotBinOption | null,
+	bin: BinOption,
+) {
+	if (!bin.is_usable) return "Vị trí đến đang ngừng dùng";
+	if (from && from.bin.id === bin.id) return "Vị trí đến phải khác vị trí đi";
+	if (!transferBinTypesForLotStatus[lot.status].includes(bin.bin_type))
+		return "Loại vị trí đến không hợp trạng thái QC của lô";
+	return null;
+}
+
 /** Thêm / sửa dòng chuyển kho (phiếu nháp). Không đổi được lô của dòng */
 export function TransferLineDialog({
 	open,
 	onOpenChange,
 	transfer,
 	line,
+	prefill,
+	prefillToBin,
+	onSaved,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	transfer: StockTransferDetail;
 	line?: StockTransferLine;
+	/** Điền sẵn lô / vị trí đi / SL từ nhãn thùng / lô vừa quét */
+	prefill?: ScanPrefill;
+	/** Vị trí đến từ nhãn vị trí vừa quét */
+	prefillToBin?: BinOption;
+	/** Lưu xong — vd quét liên tục mở lại camera */
+	onSaved?: () => void;
 }) {
 	const { addLine, updateLine } = useTransferMutations(transfer.id);
+	const queryClient = useQueryClient();
 
 	const form = useForm({
 		defaultValues: {
-			lot: (line ? { ...line.lot, item: line.item } : null) as LotOption | null,
-			from: (line ? { bin: line.from_bin } : null) as LotBinOption | null,
-			to_bin: (line?.to_bin ?? null) as BinOption | null,
+			lot: (line
+				? { ...line.lot, item: line.item }
+				: (prefill?.lot ?? null)) as LotOption | null,
+			from: (line
+				? { bin: line.from_bin }
+				: (prefill?.from ?? null)) as LotBinOption | null,
+			to_bin: (line?.to_bin ?? prefillToBin ?? null) as BinOption | null,
 			uom_id: line?.uom_id ?? "",
-			qty: line?.qty ?? "",
+			qty: line?.qty ?? prefill?.qty ?? "",
 			notes: line?.notes ?? "",
 		},
 		validators: { onSubmit: schema },
@@ -125,11 +156,40 @@ export function TransferLineDialog({
 				}
 				onOpenChange(false);
 				form.reset();
+				onSaved?.();
 			} catch (error) {
 				applyServerErrors(form, error);
 			}
 		},
 	});
+
+	/** Quét ô lô: nhãn thùng / lô → lô (+ vị trí đi, SL thùng); nhãn vị trí → vị trí đi */
+	const scanLot = async (result: Parameters<typeof lotFieldScan>[0]) => {
+		const values = form.state.values;
+		const scan = await lotFieldScan(result, {
+			queryClient,
+			currentLotId: values.lot?.id,
+			currentBinId: values.from?.bin.id,
+		});
+		if (scan.kind === "error") return scan.feedback;
+		if (scan.kind === "bin") {
+			form.setFieldValue("from", scan.from);
+			return scan.feedback;
+		}
+		const toBin = values.to_bin;
+		form.setFieldValue("lot", scan.prefill.lot);
+		form.setFieldValue("from", scan.prefill.from);
+		// Giữ vị trí đến đã chọn nếu vẫn hợp trạng thái lô mới
+		if (
+			toBin &&
+			transferBinTypesForLotStatus[scan.prefill.lot.status].includes(
+				toBin.bin_type,
+			)
+		)
+			form.setFieldValue("to_bin", toBin);
+		if (scan.prefill.qty) form.setFieldValue("qty", scan.prefill.qty);
+		return scan.feedback;
+	};
 
 	return (
 		<FormDialog
@@ -158,14 +218,24 @@ export function TransferLineDialog({
 			>
 				{(field) => (
 					<FormField field={field} label="Lô" required>
-						<LotCombobox
-							id={field.name}
-							value={field.state.value}
-							onChange={field.handleChange}
-							filter={{ has_stock: true }}
-							disabled={!!line}
-							invalid={field.state.meta.errors.length > 0}
-						/>
+						<div className="flex gap-2">
+							<LotCombobox
+								id={field.name}
+								className="min-w-0 flex-1"
+								value={field.state.value}
+								onChange={field.handleChange}
+								filter={{ has_stock: true }}
+								disabled={!!line}
+								invalid={field.state.meta.errors.length > 0}
+							/>
+							{!line && (
+								<ScanFieldButton
+									accept={["PACKAGE", "LOT", "BIN"]}
+									title="Quét nhãn thùng / lô / vị trí đi"
+									onResult={scanLot}
+								/>
+							)}
+						</div>
 					</FormField>
 				)}
 			</form.Field>
@@ -204,20 +274,35 @@ export function TransferLineDialog({
 												: undefined
 										}
 									>
-										<BinCombobox
-											id={field.name}
-											value={field.state.value}
-											onChange={field.handleChange}
-											allowedTypes={
-												lot
-													? transferBinTypesForLotStatus[lot.status]
-													: undefined
-											}
-											itemType={lot?.item.item_type}
-											isBinDisabled={(b) => b.id === from?.bin.id}
-											disabled={!lot}
-											invalid={field.state.meta.errors.length > 0}
-										/>
+										<div className="flex gap-2">
+											<BinCombobox
+												id={field.name}
+												className="min-w-0 flex-1"
+												value={field.state.value}
+												onChange={field.handleChange}
+												allowedTypes={
+													lot
+														? transferBinTypesForLotStatus[lot.status]
+														: undefined
+												}
+												itemType={lot?.item.item_type}
+												isBinDisabled={(b) => b.id === from?.bin.id}
+												disabled={!lot}
+												invalid={field.state.meta.errors.length > 0}
+											/>
+											<ScanFieldButton
+												accept={["BIN"]}
+												title="Quét nhãn vị trí đến"
+												disabled={!lot}
+												onResult={(result) => {
+													if (result.kind !== "BIN" || !lot) return undefined;
+													const problem = toBinProblem(lot, from, result.bin);
+													if (problem) return { tone: "error", text: problem };
+													field.handleChange(result.bin);
+													return undefined;
+												}}
+											/>
+										</div>
 									</FormField>
 								)}
 							</form.Field>

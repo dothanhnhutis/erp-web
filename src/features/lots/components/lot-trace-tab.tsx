@@ -83,7 +83,14 @@ export function LotTraceTab({ lot }: { lot: LotDetail }) {
 	);
 }
 
-function TraceTree({ trace, rootId }: { trace: LotTrace; rootId: string }) {
+/** Cây truy xuất; không có `rootId` → mọi lô gốc (depth 0), vd các mẻ của một số lô thị trường */
+export function TraceTree({
+	trace,
+	rootId,
+}: {
+	trace: LotTrace;
+	rootId?: string;
+}) {
 	const lots = new Map(trace.lots.map((l) => [l.id, l]));
 	const orders = new Map(trace.production_orders.map((o) => [o.id, o]));
 	const backward = trace.direction === "backward";
@@ -150,10 +157,14 @@ function TraceTree({ trace, rootId }: { trace: LotTrace; rootId: string }) {
 		);
 	};
 
-	const root = lots.get(rootId) ?? trace.lots[0];
-	if (!root)
+	const roots = rootId
+		? [lots.get(rootId) ?? trace.lots[0]].filter((l) => !!l)
+		: trace.lots.filter((l) => l.depth === 0);
+	if (roots.length === 0)
 		return <p className="text-sm text-muted-foreground">Không có dữ liệu.</p>;
-	return <ul className="space-y-2">{renderLot(root, new Set())}</ul>;
+	return (
+		<ul className="space-y-2">{roots.map((r) => renderLot(r, new Set()))}</ul>
+	);
 }
 
 function OrderNode({ order }: { order?: TraceProductionOrder }) {
@@ -203,6 +214,11 @@ function LotNode({
 					{lot.lot_code}
 				</Link>
 				<StatusBadge status={lot.status} map={lotStatusMap} />
+				{lot.market_lot_code && (
+					<span className="rounded-md bg-muted px-1.5 font-mono text-xs">
+						Lô TT {lot.market_lot_code}
+					</span>
+				)}
 				<span className="truncate text-muted-foreground">
 					{lot.item.code} — {lot.item.name}
 				</span>

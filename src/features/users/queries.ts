@@ -7,6 +7,7 @@ export const userKeys = {
 	lists: () => [...userKeys.all, "list"] as const,
 	list: (query: UserListQuery) => [...userKeys.lists(), query] as const,
 	detail: (id: string) => [...userKeys.all, "detail", id] as const,
+	assignableRoles: () => [...userKeys.all, "assignable-roles"] as const,
 	sessions: (id: string) =>
 		[...userKeys.all, "detail", id, "sessions"] as const,
 };
@@ -29,3 +30,10 @@ export const userSessionsQueryOptions = (id: string) =>
 		queryKey: userKeys.sessions(id),
 		queryFn: async () => (await globalServices.user.sessions(id)).data,
 	});
+
+/** Vai trò mình gán được cho người khác (cần USER_ROLE_ASSIGN, không cần ROLE_VIEW) */
+export const assignableRolesQueryOptions = queryOptions({
+	queryKey: userKeys.assignableRoles(),
+	queryFn: async () => (await globalServices.user.assignableRoles()).data,
+	staleTime: 60_000,
+});

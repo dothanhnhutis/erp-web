@@ -47,6 +47,7 @@ import {
 	formatNumber,
 	formatUnitCost,
 } from "#/lib/format";
+import { formatPartialDate } from "#/lib/partial-date";
 import { reservationStatusMap } from "../constants";
 import { useOrderMutations } from "../hooks";
 
@@ -391,7 +392,8 @@ export function ReceiptTab({ order }: { order: ProductionOrderDetail }) {
 			<Card>
 				<CardContent className="py-10 text-center text-sm text-muted-foreground">
 					Lô ra <span className="font-mono">{order.batch_no}</span> được nhập
-					kho khi hoàn thành lệnh.
+					kho khi hoàn thành lệnh (nhập HSD, số lô thị trường, số thùng ở hộp
+					thoại Hoàn thành; chia thùng lại được sau ở trang lô).
 				</CardContent>
 			</Card>
 		);
@@ -427,6 +429,23 @@ export function ReceiptTab({ order }: { order: ProductionOrderDetail }) {
 						)}
 					</InfoItem>
 					<InfoItem label="NSX">{formatDate(receipt.mfg_date)}</InfoItem>
+					<InfoItem label="HSD">
+						{formatPartialDate(receipt.lot.expiry_date)}
+					</InfoItem>
+					<InfoItem label="Số lô thị trường">
+						{order.market_lot_code ? (
+							<Link
+								to="/market-lots/$code"
+								params={{ code: order.market_lot_code }}
+								search={{ item_id: order.item.id }}
+								className="font-mono hover:underline"
+							>
+								{order.market_lot_code}
+							</Link>
+						) : (
+							"—"
+						)}
+					</InfoItem>
 					<InfoItem label="Giá vốn / đơn vị chính">
 						{formatUnitCost(receipt.unit_cost_vnd)}
 					</InfoItem>

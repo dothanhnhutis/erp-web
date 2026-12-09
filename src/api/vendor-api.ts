@@ -40,7 +40,17 @@ export type Vendor = VendorRef & {
 export type VendorItem = {
 	vendor_id: string;
 	item: ItemRef;
+	/** Mã hàng theo cách gọi của NCC (không trùng trong cùng NCC) */
+	vendor_item_code: string | null;
+	/** Tên hàng theo cách gọi của NCC */
+	vendor_item_name: string | null;
 	created_at: string;
+};
+
+/** Thay toàn bộ mã / tên của NCC; vắng mặt / `""` = không có */
+export type PutVendorItemInput = {
+	vendor_item_code?: string;
+	vendor_item_name?: string;
 };
 
 /**
@@ -53,7 +63,7 @@ export type VendorListQuery = PageQuery & {
 	item_id?: string;
 };
 
-/** Sắp theo mã hàng; `q` tìm trong mã, tên, tên gọi khác của hàng */
+/** Sắp theo mã hàng; `q` tìm trong mã, tên, tên gọi khác của hàng và mã / tên của NCC */
 export type VendorItemListQuery = Omit<PageQuery, "sort"> & {
 	is_active?: boolean;
 };
@@ -106,9 +116,12 @@ export class VendorApi {
 		return this.http.delete<void>(`/${id}`);
 	}
 
-	/** Thêm → 201, đã có → 200. Hàng đang tắt / không quản lý tồn kho → 409 */
-	addItem(id: string, itemId: string) {
-		return this.http.put<VendorItem>(`/${id}/items/${itemId}`);
+	/**
+	 * Thêm → 201, đã có → 200 (thay mã / tên của NCC). Thêm hàng đang tắt / mã NCC trùng → 409;
+	 * hàng không quản lý tồn kho → 422
+	 */
+	putItem(id: string, itemId: string, input: PutVendorItemInput) {
+		return this.http.put<VendorItem>(`/${id}/items/${itemId}`, input);
 	}
 
 	removeItem(id: string, itemId: string) {

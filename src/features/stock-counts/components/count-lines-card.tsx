@@ -1,10 +1,11 @@
 import { CheckIcon, PencilIcon, PlusIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { StockCountDetail, StockCountLine } from "#/api/stock-count-api";
 import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
+import { DecimalInput } from "#/components/common/decimal-input";
 import { SearchInput } from "#/components/common/search-input";
 import { Button } from "#/components/ui/button";
 import {
@@ -14,11 +15,24 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
+import { lotProblem } from "#/features/scan/prefill";
+import {
+	ContinuousScanSwitch,
+	ScanButton,
+	wrongKind,
+} from "#/features/scan/scan-button";
+import {
+	type ScanFeedback,
+	ScannerDialog,
+} from "#/features/scan/scanner-dialog";
+import {
+	useScannedPackages,
+	useScanResolver,
+} from "#/features/scan/use-scan-resolver";
 import {
 	BinCell,
 	binPath,
@@ -27,6 +41,7 @@ import {
 	LotCell,
 } from "#/features/stock-docs/components/line-cells";
 import { useDialogState } from "#/hooks/use-dialog-state";
+import { dec } from "#/lib/decimal";
 import { getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime, formatNumber } from "#/lib/format";
 import {
@@ -41,6 +56,8 @@ import {
 	COUNT_QTY_LIMIT,
 	COUNT_QTY_MESSAGE,
 	CountLineDialog,
+	countScopeProblem,
+	type FoundLotPrefill,
 } from "./count-line-dialogs";
 
 type Filter = "all" | "uncounted" | "diff";
@@ -93,16 +110,15 @@ function CountQtyInput({
 
 	return (
 		<div className="flex items-center justify-end gap-1.5">
-			<Input
+			<DecimalInput
 				data-count-input
 				value={value}
-				inputMode="decimal"
 				aria-label={`Số đếm dòng ${line.line_no}`}
 				aria-invalid={state === "error" || undefined}
 				placeholder="—"
 				className="h-8 w-28 text-right tabular-nums"
-				onChange={(e) => {
-					setValue(e.target.value);
+				onValueChange={(next) => {
+					setValue(next);
 					if (state === "error") setState("idle");
 				}}
 				onBlur={commit}
@@ -146,6 +162,10 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 	const lineDialog = useDialogState<StockCountLine>();
 	const { openEdit } = lineDialog;
 	const [addOpen, setAddOpen] = useState(false);
+	const [addPrefill, setAddPrefill] = useState<{
+		key: number;
+		value?: FoundLotPrefill;
+	}>({ key: 0 });
 	const [filter, setFilter] = useState<Filter>("all");
 	const [q, setQ] = useState<string | undefined>();
 
@@ -170,6 +190,106 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 			);
 		});
 	}, [count.lines, filter, q]);
+
+	// ---- Quét mã ----
+	// Nhãn vị trí → "đang đếm vị trí X"; nhãn thùng / lô → dòng (lô, vị trí) của phiếu:
+	// thường → mở dialog đếm dòng đó; "Cộng dồn theo thùng" → cộng SL thùng vào số đếm ngay.
+	// Không có dòng khớp → "Thêm lô tìm thấy" điền sẵn.
+	const resolveScan = useScanResolver();
+	const scanned = useScannedPackages(count.id);
+	const [scannerOpen, setScannerOpen] = useState(false);
+	const [cumulative, setCumulative] = useState(false);
+	const [countBin, setCountBin] = useState<{ id: string; code: string }>();
+	// Số đếm mới nhất theo dòng (cộng dồn liên tiếp trước khi chi tiết phiếu kịp làm mới)
+	const latestCounted = useRef(new Map<string, string | null>());
+	useEffect(() => {
+		latestCounted.current = new Map(
+			count.lines.map((l) => [l.id, l.counted_qty_base]),
+		);
+	}, [count.lines]);
+
+	const onScan = async (code: string): Promise<ScanFeedback> => {
+		const result = await resolveScan(code);
+		if (result.kind === "BIN") {
+			const problem = countScopeProblem(count, result.bin);
+			if (problem) return { tone: "error", text: problem };
+			setCountBin({ id: result.bin.id, code: result.code });
+			return {
+				tone: "ok",
+				text: `Đang đếm vị trí ${result.code} — quét nhãn thùng / lô`,
+				keepOpen: true,
+			};
+		}
+		if (result.kind !== "PACKAGE" && result.kind !== "LOT")
+			return (
+				wrongKind(result, ["PACKAGE", "LOT"]) ?? {
+					tone: "error",
+					text: "Cần quét nhãn thùng / lô",
+				}
+			);
+		const lot = result.lot;
+		const problem = lotProblem(lot, {});
+		if (problem) return { tone: "error", text: problem };
+		const matches = count.lines.filter(
+			(l) => l.lot.id === lot.id && (!countBin || l.bin.id === countBin.id),
+		);
+		if (matches.length > 1)
+			return {
+				tone: "error",
+				text: `Lô ${lot.lot_code} có ở ${matches.length} vị trí trong phiếu — quét nhãn vị trí trước`,
+			};
+		const line = matches[0];
+		const pkgQty =
+			result.kind === "PACKAGE" ? result.package.qty_base : undefined;
+		if (!line) {
+			// Lô tìm thấy: vị trí = vị trí đang đếm, hoặc vị trí duy nhất của lô trong phạm vi
+			const inScope = lot.balances
+				.map((b) => b.bin)
+				.filter((b) => !countScopeProblem(count, b));
+			const bin = countBin
+				? (inScope.find((b) => b.id === countBin.id) ??
+					count.lines.find((l) => l.bin.id === countBin.id)?.bin ??
+					null)
+				: inScope.length === 1
+					? (inScope[0] ?? null)
+					: null;
+			setScannerOpen(false);
+			setAddPrefill((p) => ({
+				key: p.key + 1,
+				value: { lot, bin, counted: pkgQty },
+			}));
+			setAddOpen(true);
+			return {
+				tone: "warn",
+				text: `Lô ${lot.lot_code} không có trong danh sách đếm — thêm lô tìm thấy`,
+			};
+		}
+		if (!(cumulative && result.kind === "PACKAGE")) {
+			setScannerOpen(false);
+			openEdit(line);
+			return { tone: "ok", text: `Dòng ${line.line_no} · ${lot.lot_code}` };
+		}
+		const pkg = result.package.package_code;
+		if (scanned.has(pkg))
+			return {
+				tone: "warn",
+				text: `Thùng ${pkg} đã cộng vào số đếm — bỏ qua (sửa tay nếu cần)`,
+			};
+		const before = latestCounted.current.get(line.id) ?? line.counted_qty_base;
+		const next = dec.add(before ?? "0", result.package.qty_base);
+		const { data } = await updateLineAsync({
+			lineId: line.id,
+			input: { counted_qty_base: next },
+		});
+		const saved =
+			data.lines.find((l) => l.id === line.id)?.counted_qty_base ?? next;
+		latestCounted.current.set(line.id, saved);
+		scanned.add(pkg);
+		return {
+			tone: "ok",
+			text: `Dòng ${line.line_no}: +${formatNumber(result.package.qty_base)} → ${formatNumber(saved)} ${line.item.base_uom_code}`,
+		};
+	};
 
 	const columns = useMemo(
 		() =>
@@ -322,10 +442,25 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 					)}
 				</div>
 				{canEdit && (
-					<Button variant="outline" onClick={() => setAddOpen(true)}>
-						<PlusIcon />
-						Thêm lô tìm thấy
-					</Button>
+					<div className="flex flex-wrap items-center justify-end gap-2">
+						<ContinuousScanSwitch
+							id={`count-scan-${count.id}`}
+							label="Cộng dồn theo thùng"
+							checked={cumulative}
+							onCheckedChange={setCumulative}
+						/>
+						<ScanButton onClick={() => setScannerOpen(true)} />
+						<Button
+							variant="outline"
+							onClick={() => {
+								setAddPrefill((p) => ({ key: p.key + 1 }));
+								setAddOpen(true);
+							}}
+						>
+							<PlusIcon />
+							Thêm lô tìm thấy
+						</Button>
+					</div>
 				)}
 			</CardHeader>
 			<CardContent className="space-y-4">
@@ -366,10 +501,31 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 				line={lineDialog.target}
 			/>
 			<AddFoundLotDialog
+				key={addPrefill.key}
 				open={addOpen}
 				onOpenChange={setAddOpen}
 				count={count}
+				prefill={addPrefill.value}
 			/>
+			{canEdit && (
+				<ScannerDialog
+					open={scannerOpen}
+					onOpenChange={setScannerOpen}
+					mode={cumulative ? "multi" : "single"}
+					title={cumulative ? "Đếm cộng dồn theo thùng" : "Quét để đếm"}
+					description={
+						<>
+							{countBin
+								? `Đang đếm vị trí ${countBin.code}. `
+								: "Quét nhãn vị trí trước nếu một lô nằm nhiều chỗ. "}
+							{cumulative
+								? "Mỗi nhãn thùng cộng SL thùng vào số đếm của dòng; mỗi thùng chỉ cộng một lần."
+								: "Quét nhãn thùng / lô để mở dòng đếm."}
+						</>
+					}
+					onScan={onScan}
+				/>
+			)}
 		</Card>
 	);
 }

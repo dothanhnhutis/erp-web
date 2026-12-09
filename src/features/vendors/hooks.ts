@@ -1,6 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import globalServices from "#/api/global";
-import type { CreateVendorInput, UpdateVendorInput } from "#/api/vendor-api";
+import type {
+	CreateVendorInput,
+	PutVendorItemInput,
+	UpdateVendorInput,
+} from "#/api/vendor-api";
 import { vendorKeys } from "./queries";
 
 export function useCreateVendor() {
@@ -36,7 +40,7 @@ export function useDeleteVendor() {
 	});
 }
 
-/** Thêm / bỏ hàng trong danh sách hàng NCC cung cấp */
+/** Thêm / sửa mã-tên của NCC / bỏ hàng trong danh sách hàng NCC cung cấp */
 export function useVendorItemMutations(vendorId: string) {
 	const queryClient = useQueryClient();
 	const invalidate = () =>
@@ -46,9 +50,14 @@ export function useVendorItemMutations(vendorId: string) {
 			queryClient.invalidateQueries({ queryKey: vendorKeys.lists() }),
 		]);
 	return {
-		add: useMutation({
-			mutationFn: (itemId: string) =>
-				globalServices.vendor.addItem(vendorId, itemId),
+		put: useMutation({
+			mutationFn: ({
+				itemId,
+				input,
+			}: {
+				itemId: string;
+				input: PutVendorItemInput;
+			}) => globalServices.vendor.putItem(vendorId, itemId, input),
 			onSuccess: invalidate,
 		}),
 		remove: useMutation({

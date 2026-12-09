@@ -213,6 +213,15 @@ export function lotCodeError(raw: string): string | undefined {
 	return undefined;
 }
 
+/** Lỗi của số lô thị trường (rỗng = hợp lệ / không có); cùng luật ký tự với mã lô */
+export function marketLotCodeError(raw: string): string | undefined {
+	const code = raw.trim().toUpperCase();
+	if (!code) return undefined;
+	if (code.length > LOT_CODE_MAX || !LOT_CODE_RE.test(code))
+		return "Số lô thị trường chỉ gồm chữ cái không dấu, số và các ký tự . _ / - (bắt đầu bằng chữ hoặc số, tối đa 50 ký tự)";
+	return undefined;
+}
+
 /** Thời điểm chứng từ (`datetime-local`): không được sau hiện tại (cho lệch đồng hồ 5 phút) */
 export const docTimeNotFuture = (v: string) =>
 	!v || new Date(v).getTime() <= Date.now() + 5 * 60_000;

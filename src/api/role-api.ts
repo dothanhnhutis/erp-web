@@ -1,5 +1,6 @@
 import type { FetchAPI } from "./api";
 import type { Page, PageQuery } from "./types";
+import type { RoleRef } from "./user-api";
 
 export type RoleStatus = "ACTIVE" | "DEACTIVATED";
 
@@ -19,6 +20,8 @@ export type RoleSummary = {
 
 export type RoleDetail = RoleSummary & {
 	permission_codes: string[];
+	/** Vai trò người giữ vai trò này được gán cho người khác (cạnh trực tiếp; khi xét quyền thì bắc cầu) */
+	grantable_roles: RoleRef[];
 };
 
 export type PermissionInfo = {
@@ -38,14 +41,17 @@ export type CreateRoleInput = {
 	name: string;
 	description?: string;
 	permission_codes: string[];
+	/** Chỉ thêm được vai trò mình gán được (403); không được trỏ chính nó / vai trò hệ thống / tạo vòng (422) */
+	grantable_role_ids?: string[];
 };
 
-/** `permission_codes` thay toàn bộ tập quyền */
+/** `permission_codes` / `grantable_role_ids` thay toàn bộ */
 export type UpdateRoleInput = {
 	name?: string;
 	description?: string;
 	status?: RoleStatus;
 	permission_codes?: string[];
+	grantable_role_ids?: string[];
 };
 
 export default class RoleApi {

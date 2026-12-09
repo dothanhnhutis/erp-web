@@ -2,7 +2,7 @@ import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { LockIcon } from "lucide-react";
 import * as z from "zod";
-import type { RoleDetail, RoleStatus, UpdateRoleInput } from "#/api/role-api";
+import type { RoleDetail, UpdateRoleInput } from "#/api/role-api";
 import {
 	TextareaFormField,
 	TextFormField,
@@ -15,27 +15,14 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import {
-	Field,
-	FieldDescription,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "#/components/ui/field";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "#/components/ui/select";
+import { FieldError, FieldGroup } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { applyServerErrors, toFieldErrors } from "#/lib/form-errors";
-import { roleStatusOptions } from "../constants";
 import { useCreateRole, useUpdateRole } from "../hooks";
 import { PermissionMatrix } from "./permission-matrix";
+import { AssignedRoleList, RoleCheckboxList } from "./role-checkbox-list";
 
 const roleSchema = z.object({
 	name: z
@@ -44,9 +31,11 @@ const roleSchema = z.object({
 		.min(1, "Vui lòng nhập tên vai trò")
 		.max(255, "Tên vai trò tối đa 255 ký tự"),
 	description: z.string().max(1000, "Mô tả tối đa 1000 ký tự"),
-	status: z.enum(["ACTIVE", "DEACTIVATED"]),
 	permission_codes: z.array(z.string()),
+	grantable_role_ids: z.array(z.string()),
 });
+
+const USER_ROLE_ASSIGN = "USER_ROLE_ASSIGN";
 
 function sameSet(a: string[], b: string[]) {
 	return a.length === b.length && a.every((code) => b.includes(code));
@@ -60,6 +49,9 @@ export function RoleForm({ role }: { role?: RoleDetail }) {
 	// Vai trò hệ thống: chỉ sửa được tên và mô tả
 	const isSystem = role?.is_system ?? false;
 	const readOnly = !canSave;
+	// Thêm vai trò vào danh sách "được gán" chỉ trong phạm vi mình gán được (BE: 403)
+	const canAssign = usePermission("USER_ROLE_ASSIGN");
+	const initialGrantableIds = role?.grantable_roles.map((r) => r.id) ?? [];
 
 	const create = useCreateRole();
 	const update = useUpdateRole(role?.id ?? "");
@@ -68,19 +60,25 @@ export function RoleForm({ role }: { role?: RoleDetail }) {
 		defaultValues: {
 			name: role?.name ?? "",
 			description: role?.description ?? "",
-			status: (role?.status ?? "ACTIVE") as RoleStatus,
 			permission_codes: role?.permission_codes ?? [],
+			grantable_role_ids: initialGrantableIds,
 		},
 		validators: { onSubmit: roleSchema },
 		onSubmit: async ({ value }) => {
 			const name = value.name.trim();
 			const description = value.description.trim();
+			// Vai trò không có quyền gán thì danh sách "được gán" vô nghĩa → gửi rỗng
+			const grantableIds = value.permission_codes.includes(USER_ROLE_ASSIGN)
+				? value.grantable_role_ids
+				: [];
 			try {
 				if (!role) {
 					const { data } = await create.mutateAsync({
 						name,
 						description: description || undefined,
 						permission_codes: value.permission_codes,
+						grantable_role_ids:
+							grantableIds.length > 0 ? grantableIds : undefined,
 					});
 					toast.add({ type: "success", title: "Đã tạo vai trò" });
 					await navigate({
@@ -95,13 +93,13 @@ export function RoleForm({ role }: { role?: RoleDetail }) {
 				const input: UpdateRoleInput = {};
 				if (name !== role.name) input.name = name;
 				if (description !== role.description) input.description = description;
-				if (!isSystem && value.status !== role.status)
-					input.status = value.status;
 				if (
 					!isSystem &&
 					!sameSet(value.permission_codes, role.permission_codes)
 				)
 					input.permission_codes = value.permission_codes;
+				if (!isSystem && !sameSet(grantableIds, initialGrantableIds))
+					input.grantable_role_ids = grantableIds;
 				if (Object.keys(input).length === 0) return;
 
 				await update.mutateAsync(input);
@@ -149,35 +147,6 @@ export function RoleForm({ role }: { role?: RoleDetail }) {
 								/>
 							)}
 						</form.Field>
-						{isEdit && (
-							<form.Field name="status">
-								{(field) => (
-									<Field>
-										<FieldLabel>Trạng thái</FieldLabel>
-										<Select<RoleStatus>
-											value={field.state.value}
-											onValueChange={(next) => next && field.handleChange(next)}
-											items={roleStatusOptions}
-											disabled={readOnly || isSystem}
-										>
-											<SelectTrigger className="w-56">
-												<SelectValue />
-											</SelectTrigger>
-											<SelectContent>
-												{roleStatusOptions.map((option) => (
-													<SelectItem key={option.value} value={option.value}>
-														{option.label}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-										<FieldDescription>
-											Vai trò ngưng sử dụng không thể gán cho người dùng mới.
-										</FieldDescription>
-									</Field>
-								)}
-							</form.Field>
-						)}
 					</FieldGroup>
 				</CardContent>
 			</Card>
@@ -210,6 +179,72 @@ export function RoleForm({ role }: { role?: RoleDetail }) {
 						)}
 					</form.Field>
 				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Được gán các vai trò</CardTitle>
+					<CardDescription>
+						{isSystem ? (
+							<span className="flex items-center gap-2">
+								<LockIcon className="size-4" />
+								Super Admin gán được mọi vai trò, không cần khai báo.
+							</span>
+						) : (
+							"Người giữ vai trò này được gán các vai trò dưới đây cho người khác, kể cả các vai trò mà những vai trò đó được gán."
+						)}
+					</CardDescription>
+				</CardHeader>
+				{!isSystem && (
+					<CardContent>
+						<form.Subscribe
+							selector={(state) =>
+								state.values.permission_codes.includes(USER_ROLE_ASSIGN)
+							}
+						>
+							{(hasAssign) => (
+								<form.Field name="grantable_role_ids">
+									{(field) =>
+										canSave && canAssign ? (
+											<div className="space-y-2">
+												{!hasAssign && (
+													<p className="text-xs text-muted-foreground">
+														Chọn quyền "Gán / bỏ vai trò" (USER_ROLE_ASSIGN) ở
+														mục Quyền để khai báo. Khi lưu, danh sách sẽ được
+														xoá nếu vai trò không có quyền này.
+													</p>
+												)}
+												<RoleCheckboxList
+													value={field.state.value}
+													onChange={field.handleChange}
+													assigned={role?.grantable_roles}
+													exclude={(r) => r.code !== null || r.id === role?.id}
+													disabled={!hasAssign}
+												/>
+												<FieldError
+													errors={toFieldErrors(field.state.meta.errors)}
+												/>
+											</div>
+										) : (
+											<div className="space-y-2">
+												<AssignedRoleList
+													roles={role?.grantable_roles ?? []}
+													empty="Chưa được gán vai trò nào."
+												/>
+												{canSave && (
+													<p className="text-xs text-muted-foreground">
+														Cần quyền gán vai trò (USER_ROLE_ASSIGN) để thay
+														đổi.
+													</p>
+												)}
+											</div>
+										)
+									}
+								</form.Field>
+							)}
+						</form.Subscribe>
+					</CardContent>
+				)}
 			</Card>
 
 			{!readOnly && (

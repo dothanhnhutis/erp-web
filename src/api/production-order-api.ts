@@ -35,6 +35,8 @@ export type ProductionOrder = {
 	bom_status: BomStatus;
 	/** Số lô ra (mã lô thành phẩm khi hoàn thành) */
 	batch_no: string;
+	/** Số lô thị trường (in trên bao bì; nhiều mẻ dùng chung) */
+	market_lot_code: string | null;
 	planned_qty: Decimal;
 	uom_id: string;
 	uom_code: string;
@@ -209,6 +211,7 @@ export type CreateProductionOrderInput = {
 	bom_id?: string;
 	item_id?: string;
 	batch_no?: string;
+	market_lot_code?: string | null;
 	planned_qty: Decimal;
 	uom_id?: string;
 	planned_start: DateString;
@@ -216,10 +219,11 @@ export type CreateProductionOrderInput = {
 	notes?: string | null;
 };
 
-/** Chỉ nháp */
+/** Nháp: mọi trường. Đã phát / đang SX: chỉ `market_lot_code` (chuỗi rỗng = xoá) */
 export type UpdateProductionOrderInput = {
 	bom_id?: string;
 	batch_no?: string;
+	market_lot_code?: string;
 	planned_qty?: Decimal;
 	uom_id?: string;
 	planned_start?: DateString;
@@ -266,9 +270,25 @@ export type CompleteOrderInput = {
 	completed_at?: string;
 	/** Vắng → ngày nhập kho */
 	mfg_date?: DateString;
+	/** Vắng → NSX + hạn dùng của hàng (chiết rót: không quá HSD bán thành phẩm) */
+	expiry_date?: DateString;
+	/** Vắng → số của lệnh */
+	market_lot_code?: string;
 	package_count?: number;
 	materials: MaterialUsageInput[];
 	notes?: string | null;
+};
+
+/** Giá trị điền sẵn cho hộp thoại hoàn thành */
+export type CompletionDefaults = {
+	production_type: ProductionType;
+	/** Hạn dùng (tháng) của hàng; null = hàng chưa khai */
+	shelf_life_months: number | null;
+	/** HSD sớm nhất của các lô bán thành phẩm đã xuất cho lệnh (chiết rót không được vượt) */
+	bulk_expiry_min: DateString | null;
+	mfg_date: DateString;
+	expiry_date: DateString | null;
+	market_lot_code: string | null;
 };
 
 export class ProductionOrderApi {
@@ -333,6 +353,13 @@ export class ProductionOrderApi {
 			`/${id}/returns/${returnId}/cancel`,
 			{ reason },
 		);
+	}
+
+	/** PRODUCTION_ORDER_COMPLETE: HSD tính sẵn theo NSX (vắng → hôm nay) */
+	completionDefaults(id: string, mfgDate?: DateString) {
+		return this.http.get<CompletionDefaults>(`/${id}/completion-defaults`, {
+			params: { mfg_date: mfgDate },
+		});
 	}
 
 	/** PRODUCTION_ORDER_COMPLETE: nhập lô ra (mã = số lô ra) */

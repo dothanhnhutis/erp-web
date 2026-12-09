@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import globalServices from "#/api/global";
-import type { CreateStockIssueInput } from "#/api/stock-issue-api";
+import type {
+	CreateStockIssueInput,
+	IssueLineInput,
+} from "#/api/stock-issue-api";
 import { lotKeys } from "#/features/lots/queries";
 import { productionOrderKeys } from "#/features/production-orders/queries";
 import { useStockDocMutations } from "#/features/stock-docs/hooks";
@@ -32,5 +35,20 @@ export function useIssueMutations(id: string) {
 			queryClient.setQueryData(issueKeys.detail(id), data);
 		},
 	});
-	return { ...base, verifyLine };
+	const weighLine = useMutation({
+		mutationFn: (input: { lineId: string; qty: string }) =>
+			globalServices.stockIssue.weighLine(id, input.lineId, input.qty),
+		onSuccess: ({ data }) => {
+			queryClient.setQueryData(issueKeys.detail(id), data);
+		},
+	});
+	const addLines = useMutation({
+		mutationFn: (lines: IssueLineInput[]) =>
+			globalServices.stockIssue.addLines(id, lines),
+		onSuccess: ({ data }) => {
+			queryClient.setQueryData(issueKeys.detail(id), data);
+			return queryClient.invalidateQueries({ queryKey: issueKeys.lists() });
+		},
+	});
+	return { ...base, verifyLine, weighLine, addLines };
 }

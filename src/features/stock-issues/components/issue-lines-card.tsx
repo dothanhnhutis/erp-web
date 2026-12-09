@@ -1,6 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import { PencilIcon, PlusIcon, ScaleIcon } from "lucide-react";
-import { useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	CheckIcon,
+	ListChecksIcon,
+	PencilIcon,
+	PlusIcon,
+	ScaleIcon,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 import type { ProductionOrderDetail } from "#/api/production-order-api";
 import type { StockIssueDetail, StockIssueLine } from "#/api/stock-issue-api";
 import {
@@ -19,25 +25,41 @@ import {
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { authQueryOptions } from "#/features/auth/queries";
+import { lotFieldScan } from "#/features/scan/lot-field-scan";
+import type { ScanPrefill } from "#/features/scan/prefill";
+import {
+	ContinuousScanSwitch,
+	ScanButton,
+	wrongKind,
+} from "#/features/scan/scan-button";
+import { ScannerDialog } from "#/features/scan/scanner-dialog";
+import {
+	useScannedPackages,
+	useScanResolver,
+} from "#/features/scan/use-scan-resolver";
 import {
 	BinCell,
 	ItemCell,
 	LotCell,
 	QtyCell,
 } from "#/features/stock-docs/components/line-cells";
+import { issueLotStatuses, issueStrict } from "#/features/stock-docs/constants";
 import { useInitialLot } from "#/features/stock-docs/use-initial-lot";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { getErrorMessage } from "#/lib/form-errors";
-import { formatDateTime } from "#/lib/format";
+import { formatDateTime, formatNumber, userName } from "#/lib/format";
+import { cn } from "#/lib/utils";
 import { useIssueMutations } from "../hooks";
 import { IssueLineDialog } from "./issue-line-dialog";
+import { IssueMaterialsDialog } from "./issue-materials-dialog";
+import { WeighDialog, weighDiff } from "./weigh-dialog";
 
 const col = createDataTableColumns<StockIssueLine>();
 
 /**
  * Dòng xuất kho. Chỉ phiếu nháp thêm / sửa / xoá được dòng.
- * Xuất sản xuất có cột kiểm cân: người kiểm (khác người lập phiếu) xác nhận từng dòng; lệnh pha
- * chế phải kiểm đủ mới ghi sổ được.
+ * Xuất cho lệnh pha chế: kho lập dòng theo công thức, sản xuất nhập số cân thực tế (quyền
+ * STOCK_ISSUE_WEIGH), một người khác người cân xác nhận; phải cân + xác nhận đủ mới ghi sổ.
  */
 export function IssueLinesCard({
 	issue,
@@ -55,10 +77,14 @@ export function IssueLinesCard({
 	const isDraft = issue.status === "DRAFT";
 	const canUpdate = usePermission("STOCK_ISSUE_UPDATE");
 	const canEdit = canUpdate && isDraft;
+	const canWeigh = usePermission("STOCK_ISSUE_WEIGH");
 	const { data: me } = useQuery(authQueryOptions);
-	const isCreator = me?.id === issue.created_by.id;
-	const showVerify = issue.issue_type === "PRODUCTION";
+	// Cân + xác nhận: phiếu xuất cho lệnh pha chế (lệnh chiết rót không cân)
+	const weighing =
+		issue.issue_type === "PRODUCTION" && order?.production_type !== "PACKAGING";
 	const dialog = useDialogState<StockIssueLine>();
+	const weighDialog = useDialogState<StockIssueLine>();
+	const [materialsOpen, setMaterialsOpen] = useState(false);
 	const { openEdit, openCreate } = dialog;
 	const { removeLine, verifyLine } = useIssueMutations(issue.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
@@ -79,6 +105,60 @@ export function IssueLinesCard({
 			),
 		[order],
 	);
+
+	// ---- Quét mã: nhãn thùng / lô → mở dialog thêm dòng điền sẵn ----
+	const queryClient = useQueryClient();
+	const resolveScan = useScanResolver();
+	const scanned = useScannedPackages(issue.id);
+	const [scannerOpen, setScannerOpen] = useState(false);
+	const [continuous, setContinuous] = useState(false);
+	const [prefill, setPrefill] = useState<ScanPrefill>();
+	// Nhãn vị trí vừa quét: lần quét thùng / lô sau ưu tiên vị trí này
+	const [scanBin, setScanBin] = useState<{ id: string; code: string }>();
+
+	const onScan = async (code: string) => {
+		const result = await resolveScan(code);
+		if (result.kind === "BIN") {
+			setScanBin({ id: result.bin.id, code: result.code });
+			return {
+				tone: "ok" as const,
+				text: `Lấy hàng ở vị trí ${result.code} — quét tiếp nhãn thùng / lô`,
+				keepOpen: true,
+			};
+		}
+		const wrong = wrongKind(result, ["PACKAGE", "LOT"]);
+		if (wrong) return wrong;
+		const scan = await lotFieldScan(result, {
+			queryClient,
+			currentBinId: scanBin?.id,
+			allowedBinTypes: issueStrict(issue.issue_type)
+				? ["PRESERVATION"]
+				: undefined,
+			allowedStatuses: issueLotStatuses[issue.issue_type],
+			rejectExpired: issueStrict(issue.issue_type),
+		});
+		if (scan.kind !== "lot") return scan.feedback;
+		const item = scan.prefill.lot.item;
+		if (
+			issue.issue_type === "PRODUCTION" &&
+			order &&
+			!order.materials.some((m) => m.item.id === item.id)
+		)
+			return {
+				tone: "error" as const,
+				text: `Hàng ${item.code} không có trong định mức của lệnh`,
+			};
+		const pkg = scan.prefill.packageCode;
+		if (pkg && scanned.has(pkg))
+			toast.add({
+				type: "warning",
+				title: `Thùng ${pkg} đã quét trong phiếu này`,
+				description: "Kiểm tra lại trước khi thêm dòng.",
+			});
+		setPrefill(scan.prefill);
+		openCreate();
+		return scan.feedback;
+	};
 
 	const columns = useMemo(
 		() =>
@@ -116,44 +196,117 @@ export function IssueLinesCard({
 				}),
 				col.display({
 					id: "qty",
-					header: "Số lượng",
+					header: weighing ? "Theo công thức" : "Số lượng",
 					meta: {
 						className: "text-right whitespace-nowrap",
 						headerClassName: "text-right",
 					},
-					cell: ({ row: { original: line } }) => (
-						<QtyCell
-							qty={line.qty}
-							uomCode={line.uom_code}
-							qtyBase={line.qty_base}
-							baseUomCode={line.item.base_uom_code}
-						/>
-					),
+					cell: ({ row: { original: line } }) =>
+						weighing ? (
+							<span className="tabular-nums">
+								{formatNumber(line.planned_qty)} {line.uom_code}
+							</span>
+						) : (
+							<QtyCell
+								qty={line.qty}
+								uomCode={line.uom_code}
+								qtyBase={line.qty_base}
+								baseUomCode={line.item.base_uom_code}
+							/>
+						),
 				}),
-				...(showVerify
+				...(weighing
 					? [
 							col.display({
-								id: "verify",
-								header: "Kiểm cân",
-								cell: ({ row: { original: line } }) =>
-									line.verified_by && line.verified_at ? (
-										<div className="text-xs whitespace-nowrap">
-											<div className="font-medium text-emerald-700 dark:text-emerald-400">
-												Đã kiểm
+								id: "weighed",
+								header: "Cân thực tế",
+								meta: { className: "whitespace-nowrap" },
+								cell: ({ row: { original: line } }) => {
+									const canWeighLine = canWeigh && isDraft;
+									if (!line.weighed_by)
+										return canWeighLine ? (
+											<Button
+												variant="outline"
+												size="sm"
+												onClick={() => weighDialog.openEdit(line)}
+											>
+												<ScaleIcon />
+												Nhập số cân
+											</Button>
+										) : (
+											<span className="text-xs text-muted-foreground">
+												Chưa cân
+											</span>
+										);
+									const diff = weighDiff(line);
+									return (
+										<div className="text-xs">
+											<div className="flex items-center gap-1">
+												<span className="text-sm font-medium tabular-nums">
+													{formatNumber(line.qty)} {line.uom_code}
+												</span>
+												{canWeighLine && (
+													<Button
+														variant="ghost"
+														size="icon-xs"
+														aria-label={`Cân lại dòng ${line.line_no}`}
+														title="Cân lại (xoá xác nhận)"
+														onClick={() => weighDialog.openEdit(line)}
+													>
+														<PencilIcon />
+													</Button>
+												)}
+											</div>
+											<div
+												className={cn(
+													diff.tone === "none" && "text-muted-foreground",
+													diff.tone === "over" &&
+														"text-amber-700 dark:text-amber-400",
+													diff.tone === "under" &&
+														"text-sky-700 dark:text-sky-400",
+												)}
+											>
+												{diff.text}
 											</div>
 											<div className="text-muted-foreground">
-												{line.verified_by.username ?? line.verified_by.email} ·{" "}
-												{formatDateTime(line.verified_at)}
+												{userName(line.weighed_by)} ·{" "}
+												{formatDateTime(line.weighed_at)}
 											</div>
 										</div>
-									) : canEdit ? (
+									);
+								},
+							}),
+							col.display({
+								id: "verify",
+								header: "Xác nhận cân",
+								cell: ({ row: { original: line } }) => {
+									if (line.verified_by && line.verified_at)
+										return (
+											<div className="text-xs whitespace-nowrap">
+												<div className="font-medium text-emerald-700 dark:text-emerald-400">
+													Đã xác nhận
+												</div>
+												<div className="text-muted-foreground">
+													{userName(line.verified_by)} ·{" "}
+													{formatDateTime(line.verified_at)}
+												</div>
+											</div>
+										);
+									if (!line.weighed_by)
+										return (
+											<span className="text-xs text-muted-foreground">
+												Chờ cân
+											</span>
+										);
+									const isWeigher = me?.id === line.weighed_by.id;
+									return canWeigh && isDraft ? (
 										<Button
 											variant="outline"
 											size="sm"
-											disabled={isCreator || verifying}
+											disabled={isWeigher || verifying}
 											title={
-												isCreator
-													? "Người kiểm cân phải khác người lập phiếu"
+												isWeigher
+													? "Người xác nhận phải khác người cân"
 													: undefined
 											}
 											onClick={async () => {
@@ -171,14 +324,15 @@ export function IssueLinesCard({
 												}
 											}}
 										>
-											<ScaleIcon />
+											<CheckIcon />
 											Xác nhận cân
 										</Button>
 									) : (
 										<span className="text-xs text-muted-foreground">
-											Chưa kiểm
+											Chưa xác nhận
 										</span>
-									),
+									);
+								},
 							}),
 						]
 					: []),
@@ -215,11 +369,14 @@ export function IssueLinesCard({
 			]),
 		[
 			canEdit,
-			isCreator,
+			canWeigh,
+			isDraft,
+			me?.id,
 			materialNames,
 			openEdit,
 			removeLineAsync,
-			showVerify,
+			weighing,
+			weighDialog.openEdit,
 			verifyAsync,
 			verifying,
 		],
@@ -232,16 +389,30 @@ export function IssueLinesCard({
 					<CardTitle>Hàng xuất</CardTitle>
 					<CardDescription>
 						{issue.lines.length} dòng
-						{showVerify &&
+						{weighing &&
 							isDraft &&
-							" · Lệnh pha chế: mỗi dòng phải được người khác người lập phiếu xác nhận cân trước khi ghi sổ."}
+							" · Lệnh pha chế: sản xuất nhập số cân thực tế từng dòng, một người khác xác nhận cân trước khi kho ghi sổ."}
 					</CardDescription>
 				</div>
 				{canEdit && (
-					<Button variant="outline" onClick={openCreate}>
-						<PlusIcon />
-						Thêm dòng
-					</Button>
+					<div className="flex flex-wrap items-center justify-end gap-2">
+						<ContinuousScanSwitch
+							id={`issue-scan-${issue.id}`}
+							checked={continuous}
+							onCheckedChange={setContinuous}
+						/>
+						<ScanButton onClick={() => setScannerOpen(true)} />
+						{order && (
+							<Button variant="outline" onClick={() => setMaterialsOpen(true)}>
+								<ListChecksIcon />
+								Thêm từ định mức
+							</Button>
+						)}
+						<Button variant="outline" onClick={openCreate}>
+							<PlusIcon />
+							Thêm dòng
+						</Button>
+					</div>
 				)}
 			</CardHeader>
 			<CardContent>
@@ -258,14 +429,54 @@ export function IssueLinesCard({
 				open={dialog.open}
 				onOpenChange={(open) => {
 					dialog.onOpenChange(open);
-					if (!open) clearInitialLot();
+					if (!open) {
+						clearInitialLot();
+						setPrefill(undefined);
+					}
 				}}
 				issue={issue}
 				line={dialog.target ?? undefined}
 				order={order}
 				orderError={orderError}
 				initialLot={dialog.target ? undefined : initialLot}
+				prefill={dialog.target ? undefined : prefill}
+				onSaved={() => {
+					if (dialog.target || !prefill) return;
+					if (prefill.packageCode) scanned.add(prefill.packageCode);
+					if (continuous) setScannerOpen(true);
+				}}
 			/>
+			{canEdit && (
+				<ScannerDialog
+					open={scannerOpen}
+					onOpenChange={setScannerOpen}
+					title="Quét thêm hàng xuất"
+					description={
+						scanBin
+							? `Đang ưu tiên vị trí ${scanBin.code}. Quét nhãn thùng / lô để thêm dòng; quét nhãn vị trí khác để đổi.`
+							: "Quét nhãn thùng / lô để thêm dòng (quét nhãn vị trí trước nếu muốn lấy ở vị trí đó)."
+					}
+					onScan={onScan}
+				/>
+			)}
+			{canEdit && order && (
+				<IssueMaterialsDialog
+					key={`m-${materialsOpen}`}
+					open={materialsOpen}
+					onOpenChange={setMaterialsOpen}
+					issue={issue}
+					order={order}
+				/>
+			)}
+			{weighDialog.target && (
+				<WeighDialog
+					key={`w-${weighDialog.key}`}
+					open={weighDialog.open}
+					onOpenChange={weighDialog.onOpenChange}
+					issueId={issue.id}
+					line={weighDialog.target}
+				/>
+			)}
 		</Card>
 	);
 }
