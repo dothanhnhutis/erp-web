@@ -20,6 +20,7 @@ export const LOT_STATUSES = [
 	"QUARANTINE",
 	"RELEASED",
 	"REJECTED",
+	"RETEST",
 ] as const satisfies readonly LotStatus[];
 
 export const stockDocStatusMap: StatusMap<StockDocStatus> = {
@@ -36,6 +37,7 @@ export const lotStatusMap: StatusMap<LotStatus> = {
 	QUARANTINE: { label: "Chờ QC", tone: "warning" },
 	RELEASED: { label: "Đã duyệt", tone: "success" },
 	REJECTED: { label: "Không đạt", tone: "danger" },
+	RETEST: { label: "Chờ kiểm nghiệm lại", tone: "info" },
 };
 
 export const lotStatusOptions: SelectOption<LotStatus>[] = (
@@ -44,17 +46,20 @@ export const lotStatusOptions: SelectOption<LotStatus>[] = (
 
 /**
  * Loại vị trí được phép theo trạng thái QC của lô (luật của BE):
- * chờ QC → tạm trữ; đã duyệt → lưu trữ hoặc tạm trữ; không đạt → trả hàng / huỷ.
+ * chờ QC → tạm trữ; đã duyệt → lưu trữ hoặc tạm trữ; không đạt → trả hàng / huỷ;
+ * chờ kiểm nghiệm lại → nằm nguyên vị trí lưu trữ hoặc tạm trữ.
  */
 export const binTypesForLotStatus: Record<LotStatus, readonly BinType[]> = {
 	QUARANTINE: ["TEMPORARY"],
 	RELEASED: ["PRESERVATION", "TEMPORARY"],
 	REJECTED: ["RETURNS", "DISPOSAL"],
+	RETEST: ["PRESERVATION", "TEMPORARY"],
 };
 
 /**
  * Vị trí ĐẾN của phiếu chuyển kho theo trạng thái QC của lô (chặt hơn tồn đầu kỳ / nhập kho):
- * chờ QC → tạm trữ; đã duyệt → lưu trữ; không đạt → trả hàng / huỷ.
+ * chờ QC → tạm trữ; đã duyệt → lưu trữ; không đạt → trả hàng / huỷ; chờ kiểm nghiệm lại →
+ * lưu trữ hoặc tạm trữ.
  */
 export const transferBinTypesForLotStatus: Record<
 	LotStatus,
@@ -63,6 +68,7 @@ export const transferBinTypesForLotStatus: Record<
 	QUARANTINE: ["TEMPORARY"],
 	RELEASED: ["PRESERVATION"],
 	REJECTED: ["RETURNS", "DISPOSAL"],
+	RETEST: ["PRESERVATION", "TEMPORARY"],
 };
 
 export const stockDocKindLabels: Record<StockDocKind, string> = {

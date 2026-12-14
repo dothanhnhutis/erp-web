@@ -41,7 +41,8 @@ function LotDetailPage() {
 	const canViewItem = usePermission("ITEM_VIEW");
 	const item = useQuery({
 		...itemDetailQueryOptions(lot.item.id),
-		enabled: canViewItem && lot.status === "QUARANTINE",
+		enabled:
+			canViewItem && (lot.status === "QUARANTINE" || lot.status === "RETEST"),
 	});
 
 	return (
@@ -54,6 +55,9 @@ function LotDetailPage() {
 						<span className="font-mono">{lot.lot_code}</span>
 						<StatusBadge status={lot.status} map={lotStatusMap} />
 						{lot.is_expired && <Badge variant="destructive">Hết hạn</Badge>}
+						{lot.expiry_extended && (
+							<Badge variant="outline">Đã gia hạn HSD</Badge>
+						)}
 					</span>
 				}
 				description={`${lot.item.code} — ${lot.item.name} · Tồn ${formatNumber(lot.qty_base)} ${lot.item.base_uom_code}`}

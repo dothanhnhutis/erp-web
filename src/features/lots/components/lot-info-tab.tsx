@@ -3,13 +3,20 @@ import { Link } from "@tanstack/react-router";
 import {
 	ArrowRightLeftIcon,
 	CalendarClockIcon,
+	DownloadIcon,
 	Link2Icon,
 	PackageMinusIcon,
 	PencilIcon,
 	SlidersHorizontalIcon,
 } from "lucide-react";
 import * as z from "zod";
-import type { LotBalance, LotDetail, LotStatusEvent } from "#/api/lot-api";
+import globalServices from "#/api/global";
+import type {
+	LotBalance,
+	LotDetail,
+	LotReevaluation,
+	LotStatusEvent,
+} from "#/api/lot-api";
 import type { VendorLotRef } from "#/api/stock-types";
 import {
 	HistoryCard,
@@ -43,6 +50,7 @@ import { LotCostCard } from "#/features/vendor-invoices/components/lot-cost-card
 import { VendorLotCombobox } from "#/features/vendor-lots/components/vendor-lot-combobox";
 import { binTypeMap } from "#/features/warehouse/constants";
 import { useDialogState } from "#/hooks/use-dialog-state";
+import { openSignedUrl } from "#/lib/download";
 import { applyServerErrors } from "#/lib/form-errors";
 import {
 	formatDate,
@@ -56,6 +64,10 @@ import {
 import { formatPartialDate } from "#/lib/partial-date";
 import { cn } from "#/lib/utils";
 import { useLotMutations } from "../hooks";
+import {
+	reevaluationMethodLabels,
+	reevaluationResultLabels,
+} from "./reevaluate-dialog";
 
 export function LotInfoTab({ lot }: { lot: LotDetail }) {
 	return (
@@ -65,6 +77,7 @@ export function LotInfoTab({ lot }: { lot: LotDetail }) {
 				<LotBalancesCard lot={lot} />
 			</div>
 			<div className="space-y-6">
+				{lot.reevaluations.length > 0 && <ReevaluationsCard lot={lot} />}
 				<QcHistoryCard events={lot.qc_events} />
 				<LotCostCard lotId={lot.id} baseUomCode={lot.item.base_uom_code} />
 			</div>
@@ -82,8 +95,11 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 	const { setMarketLotCode } = useLotMutations(lot.id);
 	const produced = !!lot.production_order_id;
 	const base = lot.item.base_uom_code;
-	// BE: lô đã qua QC chỉ gắn được lô NCC lần đầu, không đổi / gỡ được
-	const vendorLotLocked = !!lot.vendor_lot && lot.status !== "QUARANTINE";
+	// BE: lô đã qua QC chỉ gắn được lô NCC lần đầu, không đổi / gỡ được; lô đã gia hạn HSD
+	// (qua đánh giá lại) cũng không đổi / gỡ
+	const vendorLotLocked =
+		(!!lot.vendor_lot && lot.status !== "QUARANTINE") || lot.expiry_extended;
+	const extensions = lot.reevaluations.filter((r) => r.new_expiry_date).length;
 	const retestOverdue = !!lot.retest_date && lot.retest_date <= todayVN();
 
 	return (
@@ -129,6 +145,11 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 								{formatPartialDate(lot.expiry_date)}
 								{lot.is_expired && " (đã hết hạn)"}
 							</span>
+							{lot.expiry_extended && (
+								<Badge variant="outline">
+									Đã gia hạn{extensions > 1 ? ` ${extensions} lần` : ""}
+								</Badge>
+							)}
 							{produced && canQc && (
 								<Button
 									variant="ghost"
@@ -141,6 +162,11 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 							)}
 						</span>
 					</InfoItem>
+					{lot.expiry_extended && lot.vendor_lot?.expiry_date && (
+						<InfoItem label="HSD gốc (lô NCC)">
+							{formatPartialDate(lot.vendor_lot.expiry_date)}
+						</InfoItem>
+					)}
 					{lot.mfg_date && (
 						<InfoItem label="Ngày sản xuất">
 							{formatDate(lot.mfg_date)}
@@ -184,9 +210,11 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 										size="sm"
 										disabled={vendorLotLocked}
 										title={
-											vendorLotLocked
-												? "Lô đã qua QC: không đổi / gỡ lô NCC được"
-												: undefined
+											lot.expiry_extended
+												? "Lô đã gia hạn HSD: không đổi / gỡ lô NCC được"
+												: vendorLotLocked
+													? "Lô đã qua QC: không đổi / gỡ lô NCC được"
+													: undefined
 										}
 										onClick={vendorLotDialog.openCreate}
 									>
@@ -197,7 +225,8 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 							</div>
 						</InfoItem>
 					)}
-					{lot.status === "RELEASED" && (
+					{(lot.status === "RELEASED" ||
+						(lot.status === "RETEST" && !!lot.retest_date)) && (
 						<InfoItem label="Ngày kiểm lại">
 							<div className="flex flex-wrap items-center gap-2">
 								<span
@@ -209,7 +238,7 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 									{lot.retest_date ? formatDate(lot.retest_date) : "—"}
 									{retestOverdue && " (đến hạn)"}
 								</span>
-								{canQc && (
+								{canQc && lot.status === "RELEASED" && (
 									<Button
 										variant="ghost"
 										size="sm"
@@ -598,5 +627,68 @@ function QcHistoryCard({ events }: { events: LotStatusEvent[] }) {
 				))}
 			</Timeline>
 		</HistoryCard>
+	);
+}
+
+/** Các lần đánh giá lại (mới nhất trước): cách, kết quả, HSD cũ → mới, file bằng chứng */
+function ReevaluationsCard({ lot }: { lot: LotDetail }) {
+	return (
+		<HistoryCard title="Đánh giá lại">
+			<Timeline>
+				{[...lot.reevaluations].reverse().map((r) => (
+					<ReevaluationItem key={r.id} lotId={lot.id} reevaluation={r} />
+				))}
+			</Timeline>
+		</HistoryCard>
+	);
+}
+
+function ReevaluationItem({
+	lotId,
+	reevaluation: r,
+}: {
+	lotId: string;
+	reevaluation: LotReevaluation;
+}) {
+	const details = [
+		r.lab_name,
+		r.report_no && `Số ${r.report_no}`,
+		`Ngày kiểm ${formatDate(r.tested_on)}`,
+		r.new_expiry_date &&
+			`HSD ${r.old_expiry_date ? formatDate(r.old_expiry_date) : "—"} → ${formatDate(r.new_expiry_date)}`,
+		r.new_retest_date && `Kiểm lại ${formatDate(r.new_retest_date)}`,
+	].filter(Boolean);
+	return (
+		<li className="text-sm">
+			<span className="absolute -left-1.5 mt-1.5 size-3 rounded-full border-2 border-background bg-muted-foreground/40" />
+			<div className="flex flex-wrap items-center gap-1.5">
+				<Badge variant={r.result === "PASS" ? "outline" : "destructive"}>
+					{reevaluationResultLabels[r.result]}
+				</Badge>
+				<span className="text-muted-foreground">
+					{reevaluationMethodLabels[r.method]}
+				</span>
+			</div>
+			<div className="mt-1 text-xs text-muted-foreground">
+				{userName(r.created_by)} · {formatDateTime(r.created_at)}
+			</div>
+			<div className="mt-1 space-y-1 rounded-xl bg-muted/50 px-3 py-2 text-xs">
+				<div>{details.join(" · ")}</div>
+				{r.notes && <div className="whitespace-pre-line">{r.notes}</div>}
+				<Button
+					variant="link"
+					size="sm"
+					className="h-auto p-0 text-xs"
+					onClick={() =>
+						openSignedUrl(() =>
+							globalServices.lot.downloadReevaluationFile(lotId, r.id),
+						)
+					}
+				>
+					<DownloadIcon />
+					{r.file.original_name}
+				</Button>
+			</div>
+		</li>
 	);
 }

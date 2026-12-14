@@ -15,7 +15,7 @@ export type PartialDate = string;
 export type StockDocStatus = "DRAFT" | "POSTED" | "CANCELLED";
 
 /** Trạng thái QC của lô */
-export type LotStatus = "QUARANTINE" | "RELEASED" | "REJECTED";
+export type LotStatus = "QUARANTINE" | "RELEASED" | "REJECTED" | "RETEST";
 
 /** Kho / khu vực trong tham chiếu vị trí */
 export type ParentRef = {

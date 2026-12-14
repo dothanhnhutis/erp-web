@@ -3,6 +3,7 @@ import globalServices from "#/api/global";
 import type {
 	LotDetail,
 	LotQcInput,
+	ReevaluateLotInput,
 	ReplacePackagesInput,
 } from "#/api/lot-api";
 import type { DateString } from "#/api/stock-types";
@@ -10,8 +11,8 @@ import { vendorLotKeys } from "#/features/vendor-lots/queries";
 import { lotKeys } from "./queries";
 
 /**
- * Thao tác trên một lô: QC, ngày kiểm lại, gắn lô NCC, NSX / HSD và số lô thị trường (lô tự
- * sản xuất), chia thùng.
+ * Thao tác trên một lô: QC, kiểm nghiệm lại / đánh giá lại, ngày kiểm lại, gắn lô NCC, NSX /
+ * HSD và số lô thị trường (lô tự sản xuất), chia thùng.
  * Kết quả (chi tiết lô) ghi thẳng vào cache; danh sách lô / phiếu nhập làm mới lại.
  */
 export function useLotMutations(id: string) {
@@ -36,6 +37,22 @@ export function useLotMutations(id: string) {
 		hold: useMutation({
 			mutationFn: (notes: string) => api.hold(id, notes),
 			onSuccess: ({ data }) => apply(data),
+		}),
+		retest: useMutation({
+			mutationFn: (notes: string | null) => api.retest(id, notes),
+			onSuccess: ({ data }) => apply(data),
+		}),
+		reevaluate: useMutation({
+			mutationFn: (input: ReevaluateLotInput) => api.reevaluate(id, input),
+			onSuccess: async ({ data }) => {
+				await apply(data);
+				// Các lô áp chung (cùng lô NCC) cũng đổi trạng thái / HSD; cảnh báo hết hạn đổi theo
+				void queryClient.invalidateQueries({
+					queryKey: lotKeys.all,
+					predicate: (q) => q.queryKey[2] !== id,
+				});
+				void queryClient.invalidateQueries({ queryKey: ["stock"] });
+			},
 		}),
 		setRetestDate: useMutation({
 			mutationFn: (date: DateString | null) => api.setRetestDate(id, date),

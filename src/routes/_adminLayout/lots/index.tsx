@@ -42,7 +42,7 @@ import {
 import { formatPartialDate } from "#/lib/partial-date";
 import { cn } from "#/lib/utils";
 
-const PRESETS = ["all", "qc", "putaway", "expired"] as const;
+const PRESETS = ["all", "qc", "retest", "putaway", "expired"] as const;
 type Preset = (typeof PRESETS)[number];
 
 const searchSchema = listSearchSchema.extend({
@@ -58,13 +58,14 @@ const searchSchema = listSearchSchema.extend({
 });
 type Search = z.infer<typeof searchSchema>;
 
-/** Preset ghi đè bộ lọc tương ứng: chờ QC / chờ cất hàng / hết hạn */
+/** Preset ghi đè bộ lọc tương ứng: chờ QC / chờ kiểm nghiệm lại / chờ cất hàng / hết hạn */
 const toQuery = ({ preset, has_stock, ...search }: Search): LotListQuery => {
 	const query: LotListQuery = {
 		...search,
 		has_stock: toBoolFilter(has_stock),
 	};
 	if (preset === "qc") query.status = "QUARANTINE";
+	if (preset === "retest") query.status = "RETEST";
 	if (preset === "putaway") {
 		query.status = "RELEASED";
 		query.bin_type = "TEMPORARY";
@@ -233,6 +234,7 @@ function LotsPage() {
 				<TabsList>
 					<TabsTrigger value="all">Tất cả</TabsTrigger>
 					<TabsTrigger value="qc">Chờ QC</TabsTrigger>
+					<TabsTrigger value="retest">Chờ kiểm nghiệm lại</TabsTrigger>
 					<TabsTrigger value="putaway">Chờ cất hàng</TabsTrigger>
 					<TabsTrigger value="expired">Hết hạn còn tồn</TabsTrigger>
 				</TabsList>
@@ -321,11 +323,13 @@ function LotsPage() {
 				emptyMessage={
 					preset === "qc"
 						? "Không có lô nào chờ QC"
-						: preset === "putaway"
-							? "Không có lô đã duyệt nào còn ở vị trí tạm trữ"
-							: preset === "expired"
-								? "Không có lô hết hạn nào còn tồn"
-								: "Không có lô nào khớp bộ lọc"
+						: preset === "retest"
+							? "Không có lô nào chờ kiểm nghiệm lại"
+							: preset === "putaway"
+								? "Không có lô đã duyệt nào còn ở vị trí tạm trữ"
+								: preset === "expired"
+									? "Không có lô hết hạn nào còn tồn"
+									: "Không có lô nào khớp bộ lọc"
 				}
 			/>
 		</div>

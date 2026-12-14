@@ -270,7 +270,9 @@ export function TransferLineDialog({
 													? "Lô chờ QC chỉ chuyển giữa các vị trí tạm trữ."
 													: lot.status === "RELEASED"
 														? "Lô đã duyệt chỉ chuyển vào vị trí lưu trữ."
-														: "Lô không đạt chỉ chuyển vào vị trí trả hàng / huỷ."
+														: lot.status === "RETEST"
+															? "Lô chờ kiểm nghiệm lại chỉ chuyển vào vị trí lưu trữ hoặc tạm trữ."
+															: "Lô không đạt chỉ chuyển vào vị trí trả hàng / huỷ."
 												: undefined
 										}
 									>

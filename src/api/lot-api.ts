@@ -4,6 +4,7 @@ import type {
 	BinType,
 	DateString,
 	Decimal,
+	DownloadUrl,
 	IssueType,
 	ItemRef,
 	LotStatus,
@@ -41,6 +42,8 @@ export type Lot = {
 	/** Hạn dùng của lô, không có thì lấy theo lô NCC */
 	expiry_date: PartialDate | null;
 	is_expired: boolean;
+	/** HSD đã được gia hạn qua đánh giá lại (`expiry_date` là HSD mới; HSD gốc: lô NCC) */
+	expiry_extended: boolean;
 	/** Tổng tồn mọi vị trí (đơn vị cơ sở `item.base_uom_code`) */
 	qty_base: Decimal;
 	/** Chứng từ tạo ra lô: GOODS_RECEIPT / PRODUCTION_RECEIPT / OPENING */
@@ -74,6 +77,56 @@ export type LotDetail = Lot & {
 	balances: LotBalance[];
 	/** Cũ nhất trước */
 	qc_events: LotStatusEvent[];
+	/** Các lần đánh giá lại, cũ nhất trước */
+	reevaluations: LotReevaluation[];
+};
+
+/** COA / thư gia hạn của NCC (chỉ lô mua về) · tự kiểm nghiệm · gửi kiểm nghiệm bên ngoài */
+export type ReevaluationMethod = "VENDOR_COA" | "IN_HOUSE" | "EXTERNAL_LAB";
+export type ReevaluationResult = "PASS" | "FAIL";
+
+export type LotReevaluation = {
+	id: string;
+	method: ReevaluationMethod;
+	lab_name: string | null;
+	report_no: string | null;
+	tested_on: DateString;
+	result: ReevaluationResult;
+	/** HSD hiệu lực trước khi đánh giá lại (hạn dạng tháng: ngày 01) */
+	old_expiry_date: DateString | null;
+	/** `null` = giữ HSD cũ (hoặc không đạt) */
+	new_expiry_date: DateString | null;
+	new_retest_date: DateString | null;
+	file: {
+		file_id: string;
+		original_name: string;
+		mime_type: string;
+		size: number;
+		uploaded_by: UserRef;
+		uploaded_at: string;
+	};
+	notes: string | null;
+	created_by: UserRef;
+	created_at: string;
+};
+
+/**
+ * Đạt: duyệt lại; `new_expiry_date` bắt buộc khi lô đã hết hạn (sau hôm nay, sau HSD hiện
+ * tại). Không đạt: loại lô, bắt buộc `notes`, không gửi ngày mới.
+ */
+export type ReevaluateLotInput = {
+	method: ReevaluationMethod;
+	lab_name?: string | null;
+	report_no?: string | null;
+	tested_on: DateString;
+	result: ReevaluationResult;
+	new_expiry_date?: DateString | null;
+	new_retest_date?: DateString | null;
+	notes?: string | null;
+	/** Lô nội bộ khác cùng lô NCC áp chung kết quả */
+	also_lot_ids?: string[];
+	/** Bằng chứng: PDF / JPG / PNG / WebP ≤ 20 MB */
+	file: File;
 };
 
 /** Sort: `lot_code` | `item_code` | `received_at` | `expiry_date` | `qty_base` (mặc định `received_at:desc`) */
@@ -336,6 +389,37 @@ export class LotApi {
 	/** LOT_QC. Đã duyệt / không đạt → chờ QC (bắt buộc lý do) */
 	hold(id: string, notes: string) {
 		return this.http.post<LotDetail>(`/${id}/hold`, { notes });
+	}
+
+	/** LOT_QC. Đã duyệt → chờ kiểm nghiệm lại (ghi chú tuỳ chọn) */
+	retest(id: string, notes: string | null) {
+		return this.http.post<LotDetail>(`/${id}/retest`, { notes });
+	}
+
+	/** LOT_QC. Chốt đánh giá lại (lô chờ kiểm nghiệm lại / chờ QC đã hết hạn) kèm file */
+	reevaluate(id: string, input: ReevaluateLotInput) {
+		const form = new FormData();
+		const text = (name: string, value: string | null | undefined) => {
+			if (value) form.append(name, value);
+		};
+		text("method", input.method);
+		text("lab_name", input.lab_name);
+		text("report_no", input.report_no);
+		text("tested_on", input.tested_on);
+		text("result", input.result);
+		text("new_expiry_date", input.new_expiry_date);
+		text("new_retest_date", input.new_retest_date);
+		text("notes", input.notes);
+		text("also_lot_ids", input.also_lot_ids?.join(","));
+		form.append("file", input.file);
+		return this.http.post<LotDetail>(`/${id}/reevaluations`, form);
+	}
+
+	/** STOCK_VIEW. Link ký sẵn sống 5 phút */
+	downloadReevaluationFile(id: string, reevaluationId: string) {
+		return this.http.get<DownloadUrl>(
+			`/${id}/reevaluations/${reevaluationId}/file`,
+		);
 	}
 
 	/** LOT_QC. Chỉ lô đã duyệt; `null` = bỏ ngày kiểm lại */

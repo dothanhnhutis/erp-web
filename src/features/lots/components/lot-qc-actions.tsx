@@ -1,5 +1,11 @@
 import { useForm } from "@tanstack/react-form";
-import { CheckCircle2Icon, PauseCircleIcon, XCircleIcon } from "lucide-react";
+import {
+	CheckCircle2Icon,
+	FlaskConicalIcon,
+	PauseCircleIcon,
+	RotateCcwIcon,
+	XCircleIcon,
+} from "lucide-react";
 import { useState } from "react";
 import * as z from "zod";
 import type { LotDetail } from "#/api/lot-api";
@@ -17,13 +23,15 @@ import { todayVN } from "#/lib/format";
 import { optionalTextSchema } from "#/lib/master-data";
 import { runAction } from "#/lib/run-action";
 import { useLotMutations } from "../hooks";
+import { canReevaluate, ReevaluateDialog } from "./reevaluate-dialog";
 
 /** Cảnh báo trước khi duyệt: hàng quản lý theo lô cần lô NCC có COA (BE chặn 409) */
 export function releaseWarning(
 	lot: LotDetail,
 	lotManaged: boolean | undefined,
 ) {
-	if (lot.is_expired) return "Lô đã hết hạn — không duyệt được.";
+	if (lot.is_expired)
+		return "Lô đã hết hạn — dùng “Đánh giá lại” để gia hạn hoặc loại lô.";
 	if (!lotManaged || lot.source?.kind === "PRODUCTION_RECEIPT") return;
 	if (!lot.vendor_lot)
 		return "Hàng quản lý theo lô: cần gắn lô NCC (kèm COA) trước khi duyệt.";
@@ -33,7 +41,10 @@ export function releaseWarning(
 
 /**
  * Nút QC theo trạng thái lô (quyền LOT_QC):
- * chờ QC → Duyệt / Không đạt; đã duyệt → Không đạt / Tạm giữ; không đạt → Tạm giữ.
+ * - chờ QC → Duyệt / Không đạt (hết hạn: Đánh giá lại);
+ * - đã duyệt → Kiểm nghiệm lại / Tạm giữ / Không đạt;
+ * - chờ kiểm nghiệm lại → Duyệt (còn hạn) / Đánh giá lại / Không đạt;
+ * - không đạt → Tạm giữ.
  */
 export function LotQcActions({
 	lot,
@@ -44,17 +55,24 @@ export function LotQcActions({
 	lotManaged?: boolean;
 }) {
 	const canQc = usePermission("LOT_QC");
-	const { reject, hold } = useLotMutations(lot.id);
-	const [dialog, setDialog] = useState<"release" | "reject" | "hold" | null>(
-		null,
-	);
+	const { reject, hold, retest } = useLotMutations(lot.id);
+	const [dialog, setDialog] = useState<
+		"release" | "reject" | "hold" | "retest" | "reevaluate" | null
+	>(null);
 	if (!canQc) return null;
 
 	const warning = releaseWarning(lot, lotManaged);
+	const releasable = lot.status === "QUARANTINE" || lot.status === "RETEST";
 
 	return (
 		<>
-			{lot.status !== "QUARANTINE" && (
+			{lot.status === "RELEASED" && (
+				<Button variant="outline" onClick={() => setDialog("retest")}>
+					<RotateCcwIcon />
+					Kiểm nghiệm lại
+				</Button>
+			)}
+			{(lot.status === "RELEASED" || lot.status === "REJECTED") && (
 				<Button variant="outline" onClick={() => setDialog("hold")}>
 					<PauseCircleIcon />
 					Tạm giữ
@@ -66,12 +84,17 @@ export function LotQcActions({
 					Không đạt
 				</Button>
 			)}
-			{lot.status === "QUARANTINE" && (
+			{canReevaluate(lot) && (
 				<Button
-					onClick={() => setDialog("release")}
-					title={warning}
-					disabled={lot.is_expired}
+					variant={lot.is_expired ? "default" : "outline"}
+					onClick={() => setDialog("reevaluate")}
 				>
+					<FlaskConicalIcon />
+					Đánh giá lại
+				</Button>
+			)}
+			{releasable && !lot.is_expired && (
+				<Button onClick={() => setDialog("release")} title={warning}>
 					<CheckCircle2Icon />
 					Duyệt lô
 				</Button>
@@ -82,6 +105,29 @@ export function LotQcActions({
 				onOpenChange={(open) => setDialog(open ? "release" : null)}
 				lot={lot}
 				warning={warning}
+			/>
+			{canReevaluate(lot) && (
+				<ReevaluateDialog
+					open={dialog === "reevaluate"}
+					onOpenChange={(open) => setDialog(open ? "reevaluate" : null)}
+					lot={lot}
+				/>
+			)}
+			<ConfirmDialog
+				open={dialog === "retest"}
+				onOpenChange={(open) => setDialog(open ? "retest" : null)}
+				title={`Kiểm nghiệm lại lô ${lot.lot_code}?`}
+				description="Lô chuyển sang chờ kiểm nghiệm lại: nằm nguyên vị trí, khoá xuất sản xuất / bán tới khi QC duyệt lại hoặc chốt đánh giá lại."
+				confirmLabel="Kiểm nghiệm lại"
+				reason="optional"
+				reasonLabel="Ghi chú"
+				reasonMaxLength={1000}
+				onConfirm={(notes) =>
+					runAction(
+						() => retest.mutateAsync(notes.trim() || null),
+						"Lô đã chuyển sang chờ kiểm nghiệm lại",
+					)
+				}
 			/>
 			<ConfirmDialog
 				open={dialog === "reject"}
@@ -157,7 +203,11 @@ function ReleaseDialog({
 			onOpenChange={onOpenChange}
 			form={form}
 			title={`Duyệt lô ${lot.lot_code}`}
-			description="Lô đạt QC được cất vào vị trí lưu trữ và dùng được cho xuất kho."
+			description={
+				lot.status === "RETEST"
+					? "Kiểm nghiệm lại đạt, giữ nguyên hạn dùng: lô dùng lại được cho xuất kho. Muốn gia hạn hạn dùng hãy dùng “Đánh giá lại”."
+					: "Lô đạt QC được cất vào vị trí lưu trữ và dùng được cho xuất kho."
+			}
 			submitLabel="Duyệt lô"
 		>
 			{warning && (
