@@ -18,13 +18,8 @@ import {
 import { todayVN } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
-// Bộ chọn ngày / giờ / tháng / năm theo giao diện shadcn (Calendar + Popover), thay cho
-// `<input type="date|datetime-local|month">` của trình duyệt. Giá trị vẫn là chuỗi như cũ:
-// ngày `YYYY-MM-DD`, ngày giờ `YYYY-MM-DDTHH:mm` (giờ máy), tháng `YYYY-MM`, năm `YYYY`.
-
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** `YYYY-MM-DD` (hoặc phần đầu của `YYYY-MM-DDTHH:mm`) → Date giờ máy; sai → undefined */
 export function parseYmd(value: string | undefined | null) {
 	const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
 	return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : undefined;
@@ -48,11 +43,9 @@ type BaseProps = {
 	invalid?: boolean;
 	placeholder?: string;
 	className?: string;
-	/** Hiện nút xoá giá trị (ô không bắt buộc) */
 	clearable?: boolean;
 };
 
-/** Nút mở popover, trông như ô nhập */
 function Trigger({
 	id,
 	disabled,
@@ -104,7 +97,6 @@ function Trigger({
 	);
 }
 
-/** Giới hạn chọn ngày + khoảng năm cho ô chọn tháng / năm trong lịch */
 function bounds(min?: string, max?: string) {
 	const minDate = parseYmd(min);
 	const maxDate = parseYmd(max);
@@ -119,10 +111,6 @@ function bounds(min?: string, max?: string) {
 	};
 }
 
-// ----------------------------------------------------------------------------
-// Ngày
-// ----------------------------------------------------------------------------
-
 export function DatePicker({
 	value,
 	onChange,
@@ -133,7 +121,6 @@ export function DatePicker({
 }: BaseProps & {
 	value: string;
 	onChange: (value: string) => void;
-	/** `YYYY-MM-DD` */
 	min?: string;
 	max?: string;
 }) {
@@ -182,10 +169,6 @@ export function DatePicker({
 		</Popover>
 	);
 }
-
-// ----------------------------------------------------------------------------
-// Ngày giờ (`YYYY-MM-DDTHH:mm`, giờ máy — giống `datetime-local`)
-// ----------------------------------------------------------------------------
 
 export function DateTimePicker({
 	value,
@@ -260,11 +243,6 @@ export function DateTimePicker({
 	);
 }
 
-// ----------------------------------------------------------------------------
-// Tháng (`YYYY-MM`) và năm (`YYYY`)
-// ----------------------------------------------------------------------------
-
-/** Lưới 12 ô dùng chung cho chọn tháng / năm */
 function GridPicker({
 	title,
 	onPrev,
@@ -330,7 +308,6 @@ export function MonthPicker({
 }: BaseProps & {
 	value: string;
 	onChange: (value: string) => void;
-	/** `YYYY-MM` */
 	min?: string;
 	max?: string;
 }) {
@@ -433,10 +410,6 @@ export function YearPicker({
 	);
 }
 
-// ----------------------------------------------------------------------------
-// Khoảng ngày (bộ lọc từ – đến)
-// ----------------------------------------------------------------------------
-
 export function DateRangePicker({
 	from,
 	to,
@@ -452,16 +425,13 @@ export function DateRangePicker({
 		from: string | undefined;
 		to: string | undefined;
 	}) => void;
-	/** Nút chọn nhanh (vd tháng này, quý này) */
 	presets?: readonly {
 		label: string;
 		range: () => { from: string; to: string };
 	}[];
-	/** Chỉ báo thay đổi khi đã chọn đủ hai đầu (báo cáo bắt buộc từ – đến) */
 	requireBoth?: boolean;
 }) {
 	const [open, setOpen] = useState(false);
-	// Đang chọn dở (mới bấm ngày đầu): hiện trên lịch, chưa báo ra ngoài nếu `requireBoth`
 	const [draft, setDraft] = useState<DayRange | undefined>();
 	const selected: DayRange | undefined =
 		draft ?? (from ? { from: parseYmd(from), to: parseYmd(to) } : undefined);

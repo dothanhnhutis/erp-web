@@ -66,7 +66,6 @@ function StockOpeningDetailPage() {
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<div className="min-w-0 space-y-6">
 					<OpeningLinesCard opening={opening} />
-					{/* key: nạp lại form khi phiếu đổi (lưu, ghi sổ, huỷ) */}
 					<OpeningHeaderForm key={opening.updated_at} opening={opening} />
 				</div>
 				<div className="space-y-6">

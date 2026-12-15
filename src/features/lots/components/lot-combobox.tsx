@@ -22,21 +22,14 @@ import { formatNumber } from "#/lib/format";
 import { formatPartialDate } from "#/lib/partial-date";
 import { lotDetailQueryOptions, lotKeys } from "../queries";
 
-/** Lô đã chọn: đủ để hiển thị; khớp cả `Lot` của danh sách lẫn `LotSummary` + hàng của dòng phiếu */
 export type LotOption = Pick<
 	Lot,
 	"id" | "lot_code" | "status" | "expiry_date" | "is_expired"
 > & {
 	item: ItemRef;
-	/** Tổng tồn (đơn vị cơ sở) — chỉ có khi chọn từ danh sách */
 	qty_base?: string;
 };
 
-/**
- * Chọn lô nội bộ (tìm theo mã lô, lô NCC, hàng hoá).
- * `allowedStatuses` / `rejectExpired`: hiện đủ nhưng khoá lô không được dùng (vd xuất bán chỉ lô
- * đã duyệt, còn hạn).
- */
 export function LotCombobox({
 	filter,
 	allowedStatuses,
@@ -80,7 +73,6 @@ export function LotCombobox({
 			}
 			contentClassName="min-w-96"
 			renderItem={(x) => (
-				// 3 tầng: mã lô + trạng thái / tên hàng / mã hàng · HSD · tồn
 				<span className="flex w-full min-w-0 flex-col gap-0.5">
 					<span className="flex items-center justify-between gap-2">
 						<span className="truncate font-mono text-sm font-semibold">
@@ -108,7 +100,6 @@ export function LotCombobox({
 	);
 }
 
-/** Vị trí đang có tồn của lô, kèm lượng tồn (đơn vị cơ sở) */
 export type LotBinOption = {
 	bin: {
 		id: string;
@@ -119,15 +110,9 @@ export type LotBinOption = {
 		location: { id: string; code: string };
 		is_usable: boolean;
 	};
-	/** `undefined` = vị trí đang lưu của dòng nhưng lô không còn tồn ở đó */
 	qty_base?: string;
 };
 
-/**
- * Chọn một vị trí lô đang có tồn (lấy từ chi tiết lô). `current`: vị trí đang lưu của dòng —
- * vẫn hiện dù lô đã hết tồn ở đó. `locationId`: chỉ vị trí trong kho này. `allowedTypes`: khoá vị
- * trí sai loại (vd xuất bán chỉ lấy ở vị trí lưu trữ).
- */
 export function LotBinSelect({
 	id,
 	lotId,

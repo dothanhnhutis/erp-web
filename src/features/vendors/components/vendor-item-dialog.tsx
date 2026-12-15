@@ -20,10 +20,6 @@ const schema = z.object({
 	vendor_item_name: optionalTextSchema(255, "Tên hàng của NCC"),
 });
 
-/**
- * Thêm hàng vào danh sách của NCC (`row` vắng mặt) hoặc sửa mã / tên hàng theo cách gọi của NCC.
- * Không đổi được hàng của dòng đã có (muốn đổi: bỏ rồi thêm lại).
- */
 export function VendorItemDialog({
 	open,
 	onOpenChange,
@@ -110,7 +106,6 @@ export function VendorItemDialog({
 								id={field.name}
 								value={field.state.value}
 								onChange={field.handleChange}
-								// Hàng không quản lý tồn kho không mua được
 								filter={{ is_stock_tracked: true, is_active: true }}
 								invalid={field.state.meta.errors.length > 0}
 							/>

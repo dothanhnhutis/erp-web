@@ -6,18 +6,11 @@ import {
 	lotPackagesQueryOptions,
 } from "#/features/lots/queries";
 
-// Dữ liệu xem trước nhãn dựng từ các API chỉ đọc. `POST /labels/print` vừa trả dữ liệu nhãn vừa
-// ghi nhật ký in, nên không gọi nó để xem trước. Cách điền từng trường theo đúng truy vấn nhãn
-// của BE (repositories/stock/package.rs): NSX / HSD lấy của lô trước rồi tới lô NCC, thứ tự
-// thùng chỉ đếm các thùng còn hiệu lực.
-
-/** Số nhãn tối đa lấy để xem trước (đủ một tờ decal A4 3×8) */
 export const PREVIEW_LIMIT = 24;
 
 export type PreviewRequest = {
 	kind: LabelKind;
 	ids: string[];
-	/** Nhãn thùng: các lô chứa những thùng trong `ids` */
 	lotIds?: string[];
 };
 
@@ -69,7 +62,6 @@ function lotLabel(lot: LotDetail): Label {
 	};
 }
 
-/** Dữ liệu của tối đa `PREVIEW_LIMIT` nhãn đầu, đúng thứ tự `ids` */
 export async function fetchPreviewLabels(
 	queryClient: QueryClient,
 	{ kind, ids, lotIds = [] }: PreviewRequest,
@@ -102,7 +94,6 @@ export async function fetchPreviewLabels(
 			}),
 		);
 
-	// PACKAGE: tìm thùng trong danh sách thùng của từng lô
 	const lots = await Promise.all(
 		lotIds.map(async (id) => ({
 			lot: await lot(id),

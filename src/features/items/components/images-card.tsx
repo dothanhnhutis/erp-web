@@ -22,7 +22,6 @@ const MAX_IMAGES = 10;
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 
-/** Ảnh hàng hoá: JPG / PNG / WebP ≤ 10MB, tối đa 10 ảnh; ảnh đầu tiên tự thành ảnh chính */
 export function ImagesCard({ item }: { item: ItemDetail }) {
 	const canEdit = usePermission("ITEM_UPDATE");
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +38,6 @@ export function ImagesCard({ item }: { item: ItemDetail }) {
 				title: `Chỉ thêm được ${room} ảnh nữa (tối đa ${MAX_IMAGES} ảnh)`,
 			});
 		}
-		// Upload lần lượt: BE giới hạn số lượt upload và thứ tự quyết định ảnh chính
 		for (const file of list.slice(0, room)) {
 			if (!ACCEPT.includes(file.type)) {
 				toast.add({

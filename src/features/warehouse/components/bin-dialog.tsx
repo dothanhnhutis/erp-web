@@ -36,7 +36,6 @@ const schema = z.object({
 	is_active: z.boolean(),
 });
 
-/** Tạo / sửa vị trí. Vị trí không chuyển được sang khu vực khác */
 export function BinDialog({
 	open,
 	onOpenChange,
@@ -48,7 +47,6 @@ export function BinDialog({
 	onOpenChange: (open: boolean) => void;
 	bin?: Bin;
 	defaultZone?: Zone | null;
-	/** Giới hạn ô chọn khu vực trong một kho */
 	locationId?: string;
 }) {
 	const canSave = usePermission(bin ? "WAREHOUSE_UPDATE" : "WAREHOUSE_CREATE");

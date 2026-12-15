@@ -33,7 +33,6 @@ const right = {
 	headerClassName: "text-right",
 };
 
-/** Dòng hàng + tổng tiền. Chỉ phiếu nháp thêm / sửa / xoá được dòng */
 export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 	const canEdit =
 		usePermission("PURCHASE_ORDER_UPDATE") && po.status === "DRAFT";
@@ -226,7 +225,6 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 	);
 }
 
-/** Đã nhận / đặt (theo đơn vị chính) */
 function ReceivedQty({ line }: { line: PurchaseOrderLine }) {
 	const received = line.received_qty;
 	const done = dec.gte(received, line.ordered_qty_base);

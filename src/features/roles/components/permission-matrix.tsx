@@ -10,10 +10,6 @@ import { getErrorMessage } from "#/lib/form-errors";
 import { groupPermissions } from "../constants";
 import { permissionsQueryOptions } from "../queries";
 
-/**
- * Chọn tập quyền của vai trò, nhóm theo module.
- * Quyền mà chính người đang thao tác không có thì không chọn được (BE trả 403 nếu cố cấp).
- */
 export function PermissionMatrix({
 	value,
 	onChange,

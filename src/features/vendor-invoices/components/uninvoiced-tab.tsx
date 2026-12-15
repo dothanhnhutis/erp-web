@@ -25,7 +25,6 @@ import { cn } from "#/lib/utils";
 import { MAX_PREFILL_RECEIPTS } from "../constants";
 import { uninvoicedQueryOptions } from "../queries";
 
-/** Search của tab (BE không sort danh sách này) */
 export type UninvoicedSearch = {
 	q?: string;
 	vendor_id?: string;
@@ -129,11 +128,6 @@ const columns = col.columns([
 	}),
 ]);
 
-/**
- * Tab "Hàng chưa có hoá đơn" của trang hoá đơn NCC: dòng phiếu nhập theo PO đã ghi sổ còn lượng
- * chưa lập hoá đơn (BE chỉ tính hoá đơn chờ duyệt / đã ghi sổ; phiếu mua trực tiếp ghi hoá đơn
- * trên phiếu nhập nên không có ở đây). Chọn dòng của cùng một NCC → lập hoá đơn điền sẵn.
- */
 export function UninvoicedTab({
 	search,
 	setSearch,
@@ -154,7 +148,6 @@ export function UninvoicedTab({
 		}),
 	);
 	const [selection, setSelection] = useState<RowSelectionState>({});
-	// Đổi bộ lọc → bỏ các dòng đang chọn
 	const setFilter = (patch: Partial<UninvoicedSearch>) => {
 		setSelection({});
 		applyFilter(patch);

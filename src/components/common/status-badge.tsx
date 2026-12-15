@@ -16,11 +16,6 @@ export type StatusMap<S extends string> = Record<
 	{ label: string; tone: StatusTone }
 >;
 
-/**
- * Hiển thị enum trạng thái của BE bằng nhãn tiếng Việt + màu.
- * Mỗi module khai báo map của mình, vd:
- * `const userStatus: StatusMap<UserStatus> = { ACTIVE: { label: "Hoạt động", tone: "success" }, ... }`
- */
 export function StatusBadge<S extends string>({
 	status,
 	map,
@@ -44,10 +39,6 @@ const activeMap: StatusMap<"on" | "off" | "parent_off"> = {
 	parent_off: { label: "Cấp trên đã tắt", tone: "warning" },
 };
 
-/**
- * Trạng thái bật/tắt của bản ghi danh mục.
- * `usable = false` khi bản ghi bật nhưng cấp trên (kho / khu vực) đang tắt.
- */
 export function ActiveBadge({
 	active,
 	usable = active,

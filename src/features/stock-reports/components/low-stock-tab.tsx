@@ -91,11 +91,9 @@ const dataColumns = col.columns([
 ]);
 const selectableColumns = [selectionColumn<LowStockItem>(), ...dataColumns];
 
-/** Hàng dưới tồn tối thiểu (đã duyệt + chờ QC + PO đang về < tối thiểu) → tạo PO */
 export function LowStockTab({ search, onFilter, onSearch }: AlertTabProps) {
 	const canCreatePo = usePermission("PURCHASE_ORDER_CREATE");
 	const list = useQuery(lowStockAlertsQueryOptions(toLowStockQuery(search)));
-	// Giữ cả dòng đã chọn (kể cả khi chuyển trang) để đưa vào PO
 	const [selected, setSelected] = useState<Record<string, LowStockItem>>({});
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const selection: RowSelectionState = Object.fromEntries(

@@ -15,10 +15,6 @@ import { FieldGroup } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
 
-/**
- * Khung dialog cho form tạo / sửa bằng TanStack Form: tiêu đề, các ô nhập, nút Huỷ + Lưu.
- * Đóng dialog → reset form. `readOnly` → ẩn nút lưu (người không có quyền sửa).
- */
 export function FormDialog({
 	open,
 	onOpenChange,
@@ -39,7 +35,6 @@ export function FormDialog({
 	submitLabel?: string;
 	readOnly?: boolean;
 	className?: string;
-	/** Nút phụ bên trái chân dialog (vd Xoá) */
 	footerStart?: React.ReactNode;
 	children: React.ReactNode;
 }) {

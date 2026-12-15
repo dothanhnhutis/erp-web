@@ -3,22 +3,16 @@ import type { OrderMaterial } from "#/api/production-order-api";
 import type { IssueLineInput } from "#/api/stock-issue-api";
 import { formatNumber } from "#/lib/format";
 
-/** Lượng dòng xuất: tối đa 3 chữ số thập phân (NUMERIC(15,3) của BE) */
 const toScale3 = (value: string, round: "up" | "down") => {
 	const n = Number(value) * 1000;
 	const scaled = round === "up" ? Math.ceil(n - 1e-6) : Math.floor(n + 1e-6);
 	return String(scaled / 1000);
 };
 
-/** Lượng mặc định cần xuất cho dòng định mức (đơn vị chính, làm tròn lên 3 chữ số thập phân) */
 export const issueQtyOf = (qtyBase: string) => toScale3(qtyBase, "up");
 
 export type MaterialPickRequest = { material: OrderMaterial; qty: string };
 
-/**
- * Dòng xuất cho các dòng định mức: lô / vị trí theo FEFO, ưu tiên lô lệnh đang giữ (BE gợi ý).
- * Đơn vị chính. `problems`: dòng lỗi / thiếu tồn (vẫn trả phần lấy được).
- */
 export async function pickMaterialLines(
 	orderId: string,
 	requests: MaterialPickRequest[],

@@ -21,10 +21,6 @@ export function useCreateVendorInvoice() {
 	});
 }
 
-/**
- * Thao tác trên một hoá đơn NCC. Gửi ghi sổ / duyệt / trả lại / huỷ đổi giá vốn lô và
- * lượng "chưa lập hoá đơn" của phiếu nhập → làm mới lô, điều chỉnh giá vốn, phiếu nhập.
- */
 export function useVendorInvoiceMutations(id: string) {
 	const queryClient = useQueryClient();
 	const affects = [

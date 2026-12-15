@@ -53,13 +53,11 @@ const resultOptions: SelectOption<ReevaluationResult>[] = [
 	{ value: "FAIL", label: "Không đạt", description: "Loại lô" },
 ];
 
-/** HSD dạng tháng (`YYYY-MM`) hết hạn từ ngày 01 → so sánh như ngày `YYYY-MM-01` */
 function expiryDay(value: string | null): string | null {
 	if (!value) return null;
 	return value.length === 7 ? `${value}-01` : value;
 }
 
-/** Lô đánh giá lại được: chờ kiểm nghiệm lại, hoặc chờ QC mà đã hết hạn (luật của BE) */
 export function canReevaluate(lot: Pick<Lot, "status" | "is_expired">) {
 	return (
 		lot.status === "RETEST" || (lot.status === "QUARANTINE" && lot.is_expired)
@@ -114,11 +112,6 @@ function buildSchema(lot: LotDetail) {
 		});
 }
 
-/**
- * Chốt kết quả đánh giá lại lô (quyền LOT_QC): kèm file bằng chứng (COA mới / thư gia hạn
- * của NCC, kết quả tự kiểm, phiếu kết quả kiểm nghiệm). Đạt → duyệt lại + HSD mới; không đạt
- * → loại lô. Cách "COA NCC" áp chung được cho các lô nội bộ khác cùng lô NCC.
- */
 export function ReevaluateDialog({
 	open,
 	onOpenChange,
@@ -417,7 +410,6 @@ export function ReevaluateDialog({
 	);
 }
 
-/** Các lô nội bộ khác cùng lô NCC đang chờ đánh giá lại: tick để áp chung COA của NCC */
 function SiblingLots({
 	lot,
 	vendorLotId,

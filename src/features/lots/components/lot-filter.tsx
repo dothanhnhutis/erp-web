@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { lotDetailQueryOptions } from "../queries";
 import { LotCombobox } from "./lot-combobox";
 
-/** Ô lọc theo lô cho trang danh sách / báo cáo: URL chỉ giữ id, nhãn lấy bằng API chi tiết */
 export function LotFilter({
 	value,
 	onChange,
@@ -11,7 +10,6 @@ export function LotFilter({
 }: {
 	value: string | undefined;
 	onChange: (id: string | undefined) => void;
-	/** Chỉ lô của hàng này */
 	itemId?: string;
 	className?: string;
 }) {

@@ -27,11 +27,6 @@ export function useCreateOrder() {
 	});
 }
 
-/**
- * Thao tác trên một lệnh. Chi tiết trả về ghi thẳng vào cache (bỏ `shortages` của kết quả phát
- * lệnh). Thao tác đổi tồn / phần giữ (phát, giữ, trả, hoàn thành, huỷ) làm mới lô, báo cáo kho,
- * phiếu xuất và thiếu hụt.
- */
 export function useOrderMutations(id: string) {
 	const queryClient = useQueryClient();
 	const api = globalServices.productionOrder;

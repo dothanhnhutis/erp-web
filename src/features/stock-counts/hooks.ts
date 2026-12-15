@@ -23,10 +23,6 @@ export function useCreateCount() {
 	});
 }
 
-/**
- * Mutation của một phiếu kiểm kê. Thao tác trả về chi tiết → ghi thẳng vào cache.
- * Ghi sổ / huỷ (đã ghi sổ) đổi tồn → làm mới lô và báo cáo kho.
- */
 export function useCountMutations(id: string) {
 	const queryClient = useQueryClient();
 	const api = globalServices.stockCount;
@@ -61,7 +57,6 @@ export function useCountMutations(id: string) {
 				lineId: string;
 				input: UpdateCountLineInput;
 			}) => api.updateLine(id, lineId, input),
-			// Không làm mới danh sách mỗi lần nhập số đếm (gõ liên tục) — chỉ ghi chi tiết
 			onSuccess: ({ data }) => {
 				queryClient.setQueryData(countKeys.detail(id), data);
 			},

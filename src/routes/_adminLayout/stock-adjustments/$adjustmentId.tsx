@@ -21,7 +21,6 @@ import { idSearchSchema } from "#/lib/list-search";
 export const Route = createFileRoute(
 	"/_adminLayout/stock-adjustments/$adjustmentId",
 )({
-	// `?add_lot=`: mở sẵn dialog thêm dòng cho lô (sau khi tạo phiếu từ chi tiết lô)
 	validateSearch: z.object({ add_lot: idSearchSchema }),
 	beforeLoad: ({ context, location }) =>
 		requirePermission(context.queryClient, location, "STOCK_ADJUSTMENT_VIEW"),
@@ -89,7 +88,6 @@ function StockAdjustmentDetailPage() {
 						addLotId={add_lot}
 						onAddLotConsumed={clearAddLot}
 					/>
-					{/* key: nạp lại form khi phiếu đổi (lưu, ghi sổ, huỷ) */}
 					<AdjustmentHeaderForm
 						key={adjustment.updated_at}
 						adjustment={adjustment}

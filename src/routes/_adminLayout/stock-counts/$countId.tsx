@@ -81,7 +81,6 @@ function StockCountDetailPage() {
 							</CardContent>
 						</Card>
 					)}
-					{/* key: nạp lại form khi phiếu đổi */}
 					<CountHeaderForm key={count.updated_at} count={count} />
 				</div>
 				<div className="space-y-6">

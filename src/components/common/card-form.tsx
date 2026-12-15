@@ -1,11 +1,6 @@
 import type React from "react";
 import { cn } from "#/lib/utils";
 
-/**
- * Form nằm trong `<Card>`: giữ khoảng cách giữa CardHeader / CardContent / CardFooter (Card tạo
- * khoảng cách bằng `gap` cho con trực tiếp — bọc `<form>` thường làm mất khoảng cách đó).
- * Tự chặn submit mặc định của trình duyệt rồi gọi `onSubmit`.
- */
 export function CardForm({
 	onSubmit,
 	className,

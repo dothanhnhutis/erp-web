@@ -58,7 +58,6 @@ const searchSchema = listSearchSchema.extend({
 });
 type Search = z.infer<typeof searchSchema>;
 
-/** Preset ghi đè bộ lọc tương ứng: chờ QC / chờ kiểm nghiệm lại / chờ cất hàng / hết hạn */
 const toQuery = ({ preset, has_stock, ...search }: Search): LotListQuery => {
 	const query: LotListQuery = {
 		...search,
@@ -184,7 +183,6 @@ function LotsPage() {
 
 	const { setSearch, setFilter: applyFilter } =
 		listSearchSetters<Search>(navigate);
-	// Đổi bộ lọc → bỏ các dòng đang chọn
 	const setFilter = (patch: Partial<Search>) => {
 		setSelection({});
 		applyFilter(patch);
@@ -205,7 +203,6 @@ function LotsPage() {
 									: "In nhãn lô"
 							}
 						/>
-						{/* Chọn lô (vd tab chờ cất hàng) → phiếu chuyển kho điền sẵn các chỗ tồn */}
 						{selectedIds.length > 0 && (
 							<Can perm="STOCK_TRANSFER_CREATE">
 								<Link

@@ -219,7 +219,6 @@ function StatusCard({ detail }: { detail: InventoryPeriodDetail }) {
 	);
 }
 
-/** Phiếu kiểm kê bắt đầu đếm trong kỳ, chưa ghi sổ / huỷ → chặn khoá */
 function CountingCard({ detail }: { detail: InventoryPeriodDetail }) {
 	if (detail.counting_counts.length === 0) return null;
 	return (
@@ -248,7 +247,6 @@ function CountingCard({ detail }: { detail: InventoryPeriodDetail }) {
 	);
 }
 
-/** Phiếu nháp có ngày chứng từ trong kỳ (cảnh báo, không chặn) */
 function DraftsCard({ detail }: { detail: InventoryPeriodDetail }) {
 	if (detail.draft_document_count === 0) return null;
 	const hidden = detail.draft_document_count - detail.draft_documents.length;

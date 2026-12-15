@@ -70,26 +70,13 @@ import {
 } from "#/lib/list-search";
 import { cn } from "#/lib/utils";
 
-// ----------------------------------------------------------------------------
-// Khai báo bảng (TanStack Table v9)
-// ----------------------------------------------------------------------------
-
-/** `meta` của cột: class cho ô dữ liệu / tiêu đề / footer */
 export type DataTableColumnMeta = {
 	className?: string;
 	headerClassName?: string;
 	footerClassName?: string;
-	/**
-	 * Dạng thẻ trên điện thoại (`mobileCards`): `"title"` = dòng tiêu đề của thẻ (mặc định cột dữ
-	 * liệu đầu tiên), `"hidden"` = không hiện trên thẻ.
-	 */
 	mobile?: "title" | "hidden";
 };
 
-/**
- * Các feature dùng chung cho mọi bảng. Sort / phân trang do server làm
- * (`manualSorting` / `manualPagination`), nên không đăng ký row model client.
- */
 export const dataTableFeatures = tableFeatures({
 	rowSortingFeature,
 	rowPaginationFeature,
@@ -106,14 +93,9 @@ export type DataTableColumnDef<T extends RowData> = ColumnDef<
 	any
 >;
 
-/**
- * Helper khai báo cột: `const col = createDataTableColumns<User>()`.
- * Cột sort được phải là cột accessor, `id` = tên cột sort phía BE, kèm `enableSorting: true`.
- */
 export const createDataTableColumns = <T extends RowData>() =>
 	createColumnHelper<DataTableFeatures, T>();
 
-/** Cột checkbox chọn dòng (dùng với `rowSelection` / `onRowSelectionChange`) */
 export function selectionColumn<T extends RowData>(): DataTableColumnDef<T> {
 	return createColumnHelper<DataTableFeatures, T>().display({
 		id: "_select",
@@ -129,7 +111,6 @@ export function selectionColumn<T extends RowData>(): DataTableColumnDef<T> {
 			/>
 		),
 		cell: ({ row }) => (
-			// Không để click checkbox mở chi tiết dòng
 			// biome-ignore lint/a11y/noStaticElementInteractions: chỉ chặn nổi bọt click
 			// biome-ignore lint/a11y/useKeyWithClickEvents: chỉ chặn nổi bọt click
 			<span onClick={(e) => e.stopPropagation()}>
@@ -144,18 +125,12 @@ export function selectionColumn<T extends RowData>(): DataTableColumnDef<T> {
 	});
 }
 
-// ----------------------------------------------------------------------------
-// Component
-// ----------------------------------------------------------------------------
-
-/** Một mục trong menu chuột phải của dòng */
 export type RowAction = {
 	label: string;
 	icon?: LucideIcon;
 	onSelect: () => void;
 	variant?: "default" | "destructive";
 	disabled?: boolean;
-	/** Kẻ ngăn cách phía trên mục này */
 	separated?: boolean;
 };
 
@@ -164,46 +139,28 @@ type DataTableProps<T extends RowData> = {
 	data: T[] | undefined;
 	getRowId: (row: T) => string;
 	isLoading?: boolean;
-	/** Đang tải trang mới (giữ dữ liệu cũ trên màn hình) */
 	isFetching?: boolean;
-	/** Phân trang server (`Page<T>.pagination`); không truyền = bảng không phân trang */
 	pagination?: Pagination;
-	/** Chuỗi `?sort=` theo cú pháp erp-be (`col[:asc|desc],...`) */
 	sort?: string;
 	onSortChange?: (sort: string | undefined) => void;
 	onPageChange?: (page: number) => void;
 	onPageSizeChange?: (pageSize: number) => void;
-	/**
-	 * Trang chi tiết của dòng: double-click mở (Ctrl / ⌘ + click: tab mới); menu chuột phải có
-	 * "Mở chi tiết", "Mở trong tab mới", "Sao chép đường dẫn".
-	 */
 	rowLink?: (row: T) => NavigateOptions;
-	/** Mở dòng khi không có trang riêng (vd mở dialog sửa): double-click / menu chuột phải */
 	onRowClick?: (row: T) => void;
-	/** Hành động thêm trong menu chuột phải của dòng */
 	rowActions?: (row: T) => (RowAction | null | false | undefined)[];
-	/** Chọn dòng (cần thêm `selectionColumn()` vào `columns`) */
 	rowSelection?: RowSelectionState;
 	onRowSelectionChange?: (selection: RowSelectionState) => void;
 	enableRowSelection?: boolean | ((row: T) => boolean);
 	emptyMessage?: string;
-	/** Lỗi tải dữ liệu (khi chưa có dữ liệu nào để hiển thị) */
 	error?: unknown;
 	onRetry?: () => void;
-	/** Màn hình hẹp (< md): hiện mỗi dòng thành một thẻ nhãn – giá trị thay cho bảng */
 	mobileCards?: boolean;
 	className?: string;
 };
 
-// Tham chiếu ổn định khi chưa có dữ liệu (tránh tính lại row model mỗi lần render)
 const EMPTY_ROWS: never[] = [];
 const NO_SELECTION: RowSelectionState = {};
 
-/**
- * Bảng dữ liệu trên TanStack Table v9.
- * Trạng thái page / sort do route giữ trên URL; bảng chỉ báo thay đổi qua callback.
- * Sort nhiều cột: giữ Shift khi bấm tiêu đề (tối đa 3 cột, giới hạn của erp-be).
- */
 export function DataTable<T extends RowData>({
 	columns,
 	data,
@@ -242,14 +199,12 @@ export function DataTable<T extends RowData>({
 		data: data ?? EMPTY_ROWS,
 		getRowId: (row) => getRowId(row),
 		defaultColumn: { enableSorting: false },
-		// Sort / phân trang phía server
 		manualSorting: true,
 		manualPagination: true,
 		rowCount: pagination?.total ?? data?.length ?? 0,
 		enableSorting: !!onSortChange,
 		enableMultiSort: true,
 		maxMultiSortColCount: MAX_SORT_KEYS,
-		// Bấm lần đầu: tăng dần (cột muốn giảm dần trước thì đặt `sortDescFirst: true`)
 		sortDescFirst: false,
 		enableRowSelection: enableRowSelection
 			? enableRowSelection === true
@@ -279,7 +234,6 @@ export function DataTable<T extends RowData>({
 
 	const rows = table.getRowModel().rows;
 
-	// Mở dòng: trang chi tiết (`rowLink`) hoặc hành động riêng (`onRowClick`)
 	const navigate = useNavigate();
 	const router = useRouter();
 	const canOpen = !!rowLink || !!onRowClick;
@@ -291,7 +245,6 @@ export function DataTable<T extends RowData>({
 		else if (rowLink) void navigate(rowLink(row));
 		else onRowClick?.(row);
 	};
-	// Dòng vừa bấm chuột phải (một menu chung cho cả bảng)
 	const [menuRow, setMenuRow] = useState<T | null>(null);
 	const extraActions = (menuRow && rowActions?.(menuRow).filter(Boolean)) as
 		| RowAction[]
@@ -452,7 +405,6 @@ export function DataTable<T extends RowData>({
 									onClick={
 										rowLink
 											? (e) => {
-													// Ctrl / ⌘ + click: mở tab mới (như link)
 													if (e.ctrlKey || e.metaKey)
 														openRow(row.original, true);
 												}
@@ -461,7 +413,6 @@ export function DataTable<T extends RowData>({
 									onDoubleClick={
 										canOpen
 											? () => {
-													// Bỏ đoạn chữ trình duyệt vừa bôi đen khi nhấp đúp
 													window.getSelection()?.removeAllRanges();
 													openRow(row.original);
 												}
@@ -551,7 +502,6 @@ export function DataTable<T extends RowData>({
 										"space-y-2 rounded-2xl border p-3 text-sm data-[state=selected]:bg-muted",
 										canOpen && "cursor-pointer active:bg-muted/50",
 									)}
-									// Điện thoại: chạm một lần để mở
 									onClick={canOpen ? () => openRow(row.original) : undefined}
 								>
 									<div className="flex items-start gap-2">
@@ -658,7 +608,6 @@ function SortButton({
 	children,
 }: {
 	direction: false | "asc" | "desc";
-	/** Thứ tự ưu tiên khi đang sort nhiều cột */
 	index?: number;
 	onClick?: (event: unknown) => void;
 	children: React.ReactNode;
@@ -688,7 +637,6 @@ function SortButton({
 	);
 }
 
-/** `<tbody>` kèm menu chuột phải (một menu chung; dòng được chọn qua `onContextMenu`) */
 function TableBodyWithMenu({
 	menu,
 	children,
@@ -699,7 +647,6 @@ function TableBodyWithMenu({
 	if (menu === undefined) return <TableBody>{children}</TableBody>;
 	return (
 		<ContextMenu>
-			{/* select-text: vẫn bôi đen / sao chép được chữ trong bảng */}
 			<ContextMenuTrigger className="select-text" render={<TableBody />}>
 				{children}
 			</ContextMenuTrigger>
@@ -708,7 +655,6 @@ function TableBodyWithMenu({
 	);
 }
 
-/** Hành động "Sao chép …" cho menu chuột phải (vd số phiếu, mã lô) */
 export function copyAction(label: string, text: string): RowAction {
 	return {
 		label: `Sao chép ${label}`,

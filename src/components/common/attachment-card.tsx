@@ -16,10 +16,6 @@ import { openSignedUrl } from "#/lib/download";
 import { getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime, formatFileSize, userName } from "#/lib/format";
 
-/**
- * Một file đính kèm duy nhất (COA, file hoá đơn...): xem, tải lên / thay, gỡ.
- * BE nhận multipart field `file`, kiểm tra loại theo nội dung; FE chặn trước loại + dung lượng.
- */
 export function AttachmentCard({
 	title,
 	description,
@@ -37,13 +33,10 @@ export function AttachmentCard({
 	title: React.ReactNode;
 	description?: React.ReactNode;
 	file: FileInfo | null;
-	/** MIME (hoặc đuôi `.xml` khi trình duyệt không nhận ra MIME) cho `<input accept>` */
 	accept: string[];
-	/** Mô tả loại file cho người dùng, vd "PDF, JPG, PNG, WebP" */
 	acceptLabel: string;
 	maxBytes: number;
 	canEdit: boolean;
-	/** Có lý do = khoá tải lên / gỡ (vd phiếu đã huỷ) */
 	disabledReason?: string;
 	onUpload: (file: File) => Promise<unknown>;
 	onDownload: () => Promise<{ data: DownloadUrl }>;

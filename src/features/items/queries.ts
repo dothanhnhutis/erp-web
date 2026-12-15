@@ -17,7 +17,6 @@ export const itemsListQueryOptions = (query: ItemListQuery) =>
 		placeholderData: keepPreviousData,
 	});
 
-/** Kèm `units` (mọi đơn vị nhập số lượng được) và `images` */
 export const itemDetailQueryOptions = (id: string) =>
 	queryOptions({
 		queryKey: itemKeys.detail(id),

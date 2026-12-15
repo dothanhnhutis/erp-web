@@ -3,13 +3,10 @@ import { cn } from "#/lib/utils";
 export type DocTotalRow = {
 	label: React.ReactNode;
 	value: React.ReactNode;
-	/** Dòng nhấn mạnh (vd tổng cộng) */
 	strong?: boolean;
-	/** Ẩn dòng (vd phí = 0) */
 	hidden?: boolean;
 };
 
-/** Khối tổng tiền căn phải bên dưới bảng dòng của phiếu (PO, phiếu nhập, tồn đầu kỳ...) */
 export function DocTotals({
 	rows,
 	className,

@@ -26,10 +26,6 @@ const binPath = (b: {
 	code: string;
 }) => `${b.location.code}/${b.zone.code}/${b.code}`;
 
-/**
- * Các loại khu mà dòng còn lại của PO đã chọn cần, đối chiếu với kho nhận: vị trí tạm trữ mặc
- * định của từng loại + vấn đề (kho chưa có khu / khu chưa có vị trí tạm trữ đang dùng).
- */
 export function useReceivingPlan(poIds: string[], location: Location | null) {
 	const orders = useQueries({
 		queries: poIds.map((id) => poDetailQueryOptions(id)),
@@ -88,10 +84,6 @@ export function useReceivingPlan(poIds: string[], location: Location | null) {
 	};
 }
 
-/**
- * Chọn vị trí tạm trữ nhận mặc định cho từng loại khu (bỏ trống = vị trí đầu tiên của khu) và
- * cảnh báo hàng chưa có khu / vị trí phù hợp trong kho nhận.
- */
 export function ReceivingBinsField({
 	location,
 	plan,

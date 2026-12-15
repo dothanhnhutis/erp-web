@@ -28,14 +28,9 @@ import { type CodeDetector, loadDetector } from "./detector";
 export type ScanFeedback = {
 	tone: "ok" | "warn" | "error";
 	text: string;
-	/** Chế độ `single`: giữ camera mở dù không lỗi (vd vừa quét nhãn vị trí, quét tiếp nhãn thùng) */
 	keepOpen?: boolean;
 };
 
-/**
- * Xử lý một mã. Trả `{tone: "error"}` → giữ dialog mở (quét mã khác). Chế độ `single`: kết quả
- * khác lỗi → đóng dialog.
- */
 export type ScanHandler = (
 	code: string,
 ) => Promise<ScanFeedback | undefined> | ScanFeedback | undefined;
@@ -45,13 +40,10 @@ type Entry = ScanFeedback & { code: string; at: number };
 const DETECT_INTERVAL_MS = 150;
 const RECENT_MAX = 8;
 
-/** Bíp + rung khi đọc được mã (trình duyệt không hỗ trợ → bỏ qua) */
 function signal(tone: ScanFeedback["tone"]) {
 	try {
 		navigator.vibrate?.(tone === "error" ? [60, 60, 60] : 80);
-	} catch {
-		// iOS Safari không có vibrate
-	}
+	} catch {}
 	try {
 		const Ctx =
 			window.AudioContext ??
@@ -67,9 +59,7 @@ function signal(tone: ScanFeedback["tone"]) {
 		osc.start();
 		osc.stop(ctx.currentTime + 0.12);
 		osc.onended = () => void ctx.close();
-	} catch {
-		// Không phát được âm thanh: bỏ qua
-	}
+	} catch {}
 }
 
 function cameraError(error: unknown) {
@@ -87,12 +77,6 @@ function cameraError(error: unknown) {
 
 type TorchCapabilities = MediaTrackCapabilities & { torch?: boolean };
 
-/**
- * Quét mã vạch / QR bằng camera (điện thoại, iPad, máy tính) hoặc nhập tay / máy quét cầm tay
- * (gõ mã + Enter). Chống đọc trùng cùng mã trong 2 giây; có đổi camera, đèn flash (nếu máy hỗ
- * trợ) và danh sách mã vừa quét.
- * `mode="multi"`: quét liên tục, dialog không tự đóng (vd đếm cộng dồn theo thùng).
- */
 export function ScannerDialog({
 	open,
 	onOpenChange,
@@ -108,7 +92,6 @@ export function ScannerDialog({
 	title?: React.ReactNode;
 	description?: React.ReactNode;
 	mode?: "single" | "multi";
-	/** Thêm nội dung dưới khung camera (vd công tắc "Cộng dồn") */
 	footer?: React.ReactNode;
 }) {
 	return (
@@ -145,7 +128,6 @@ function ScannerBody({
 	const busy = useRef(false);
 	const closed = useRef(false);
 	const dedupe = useRef(createScanDeduper());
-	// Ref: camera không mở lại mỗi lần cha render lại (handler / onDone là hàm mới)
 	const handlerRef = useRef(onScan);
 	handlerRef.current = onScan;
 	const doneRef = useRef(onDone);
@@ -164,7 +146,6 @@ function ScannerBody({
 	const [manual, setManual] = useState("");
 	const [processing, setProcessing] = useState(false);
 	const [recent, setRecent] = useState<Entry[]>([]);
-	// Máy tính (chuột): focus ô nhập để máy quét cầm tay gõ thẳng vào; điện thoại: không bật bàn phím
 	const [finePointer] = useState(
 		() => window.matchMedia?.("(pointer: fine)").matches ?? false,
 	);
@@ -204,7 +185,6 @@ function ScannerBody({
 	const handleRef = useRef(handle);
 	handleRef.current = handle;
 
-	// Mở camera (lại) khi đổi thiết bị
 	useEffect(() => {
 		let cancelled = false;
 		let timer: ReturnType<typeof setTimeout> | undefined;
@@ -230,9 +210,7 @@ function ScannerBody({
 							break;
 						}
 					}
-				} catch {
-					// Khung hình lỗi (vd đang đổi kích thước): bỏ qua khung này
-				}
+				} catch {}
 			}
 			if (!cancelled) timer = setTimeout(loop, DETECT_INTERVAL_MS);
 		};
@@ -271,7 +249,6 @@ function ScannerBody({
 					| TorchCapabilities
 					| undefined;
 				setTorch({ supported: !!caps?.torch, on: false });
-				// Nhãn thiết bị chỉ có sau khi được cấp quyền
 				const all = await navigator.mediaDevices.enumerateDevices();
 				if (!cancelled) setDevices(all.filter((d) => d.kind === "videoinput"));
 				setCameraState("running");

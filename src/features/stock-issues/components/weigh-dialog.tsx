@@ -14,7 +14,6 @@ import { useIssueMutations } from "../hooks";
 
 const schema = z.object({ qty: decimalSchema(QTY_LIMIT, QTY_MESSAGE) });
 
-/** Lệch so với công thức: `+0,5 (+1,2 %)` */
 export function weighDiff(line: StockIssueLine): {
 	text: string;
 	tone: "none" | "over" | "under";
@@ -30,10 +29,6 @@ export function weighDiff(line: StockIssueLine): {
 	};
 }
 
-/**
- * Sản xuất nhập số cân thực tế cho một dòng xuất (đơn vị của dòng). Cân lại → xoá xác nhận cũ.
- * Cân dư phải còn đủ tồn ở đúng lô / vị trí (BE kiểm).
- */
 export function WeighDialog({
 	open,
 	onOpenChange,

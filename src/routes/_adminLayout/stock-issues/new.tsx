@@ -9,8 +9,6 @@ import { IssueHeaderForm } from "#/features/stock-issues/components/issue-header
 import { idSearchSchema } from "#/lib/list-search";
 
 export const Route = createFileRoute("/_adminLayout/stock-issues/new")({
-	// `?lot_id=`: mở từ chi tiết lô → sau khi tạo phiếu mở sẵn dialog thêm dòng cho lô đó.
-	// `?production_order_id=`: mở từ lệnh sản xuất → chọn sẵn lệnh (loại xuất sản xuất)
 	validateSearch: z.object({
 		lot_id: idSearchSchema,
 		issue_type: z

@@ -27,7 +27,6 @@ import {
   SidebarMenuSub,
 } from "@/components/ui/sidebar";
 
-// Match by whole segments so "/roles" covers "/roles/1/edit" but not "/rolesx".
 const isPathActive = (url: string | undefined, pathname: string) =>
   !!url &&
   url !== "#" &&
@@ -37,7 +36,6 @@ const isPathActive = (url: string | undefined, pathname: string) =>
 
 type NavBadges = Partial<Record<NavBadgeKey, number>>;
 
-/** Số trên mục menu; nhóm = tổng các mục con */
 const badgeCount = (
   item: NavSideBar | NavSiderBarItem,
   badges: NavBadges,
@@ -75,7 +73,6 @@ export function NavMain() {
   const { data: user } = useQuery(authQueryOptions);
   const items = useMemo(() => filterNav(navMain, user), [user]);
 
-  // Số cảnh báo kho (hết hạn, kiểm lại, dưới tồn tối thiểu) cho mục "Cảnh báo"
   const { data: alerts } = useQuery({
     ...alertSummaryQueryOptions,
     enabled: hasPermission(user, "STOCK_VIEW"),
@@ -112,7 +109,6 @@ function NavGroup({
   const active = isNavActive(item, pathname);
   const [open, setOpen] = useState(active);
 
-  // Open the group when navigating into one of its pages, but never auto-close it.
   useEffect(() => {
     if (active) setOpen(true);
   }, [active]);
@@ -145,7 +141,6 @@ function NavGroup({
         <SidebarMenuButton render={<CollapsibleTrigger />} tooltip={item.title}>
           <item.icon />
           <span>{item.title}</span>
-          {/* Nhóm đang mở: số đã hiện ở mục con */}
           {!open && <NavBadge count={badgeCount(item, badges)} />}
           <ChevronRight className="ml-auto group-data-panel-open/menu-button:rotate-90" />
         </SidebarMenuButton>

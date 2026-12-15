@@ -28,7 +28,6 @@ const schema = z.object({
 	is_active: z.boolean(),
 });
 
-/** Tạo (`location` vắng mặt) / sửa kho */
 export function LocationDialog({
 	open,
 	onOpenChange,

@@ -34,11 +34,6 @@ import { invoiceHeaderFields, refineInvoiceHeader } from "../schema";
 
 const schema = z.object(invoiceHeaderFields).superRefine(refineInvoiceHeader);
 
-/**
- * Phần đầu hoá đơn (trang chi tiết).
- * Nháp: sửa mọi trường (loại tiền khoá khi đã có dòng). Chờ duyệt / đã ghi sổ: chỉ ngày nhận,
- * hạn thanh toán, ghi chú. Đã huỷ: chỉ xem.
- */
 export function ViHeaderForm({ invoice }: { invoice: VendorInvoiceDetail }) {
 	const canSave = usePermission("VENDOR_INVOICE_UPDATE");
 	const { update } = useVendorInvoiceMutations(invoice.id);
@@ -79,7 +74,6 @@ export function ViHeaderForm({ invoice }: { invoice: VendorInvoiceDetail }) {
 				if (currency !== invoice.currency) patch.currency = currency;
 				if (currency === "USD") {
 					const rate = normalizeDecimal(value.exchange_rate);
-					// Đổi sang USD phải gửi kèm tỉ giá
 					if (
 						currency !== invoice.currency ||
 						!sameDecimal(rate, invoice.exchange_rate)
@@ -97,7 +91,6 @@ export function ViHeaderForm({ invoice }: { invoice: VendorInvoiceDetail }) {
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (invoice && !editable)
 		return (
 			<InfoCard

@@ -54,11 +54,6 @@ const counterpartyLabel = (type: string) =>
 			? "Bên nhận (NCC ngoài danh mục)"
 			: "Bên nhận";
 
-/**
- * Phần đầu phiếu xuất kho. Không có `issue` = tạo phiếu nháp rồi chuyển sang trang chi tiết
- * (`addLotId`: mở sẵn dialog thêm dòng cho lô đó; `defaultOrder`: lệnh chọn sẵn khi mở từ lệnh
- * sản xuất). Loại phiếu / lệnh sản xuất không đổi được sau khi tạo.
- */
 export function IssueHeaderForm({
 	issue,
 	addLotId,
@@ -173,7 +168,6 @@ export function IssueHeaderForm({
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (issue && !editable)
 		return (
 			<InfoCard

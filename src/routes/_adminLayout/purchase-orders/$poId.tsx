@@ -40,7 +40,6 @@ function PurchaseOrderDetailPage() {
 	const [dialog, setDialog] = useState<"confirm" | "cancel" | null>(null);
 
 	const isDraft = po.status === "DRAFT";
-	// Nháp: chỉ xoá. Đã xác nhận mà chưa có phiếu nhập: chỉ huỷ (BE vẫn cho huỷ nháp, UI không mở)
 	const cancellable = po.status === "CONFIRMED" && po.receipts.length === 0;
 
 	return (
@@ -113,7 +112,6 @@ function PurchaseOrderDetailPage() {
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<div className="min-w-0 space-y-6">
 					<PoLinesCard po={po} />
-					{/* key: nạp lại form khi phiếu đổi (lưu, xác nhận, huỷ) */}
 					<PoHeaderForm key={po.updated_at} po={po} />
 				</div>
 				<div className="space-y-6">

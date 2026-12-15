@@ -56,7 +56,6 @@ const schema = z.object({
 	notes: optionalTextSchema(500, "Ghi chú dòng"),
 });
 
-/** Thêm dòng (`line` vắng mặt) / sửa dòng của phiếu nháp. Không đổi được hàng của dòng */
 export function PoLineDialog({
 	open,
 	onOpenChange,
@@ -153,7 +152,6 @@ export function PoLineDialog({
 				<form.Field
 					name="item"
 					listeners={{
-						// Đổi hàng → chọn lại đơn vị
 						onChange: () => form.setFieldValue("uom_id", ""),
 					}}
 				>
@@ -282,7 +280,6 @@ export function PoLineDialog({
 	);
 }
 
-/** Thành tiền tạm tính để người nhập đối chiếu; số chính xác do BE tính khi lưu */
 function LinePreview({
 	qty,
 	price,

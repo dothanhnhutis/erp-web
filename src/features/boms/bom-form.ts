@@ -22,9 +22,6 @@ import {
 	rateToPercent,
 } from "./constants";
 
-// Giá trị form soạn công thức: phần đầu + pha + dòng. Dòng gắn pha qua `phase_key` (khoá nội bộ,
-// không đổi khi sửa mã pha); lúc gửi đổi sang `phase_code`.
-
 export type PhaseValue = {
 	key: string;
 	code: string;
@@ -34,14 +31,11 @@ export type PhaseValue = {
 
 export type LineValue = {
 	key: string;
-	/** null = công thức chiết rót (không pha) */
 	phase_key: string | null;
 	component: ItemOption | null;
 	uom_id: string;
-	/** Đơn vị đang lưu (hiển thị khi đơn vị đã tắt / chưa tải xong) */
 	current_uom?: { id: string; code: string };
 	qty: string;
-	/** Hao hụt theo % */
 	scrap_pct: string;
 	notes: string;
 };
@@ -52,7 +46,6 @@ export type BomFormValues = {
 	output_qty: string;
 	uom_id: string;
 	current_uom?: { id: string; code: string };
-	/** Hiệu suất theo % (0, 100] */
 	yield_pct: string;
 	effective_from: string;
 	effective_to: string;
@@ -73,7 +66,6 @@ export const emptyLine = (phaseKey: string | null): LineValue => ({
 	notes: "",
 });
 
-/** Pha tiếp theo: A, B, C… (bỏ qua mã đã dùng) */
 export function nextPhaseCode(phases: PhaseValue[]) {
 	const used = new Set(phases.map((p) => p.code));
 	for (let i = 0; i < 26; i++) {
@@ -130,7 +122,6 @@ export function toFormValues(bom?: BomDetail): BomFormValues {
 	};
 }
 
-/** Nội dung gửi BE (pha theo thứ tự, dòng theo pha) */
 export function toContentInput(v: BomFormValues): BomContentInput {
 	const compounding = v.production_type === "COMPOUNDING";
 	const codeOf = new Map(v.phases.map((p) => [p.key, p.code.trim()]));
@@ -161,12 +152,10 @@ export function toContentInput(v: BomFormValues): BomContentInput {
 	};
 }
 
-/** Nội dung đang lưu của công thức (để so có đổi không) */
 export function contentOf(bom: BomDetail): BomContentInput {
 	return toContentInput(toFormValues(bom));
 }
 
-/** PATCH phần đầu: chỉ trường đổi */
 export function headerPatch(v: BomFormValues, bom: BomDetail): UpdateBomInput {
 	const patch: UpdateBomInput = {};
 	if (!sameDecimal(v.output_qty, bom.output_qty))
@@ -187,13 +176,11 @@ const pctOk = (v: string, max: number, allowMax: boolean) => {
 	return allowMax ? dec.lte(v, max) : dec.lt(v, max);
 };
 
-/** Kiểm tra ở client các luật của BE (để lỗi hiện đúng ô; BE vẫn kiểm lại) */
 export const bomFormSchema = z.custom<BomFormValues>().superRefine((v, ctx) => {
 	const issue = (path: (string | number)[], message: string) =>
 		ctx.addIssue({ code: "custom", path, message });
 	const compounding = v.production_type === "COMPOUNDING";
 
-	// Phần đầu
 	if (!v.item) issue(["item"], "Vui lòng chọn hàng ra");
 	else if (!outputItemTypes[v.production_type].includes(v.item.item_type))
 		issue(["item"], "Loại sản xuất này không ra được loại hàng này");
@@ -212,7 +199,6 @@ export const bomFormSchema = z.custom<BomFormValues>().superRefine((v, ctx) => {
 	if (v.notes.trim().length > 2000)
 		issue(["notes"], "Ghi chú tối đa 2000 ký tự");
 
-	// Pha
 	if (compounding) {
 		if (v.phases.length === 0)
 			issue(["phases"], "Công thức pha chế phải có ít nhất một pha");
@@ -237,7 +223,6 @@ export const bomFormSchema = z.custom<BomFormValues>().superRefine((v, ctx) => {
 		});
 	}
 
-	// Dòng
 	if (v.lines.length === 0)
 		issue(["lines"], "Công thức phải có ít nhất một dòng thành phần");
 	if (v.lines.length > MAX_LINES)

@@ -28,10 +28,6 @@ import { formatPartialDate } from "#/lib/partial-date";
 import { cn } from "#/lib/utils";
 import { lotTraceQueryOptions } from "../queries";
 
-/**
- * Truy xuất nguồn gốc. Ngược: lô này được làm từ những lô nào (tới lô mua vào + NCC, hoá đơn).
- * Xuôi: lô này đã đi vào lệnh sản xuất / lô thành phẩm nào, xuất cho ai, còn tồn ở đâu.
- */
 export function LotTraceTab({ lot }: { lot: LotDetail }) {
 	const [direction, setDirection] = useState<TraceDirection>("backward");
 	const trace = useQuery(lotTraceQueryOptions(lot.id, direction));
@@ -83,7 +79,6 @@ export function LotTraceTab({ lot }: { lot: LotDetail }) {
 	);
 }
 
-/** Cây truy xuất; không có `rootId` → mọi lô gốc (depth 0), vd các mẻ của một số lô thị trường */
 export function TraceTree({
 	trace,
 	rootId,
@@ -95,7 +90,6 @@ export function TraceTree({
 	const orders = new Map(trace.production_orders.map((o) => [o.id, o]));
 	const backward = trace.direction === "backward";
 
-	/** Con của một lô: nhóm theo lệnh sản xuất → các lô ở phía bên kia của lệnh */
 	const childrenOf = (lotId: string) => {
 		const links = trace.links.filter((link) =>
 			backward ? link.output_lot_id === lotId : link.input_lot_id === lotId,

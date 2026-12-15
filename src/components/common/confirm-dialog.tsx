@@ -20,23 +20,13 @@ type ConfirmDialogProps = {
 	description?: React.ReactNode;
 	confirmLabel?: string;
 	cancelLabel?: string;
-	/** Nút xác nhận màu đỏ (xoá, huỷ phiếu...) */
 	destructive?: boolean;
-	/**
-	 * Bắt nhập lý do (huỷ phiếu, trả lại công thức...). Lý do được truyền vào `onConfirm`.
-	 * `"optional"` = có ô nhập nhưng không bắt buộc.
-	 */
 	reason?: "required" | "optional";
 	reasonLabel?: string;
 	reasonMaxLength?: number;
-	/**
-	 * Thực hiện hành động. Thành công → dialog tự đóng.
-	 * Ném lỗi → dialog giữ nguyên (bên gọi tự hiển thị lỗi, vd toast).
-	 */
 	onConfirm: (reason: string) => Promise<unknown> | undefined;
 };
 
-/** Hộp thoại xác nhận cho các thao tác khó hoàn tác: xoá, ghi sổ, huỷ phiếu... */
 export function ConfirmDialog({
 	open,
 	onOpenChange,
@@ -53,7 +43,6 @@ export function ConfirmDialog({
 	const [pending, setPending] = React.useState(false);
 	const [text, setText] = React.useState("");
 
-	// Mở lại dialog thì xoá lý do cũ
 	React.useEffect(() => {
 		if (open) setText("");
 	}, [open]);
@@ -66,7 +55,6 @@ export function ConfirmDialog({
 			await onConfirm(text.trim());
 			onOpenChange(false);
 		} catch {
-			// Bên gọi đã xử lý lỗi; giữ dialog mở để người dùng thử lại
 		} finally {
 			setPending(false);
 		}

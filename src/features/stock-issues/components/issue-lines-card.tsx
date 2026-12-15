@@ -56,11 +56,6 @@ import { WeighDialog, weighDiff } from "./weigh-dialog";
 
 const col = createDataTableColumns<StockIssueLine>();
 
-/**
- * Dòng xuất kho. Chỉ phiếu nháp thêm / sửa / xoá được dòng.
- * Xuất cho lệnh pha chế: kho lập dòng theo công thức, sản xuất nhập số cân thực tế (quyền
- * STOCK_ISSUE_WEIGH), một người khác người cân xác nhận; phải cân + xác nhận đủ mới ghi sổ.
- */
 export function IssueLinesCard({
 	issue,
 	order,
@@ -79,7 +74,6 @@ export function IssueLinesCard({
 	const canEdit = canUpdate && isDraft;
 	const canWeigh = usePermission("STOCK_ISSUE_WEIGH");
 	const { data: me } = useQuery(authQueryOptions);
-	// Cân + xác nhận: phiếu xuất cho lệnh pha chế (lệnh chiết rót không cân)
 	const weighing =
 		issue.issue_type === "PRODUCTION" && order?.production_type !== "PACKAGING";
 	const dialog = useDialogState<StockIssueLine>();
@@ -106,14 +100,12 @@ export function IssueLinesCard({
 		[order],
 	);
 
-	// ---- Quét mã: nhãn thùng / lô → mở dialog thêm dòng điền sẵn ----
 	const queryClient = useQueryClient();
 	const resolveScan = useScanResolver();
 	const scanned = useScannedPackages(issue.id);
 	const [scannerOpen, setScannerOpen] = useState(false);
 	const [continuous, setContinuous] = useState(false);
 	const [prefill, setPrefill] = useState<ScanPrefill>();
-	// Nhãn vị trí vừa quét: lần quét thùng / lô sau ưu tiên vị trí này
 	const [scanBin, setScanBin] = useState<{ id: string; code: string }>();
 
 	const onScan = async (code: string) => {

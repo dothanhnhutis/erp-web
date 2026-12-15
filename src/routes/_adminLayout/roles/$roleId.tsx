@@ -43,7 +43,6 @@ function RoleDetailPage() {
 	const [confirmToggle, setConfirmToggle] = React.useState(false);
 	const isActive = role.status === "ACTIVE";
 
-	// BE từ chối xoá vai trò hệ thống hoặc vai trò còn người dùng (409)
 	const deleteBlockedReason = role.is_system
 		? "Vai trò hệ thống không xoá được"
 		: role.user_count > 0
@@ -65,7 +64,6 @@ function RoleDetailPage() {
 				description={`${role.permission_count} quyền · ${role.user_count} người dùng`}
 				actions={
 					<>
-						{/* Vai trò hệ thống luôn hoạt động */}
 						{canUpdate && !role.is_system && (
 							<Button variant="outline" onClick={() => setConfirmToggle(true)}>
 								{isActive ? <PowerOffIcon /> : <PowerIcon />}
@@ -87,7 +85,6 @@ function RoleDetailPage() {
 				}
 			/>
 
-			{/* key: nạp lại form sau khi lưu (updated_at đổi) */}
 			<RoleForm key={role.updated_at} role={role} />
 
 			<ConfirmDialog

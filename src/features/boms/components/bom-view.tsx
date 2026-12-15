@@ -71,7 +71,6 @@ function LinesTable({ lines }: { lines: BomLine[] }) {
 	);
 }
 
-/** Công thức chỉ xem (đã gửi duyệt / đang dùng / ngưng, hoặc không có quyền sửa) */
 export function BomView({ bom }: { bom: BomDetail }) {
 	return (
 		<div className="space-y-6">
@@ -149,7 +148,6 @@ export function BomView({ bom }: { bom: BomDetail }) {
 	);
 }
 
-/** Lập / gửi duyệt / duyệt / ngưng; lý do trả lại gần nhất */
 export function BomAuditCard({ bom }: { bom: BomDetail }) {
 	return (
 		<AuditTimelineCard

@@ -63,7 +63,6 @@ import { userDetailQueryOptions, userSessionsQueryOptions } from "../queries";
 export function UserDetailView({ userId }: { userId: string }) {
 	const { data: user } = useSuspenseQuery(userDetailQueryOptions(userId));
 	const { data: me } = useQuery(authQueryOptions);
-	// BE chặn admin thao tác lên chính mình (đổi vai trò, trạng thái, xoá, phiên)
 	const isSelf = me?.id === user.id;
 	const canViewSessions = usePermission("USER_SESSION_REVOKE");
 
@@ -104,7 +103,6 @@ export function UserDetailView({ userId }: { userId: string }) {
 				</div>
 			)}
 
-			{/* key: nạp lại form khi dữ liệu trên server đổi */}
 			<UserInfoCard key={user.updated_at} user={user} isSelf={isSelf} />
 
 			{canViewSessions && !isSelf && user.status === "ACTIVE" && (
@@ -138,10 +136,6 @@ function Meta({ label, value }: { label: string; value: string }) {
 		</div>
 	);
 }
-
-// ----------------------------------------------------------------------------
-// Hành động: gửi lại email kích hoạt, bật/tắt, xoá
-// ----------------------------------------------------------------------------
 
 function UserActions({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 	const navigate = useNavigate();
@@ -192,7 +186,6 @@ function UserActions({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 					Gửi lại email kích hoạt
 				</Button>
 			)}
-			{/* User chờ kích hoạt không đổi trạng thái được (BE trả 409) */}
 			{!isPending && canToggle && (
 				<Button
 					variant="outline"
@@ -254,10 +247,6 @@ function UserActions({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 	);
 }
 
-// ----------------------------------------------------------------------------
-// Tên hiển thị + vai trò
-// ----------------------------------------------------------------------------
-
 const userInfoSchema = z.object({
 	username: usernameSchema,
 	role_ids: z.array(z.string()),
@@ -268,7 +257,6 @@ function sameSet(a: string[], b: string[]) {
 }
 
 function UserInfoCard({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
-	// Tên hiển thị cần USER_UPDATE, vai trò cần USER_ROLE_ASSIGN (BE kiểm theo từng trường)
 	const canUpdate = usePermission("USER_UPDATE");
 	const canAssign = usePermission("USER_ROLE_ASSIGN");
 	const update = useUpdateUser(user.id);
@@ -281,7 +269,6 @@ function UserInfoCard({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 		},
 		validators: { onSubmit: userInfoSchema },
 		onSubmit: async ({ value }) => {
-			// Chỉ gửi trường đã đổi (BE bắt buộc có ít nhất một trường)
 			const input: UpdateUserInput = {};
 			const username = value.username.trim();
 			if (canUpdate && username !== (user.username ?? ""))
@@ -381,10 +368,6 @@ function UserInfoCard({ user, isSelf }: { user: UserDetail; isSelf: boolean }) {
 		</Card>
 	);
 }
-
-// ----------------------------------------------------------------------------
-// Phiên đăng nhập của người dùng
-// ----------------------------------------------------------------------------
 
 function UserSessionsCard({ userId }: { userId: string }) {
 	const sessions = useQuery(userSessionsQueryOptions(userId));

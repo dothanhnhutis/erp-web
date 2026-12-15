@@ -14,13 +14,8 @@ export const numberCell = {
 	className: "text-right whitespace-nowrap tabular-nums",
 	headerClassName: "text-right",
 };
-/** Số 0 để trống cho bảng dễ đọc */
 const blankZero = (v: string) => (sameDecimal(v, "0") ? "" : formatNumber(v));
 
-/**
- * Cột thẻ kho (của hàng hoặc của lô): nghiệp vụ + chứng từ, nhập / xuất, tồn luỹ kế. Bút toán
- * điều chỉnh giá vốn không có lượng → cột giá trị hiện phần chênh lệch.
- */
 export function stockCardColumns({
 	showLot,
 }: {
@@ -102,13 +97,11 @@ export function stockCardColumns({
 	]);
 }
 
-/** Dải tổng: đầu kỳ / nhập / xuất / (điều chỉnh giá) / cuối kỳ */
 export function StockTotalsRow({
 	totals,
 	base,
 }: {
 	totals: StockTotals;
-	/** ĐVT cơ sở của hàng */
 	base: string;
 }) {
 	const items = [

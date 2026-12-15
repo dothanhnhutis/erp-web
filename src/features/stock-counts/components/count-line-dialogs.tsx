@@ -35,7 +35,6 @@ import {
 } from "#/lib/master-data";
 import { useCountMutations } from "../hooks";
 
-/** Số đếm: ≥ 0, đơn vị cơ sở */
 export const COUNT_QTY_LIMIT = { ...BASE_QTY_LIMIT, allowZero: true };
 export const COUNT_QTY_MESSAGE =
 	"Số đếm phải từ 0 trở lên, tối đa 12 chữ số phần nguyên và 6 chữ số thập phân";
@@ -45,7 +44,6 @@ const editSchema = z.object({
 	notes: optionalTextSchema(500, "Ghi chú dòng"),
 });
 
-/** Sửa số đếm + ghi chú của một dòng (phiếu đang đếm) */
 export function CountLineDialog({
 	open,
 	onOpenChange,
@@ -149,7 +147,6 @@ const addSchema = z.object({
 	notes: optionalTextSchema(500, "Ghi chú dòng"),
 });
 
-/** Vị trí nằm ngoài phạm vi kiểm kê của phiếu → lý do */
 export function countScopeProblem(count: StockCountDetail, bin: BinOption) {
 	if (bin.location.id !== count.location.id)
 		return `Vị trí ${binPath(bin)} không thuộc kho ${count.location.code} của phiếu`;
@@ -160,14 +157,12 @@ export function countScopeProblem(count: StockCountDetail, bin: BinOption) {
 	return null;
 }
 
-/** Điền sẵn "Thêm lô tìm thấy" từ nhãn vừa quét */
 export type FoundLotPrefill = {
 	lot: LotOption;
 	bin: BinOption | null;
 	counted?: string;
 };
 
-/** Lô tìm thấy ngoài danh sách đếm (vị trí trong phạm vi của phiếu) */
 export function AddFoundLotDialog({
 	open,
 	onOpenChange,

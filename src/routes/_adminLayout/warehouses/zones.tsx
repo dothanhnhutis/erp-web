@@ -112,7 +112,6 @@ function ZonesPage() {
 	const navigate = Route.useNavigate();
 	const dialog = useDialogState<Zone>();
 	const list = useQuery(zonesListQueryOptions(toQuery(search)));
-	// Kho đang lọc → chọn sẵn khi thêm khu vực
 	const location = useQuery({
 		...locationQueryOptions(search.location_id ?? ""),
 		enabled: !!search.location_id,

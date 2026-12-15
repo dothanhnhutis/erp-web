@@ -8,8 +8,6 @@ import { routeTree } from "./routeTree.gen";
 export const queryClient = new QueryClient({
 	defaultOptions: {
 		queries: {
-			// Lỗi 4xx (thiếu quyền, không tồn tại, sai tham số...) thử lại cũng vô ích.
-			// Chỉ thử lại lỗi mạng / 5xx, tối đa 2 lần.
 			retry: (failureCount, error) => {
 				const status = isFetchAPIError(error) ? error.status : undefined;
 				if (status !== undefined && status < 500) return false;

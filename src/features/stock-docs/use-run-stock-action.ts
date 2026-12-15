@@ -2,10 +2,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "#/components/ui/toast";
 import { getErrorMessage } from "#/lib/form-errors";
 
-/**
- * Chạy một thao tác ghi sổ / huỷ / bắt đầu đếm của phiếu kho rồi báo kết quả. Lỗi 409 "kỳ kho đã
- * khoá sổ" kèm hướng xử lý + nút sang trang khoá sổ kho. Ném lại lỗi để dialog xác nhận không đóng.
- */
 export function useRunStockAction() {
 	const navigate = useNavigate();
 	return async (action: () => Promise<unknown>, success: string) => {

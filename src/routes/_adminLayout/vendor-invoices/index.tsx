@@ -51,7 +51,6 @@ const searchSchema = listSearchSchema.extend({
 	item_id: idSearchSchema,
 	date_from: dateSchema,
 	date_to: dateSchema,
-	/** Tab: vắng = danh sách hoá đơn; `uninvoiced` = hàng chưa có hoá đơn */
 	view: z.enum(["uninvoiced"]).optional().catch(undefined),
 });
 type Search = z.infer<typeof searchSchema>;
@@ -169,18 +168,11 @@ const columns = col.columns([
 	}),
 ]);
 
-/**
- * Hoá đơn NCC, 2 tab:
- * - "Hoá đơn": chứng từ hoá đơn (nháp → gửi ghi sổ, đối chiếu 3 bên → chờ duyệt khi lệch →
- *   ghi sổ điều chỉnh giá vốn lô → huỷ điều chỉnh ngược).
- * - "Hàng chưa có hoá đơn": hàng đợi dòng phiếu nhập theo PO chưa lập đủ hoá đơn.
- */
 function VendorInvoicesPage() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const view = search.view ?? "invoices";
 	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
-	// Số dòng chờ trên tab (chỉ cần tổng)
 	const pending = useQuery(uninvoicedQueryOptions({ page: 1, page_size: 1 }));
 	const pendingCount = pending.data?.pagination.total ?? 0;
 
@@ -201,7 +193,6 @@ function VendorInvoicesPage() {
 
 			<Tabs
 				value={view}
-				// Đổi tab: bỏ bộ lọc của tab kia
 				onValueChange={(next) =>
 					navigate({
 						search: next === "uninvoiced" ? { view: "uninvoiced" } : {},

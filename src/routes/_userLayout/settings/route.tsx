@@ -31,7 +31,6 @@ const tabs = [
 function SettingsLayout() {
 	const nav = useRef<HTMLElement>(null);
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
-	// Màn hình hẹp: thanh tab cuộn ngang → đưa tab đang mở vào tầm nhìn
 	// biome-ignore lint/correctness/useExhaustiveDependencies: chạy lại khi đổi trang
 	useEffect(() => {
 		nav.current
@@ -47,8 +46,6 @@ function SettingsLayout() {
 					Quản lý tài khoản, bảo mật, thông báo và giao diện của bạn.
 				</p>
 			</div>
-			{/* Đường kẻ dưới vẽ bằng inset shadow (nằm dưới viền tab) thay cho border + -mb-px: tab không
-			    tràn khỏi khung nên không hiện thanh cuộn dọc; cuộn ngang trên màn hẹp vẫn được nhưng ẩn thanh cuộn */}
 			<nav
 				ref={nav}
 				className="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

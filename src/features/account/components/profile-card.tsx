@@ -42,22 +42,16 @@ export function ProfileCard() {
 			</CardHeader>
 			<CardContent className="space-y-6">
 				<AvatarSection user={user} />
-				{/* key: nạp lại form khi tên trên server đổi (vd sửa ở tab khác) */}
 				<ProfileForm key={user.username ?? ""} user={user} />
 			</CardContent>
 		</Card>
 	);
 }
 
-// ----------------------------------------------------------------------------
-// Ảnh đại diện
-// ----------------------------------------------------------------------------
-
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 const AVATAR_MIN_PX = 128;
 
-/** Kiểm tra nhanh phía client (BE vẫn kiểm tra lại theo nội dung file) */
 async function validateAvatar(file: File): Promise<string | null> {
 	if (!AVATAR_TYPES.includes(file.type))
 		return "Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP";
@@ -83,7 +77,7 @@ function AvatarSection({ user }: { user: User }) {
 
 	const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
-		e.target.value = ""; // chọn lại cùng file vẫn kích hoạt onChange
+		e.target.value = "";
 		if (!file) return;
 
 		const problem = await validateAvatar(file);
@@ -165,10 +159,6 @@ function AvatarSection({ user }: { user: User }) {
 		</div>
 	);
 }
-
-// ----------------------------------------------------------------------------
-// Tên hiển thị
-// ----------------------------------------------------------------------------
 
 const profileSchema = z.object({
 	username: usernameSchema.min(1, "Vui lòng nhập tên hiển thị"),

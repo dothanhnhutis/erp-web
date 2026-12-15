@@ -10,7 +10,6 @@ import type {
 	StockSummaryQuery,
 } from "#/api/stock-api";
 
-/** Báo cáo kho đọc từ `/stock/*`; ghi sổ / huỷ phiếu kho làm mới cả nhánh `stock` */
 export const stockKeys = {
 	all: ["stock"] as const,
 	balances: (query: BalanceListQuery) =>
@@ -60,7 +59,6 @@ export const summaryQueryOptions = (query: StockSummaryQuery) =>
 		placeholderData: keepPreviousData,
 	});
 
-/** Huy hiệu trên menu: làm mới mỗi 5 phút */
 export const alertSummaryQueryOptions = queryOptions({
 	queryKey: stockKeys.alertSummary(),
 	queryFn: async () => (await globalServices.stock.alertSummary()).data,

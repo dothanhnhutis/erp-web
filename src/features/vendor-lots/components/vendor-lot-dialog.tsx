@@ -44,10 +44,6 @@ const schema = z
 		message: "Hạn dùng phải sau ngày sản xuất",
 	});
 
-/**
- * Khai báo lô NCC mới (`vendorLot` vắng mặt) hoặc sửa số lô / NSX / HSD / ghi chú.
- * Hàng và NCC không đổi được sau khi tạo; chọn NCC thì chỉ chọn được hàng NCC đó cung cấp.
- */
 export function VendorLotDialog({
 	open,
 	onOpenChange,
@@ -167,7 +163,6 @@ export function VendorLotDialog({
 						<form.Field
 							name="vendor"
 							listeners={{
-								// Đổi NCC → chọn lại hàng (hàng phải thuộc danh sách của NCC)
 								onChange: () => form.setFieldValue("item", null),
 							}}
 						>

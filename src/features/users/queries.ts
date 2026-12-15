@@ -31,7 +31,6 @@ export const userSessionsQueryOptions = (id: string) =>
 		queryFn: async () => (await globalServices.user.sessions(id)).data,
 	});
 
-/** Vai trò mình gán được cho người khác (cần USER_ROLE_ASSIGN, không cần ROLE_VIEW) */
 export const assignableRolesQueryOptions = queryOptions({
 	queryKey: userKeys.assignableRoles(),
 	queryFn: async () => (await globalServices.user.assignableRoles()).data,

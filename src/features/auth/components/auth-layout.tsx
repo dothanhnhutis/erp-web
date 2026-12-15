@@ -6,7 +6,6 @@ import logo from "#/assests/images/logo.png";
 import { buttonVariants } from "#/components/ui/button";
 import { Skeleton } from "#/components/ui/skeleton";
 
-/** Khung chung cho các trang công khai: đăng nhập, quên / đặt lại mật khẩu, kích hoạt */
 export function AuthPage({ children }: { children: React.ReactNode }) {
 	return (
 		<div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
@@ -43,7 +42,6 @@ export function BackToLoginLink() {
 	);
 }
 
-/** Đang kiểm tra token trong link email */
 export function AuthLinkChecking() {
 	return (
 		<div className="flex flex-col items-center gap-4">
@@ -55,10 +53,6 @@ export function AuthLinkChecking() {
 	);
 }
 
-/**
- * Lỗi khi kiểm tra token trong link email: 4xx (422 sai / hết hạn...) = link hỏng.
- * Lỗi mạng, 5xx, 429 thì không phải lỗi của link → cho thử lại.
- */
 export function isLinkError(error: unknown) {
 	return (
 		isFetchAPIError(error) &&
@@ -69,7 +63,6 @@ export function isLinkError(error: unknown) {
 	);
 }
 
-/** Link trong email sai hoặc hết hạn */
 export function AuthLinkInvalid({
 	title,
 	description,

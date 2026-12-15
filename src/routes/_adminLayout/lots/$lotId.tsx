@@ -37,7 +37,6 @@ function LotDetailPage() {
 	const { tab = "info" } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const { data: lot } = useSuspenseQuery(lotDetailQueryOptions(lotId));
-	// Cờ "quản lý theo lô" của hàng (để cảnh báo thiếu lô NCC / COA trước khi duyệt)
 	const canViewItem = usePermission("ITEM_VIEW");
 	const item = useQuery({
 		...itemDetailQueryOptions(lot.item.id),

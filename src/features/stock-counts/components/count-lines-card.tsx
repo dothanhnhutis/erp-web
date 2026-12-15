@@ -62,10 +62,6 @@ import {
 
 type Filter = "all" | "uncounted" | "diff";
 
-/**
- * Ô nhập số đếm tại chỗ: lưu khi rời ô / Enter (Enter nhảy sang ô kế tiếp). Không xoá được số đã
- * đếm (để trống = giữ nguyên).
- */
 function CountQtyInput({
 	line,
 	onSave,
@@ -76,7 +72,6 @@ function CountQtyInput({
 	const saved = line.counted_qty_base ?? "";
 	const [value, setValue] = useState(saved);
 	const [state, setState] = useState<"idle" | "saving" | "error">("idle");
-	// Đồng bộ khi dữ liệu server đổi (vd sửa qua dialog)
 	useEffect(() => setValue(saved), [saved]);
 
 	const commit = async () => {
@@ -148,14 +143,9 @@ function CountQtyInput({
 
 const col = createDataTableColumns<StockCountLine>();
 
-/**
- * Danh sách đếm (tạo khi bắt đầu đếm). Đang đếm: nhập số đếm tại chỗ, sửa ghi chú, thêm lô tìm
- * thấy; không xoá dòng. Đếm mù: người không có quyền ghi sổ kiểm kê không thấy tồn sổ / chênh lệch.
- */
 export function CountLinesCard({ count }: { count: StockCountDetail }) {
 	const counting = count.status === "COUNTING";
 	const canEdit = usePermission("STOCK_COUNT_UPDATE") && counting;
-	// BE ẩn tồn sổ / chênh lệch theo quyền này (đếm mù)
 	const showBook = usePermission("STOCK_COUNT_POST");
 	const { updateLine } = useCountMutations(count.id);
 	const { mutateAsync: updateLineAsync } = updateLine;
@@ -191,16 +181,11 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 		});
 	}, [count.lines, filter, q]);
 
-	// ---- Quét mã ----
-	// Nhãn vị trí → "đang đếm vị trí X"; nhãn thùng / lô → dòng (lô, vị trí) của phiếu:
-	// thường → mở dialog đếm dòng đó; "Cộng dồn theo thùng" → cộng SL thùng vào số đếm ngay.
-	// Không có dòng khớp → "Thêm lô tìm thấy" điền sẵn.
 	const resolveScan = useScanResolver();
 	const scanned = useScannedPackages(count.id);
 	const [scannerOpen, setScannerOpen] = useState(false);
 	const [cumulative, setCumulative] = useState(false);
 	const [countBin, setCountBin] = useState<{ id: string; code: string }>();
-	// Số đếm mới nhất theo dòng (cộng dồn liên tiếp trước khi chi tiết phiếu kịp làm mới)
 	const latestCounted = useRef(new Map<string, string | null>());
 	useEffect(() => {
 		latestCounted.current = new Map(
@@ -242,7 +227,6 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 		const pkgQty =
 			result.kind === "PACKAGE" ? result.package.qty_base : undefined;
 		if (!line) {
-			// Lô tìm thấy: vị trí = vị trí đang đếm, hoặc vị trí duy nhất của lô trong phạm vi
 			const inScope = lot.balances
 				.map((b) => b.bin)
 				.filter((b) => !countScopeProblem(count, b));

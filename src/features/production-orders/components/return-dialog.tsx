@@ -35,16 +35,12 @@ import { isValidDecimal, normalizeDecimal } from "#/lib/master-data";
 import { ORDER_QTY_LIMIT } from "../constants";
 import { useOrderMutations } from "../hooks";
 
-/** Một (dòng định mức, lô) đã xuất cho lệnh: phần còn trả được */
 type Source = {
 	key: string;
 	material_id: string | null;
 	item: ItemRef;
 	lot: LotSummary;
-	/** Vị trí đã xuất (gợi ý vị trí nhận) */
 	bin: StockBin;
-	/** Đã xuất − đã trả (đơn vị chính) */
-	/** Đã xuất − đã trả (đơn vị cơ sở) */
 	remaining: string;
 };
 
@@ -57,7 +53,6 @@ type Row = {
 	notes: string;
 };
 
-/** Gom các dòng đã ghi sổ của phiếu xuất theo (dòng định mức, lô), trừ phần đã trả */
 function useReturnSources(order: ProductionOrderDetail, enabled: boolean) {
 	const posted = order.issues.filter((i) => i.status === "POSTED");
 	const issues = useQueries({
@@ -94,10 +89,6 @@ function useReturnSources(order: ProductionOrderDetail, enabled: boolean) {
 	};
 }
 
-/**
- * Trả nguyên vật liệu thừa về kho (lập + ghi sổ ngay). Mỗi dòng chọn lô đã xuất cho lệnh, vị trí
- * nhận đúng trạng thái QC của lô, lượng theo đơn vị chọn.
- */
 export function ReturnDialog({
 	open,
 	onOpenChange,

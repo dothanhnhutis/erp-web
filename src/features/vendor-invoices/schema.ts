@@ -7,7 +7,6 @@ import {
 	optionalTextSchema,
 } from "#/lib/master-data";
 
-/** Các trường đầu hoá đơn dùng chung cho form tạo và form sửa */
 export const invoiceHeaderFields = {
 	series: optionalTextSchema(20, "Ký hiệu hoá đơn"),
 	number: z
@@ -33,7 +32,6 @@ type HeaderValues = {
 	exchange_rate: string;
 };
 
-/** Hạn thanh toán ≥ ngày hoá đơn; hoá đơn USD cần tỉ giá */
 export function refineInvoiceHeader(v: HeaderValues, ctx: z.RefinementCtx) {
 	if (v.due_date && v.invoice_date && v.due_date < v.invoice_date)
 		ctx.addIssue({

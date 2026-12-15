@@ -111,7 +111,6 @@ function VendorInvoiceDetailPage() {
 				<div className="min-w-0 space-y-6">
 					<ViLinesCard invoice={invoice} />
 					<ViMatchCard match={match} />
-					{/* key: nạp lại form khi hoá đơn đổi (lưu, gửi, duyệt, huỷ) */}
 					<ViHeaderForm key={invoice.updated_at} invoice={invoice} />
 				</div>
 				<div className="space-y-6">

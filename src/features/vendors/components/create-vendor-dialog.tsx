@@ -2,7 +2,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { FormDialog } from "#/components/common/form-dialog";
 import { useVendorForm, VendorFormFields } from "./vendor-form";
 
-/** Tạo NCC xong → mở trang chi tiết để khai báo hàng cung cấp */
 export function CreateVendorDialog({
 	open,
 	onOpenChange,

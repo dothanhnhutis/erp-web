@@ -17,7 +17,6 @@ export function useCreateOpening() {
 	});
 }
 
-/** Ghi sổ / huỷ tạo / đảo lô → làm mới danh sách lô */
 export function useOpeningMutations(id: string) {
 	return useStockDocMutations(globalServices.stockOpening, openingKeys, id, [
 		lotKeys.all,

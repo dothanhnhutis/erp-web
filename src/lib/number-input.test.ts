@@ -17,7 +17,6 @@ describe("formatDecimalInput", () => {
 		expect(formatDecimalInput("1250000.5000")).toBe("1.250.000,5000");
 		expect(formatDecimalInput("12.")).toBe("12,");
 		expect(formatDecimalInput("0.25")).toBe("0,25");
-		// Giá trị cũ còn dấu phẩy
 		expect(formatDecimalInput("1234,5")).toBe("1.234,5");
 	});
 });
@@ -52,10 +51,8 @@ describe("normalizePastedNumber", () => {
 
 describe("vị trí con trỏ", () => {
 	it("giữ con trỏ sau cùng chữ số khi chèn dấu chấm nhóm", () => {
-		// Gõ "1000" → hiển thị "1.000": con trỏ cuối vẫn ở cuối
 		expect(significantBefore("1000", 4)).toBe(4);
 		expect(caretAfterSignificant("1.000", 4)).toBe(5);
-		// Con trỏ sau chữ số thứ 2 của "1.000" (giữa "1.0|00")
 		expect(significantBefore("1.000", 3)).toBe(2);
 		expect(caretAfterSignificant("1.000", 2)).toBe(3);
 		expect(caretAfterSignificant("1.000", 0)).toBe(0);

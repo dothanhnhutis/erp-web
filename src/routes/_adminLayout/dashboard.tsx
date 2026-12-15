@@ -46,11 +46,9 @@ export const Route = createFileRoute("/_adminLayout/dashboard")({
 	component: DashboardPage,
 });
 
-/** Chỉ cần tổng số: hỏi trang 1 với 1 dòng */
 const COUNT = { page: 1, page_size: 1 } as const;
 const total = (data: Page<unknown> | undefined) => data?.pagination.total;
 
-/** Trang đích sau đăng nhập: cảnh báo kho, việc chờ xử lý, sản xuất, thông báo — theo quyền */
 function DashboardPage() {
 	const { data: user } = useQuery(authQueryOptions);
 	const canStock = usePermission("STOCK_VIEW");
@@ -286,7 +284,6 @@ function Task({ icon: Icon, label, query, link, hint }: TaskProps) {
 	);
 }
 
-/** Lệnh đang chạy: đang sản xuất trước, rồi đã phát (chờ xuất NVL) */
 function ProductionCard() {
 	const inProgress = useQuery(
 		productionOrderListQueryOptions({

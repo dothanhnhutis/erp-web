@@ -9,7 +9,6 @@ import {
 import { dimensionLabels } from "#/features/items/constants";
 import { uomKeys } from "../queries";
 
-/** Chọn đơn vị tính đang bật (tuỳ chọn: chỉ một nhóm, bỏ một nhóm) */
 export function UomCombobox({
 	dimension,
 	excludeDimension,

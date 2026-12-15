@@ -1,6 +1,5 @@
 import { DateRangePicker } from "./date-pickers";
 
-/** Lọc khoảng ngày `YYYY-MM-DD` (tính cả 2 đầu). Rỗng = không lọc đầu đó */
 export function DateRangeFilter({
 	from,
 	to,

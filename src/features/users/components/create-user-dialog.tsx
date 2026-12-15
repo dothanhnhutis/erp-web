@@ -33,7 +33,6 @@ const createUserSchema = z.object({
 	role_ids: z.array(z.string()),
 });
 
-/** Tạo người dùng: BE gửi email mời, người dùng tự đặt mật khẩu qua link kích hoạt */
 export function CreateUserDialog({
 	open,
 	onOpenChange,

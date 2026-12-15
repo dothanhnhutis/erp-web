@@ -5,10 +5,6 @@ import { authQueryKey } from "#/features/auth/queries";
 import { userKeys } from "#/features/users/queries";
 import { roleKeys } from "./queries";
 
-/**
- * Sau khi vai trò thay đổi: danh sách vai trò, tên vai trò hiển thị ở danh sách người dùng,
- * và quyền của chính mình (nếu mình đang giữ vai trò đó) đều có thể đổi.
- */
 function useInvalidateRoleData() {
 	const queryClient = useQueryClient();
 	return () =>

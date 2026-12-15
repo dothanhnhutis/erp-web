@@ -46,10 +46,6 @@ const TEXT_FIELDS = [
 	"notes",
 ] as const;
 
-/**
- * Form NCC dùng cho cả dialog tạo mới và thẻ thông tin ở trang chi tiết.
- * `onSaved` nhận NCC sau khi lưu.
- */
 export function useVendorForm({
 	vendor,
 	onSaved,
@@ -80,7 +76,6 @@ export function useVendorForm({
 			const base = { code: normalizeCode(value.code), name: value.name.trim() };
 			try {
 				if (vendor) {
-					// "" = xoá giá trị
 					const patch = changedFields(
 						{ ...base, ...text, is_active: value.is_active },
 						vendor,
@@ -92,7 +87,6 @@ export function useVendorForm({
 				} else {
 					const { data } = await create.mutateAsync({
 						...base,
-						// Tạo mới: bỏ các trường rỗng
 						...Object.fromEntries(
 							Object.entries(text).filter(([, v]) => v !== ""),
 						),

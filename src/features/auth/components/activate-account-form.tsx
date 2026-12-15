@@ -21,7 +21,6 @@ import {
 	isLinkError,
 } from "./auth-layout";
 
-/** Trang mở từ email mời: `/activate?token=...` */
 export function ActivateAccountForm({ token }: { token: string | undefined }) {
 	const check = useQuery({
 		queryKey: ["auth", "activate-check", token],
@@ -67,7 +66,6 @@ function ActivateFields({
 		mutationFn: globalServices.auth.activate.bind(globalServices.auth),
 	});
 
-	// Admin chưa đặt tên hiển thị → bắt buộc người dùng nhập
 	const usernameRequired = !info.username;
 	const schema = z
 		.object({
@@ -94,7 +92,6 @@ function ActivateFields({
 				await activate.mutateAsync({
 					token,
 					password: value.password,
-					// Bỏ trống = giữ tên admin đã nhập
 					username: value.username.trim() || undefined,
 				});
 				toast.add({

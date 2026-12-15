@@ -42,7 +42,6 @@ type Row = {
 	qty: string;
 };
 
-/** Lượng còn cần giữ của một hàng = cần − đã xuất − đang giữ (≥ 0) */
 export function needToReserve(s: MaterialShortage) {
 	return dec.positive(
 		dec.sub(
@@ -79,11 +78,6 @@ const schema = z.object({
 	}),
 });
 
-/**
- * Giữ hàng cho lệnh đã phát / đang SX. Hàng theo lô: chọn lô × vị trí (lô đã duyệt, vị trí bảo
- * quản, còn hạn) — "Gợi ý FEFO" điền sẵn theo tồn chưa ai giữ. Hàng không theo lô: BE tự giữ
- * theo FEFO mỗi lần gửi.
- */
 export function ReserveDialog({
 	open,
 	onOpenChange,
@@ -94,9 +88,7 @@ export function ReserveDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	order: ProductionOrderDetail;
-	/** Chỉ các hàng này (chọn từ tab Vật tư) */
 	itemIds?: string[];
-	/** Mở ra là gợi ý FEFO ngay */
 	autoSuggest?: boolean;
 }) {
 	const { reserve } = useOrderMutations(order.id);
@@ -141,7 +133,6 @@ export function ReserveDialog({
 		},
 	});
 
-	/** Điền các dòng theo gợi ý FEFO (tồn chưa ai giữ) cho mọi hàng theo lô còn cần giữ */
 	const suggest = async () => {
 		const lines = needs.filter((n) => dec.sign(n.need) > 0);
 		if (lines.length === 0) return;
@@ -184,7 +175,6 @@ export function ReserveDialog({
 		}
 	};
 
-	// Gợi ý một lần khi mở (chọn nhiều vật tư từ tab Vật tư)
 	const suggested = useRef(false);
 	useEffect(() => {
 		if (!open) {

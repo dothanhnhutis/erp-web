@@ -82,7 +82,6 @@ function AlertsPage() {
 			<Tabs
 				value={tab}
 				onValueChange={(next) =>
-					// Đổi tab: bỏ bộ lọc riêng của tab cũ, giữ kho / loại hàng
 					navigate({
 						search: (prev) => ({
 							tab: next === "expiring" ? undefined : (next as AlertTab),

@@ -41,11 +41,6 @@ import {
 import { optionalTextSchema } from "#/lib/master-data";
 import { useAdjustmentMutations, useCreateAdjustment } from "../hooks";
 
-/**
- * Phần đầu phiếu điều chỉnh tồn. Không có `adjustment` = tạo phiếu nháp rồi chuyển sang trang
- * chi tiết (`addLotId`: mở sẵn dialog thêm dòng cho lô đó; `defaultReason`: lý do chọn sẵn).
- * Đổi lý do → mọi dòng phải hợp chiều.
- */
 export function AdjustmentHeaderForm({
 	adjustment,
 	addLotId,
@@ -138,7 +133,6 @@ export function AdjustmentHeaderForm({
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (adjustment && !editable)
 		return (
 			<InfoCard

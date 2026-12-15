@@ -36,7 +36,6 @@ const schema = z.object({
 	is_active: z.boolean(),
 });
 
-/** Tạo / sửa khu vực. Khu vực không chuyển được sang kho khác */
 export function ZoneDialog({
 	open,
 	onOpenChange,
@@ -46,7 +45,6 @@ export function ZoneDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	zone?: Zone;
-	/** Kho chọn sẵn khi tạo (vd đang lọc theo kho) */
 	defaultLocation?: Location | null;
 }) {
 	const canSave = usePermission(zone ? "WAREHOUSE_UPDATE" : "WAREHOUSE_CREATE");

@@ -16,7 +16,6 @@ import { usePermission } from "#/features/auth/permissions";
 import { stockDocStatusMap } from "#/features/stock-docs/constants";
 import { formatDateTime } from "#/lib/format";
 
-/** Phiếu nhập kho có dòng của PO (mọi trạng thái) */
 export function PoReceiptsCard({ po }: { po: PurchaseOrderDetail }) {
 	const canView = usePermission("GOODS_RECEIPT_VIEW");
 	return (
@@ -65,7 +64,6 @@ export function PoReceiptsCard({ po }: { po: PurchaseOrderDetail }) {
 	);
 }
 
-/** Ai tạo / xác nhận / huỷ phiếu, lúc nào */
 export function PoHistoryCard({ po }: { po: PurchaseOrderDetail }) {
 	return (
 		<AuditTimelineCard

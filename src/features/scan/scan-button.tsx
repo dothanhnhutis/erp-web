@@ -15,7 +15,6 @@ const kindLabels: Record<ScanResult["kind"], string> = {
 	ITEM: "mã hàng",
 };
 
-/** Mã không đúng loại cần quét → thông báo lỗi (giữ camera mở) */
 export function wrongKind(
 	result: ScanResult,
 	accept: readonly ScanResult["kind"][],
@@ -27,7 +26,6 @@ export function wrongKind(
 	};
 }
 
-/** Nút "Quét mã" trên thanh công cụ thẻ dòng của phiếu */
 export function ScanButton({
 	onClick,
 	disabled,
@@ -43,7 +41,6 @@ export function ScanButton({
 	);
 }
 
-/** Công tắc "Quét liên tục": lưu xong một dòng → mở lại camera ngay */
 export function ContinuousScanSwitch({
 	checked,
 	onCheckedChange,
@@ -65,10 +62,6 @@ export function ContinuousScanSwitch({
 	);
 }
 
-/**
- * Nút quét nhỏ cạnh ô chọn lô / vị trí trong dialog dòng: quét → tra mã → `onResult` (chỉ nhận
- * loại mã trong `accept`). `onResult` trả thông báo lỗi để giữ camera mở.
- */
 export function ScanFieldButton({
 	accept,
 	onResult,

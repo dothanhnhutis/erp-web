@@ -62,7 +62,6 @@ export const Route = createFileRoute("/_adminLayout/stock-issues/")({
 	component: StockIssuesPage,
 });
 
-/** Bên nhận: lệnh sản xuất / NCC / ghi tay */
 const recipient = (o: StockIssue) =>
 	o.production_order
 		? `${o.production_order.order_number} · mẻ ${o.production_order.batch_no}`

@@ -23,7 +23,6 @@ function RouteComponent() {
 		<SidebarProvider>
 			<AppSidebar />
 			<CloseMobileSidebarOnLink />
-			{/* min-w-0: bảng rộng cuộn trong khung của nó, không kéo cả trang tràn ngang */}
 			<SidebarInset className="min-w-0">
 				<NavHeader />
 
@@ -35,10 +34,6 @@ function RouteComponent() {
 	);
 }
 
-/**
- * Điện thoại: sidebar mở dạng ngăn kéo (Sheet) và không tự đóng khi bấm link → đóng khi bấm
- * một link bên trong ngăn kéo (kể cả link tới chính trang đang mở).
- */
 function CloseMobileSidebarOnLink() {
 	const { isMobile, openMobile, setOpenMobile } = useSidebar();
 	useEffect(() => {

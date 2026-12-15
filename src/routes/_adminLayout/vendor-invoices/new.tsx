@@ -9,7 +9,6 @@ import { uninvoicedQueryOptions } from "#/features/vendor-invoices/queries";
 import { idSearchSchema } from "#/lib/list-search";
 
 export const Route = createFileRoute("/_adminLayout/vendor-invoices/new")({
-	// `?vendor_id=&gr_ids=`: mở từ phiếu nhập / trang hàng chưa có hoá đơn → chọn sẵn NCC + phiếu
 	validateSearch: z.object({
 		vendor_id: idSearchSchema,
 		gr_ids: z.array(z.uuid()).max(50).optional().catch(undefined),
@@ -21,7 +20,6 @@ export const Route = createFileRoute("/_adminLayout/vendor-invoices/new")({
 
 function NewVendorInvoicePage() {
 	const { vendor_id, gr_ids } = Route.useSearch();
-	// Lấy NCC từ dòng chưa lập hoá đơn (không cần quyền xem danh mục NCC)
 	const vendor = useQuery({
 		...uninvoicedQueryOptions({ vendor_id, page_size: 1 }),
 		enabled: !!vendor_id,
@@ -38,7 +36,6 @@ function NewVendorInvoicePage() {
 			{vendor_id && vendor.isPending ? (
 				<Skeleton className="h-96 w-full rounded-2xl" />
 			) : (
-				// key: dựng lại form khi NCC tải xong
 				<ViCreateForm
 					key={vendor.data?.id ?? "blank"}
 					initialVendor={vendor.data}

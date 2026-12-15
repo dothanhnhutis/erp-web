@@ -42,14 +42,12 @@ import { AdjustmentLineDialog } from "./adjustment-line-dialog";
 
 const col = createDataTableColumns<StockAdjustmentLine>();
 
-/** Dòng điều chỉnh tồn. Chỉ phiếu nháp thêm / sửa / xoá được dòng */
 export function AdjustmentLinesCard({
 	adjustment,
 	addLotId,
 	onAddLotConsumed,
 }: {
 	adjustment: StockAdjustmentDetail;
-	/** Mở sẵn dialog thêm dòng cho lô này (một lần) */
 	addLotId?: string;
 	onAddLotConsumed: () => void;
 }) {
@@ -66,7 +64,6 @@ export function AdjustmentLinesCard({
 		onConsumed: onAddLotConsumed,
 	});
 
-	// ---- Quét mã: nhãn thùng / lô → dialog thêm dòng điền sẵn lô + vị trí ----
 	const queryClient = useQueryClient();
 	const resolveScan = useScanResolver();
 	const [scannerOpen, setScannerOpen] = useState(false);

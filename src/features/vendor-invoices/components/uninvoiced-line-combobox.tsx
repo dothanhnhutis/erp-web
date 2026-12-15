@@ -7,10 +7,6 @@ import {
 import { formatNumber, formatPrice } from "#/lib/format";
 import { viKeys } from "../queries";
 
-/**
- * Chọn một dòng phiếu nhập (theo PO, đã ghi sổ) của NCC còn hàng chưa lập hoá đơn.
- * Khoá các dòng đã có trong hoá đơn hoặc khác loại tiền hoá đơn.
- */
 export function UninvoicedLineCombobox({
 	vendorId,
 	currency,
@@ -22,7 +18,6 @@ export function UninvoicedLineCombobox({
 > & {
 	vendorId: string;
 	currency: string;
-	/** `gr_line_id` đã có trong hoá đơn */
 	excludeIds: string[];
 }) {
 	return (

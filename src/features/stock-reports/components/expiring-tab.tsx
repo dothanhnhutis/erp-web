@@ -36,7 +36,6 @@ const expiredOptions = [
 	{ value: "false", label: "Sắp hết hạn" },
 ] as const;
 
-/** Xử lý lô hết hạn: xuất huỷ hoặc điều chỉnh giảm lý do "hết hạn" (điền sẵn lô) */
 function ExpiringActions({ row }: { row: ExpiringLot }) {
 	const canIssue = usePermission("STOCK_ISSUE_CREATE");
 	const canAdjust = usePermission("STOCK_ADJUSTMENT_CREATE");
@@ -146,14 +145,12 @@ const columns = col.columns([
 	}),
 ]);
 
-/** Lô sắp / đã hết hạn còn tồn (gần hết hạn nhất trước) */
 export function ExpiringTab({
 	search,
 	onFilter,
 	onSearch,
 	defaultDays,
 }: AlertTabProps & {
-	/** Ngưỡng mặc định của hệ thống (hàng không đặt ngưỡng riêng) */
 	defaultDays?: number;
 }) {
 	const list = useQuery(expiringAlertsQueryOptions(toExpiringQuery(search)));

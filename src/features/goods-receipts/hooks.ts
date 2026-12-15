@@ -23,10 +23,6 @@ export function useCreateGr() {
 	});
 }
 
-/**
- * Thao tác trên một phiếu nhập. Ghi sổ / huỷ đổi tồn, lô và số đã nhận của PO;
- * dòng khai báo lô NCC mới tạo luôn lô NCC → làm mới các danh sách liên quan.
- */
 export function useGrMutations(id: string) {
 	const queryClient = useQueryClient();
 	const doc = useStockDocMutations(globalServices.goodsReceipt, grKeys, id, [

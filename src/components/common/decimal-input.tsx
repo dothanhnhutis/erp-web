@@ -9,10 +9,6 @@ import {
 	significantBefore,
 } from "#/lib/number-input";
 
-/**
- * Ô nhập số tiền / số lượng: hiển thị `1.250.000,5` khi gõ, giá trị trả ra vẫn là chuỗi chuẩn
- * `1250000.5`. Gõ `.` hay `,` đều là dấu thập phân (dấu chấm hàng nghìn do ô tự chèn).
- */
 export function DecimalInput({
 	value,
 	onValueChange,
@@ -22,12 +18,10 @@ export function DecimalInput({
 	React.ComponentProps<typeof Input>,
 	"value" | "onChange" | "type" | "inputMode" | "defaultValue"
 > & {
-	/** Chuỗi chuẩn (`1250000.5`) */
 	value: string | null | undefined;
 	onValueChange: (value: string) => void;
 }) {
 	const ref = useRef<HTMLInputElement>(null);
-	// Vị trí con trỏ cần đặt lại sau khi giá trị hiển thị đổi (tính theo ký tự có nghĩa)
 	const pendingCaret = useRef<number | null>(null);
 	const display = formatDecimalInput(value);
 
@@ -58,13 +52,11 @@ export function DecimalInput({
 				const el = e.target;
 				let raw = el.value;
 				let caret = el.selectionStart ?? raw.length;
-				// Dấu chấm vừa gõ = dấu thập phân (dấu chấm có sẵn là phân cách hàng nghìn)
 				const typed = (e.nativeEvent as unknown as InputEvent).data;
 				if ((typed === "." || typed === ",") && raw[caret - 1] === typed) {
 					const before = raw.slice(0, caret - 1);
 					const after = raw.slice(caret);
 					if (before.includes(",") || after.includes(",")) {
-						// Đã có phần thập phân → bỏ phím vừa gõ
 						raw = before + after;
 						caret -= 1;
 					} else {

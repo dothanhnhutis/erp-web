@@ -16,7 +16,6 @@ import {
 import { usePermission } from "#/features/auth/permissions";
 import { sameDecimal } from "#/lib/master-data";
 
-/** Menu tạo phiếu kho cho lô của một dòng tồn (điền sẵn lô) */
 export function BalanceActions({ balance }: { balance: Balance }) {
 	const canTransfer = usePermission("STOCK_TRANSFER_CREATE");
 	const canIssue = usePermission("STOCK_ISSUE_CREATE");
@@ -26,7 +25,6 @@ export function BalanceActions({ balance }: { balance: Balance }) {
 	if (!((hasStock && (canTransfer || canIssue)) || canAdjust)) return null;
 
 	return (
-		// Không để click menu mở trang lô của dòng
 		// biome-ignore lint/a11y/noStaticElementInteractions: chỉ chặn nổi bọt click
 		// biome-ignore lint/a11y/useKeyWithClickEvents: chỉ chặn nổi bọt click
 		<span onClick={(e) => e.stopPropagation()}>

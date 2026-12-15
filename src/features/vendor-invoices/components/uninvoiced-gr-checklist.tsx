@@ -15,11 +15,9 @@ export type UninvoicedReceipt = {
 	currency: UninvoicedLine["currency"];
 	po_numbers: string[];
 	lines: UninvoicedLine[];
-	/** Giá trị phần chưa lập hoá đơn theo đơn giá phiếu nhập */
 	remaining_amount: string;
 };
 
-/** Gom các dòng chưa lập hoá đơn theo phiếu nhập, phiếu nhận trước lên trước */
 export function groupByReceipt(lines: UninvoicedLine[]): UninvoicedReceipt[] {
 	const map = new Map<string, UninvoicedReceipt>();
 	for (const line of lines) {
@@ -46,7 +44,6 @@ export function groupByReceipt(lines: UninvoicedLine[]): UninvoicedReceipt[] {
 	);
 }
 
-/** Phiếu nhập (theo PO, đã ghi sổ) của NCC còn hàng chưa lập hoá đơn */
 export function useUninvoicedReceipts(vendorId: string | undefined) {
 	return useQuery({
 		...uninvoicedQueryOptions({ vendor_id: vendorId, page_size: 100 }),
@@ -58,7 +55,6 @@ export function useUninvoicedReceipts(vendorId: string | undefined) {
 	});
 }
 
-/** Chọn nhiều phiếu nhập để điền sẵn dòng hàng vào hoá đơn */
 export function UninvoicedGrChecklist({
 	vendorId,
 	value,

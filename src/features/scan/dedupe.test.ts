@@ -24,7 +24,6 @@ describe("createScanDeduper", () => {
 		expect(accept("A", 0)).toBe(true);
 		expect(accept("A", 1500)).toBe(false);
 		expect(accept("A", 3000)).toBe(false);
-		// Rời nhãn quá 2 giây rồi quét lại → nhận
 		expect(accept("A", 5100)).toBe(true);
 	});
 

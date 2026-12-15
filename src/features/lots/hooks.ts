@@ -10,16 +10,10 @@ import type { DateString } from "#/api/stock-types";
 import { vendorLotKeys } from "#/features/vendor-lots/queries";
 import { lotKeys } from "./queries";
 
-/**
- * Thao tác trên một lô: QC, kiểm nghiệm lại / đánh giá lại, ngày kiểm lại, gắn lô NCC, NSX /
- * HSD và số lô thị trường (lô tự sản xuất), chia thùng.
- * Kết quả (chi tiết lô) ghi thẳng vào cache; danh sách lô / phiếu nhập làm mới lại.
- */
 export function useLotMutations(id: string) {
 	const queryClient = useQueryClient();
 	const apply = (data: LotDetail) => {
 		queryClient.setQueryData(lotKeys.detail(id), data);
-		// Trạng thái QC hiện ở danh sách lô và dòng phiếu nhập
 		void queryClient.invalidateQueries({ queryKey: ["goods-receipts"] });
 		return queryClient.invalidateQueries({ queryKey: lotKeys.lists() });
 	};
@@ -46,7 +40,6 @@ export function useLotMutations(id: string) {
 			mutationFn: (input: ReevaluateLotInput) => api.reevaluate(id, input),
 			onSuccess: async ({ data }) => {
 				await apply(data);
-				// Các lô áp chung (cùng lô NCC) cũng đổi trạng thái / HSD; cảnh báo hết hạn đổi theo
 				void queryClient.invalidateQueries({
 					queryKey: lotKeys.all,
 					predicate: (q) => q.queryKey[2] !== id,

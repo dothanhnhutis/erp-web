@@ -17,13 +17,6 @@ import { useVendorInvoiceMutations } from "../hooks";
 
 type Dialog = "post" | "approve" | "reject" | "cancel" | null;
 
-/**
- * Hành động theo trạng thái hoá đơn:
- * - Nháp: Xoá / Gửi ghi sổ (khớp → ghi sổ; lệch → chờ duyệt, hoặc ghi sổ luôn nếu người
- *   gửi có quyền duyệt và khác người lập).
- * - Chờ duyệt: Trả lại (về nháp, bắt lý do) / Duyệt (người duyệt khác người lập).
- * - Đã ghi sổ: Huỷ (điều chỉnh giá vốn ngược, bắt lý do).
- */
 export function ViActions({
 	invoice,
 	match,

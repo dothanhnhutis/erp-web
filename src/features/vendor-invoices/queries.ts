@@ -12,7 +12,6 @@ export const viKeys = {
 	list: (query: VendorInvoiceListQuery) => [...viKeys.lists(), query] as const,
 	detail: (id: string) => [...viKeys.all, "detail", id] as const,
 	match: (id: string) => [...viKeys.detail(id), "match"] as const,
-	/** Hàng đã về chưa có hoá đơn (đổi khi hoá đơn gửi / duyệt / huỷ) */
 	uninvoiced: () => [...viKeys.all, "uninvoiced"] as const,
 };
 
@@ -37,7 +36,6 @@ export const viDetailQueryOptions = (id: string) =>
 		queryFn: async () => (await globalServices.vendorInvoice.get(id)).data,
 	});
 
-/** `version` (vd `updated_at` của hoá đơn): hoá đơn đổi → đối chiếu lại */
 export const viMatchQueryOptions = (id: string, version?: string) =>
 	queryOptions({
 		queryKey: [...viKeys.match(id), version] as const,

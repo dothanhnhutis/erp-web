@@ -22,7 +22,6 @@ type PickerProps<T> = Pick<
 	| "invalid"
 	| "className"
 > & {
-	/** Chỉ hiện bản ghi đang dùng được (bản thân và cấp trên đều bật) */
 	usableOnly?: boolean;
 };
 
@@ -95,7 +94,6 @@ export function ZoneCombobox({
 	);
 }
 
-/** Vị trí đã chọn: đủ để hiển thị; `Bin` của danh mục và `StockBin` của phiếu đều khớp */
 export type BinOption = Pick<Bin, "id" | "code" | "name" | "bin_type"> & {
 	zone: Pick<Bin["zone"], "id" | "code">;
 	location: Pick<Bin["location"], "id" | "code">;
@@ -104,7 +102,6 @@ export type BinOption = Pick<Bin, "id" | "code" | "name" | "bin_type"> & {
 
 const binPath = (b: BinOption) => `${b.location.code}/${b.zone.code}/${b.code}`;
 
-/** Id các khu vực chứa được loại hàng này (BE: loại khu vực = loại hàng) */
 function useZoneIdsFor(itemType: ItemType | undefined) {
 	return useQuery({
 		queryKey: [...warehouseKeys.zones(), "by-item-type", itemType],
@@ -122,11 +119,6 @@ function useZoneIdsFor(itemType: ItemType | undefined) {
 	}).data;
 }
 
-/**
- * Chọn vị trí lưu kho (chỉ vị trí đang dùng được) cho dòng phiếu.
- * `allowedTypes`: một loại → lọc ở server; nhiều loại → hiện đủ nhưng khoá loại không hợp lệ.
- * `itemType`: khoá vị trí thuộc khu vực không dành cho loại hàng này (BE từ chối khi nhập vào).
- */
 export function BinCombobox({
 	locationId,
 	zoneId,
@@ -140,7 +132,6 @@ export function BinCombobox({
 	zoneId?: string;
 	allowedTypes?: readonly BinType[];
 	itemType?: ItemType;
-	/** Khoá thêm theo điều kiện riêng (vd trùng vị trí nguồn) */
 	isBinDisabled?: (bin: BinOption) => boolean;
 }) {
 	const serverType = allowedTypes?.length === 1 ? allowedTypes[0] : undefined;

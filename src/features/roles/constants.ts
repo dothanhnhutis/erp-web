@@ -12,11 +12,6 @@ export const roleStatusOptions: FilterOption<RoleStatus>[] = [
 	{ value: "DEACTIVATED", label: roleStatusMap.DEACTIVATED.label },
 ];
 
-/**
- * Nhóm quyền theo module để hiển thị ma trận quyền.
- * Mỗi mã quyền thuộc nhóm có tiền tố khớp DÀI NHẤT (vd STOCK_ISSUE_POST → "Xuất kho",
- * không rơi vào nhóm "Tồn kho & lô" có tiền tố STOCK_VIEW). Mã không khớp → "Khác".
- */
 export const PERMISSION_GROUPS: { label: string; prefixes: string[] }[] = [
 	{ label: "Người dùng", prefixes: ["USER_"] },
 	{ label: "Vai trò", prefixes: ["ROLE_"] },

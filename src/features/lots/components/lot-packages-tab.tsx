@@ -74,7 +74,6 @@ const columns = [
 	]),
 ];
 
-/** Thùng của lô: chọn để in nhãn; chia lại thùng khi chưa in nhãn lần nào */
 export function LotPackagesTab({ lot }: { lot: LotDetail }) {
 	const canSplit = usePermission("LOT_UPDATE");
 	const packages = useQuery(lotPackagesQueryOptions(lot.id));
@@ -184,7 +183,6 @@ const splitSchema = z
 		}
 	});
 
-/** Lượng từng thùng: phân tách bởi xuống dòng / dấu chấm phẩy / khoảng trắng */
 function parseQuantities(text: string) {
 	return text
 		.split(/[\n;\s]+/)

@@ -29,13 +29,11 @@ import { VendorItemDialog } from "./vendor-item-dialog";
 
 const col = createDataTableColumns<VendorItem>();
 
-/** Hàng NCC cung cấp: phiếu mua hàng chỉ đặt được hàng có trong danh sách này */
 export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 	const canEdit = usePermission("VENDOR_UPDATE");
 	const canViewItems = usePermission("ITEM_VIEW");
 	const [q, setQ] = useState<string>();
 	const [page, setPage] = useState(1);
-	// Hộp thoại thêm (`"new"`) / sửa (dòng đang sửa); dòng đang chờ xác nhận bỏ
 	const [editing, setEditing] = useState<VendorItem | "new" | null>(null);
 	const [removing, setRemoving] = useState<VendorItem | null>(null);
 
@@ -186,7 +184,6 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 
 			{editing && (
 				<VendorItemDialog
-					// key: mở dòng khác → form nạp lại giá trị
 					key={editing === "new" ? "new" : editing.item.id}
 					open
 					onOpenChange={(open) => !open && setEditing(null)}

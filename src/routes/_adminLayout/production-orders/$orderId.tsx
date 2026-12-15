@@ -131,7 +131,6 @@ function ProductionOrderDetailPage() {
 						<TabsTrigger value="receipt">Thành phẩm</TabsTrigger>
 					</TabsList>
 					<TabsContent value="info" className="mt-4">
-						{/* key: nạp lại form khi lệnh đổi */}
 						<OrderHeaderForm key={order.updated_at} order={order} />
 					</TabsContent>
 					<TabsContent value="materials" className="mt-4">

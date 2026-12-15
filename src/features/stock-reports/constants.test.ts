@@ -16,7 +16,6 @@ describe("khoảng ngày báo cáo", () => {
 	});
 
 	it("theo giờ Việt Nam", () => {
-		// 2027-01-01 01:00 giờ VN = 2026-12-31 18:00 UTC
 		vi.setSystemTime(new Date("2026-12-31T18:00:00Z"));
 		expect(thisMonthRange()).toEqual({ from: "2027-01-01", to: "2027-01-01" });
 		expect(lastMonthRange()).toEqual({ from: "2026-12-01", to: "2026-12-31" });

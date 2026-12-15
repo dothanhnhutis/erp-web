@@ -2,7 +2,6 @@ import { useRouter } from "@tanstack/react-router";
 import { ArrowLeftIcon, CompassIcon } from "lucide-react";
 import { Button } from "#/components/ui/button";
 
-/** Trang không tồn tại (hoặc chức năng chưa được xây dựng) */
 export function NotFound() {
 	const router = useRouter();
 	return (

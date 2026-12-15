@@ -1,21 +1,15 @@
 import type { LabelKind } from "#/api/lot-api";
 
-// Khổ in nhãn: tờ decal (nhiều nhãn / trang) hoặc cuộn của máy in nhãn chuyên dụng (1 nhãn /
-// trang). Kích thước theo mm; đổi ở đây nếu decal thực tế khác (lề, khoảng cách giữa ô).
-
-/** Mức chi tiết của nhãn theo kích thước ô */
 export type LabelDensity = "lg" | "md" | "sm";
 
 export type LabelLayout = {
 	id: string;
 	label: string;
 	description: string;
-	/** Khổ trang in (`@page`) */
 	page: { width: number; height: number };
 	cols: number;
 	rows: number;
 	cell: { width: number; height: number };
-	/** Lề trên / trái của lưới nhãn trên trang */
 	offset: { top: number; left: number };
 	density: LabelDensity;
 };
@@ -78,7 +72,6 @@ export const LABEL_LAYOUTS: LabelLayout[] = [
 	},
 ];
 
-/** Khổ mặc định theo loại nhãn (trước khi người dùng chọn lần nào) */
 const DEFAULT_LAYOUT: Record<LabelKind, string> = {
 	PACKAGE: "roll-100x70",
 	LOT_STATUS: "roll-100x70",
@@ -92,21 +85,16 @@ export const layoutById = (id: string | null | undefined) =>
 
 const storageKey = (kind: LabelKind) => `label-layout:${kind}`;
 
-/** Khổ đã chọn lần trước cho loại nhãn này (lưu trên trình duyệt) */
 export function lastLayout(kind: LabelKind): LabelLayout {
 	let saved: string | null = null;
 	try {
 		saved = localStorage.getItem(storageKey(kind));
-	} catch {
-		// trình duyệt chặn localStorage: dùng mặc định
-	}
+	} catch {}
 	return layoutById(saved) ?? (layoutById(DEFAULT_LAYOUT[kind]) as LabelLayout);
 }
 
 export function rememberLayout(kind: LabelKind, id: string) {
 	try {
 		localStorage.setItem(storageKey(kind), id);
-	} catch {
-		// bỏ qua
-	}
+	} catch {}
 }

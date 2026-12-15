@@ -9,21 +9,15 @@ import {
 import { itemTypeLabels } from "../constants";
 import { itemKeys } from "../queries";
 
-/** Thông tin tối thiểu để hiển thị hàng đã chọn (khớp cả `Item` lẫn `ItemRef`) */
 export type ItemOption = {
 	id: string;
 	code: string;
 	name: string;
 	item_type: ItemType;
 	is_active: boolean;
-	/** Có khi chọn từ danh sách hàng hoá (không có trong `ItemRef` của dòng phiếu) */
 	is_lot_managed?: boolean;
 };
 
-/**
- * Chọn hàng hoá đang dùng, lọc thêm theo `filter` (vd chỉ hàng quản lý tồn kho).
- * `allowedTypes` / `isItemDisabled`: hiện đủ nhưng khoá hàng không dùng được (vd sai loại).
- */
 export function ItemCombobox({
 	filter,
 	allowedTypes,
@@ -71,7 +65,6 @@ export function ItemCombobox({
 			}
 			contentClassName="min-w-80"
 			renderItem={(x) => (
-				// Loại hàng nằm cạnh mã ở dòng dưới: tên hàng có trọn bề ngang
 				<CodeNameItem
 					code={x.code}
 					name={x.name}

@@ -1,10 +1,3 @@
-/**
- * Bộ đọc mã vạch cho camera: nhãn in Code128 + QR (xem `features/labels`).
- * Trình duyệt có sẵn `BarcodeDetector` (Chrome Android, macOS…) và đọc được cả hai định dạng →
- * dùng bản gốc; còn lại (Safari iOS / iPad, Firefox, Chrome Windows…) → polyfill ZXing (wasm).
- * Thư viện + file .wasm (~1 MB, tự phục vụ, không lấy từ CDN) chỉ tải khi mở camera lần đầu.
- */
-
 export const SCAN_FORMATS = ["code_128", "qr_code"] as const;
 
 export type DetectedCode = { rawValue: string; format: string };
@@ -39,7 +32,6 @@ async function polyfillDetector(): Promise<CodeDetector> {
 			import("barcode-detector/ponyfill"),
 			import("zxing-wasm/reader/zxing_reader.wasm?url"),
 		]);
-	// Tải + khởi tạo wasm ngay để lỗi mạng hiện lúc mở camera, không phải lúc quét
 	await prepareZXingModule({
 		overrides: {
 			locateFile: (path: string, prefix: string) =>
@@ -50,7 +42,6 @@ async function polyfillDetector(): Promise<CodeDetector> {
 	return new BarcodeDetector({ formats: [...SCAN_FORMATS] });
 }
 
-/** Tạo (một lần) bộ đọc mã; lỗi tải → lần sau thử lại */
 export function loadDetector(): Promise<CodeDetector> {
 	loading ??= (async () =>
 		(await nativeDetector()) ?? (await polyfillDetector()))().catch(

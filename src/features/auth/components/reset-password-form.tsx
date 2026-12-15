@@ -17,7 +17,6 @@ import {
 	isLinkError,
 } from "./auth-layout";
 
-/** Trang mở từ link email: `/reset-password?token=...` */
 export function ResetPasswordForm({ token }: { token: string | undefined }) {
 	const check = useQuery({
 		queryKey: ["auth", "reset-password-check", token],
@@ -110,7 +109,6 @@ function ResetPasswordFields({
 					}
 				/>
 
-				{/* Giúp trình duyệt / trình quản lý mật khẩu lưu đúng tài khoản */}
 				<input
 					type="email"
 					name="username"

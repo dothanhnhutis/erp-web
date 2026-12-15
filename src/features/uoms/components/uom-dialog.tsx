@@ -49,10 +49,6 @@ const schema = z
 		}
 	});
 
-/**
- * Tạo / sửa đơn vị tính. Nhóm và tỉ lệ không đổi được sau khi tạo.
- * Đơn vị chuẩn của hệ thống: chỉ đổi được tên và bật/tắt.
- */
 export function UomDialog({
 	open,
 	onOpenChange,
@@ -84,7 +80,6 @@ export function UomDialog({
 				if (uom) {
 					const patch = changedFields(
 						{
-							// Đổi mã đơn vị chuẩn → 409: không gửi
 							...(isSystem ? {} : { code }),
 							name,
 							is_active: value.is_active,

@@ -14,7 +14,6 @@ import { formatDateTime, formatUnitCost } from "#/lib/format";
 import { costAdjListQueryOptions } from "../queries";
 import { SignedMoney } from "./signed-money";
 
-/** Các lần điều chỉnh giá vốn của một lô do hoá đơn NCC (mới nhất trước) */
 export function LotCostCard({
 	lotId,
 	baseUomCode,

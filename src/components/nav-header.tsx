@@ -233,10 +233,8 @@ const notification: NavBreadcrumb[] = [
 	{ type: "link", label: "Thông báo", url: "/settings/notification" },
 ];
 
-// Separators are inserted automatically; a trailing link becomes the current page.
 const breadcrumbRoutes: BreadcrumbRoute[] = [
 	{ pattern: "/roles", crumbs: () => roles },
-	// "/roles/new" phải đứng trước "/roles/$id" (pattern $id cũng khớp "new")
 	{
 		pattern: "/roles/new",
 		crumbs: () => [...roles, { type: "page", label: "Thêm mới" }],
@@ -251,7 +249,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...users, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/items", crumbs: () => items },
-	// "/items/new" phải đứng trước "/items/$id"
 	{
 		pattern: "/items/new",
 		crumbs: () => [...items, { type: "page", label: "Thêm mới" }],
@@ -270,7 +267,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...vendors, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/purchase-orders", crumbs: () => purchaseOrders },
-	// "/purchase-orders/new" phải đứng trước "/purchase-orders/$id"
 	{
 		pattern: "/purchase-orders/new",
 		crumbs: () => [...purchaseOrders, { type: "page", label: "Tạo mới" }],
@@ -280,8 +276,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...purchaseOrders, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/vendor-invoices", crumbs: () => vendorInvoices },
-	// "/vendor-invoices/new" phải đứng trước "/vendor-invoices/$id"
-	// ("/vendor-invoices/uninvoiced" chỉ chuyển hướng sang tab của /vendor-invoices)
 	{
 		pattern: "/vendor-invoices/new",
 		crumbs: () => [...vendorInvoices, { type: "page", label: "Tạo mới" }],
@@ -292,7 +286,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 	},
 	{ pattern: "/cost-adjustments", crumbs: () => costAdjustments },
 	{ pattern: "/boms", crumbs: () => boms },
-	// "/boms/new" phải đứng trước "/boms/$id"
 	{
 		pattern: "/boms/new",
 		crumbs: () => [...boms, { type: "page", label: "Thêm mới" }],
@@ -302,7 +295,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...boms, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/production-orders", crumbs: () => productionOrders },
-	// "/production-orders/new" phải đứng trước "/production-orders/$id"
 	{
 		pattern: "/production-orders/new",
 		crumbs: () => [...productionOrders, { type: "page", label: "Thêm mới" }],
@@ -346,7 +338,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...costAdjustments, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/stock-openings", crumbs: () => stockOpenings },
-	// "/stock-openings/new" phải đứng trước "/stock-openings/$id"
 	{
 		pattern: "/stock-openings/new",
 		crumbs: () => [...stockOpenings, { type: "page", label: "Tạo mới" }],
@@ -356,7 +347,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...stockOpenings, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/goods-receipts", crumbs: () => goodsReceipts },
-	// "/goods-receipts/new" phải đứng trước "/goods-receipts/$id"
 	{
 		pattern: "/goods-receipts/new",
 		crumbs: () => [...goodsReceipts, { type: "page", label: "Tạo mới" }],
@@ -366,7 +356,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...goodsReceipts, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/stock-transfers", crumbs: () => stockTransfers },
-	// "/stock-transfers/new" phải đứng trước "/stock-transfers/$id"
 	{
 		pattern: "/stock-transfers/new",
 		crumbs: () => [...stockTransfers, { type: "page", label: "Tạo mới" }],
@@ -376,7 +365,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...stockTransfers, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/stock-issues", crumbs: () => stockIssues },
-	// "/stock-issues/new" phải đứng trước "/stock-issues/$id"
 	{
 		pattern: "/stock-issues/new",
 		crumbs: () => [...stockIssues, { type: "page", label: "Tạo mới" }],
@@ -386,7 +374,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...stockIssues, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/stock-adjustments", crumbs: () => stockAdjustments },
-	// "/stock-adjustments/new" phải đứng trước "/stock-adjustments/$id"
 	{
 		pattern: "/stock-adjustments/new",
 		crumbs: () => [...stockAdjustments, { type: "page", label: "Tạo mới" }],
@@ -396,7 +383,6 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 		crumbs: () => [...stockAdjustments, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/stock-counts", crumbs: () => stockCounts },
-	// "/stock-counts/new" phải đứng trước "/stock-counts/$id"
 	{
 		pattern: "/stock-counts/new",
 		crumbs: () => [...stockCounts, { type: "page", label: "Tạo mới" }],
@@ -497,7 +483,6 @@ const withSeparators = (items: NavBreadcrumb[]): NavBreadcrumb[] => {
 	return [...ancestors, current];
 };
 
-/** Trang chi tiết: "Chi tiết" ở cuối → tên chứng từ đang mở (nếu trang đã đặt) */
 const withDocCrumb = (crumbs: NavBreadcrumb[], doc: string | undefined) => {
 	const last = crumbs.at(-1);
 	if (!doc || last?.type !== "page" || last.label !== "Chi tiết") return crumbs;
@@ -537,7 +522,6 @@ const renderItem = (nav: NavBreadcrumb) => {
 			);
 		case "separator": {
 			const Icon = nav.icon;
-			// undefined (not false) so BreadcrumbSeparator falls back to its default icon
 			return (
 				<BreadcrumbSeparator className={nav.className}>
 					{Icon ? <Icon /> : undefined}

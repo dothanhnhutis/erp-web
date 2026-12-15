@@ -18,7 +18,6 @@ import { useRevokeOtherSessions, useRevokeSession } from "../hooks";
 import { mySessionsQueryOptions } from "../queries";
 import { SessionList, sessionTitle } from "./session-list";
 
-/** Phiên đăng nhập của chính mình (`/settings/sessions`) */
 export function SessionsCard() {
 	const sessions = useQuery(mySessionsQueryOptions);
 	const revokeOthers = useRevokeOtherSessions();

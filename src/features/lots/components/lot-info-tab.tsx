@@ -95,8 +95,6 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 	const { setMarketLotCode } = useLotMutations(lot.id);
 	const produced = !!lot.production_order_id;
 	const base = lot.item.base_uom_code;
-	// BE: lô đã qua QC chỉ gắn được lô NCC lần đầu, không đổi / gỡ được; lô đã gia hạn HSD
-	// (qua đánh giá lại) cũng không đổi / gỡ
 	const vendorLotLocked =
 		(!!lot.vendor_lot && lot.status !== "QUARANTINE") || lot.expiry_extended;
 	const extensions = lot.reevaluations.filter((r) => r.new_expiry_date).length;
@@ -431,7 +429,6 @@ function RetestDateDialog({
 	);
 }
 
-/** NSX / HSD của lô tự sản xuất (LOT_QC); lô chiết rót: HSD không quá HSD bán thành phẩm (BE kiểm) */
 function LotDatesDialog({
 	open,
 	onOpenChange,
@@ -549,7 +546,6 @@ function LotBalancesCard({ lot }: { lot: LotDetail }) {
 							</CardDescription>
 						)}
 				</div>
-				{/* Tạo phiếu kho cho lô này (điền sẵn lô) */}
 				<div className="flex flex-wrap gap-2">
 					{hasStock && (
 						<Can perm="STOCK_TRANSFER_CREATE">
@@ -630,7 +626,6 @@ function QcHistoryCard({ events }: { events: LotStatusEvent[] }) {
 	);
 }
 
-/** Các lần đánh giá lại (mới nhất trước): cách, kết quả, HSD cũ → mới, file bằng chứng */
 function ReevaluationsCard({ lot }: { lot: LotDetail }) {
 	return (
 		<HistoryCard title="Đánh giá lại">

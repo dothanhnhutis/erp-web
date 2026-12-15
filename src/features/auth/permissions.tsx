@@ -3,7 +3,6 @@ import type React from "react";
 import type { User } from "#/api/user-api";
 import { authQueryOptions } from "./queries";
 
-/** Toàn bộ mã quyền của erp-be (libs/domain/src/permissions.rs) */
 export const PERMISSIONS = [
 	"USER_VIEW",
 	"USER_CREATE",
@@ -91,7 +90,6 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-/** Một quyền, hoặc danh sách quyền (cần có ÍT NHẤT MỘT) */
 export type PermissionRequirement = Permission | readonly Permission[];
 
 export function hasPermission(
@@ -109,7 +107,6 @@ export function usePermission(required: PermissionRequirement): boolean {
 	return hasPermission(user, required);
 }
 
-/** Chỉ render `children` khi user có quyền */
 export function Can({
 	perm,
 	children,

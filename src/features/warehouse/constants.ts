@@ -3,10 +3,8 @@ import type { SelectOption } from "#/components/common/form-fields";
 import type { StatusMap } from "#/components/common/status-badge";
 import { itemTypeLabels, itemTypeOptions } from "#/features/items/constants";
 
-/** Mã kho / khu vực / vị trí tối đa 20 ký tự */
 export const WAREHOUSE_CODE_MAX = 20;
 
-/** Loại khu vực = loại hàng được cất ở đó */
 export const zoneTypeLabels: Record<ZoneType, string> = itemTypeLabels;
 export const zoneTypeOptions: SelectOption<ZoneType>[] = itemTypeOptions;
 

@@ -9,7 +9,6 @@ import { OrderHeaderForm } from "#/features/production-orders/components/order-h
 import { idSearchSchema } from "#/lib/list-search";
 
 export const Route = createFileRoute("/_adminLayout/production-orders/new")({
-	// `?bom_id=`: tạo từ trang công thức → chọn sẵn hàng ra + công thức
 	validateSearch: z.object({ bom_id: idSearchSchema }),
 	beforeLoad: ({ context, location }) =>
 		requirePermission(context.queryClient, location, "PRODUCTION_ORDER_CREATE"),

@@ -27,12 +27,6 @@ import { useBomMutations, useCreateBom } from "../hooks";
 
 type Dialog = "submit" | "approve" | "reject" | "obsolete" | "copy" | null;
 
-/**
- * Hành động theo trạng thái công thức:
- * - Nháp chưa gửi: Xoá / Gửi duyệt. Nháp đã gửi: Trả lại / Duyệt (người lập không tự duyệt).
- * - Đang dùng: Ngưng dùng / Tạo lệnh SX. Mọi trạng thái: Tạo phiên bản mới (chép).
- * `dirty`: trình soạn còn thay đổi chưa lưu → chặn gửi duyệt (BE gửi bản đã lưu).
- */
 export function BomActions({
 	bom,
 	dirty,
@@ -177,7 +171,6 @@ const copySchema = z.object({
 	effective_from: z.iso.date("Vui lòng chọn ngày bắt đầu hiệu lực"),
 });
 
-/** Chép sang version mới (nháp) hiệu lực từ ngày chọn → mở bản mới */
 function CopyBomDialog({
 	open,
 	onOpenChange,

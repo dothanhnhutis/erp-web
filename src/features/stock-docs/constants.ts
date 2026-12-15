@@ -44,11 +44,6 @@ export const lotStatusOptions: SelectOption<LotStatus>[] = (
 	Object.keys(lotStatusMap) as LotStatus[]
 ).map((value) => ({ value, label: lotStatusMap[value].label }));
 
-/**
- * Loại vị trí được phép theo trạng thái QC của lô (luật của BE):
- * chờ QC → tạm trữ; đã duyệt → lưu trữ hoặc tạm trữ; không đạt → trả hàng / huỷ;
- * chờ kiểm nghiệm lại → nằm nguyên vị trí lưu trữ hoặc tạm trữ.
- */
 export const binTypesForLotStatus: Record<LotStatus, readonly BinType[]> = {
 	QUARANTINE: ["TEMPORARY"],
 	RELEASED: ["PRESERVATION", "TEMPORARY"],
@@ -56,11 +51,6 @@ export const binTypesForLotStatus: Record<LotStatus, readonly BinType[]> = {
 	RETEST: ["PRESERVATION", "TEMPORARY"],
 };
 
-/**
- * Vị trí ĐẾN của phiếu chuyển kho theo trạng thái QC của lô (chặt hơn tồn đầu kỳ / nhập kho):
- * chờ QC → tạm trữ; đã duyệt → lưu trữ; không đạt → trả hàng / huỷ; chờ kiểm nghiệm lại →
- * lưu trữ hoặc tạm trữ.
- */
 export const transferBinTypesForLotStatus: Record<
 	LotStatus,
 	readonly BinType[]
@@ -119,7 +109,6 @@ export const issueTypeOptions: SelectOption<IssueType>[] = [
 	},
 ];
 
-/** Trạng thái QC của lô được xuất theo loại phiếu (luật của BE) */
 export const issueLotStatuses: Record<IssueType, readonly LotStatus[]> = {
 	PRODUCTION: ["RELEASED"],
 	SALE: ["RELEASED"],
@@ -128,7 +117,6 @@ export const issueLotStatuses: Record<IssueType, readonly LotStatus[]> = {
 	SCRAP: ["QUARANTINE", "RELEASED", "REJECTED"],
 };
 
-/** Sản xuất / bán: chỉ lấy hàng ở vị trí lưu trữ và không xuất lô đã hết hạn */
 export const issueStrict = (type: IssueType) =>
 	type === "PRODUCTION" || type === "SALE";
 
@@ -142,7 +130,6 @@ export const adjustmentReasonLabels: Record<AdjustmentReason, string> = {
 	OTHER: "Khác",
 };
 
-/** Chiều điều chỉnh được phép theo lý do */
 export const adjustmentDirections: Record<
 	AdjustmentReason,
 	readonly AdjustmentDirection[]
@@ -167,7 +154,6 @@ export const adjustmentReasonOptions: SelectOption<AdjustmentReason>[] = (
 				: "Chỉ giảm tồn",
 }));
 
-/** Dấu của lượng chênh có hợp lý do không */
 export function adjustmentSignOk(reason: AdjustmentReason, delta: number) {
 	if (delta === 0) return false;
 	return adjustmentDirections[reason].includes(
@@ -186,29 +172,23 @@ export const countStatusOptions = (
 	Object.keys(countStatusMap) as CountStatus[]
 ).map((value) => ({ value, label: countStatusMap[value].label }));
 
-/** Tối đa dòng điền sẵn khi tạo phiếu chuyển từ danh sách lô */
 export const MAX_PREFILL_LOTS = 50;
 
-// Giới hạn số của phiếu kho (khớp NUMERIC của BE)
 export const QTY_LIMIT = { scale: 3, intDigits: 12 };
 export const QTY_MESSAGE =
 	"Số lượng phải lớn hơn 0, tối đa 12 chữ số phần nguyên và 3 chữ số thập phân";
-/** Lượng theo đơn vị cơ sở nhập tay (số đếm, lượng điều chỉnh): BE cho 6 chữ số thập phân */
 export const BASE_QTY_LIMIT = { scale: 6, intDigits: 12 };
 export const BASE_QTY_MESSAGE =
 	"Số lượng phải lớn hơn 0, tối đa 12 chữ số phần nguyên và 6 chữ số thập phân";
-/** Giá vốn VND / 1 đơn vị cơ sở (tồn đầu kỳ) */
 export const UNIT_COST_VND_LIMIT = { scale: 6, intDigits: 12, allowZero: true };
 export const UNIT_COST_VND_MESSAGE =
 	"Giá vốn phải từ 0 trở lên, tối đa 12 chữ số phần nguyên và 6 chữ số thập phân";
 export const MAX_PACKAGES = 1000;
 
-// Mã lô nhập tay (tồn đầu kỳ): chữ không dấu, số, `. _ / -`; dạng LOTyymm-nnnn để hệ thống cấp
 const LOT_CODE_RE = /^[A-Z0-9][A-Z0-9._/-]*$/;
 const SYSTEM_LOT_CODE_RE = /^LOT\d{4}-\d+$/i;
 export const LOT_CODE_MAX = 50;
 
-/** Lỗi của mã lô nhập tay (rỗng = hợp lệ / để hệ thống cấp) */
 export function lotCodeError(raw: string): string | undefined {
 	const code = raw.trim().toUpperCase();
 	if (!code) return undefined;
@@ -219,7 +199,6 @@ export function lotCodeError(raw: string): string | undefined {
 	return undefined;
 }
 
-/** Lỗi của số lô thị trường (rỗng = hợp lệ / không có); cùng luật ký tự với mã lô */
 export function marketLotCodeError(raw: string): string | undefined {
 	const code = raw.trim().toUpperCase();
 	if (!code) return undefined;
@@ -228,6 +207,5 @@ export function marketLotCodeError(raw: string): string | undefined {
 	return undefined;
 }
 
-/** Thời điểm chứng từ (`datetime-local`): không được sau hiện tại (cho lệch đồng hồ 5 phút) */
 export const docTimeNotFuture = (v: string) =>
 	!v || new Date(v).getTime() <= Date.now() + 5 * 60_000;

@@ -1,8 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-// Tên chứng từ đang mở (vd "MO2612-0001") thay cho chữ "Chi tiết" ở cuối breadcrumb.
-// Trang chi tiết đặt qua `PageHeader crumb=...`; header đọc ra. Một giá trị cho cả app.
-
 let current: string | undefined;
 const listeners = new Set<() => void>();
 
@@ -17,7 +14,6 @@ const subscribe = (listener: () => void) => {
 	return () => listeners.delete(listener);
 };
 
-/** Đặt tên chứng từ cho breadcrumb khi trang đang mở; rời trang thì bỏ */
 export function useSetDocCrumb(value: string | undefined) {
 	useEffect(() => {
 		set(value);

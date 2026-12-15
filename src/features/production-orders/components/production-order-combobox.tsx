@@ -7,14 +7,12 @@ import {
 import { formatNumber } from "#/lib/format";
 import { productionOrderKeys } from "../queries";
 
-/** Lệnh rút gọn đã chọn (khớp cả `ProductionOrder` lẫn tham chiếu trong phiếu xuất) */
 export type ProductionOrderOption = Pick<
 	ProductionOrder,
 	"id" | "order_number" | "batch_no"
 > &
 	Partial<ProductionOrder>;
 
-/** Chọn lệnh sản xuất đang chờ xuất nguyên vật liệu (đã phát / đang sản xuất) */
 export function ProductionOrderCombobox({
 	placeholder = "Chọn lệnh sản xuất...",
 	...props

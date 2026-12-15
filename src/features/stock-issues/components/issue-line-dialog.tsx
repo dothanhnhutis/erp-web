@@ -76,7 +76,6 @@ type Values = {
 	notes: string;
 };
 
-/** Sửa dòng: chỉ kiểm số lượng / ghi chú */
 const editSchema = z.object({
 	material_id: z.string(),
 	item: z.custom<ItemOption | null>(),
@@ -103,7 +102,6 @@ const schema = editSchema.superRefine((v, ctx) => {
 		});
 });
 
-/** Dòng gửi lên BE từ giá trị form (thiếu lô / vị trí → BE chọn theo FEFO) */
 function toLineInput(v: Values): IssueLineInput | null {
 	if (!v.item || !isValidDecimal(v.qty, QTY_LIMIT)) return null;
 	return {
@@ -117,7 +115,6 @@ function toLineInput(v: Values): IssueLineInput | null {
 	};
 }
 
-/** Dòng định mức duy nhất của hàng (nhiều dòng cùng hàng → người dùng chọn) */
 function materialFor(
 	materials: readonly ProductionOrderDetail["materials"][number][],
 	itemId: string,
@@ -126,12 +123,6 @@ function materialFor(
 	return matches.length === 1 ? matches[0] : undefined;
 }
 
-/**
- * Thêm / sửa dòng xuất (phiếu nháp).
- * Thêm: hàng (xuất sản xuất: chọn theo dòng định mức của lệnh) + số lượng; lô / vị trí bỏ trống
- * thì hệ thống chọn theo FEFO và có thể tách dòng. "Gợi ý lô" xem trước kết quả chọn.
- * Sửa: chỉ đổi số lượng / đơn vị / ghi chú.
- */
 export function IssueLineDialog({
 	open,
 	onOpenChange,
@@ -147,14 +138,10 @@ export function IssueLineDialog({
 	onOpenChange: (open: boolean) => void;
 	issue: StockIssueDetail;
 	line?: StockIssueLine;
-	/** Chi tiết lệnh sản xuất (xuất sản xuất) — để chọn dòng định mức */
 	order?: ProductionOrderDetail;
 	orderError?: unknown;
-	/** Lô chọn sẵn khi thêm dòng (mở từ trang chi tiết lô) */
 	initialLot?: LotOption;
-	/** Điền sẵn từ nhãn thùng / lô vừa quét */
 	prefill?: ScanPrefill;
-	/** Lưu xong (thêm / sửa) — vd quét liên tục mở lại camera */
 	onSaved?: () => void;
 }) {
 	const queryClient = useQueryClient();
@@ -181,7 +168,6 @@ export function IssueLineDialog({
 				scanLot?.item ??
 				null) as ItemOption | null,
 			uom_id: line?.uom_id ?? "",
-			// Đã cân: sửa SL theo công thức (lưu → xoá số cân + xác nhận)
 			qty: line?.planned_qty ?? prefill?.qty ?? "",
 			lot: (initialLot ?? scanLot ?? null) as LotOption | null,
 			from: (prefill?.from ?? null) as LotBinOption | null,
@@ -234,7 +220,6 @@ export function IssueLineDialog({
 		},
 	});
 
-	/** Quét trong dialog: nhãn thùng / lô → hàng + lô (+ vị trí, SL thùng); nhãn vị trí → vị trí */
 	const applyScan = async (result: Parameters<typeof lotFieldScan>[0]) => {
 		const values = form.state.values;
 		const scan = await lotFieldScan(result, {
@@ -338,7 +323,6 @@ export function IssueLineDialog({
 						<form.Field
 							name="material_id"
 							listeners={{
-								// Chọn dòng định mức → điền hàng + lượng còn phải xuất (đơn vị cơ sở)
 								onChange: ({ value }) => {
 									const m = materials.find((x) => x.id === value);
 									if (!m) return;

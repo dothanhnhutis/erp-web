@@ -24,10 +24,6 @@ import {
 } from "../queries";
 import { useNotificationStream } from "../use-notification-stream";
 
-/**
- * Chuông thông báo trên header: huy hiệu số chưa đọc + popover hộp thư. Mở kết nối SSE cho cả tab
- * (mỗi layout chỉ đặt một chuông).
- */
 export function NotificationBell() {
 	useNotificationStream(true);
 	const [open, setOpen] = useState(false);

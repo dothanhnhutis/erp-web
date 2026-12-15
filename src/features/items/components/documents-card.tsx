@@ -40,7 +40,6 @@ import { useDocumentMutations } from "../hooks";
 import { itemDocumentsQueryOptions } from "../queries";
 import { DocumentDialog } from "./document-dialog";
 
-/** Mở link tải (URL ký sống 5 phút). Mở tab trước khi gọi API để không bị chặn popup */
 async function openDocument(itemId: string, document: ItemDocument) {
 	const tab = window.open("", "_blank");
 	try {
@@ -56,7 +55,6 @@ async function openDocument(itemId: string, document: ItemDocument) {
 	}
 }
 
-/** Tài liệu hàng hoá (MSDS, TDS, chứng nhận...) có lịch sử phiên bản */
 export function DocumentsCard({ itemId }: { itemId: string }) {
 	const canEdit = usePermission("ITEM_UPDATE");
 	const [currentOnly, setCurrentOnly] = useState(false);

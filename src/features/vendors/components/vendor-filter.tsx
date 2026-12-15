@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { vendorQueryOptions } from "../queries";
 import { VendorCombobox } from "./vendor-combobox";
 
-/** Ô lọc theo NCC cho trang danh sách: URL chỉ giữ id, nhãn lấy bằng API chi tiết */
 export function VendorFilter({
 	value,
 	onChange,

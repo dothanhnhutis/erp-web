@@ -101,7 +101,6 @@ describe("receivingPlan", () => {
 		expect(plan.find((n) => n.zoneType === "PACKAGING")?.defaultBin?.id).toBe(
 			"b4",
 		);
-		// Có khu nhưng chưa có vị trí tạm trữ
 		expect(plan.find((n) => n.zoneType === "SOLVENT")?.problem).toMatch(
 			/chưa có vị trí tạm trữ/,
 		);

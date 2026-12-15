@@ -58,7 +58,6 @@ const columns = col.columns([
 	}),
 ]);
 
-/** Lô đã duyệt còn tồn, đến / sắp đến ngày kiểm lại → mở lô để QC xử lý */
 export function RetestTab({
 	search,
 	onFilter,

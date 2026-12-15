@@ -17,7 +17,6 @@ export function useCreateTransfer() {
 	});
 }
 
-/** Ghi sổ / huỷ đổi tồn theo vị trí của lô → làm mới lô */
 export function useTransferMutations(id: string) {
 	return useStockDocMutations(globalServices.stockTransfer, transferKeys, id, [
 		lotKeys.all,

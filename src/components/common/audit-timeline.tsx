@@ -4,22 +4,16 @@ import { formatDateTime, userName } from "#/lib/format";
 import { cn } from "#/lib/utils";
 import { StatusBadge, type StatusTone } from "./status-badge";
 
-// Mọi thẻ lịch sử dùng chung một kiểu (theo "Lịch sử QC" của lô): đường kẻ dọc có chấm, mỗi mốc
-// là badge màu + người · thời điểm + ghi chú / lý do, mốc mới nhất ở trên.
-
 type Actor = { username: string | null; email: string };
 
 export type AuditEvent = {
 	label: string;
 	by: Actor;
 	at: string;
-	/** Lý do (huỷ, trả lại...) */
 	note?: string | null;
-	/** Màu badge: duyệt / ghi sổ = success, huỷ / trả lại = danger... (mặc định neutral) */
 	tone?: StatusTone;
 };
 
-/** Một mốc lịch sử; chưa xảy ra (thiếu người hoặc thời điểm) → `null` (bị bỏ qua) */
 export function auditEvent(
 	label: string,
 	by: Actor | null | undefined,
@@ -29,7 +23,6 @@ export function auditEvent(
 	return by && at ? { label, by, at, ...options } : null;
 }
 
-/** Badge cho một mốc (nhãn + màu tự đặt, không theo enum trạng thái) */
 export function EventBadge({
 	label,
 	tone = "neutral",
@@ -40,7 +33,6 @@ export function EventBadge({
 	return <StatusBadge status="x" map={{ x: { label, tone } }} />;
 }
 
-/** Khung dòng thời gian: đường kẻ dọc bên trái, mỗi `TimelineItem` một chấm */
 export function Timeline({
 	children,
 	className,
@@ -55,10 +47,6 @@ export function Timeline({
 	);
 }
 
-/**
- * Một mốc: `title` (badge, có thể nhiều badge như `A → B`), người làm · thời điểm, ghi chú.
- * `notePrefix`: chữ đứng trước ghi chú (vd "Lý do: ").
- */
 export function TimelineItem({
 	title,
 	by,
@@ -89,7 +77,6 @@ export function TimelineItem({
 	);
 }
 
-/** Thẻ lịch sử: tiêu đề + dòng thời gian (+ nội dung thêm, dòng cập nhật cuối) */
 export function HistoryCard({
 	title = "Lịch sử",
 	children,
@@ -98,7 +85,6 @@ export function HistoryCard({
 }: {
 	title?: string;
 	children: ReactNode;
-	/** Nội dung thêm dưới dòng thời gian (vd lý do trả lại gần nhất) */
 	footer?: ReactNode;
 	updatedAt?: string;
 }) {
@@ -120,10 +106,6 @@ export function HistoryCard({
 	);
 }
 
-/**
- * Thẻ "Lịch sử" của chứng từ: ai làm gì, lúc nào (kèm lý do), mới nhất trước, rồi thời điểm cập
- * nhật cuối. Các mốc được xếp theo thời gian (cùng thời điểm: giữ thứ tự khai báo).
- */
 export function AuditTimelineCard({
 	events,
 	updatedAt,
@@ -131,7 +113,6 @@ export function AuditTimelineCard({
 }: {
 	events: (AuditEvent | null)[];
 	updatedAt: string;
-	/** Nội dung thêm dưới danh sách mốc (vd ghi chú duyệt) */
 	children?: ReactNode;
 }) {
 	const list = events

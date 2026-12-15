@@ -73,7 +73,6 @@ function VendorDetailPage() {
 				}
 			/>
 
-			{/* key: nạp lại form sau khi lưu */}
 			<VendorInfoCard key={vendor.updated_at} vendor={vendor} />
 			<VendorItemsCard vendorId={vendor.id} />
 			<p className="text-xs text-muted-foreground">

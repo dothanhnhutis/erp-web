@@ -39,13 +39,11 @@ const right = {
 	headerClassName: "text-right",
 };
 
-/** Dòng nhận hàng + tổng tiền. Chỉ phiếu nháp thêm / sửa / xoá được dòng */
 export function GrLinesCard({
 	gr,
 	actions,
 }: {
 	gr: GoodsReceiptDetail;
-	/** Nút thêm trên đầu card (vd in nhãn thùng) */
 	actions?: React.ReactNode;
 }) {
 	const canEdit =
@@ -292,7 +290,6 @@ export function GrLinesCard({
 	);
 }
 
-/** Thực nhận − hoá đơn: dư xanh, hụt đỏ */
 function DiffCell({ line }: { line: GoodsReceiptLine }) {
 	const sign = dec.sign(line.diff_qty);
 	if (sign === 0) return <span className="text-muted-foreground">—</span>;

@@ -34,7 +34,6 @@ export const productionOrderDetailQueryOptions = (id: string) =>
 		queryFn: async () => (await globalServices.productionOrder.get(id)).data,
 	});
 
-/** Thiếu hụt nguyên vật liệu theo hàng (tính lại mỗi lần mở) */
 export const orderMaterialsQueryOptions = (id: string) =>
 	queryOptions({
 		queryKey: productionOrderKeys.materials(id),
@@ -42,7 +41,6 @@ export const orderMaterialsQueryOptions = (id: string) =>
 			(await globalServices.productionOrder.materials(id)).data,
 	});
 
-/** HSD tính sẵn theo NSX + hạn dùng của hàng / HSD bán thành phẩm (hộp thoại hoàn thành) */
 export const completionDefaultsQueryOptions = (id: string, mfgDate: string) =>
 	queryOptions({
 		queryKey: productionOrderKeys.completionDefaults(id, mfgDate),

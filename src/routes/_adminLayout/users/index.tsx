@@ -39,7 +39,6 @@ export const Route = createFileRoute("/_adminLayout/users/")({
 	beforeLoad: ({ context, location }) =>
 		requirePermission(context.queryClient, location, "USER_VIEW"),
 	loaderDeps: ({ search }) => search,
-	// Không await: trang hiện ngay với skeleton / dữ liệu cũ khi đổi bộ lọc
 	loader: ({ context, deps }) => {
 		void context.queryClient.prefetchQuery(usersListQueryOptions(deps));
 	},

@@ -21,7 +21,6 @@ export function useCreateIssue() {
 	});
 }
 
-/** Ghi sổ / huỷ trừ tồn lô, đổi lượng đã xuất của lệnh sản xuất */
 export function useIssueMutations(id: string) {
 	const queryClient = useQueryClient();
 	const base = useStockDocMutations(globalServices.stockIssue, issueKeys, id, [

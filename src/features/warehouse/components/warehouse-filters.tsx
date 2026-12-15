@@ -10,9 +10,6 @@ import {
 	ZoneCombobox,
 } from "./warehouse-comboboxes";
 
-// Ô lọc theo kho / khu vực cho trang danh sách: URL chỉ giữ id,
-// nhãn lấy bằng API chi tiết.
-
 export function LocationFilter({
 	value,
 	onChange,

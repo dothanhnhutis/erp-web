@@ -15,10 +15,6 @@ import { getErrorMessage } from "#/lib/form-errors";
 import { useUpdatePreferences } from "../hooks";
 import { preferencesQueryOptions } from "../queries";
 
-/**
- * Bật / tắt email theo từng loại thông báo (`/settings/notification`). Thông báo trong app luôn
- * bật; danh sách chỉ gồm các loại user nhận được theo quyền. Đổi là lưu ngay.
- */
 export function NotificationPreferencesCard() {
 	const prefs = useQuery(preferencesQueryOptions);
 	const update = useUpdatePreferences();

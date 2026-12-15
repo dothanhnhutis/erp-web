@@ -8,10 +8,6 @@ const MODES = [
 	{ month: true, label: "Tháng" },
 ] as const;
 
-/**
- * Ô nhập ngày cho phép chọn "theo ngày" (`YYYY-MM-DD`) hoặc "chỉ tháng" (`YYYY-MM`),
- * vd hạn dùng in trên bao bì chỉ có tháng. Giá trị rỗng = không nhập.
- */
 export function PartialDateInput({
 	id,
 	value,
@@ -29,14 +25,12 @@ export function PartialDateInput({
 	invalid?: boolean;
 	className?: string;
 }) {
-	// Kiểu ô khi chưa có giá trị (có giá trị thì suy ra từ định dạng)
 	const [emptyMonthMode, setEmptyMonthMode] = useState(false);
 	const monthMode = value ? isMonthOnly(value) : emptyMonthMode;
 
 	const switchMode = (toMonth: boolean) => {
 		setEmptyMonthMode(toMonth);
 		if (!value || toMonth === monthMode) return;
-		// Giữ năm / tháng đã nhập khi đổi kiểu
 		onChange(toMonth ? value.slice(0, 7) : `${value}-01`);
 	};
 

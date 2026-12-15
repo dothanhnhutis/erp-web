@@ -42,7 +42,6 @@ const searchSchema = z.object({
 });
 type Search = z.infer<typeof searchSchema>;
 
-/** Khoảng ngày vắng trên URL → từ đầu tháng tới hôm nay (BE bắt buộc cả hai) */
 function toQuery({ item_id: _, from, to, ...rest }: Search): StockCardQuery {
 	const fallback = thisMonthRange();
 	const range =

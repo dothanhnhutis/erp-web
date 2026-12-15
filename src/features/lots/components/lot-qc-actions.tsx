@@ -25,7 +25,6 @@ import { runAction } from "#/lib/run-action";
 import { useLotMutations } from "../hooks";
 import { canReevaluate, ReevaluateDialog } from "./reevaluate-dialog";
 
-/** Cảnh báo trước khi duyệt: hàng quản lý theo lô cần lô NCC có COA (BE chặn 409) */
 export function releaseWarning(
 	lot: LotDetail,
 	lotManaged: boolean | undefined,
@@ -39,19 +38,11 @@ export function releaseWarning(
 		return "Lô NCC chưa có COA: tải COA lên trước khi duyệt.";
 }
 
-/**
- * Nút QC theo trạng thái lô (quyền LOT_QC):
- * - chờ QC → Duyệt / Không đạt (hết hạn: Đánh giá lại);
- * - đã duyệt → Kiểm nghiệm lại / Tạm giữ / Không đạt;
- * - chờ kiểm nghiệm lại → Duyệt (còn hạn) / Đánh giá lại / Không đạt;
- * - không đạt → Tạm giữ.
- */
 export function LotQcActions({
 	lot,
 	lotManaged,
 }: {
 	lot: LotDetail;
-	/** `items.is_lot_managed` của hàng (để cảnh báo thiếu lô NCC / COA) */
 	lotManaged?: boolean;
 }) {
 	const canQc = usePermission("LOT_QC");

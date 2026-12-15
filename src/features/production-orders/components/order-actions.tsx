@@ -35,13 +35,6 @@ import { needToReserve } from "./reserve-dialog";
 
 type ConfirmKind = "release" | "cancel" | null;
 
-/**
- * Hành động theo trạng thái lệnh:
- * - Nháp: Xoá / Phát lệnh (chụp định mức, BE giữ hàng không theo lô theo FEFO).
- * - Đã phát / đang SX: Huỷ lệnh (bắt lý do; phải trả hết NVL đã xuất).
- * - Đang SX: Hoàn thành (mở dialog ở trang).
- * Phát xong: hiện bảng thiếu hụt + nút chọn lô để giữ hàng theo lô.
- */
 export function OrderActions({
 	order,
 	onComplete,
@@ -134,7 +127,6 @@ export function OrderActions({
 	);
 }
 
-/** Kết quả phát lệnh: hàng còn thiếu / hàng theo lô cần chọn lô */
 function ReleaseResultDialog({
 	shortages,
 	onClose,

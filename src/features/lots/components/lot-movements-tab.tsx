@@ -18,7 +18,6 @@ import { lotMovementsQueryOptions } from "../queries";
 
 const columns = stockCardColumns({ showLot: false });
 
-/** Thẻ kho của lô: mọi biến động từ lúc tạo lô, kèm tồn luỹ kế */
 export function LotMovementsTab({ lot }: { lot: LotDetail }) {
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(20);

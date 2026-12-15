@@ -13,7 +13,6 @@ const schema = z.object({
 	}),
 });
 
-/** Đặt / đổi / bỏ số lô thị trường (của lệnh sản xuất hoặc của một lô tự sản xuất) */
 export function MarketLotCodeDialog({
 	open,
 	onOpenChange,
@@ -27,7 +26,6 @@ export function MarketLotCodeDialog({
 	title: string;
 	description?: string;
 	current: string | null;
-	/** `null` = bỏ số lô thị trường */
 	onSave: (code: string | null) => Promise<unknown>;
 }) {
 	const form = useForm({

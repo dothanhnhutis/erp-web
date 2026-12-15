@@ -1,10 +1,5 @@
 import { normalizeDecimal } from "./master-data";
 
-// Tính toán chính xác trên số thập phân dạng chuỗi của BE (NUMERIC tới 18+ chữ số có nghĩa)
-// bằng BigInt có scale: không dùng `Number` để cộng / trừ / so sánh lượng, giá vốn, tiền.
-// Đầu vào lỗi / rỗng coi là 0 (để tính tạm khi người dùng đang gõ); kiểm tra hợp lệ dùng
-// `isValidDecimal`.
-
 export type DecimalInput = string | number | bigint | null | undefined;
 
 type Scaled = { int: bigint; scale: number };
@@ -17,11 +12,9 @@ function parse(value: DecimalInput): Scaled {
 	const text =
 		typeof value === "number"
 			? Number.isFinite(value)
-				? // Số nguyên an toàn → chuỗi đúng; số lẻ của JS: lấy biểu diễn ngắn nhất
-					value.toString()
+				? value.toString()
 				: "0"
 			: normalizeDecimal(value);
-	// `1e-7` của JS: hiếm (chỉ khi truyền number) → đổi qua toFixed
 	const plain = /e/i.test(text) ? Number(text).toFixed(20) : text;
 	const m = DECIMAL_RE.exec(plain);
 	if (!m || (!m[2] && !m[3])) return { int: 0n, scale: 0 };
@@ -41,7 +34,6 @@ function align(a: Scaled, b: Scaled): [bigint, bigint, number] {
 	];
 }
 
-/** Chuỗi gọn: bỏ 0 thừa phần thập phân (`"1.500"` → `"1.5"`, `"-0"` → `"0"`) */
 function format({ int, scale }: Scaled): string {
 	const negative = int < 0n;
 	let digits = (negative ? -int : int).toString();
@@ -54,7 +46,6 @@ function format({ int, scale }: Scaled): string {
 	return negative && digits !== "0" ? `-${digits}` : digits;
 }
 
-/** Làm tròn nửa lên (xa 0) về `scale` chữ số thập phân */
 function rescale({ int, scale }: Scaled, target: number): Scaled {
 	if (target >= scale)
 		return { int: int * pow10(target - scale), scale: target };
@@ -67,7 +58,6 @@ function rescale({ int, scale }: Scaled, target: number): Scaled {
 }
 
 export const dec = {
-	/** Chuẩn hoá về chuỗi gọn (`"001.50"` → `"1.5"`) */
 	str: (a: DecimalInput) => format(parse(a)),
 
 	add: (a: DecimalInput, b: DecimalInput) => {
@@ -80,7 +70,6 @@ export const dec = {
 		return format({ int: x - y, scale });
 	},
 
-	/** Nhân chính xác; truyền `scale` để làm tròn kết quả (vd tiền: 2) */
 	mul: (a: DecimalInput, b: DecimalInput, scale?: number) => {
 		const x = parse(a);
 		const y = parse(b);
@@ -88,12 +77,10 @@ export const dec = {
 		return format(scale === undefined ? exact : rescale(exact, scale));
 	},
 
-	/** Chia, làm tròn nửa lên về `scale` chữ số thập phân; chia cho 0 → `"0"` */
 	div: (a: DecimalInput, b: DecimalInput, scale = 6) => {
 		const x = parse(a);
 		const y = parse(b);
 		if (y.int === 0n) return "0";
-		// a/b = (x.int / 10^xs) / (y.int / 10^ys); tính dư 1 chữ số để làm tròn
 		const extra = scale + 1;
 		const num = x.int * pow10(extra + y.scale);
 		const den = y.int * pow10(x.scale);
@@ -102,7 +89,6 @@ export const dec = {
 
 	round: (a: DecimalInput, scale: number) => format(rescale(parse(a), scale)),
 
-	/** Cắt bớt (về phía 0) còn `scale` chữ số thập phân: gợi ý lượng không vượt phần còn lại */
 	trunc: (a: DecimalInput, scale: number) => {
 		const x = parse(a);
 		if (scale >= x.scale) return format(x);
@@ -128,7 +114,6 @@ export const dec = {
 		return format(acc);
 	},
 
-	/** -1 / 0 / 1 */
 	cmp: (a: DecimalInput, b: DecimalInput): -1 | 0 | 1 => {
 		const [x, y] = align(parse(a), parse(b));
 		return x < y ? -1 : x > y ? 1 : 0;
@@ -150,6 +135,5 @@ export const dec = {
 	min: (a: DecimalInput, b: DecimalInput) =>
 		dec.cmp(a, b) <= 0 ? dec.str(a) : dec.str(b),
 
-	/** Phần dương (âm → `"0"`), vd lượng còn thiếu */
 	positive: (a: DecimalInput) => (dec.sign(a) > 0 ? dec.str(a) : "0"),
 };

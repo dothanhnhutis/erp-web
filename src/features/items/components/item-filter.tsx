@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { itemDetailQueryOptions } from "../queries";
 import { ItemCombobox } from "./item-combobox";
 
-/** Ô lọc theo hàng hoá cho trang danh sách: URL chỉ giữ id, nhãn lấy bằng API chi tiết */
 export function ItemFilter({
 	value,
 	onChange,

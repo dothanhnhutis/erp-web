@@ -3,7 +3,6 @@ import type { ItemType } from "#/api/vendor-api";
 import type { SelectOption } from "#/components/common/form-fields";
 import type { StatusMap } from "#/components/common/status-badge";
 
-/** Mã hàng hoá tối đa 40 ký tự */
 export const ITEM_CODE_MAX = 40;
 
 export const ITEM_TYPES = [
@@ -42,7 +41,6 @@ export const dimensionLabels: Record<UomDimension, string> = {
 	PACK: "Bao bì",
 };
 
-/** Đơn vị mốc của từng nhóm (`ratio_to_anchor` tính theo đơn vị này) */
 export const dimensionAnchor: Record<UomDimension, string | null> = {
 	MASS: "g",
 	VOLUME: "mL",

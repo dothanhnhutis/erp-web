@@ -24,7 +24,6 @@ const forgotPasswordSchema = z.object({
 	email: z.email("Email không hợp lệ").max(255, "Email không hợp lệ"),
 });
 
-/** Chờ giữa hai lần gửi để tránh spam (BE giới hạn 5 lần / 15 phút / IP) */
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export function ForgotPasswordForm() {
@@ -59,7 +58,6 @@ export function ForgotPasswordForm() {
 		},
 	});
 
-	// BE luôn trả 202 dù email có tồn tại hay không → thông báo trung tính
 	if (sentTo) {
 		return (
 			<div className="flex flex-col items-center gap-4 text-center">

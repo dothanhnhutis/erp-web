@@ -8,7 +8,6 @@ import type {
 import globalServices from "#/api/global";
 import { bomKeys } from "./queries";
 
-/** Tạo công thức / chép sang version mới: ghi chi tiết vào cache, làm mới danh sách */
 export function useCreateBom() {
 	const queryClient = useQueryClient();
 	const onSuccess = ({ data }: { data: BomDetail }) => {
@@ -33,7 +32,6 @@ export function useCreateBom() {
 	};
 }
 
-/** Thao tác trên một công thức: chi tiết trả về ghi thẳng vào cache */
 export function useBomMutations(id: string) {
 	const queryClient = useQueryClient();
 	const api = globalServices.bom;

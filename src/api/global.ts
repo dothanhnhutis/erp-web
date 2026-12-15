@@ -26,11 +26,8 @@ import { CostAdjustmentApi, VendorInvoiceApi } from "./vendor-invoice-api";
 import { VendorLotApi } from "./vendor-lot-api";
 import { WarehouseApi } from "./warehouse-api";
 
-/** Gốc API (vd `http://localhost:4000/api/v1`) — cũng dùng cho SSE */
 export const host = import.meta.env.VITE_SERVER_URL || "";
 
-// Không đặt Content-Type mặc định: FetchAPI tự đặt `application/json` khi body là object,
-// còn FormData (upload) để trình duyệt tự sinh multipart boundary.
 const baseConfig: FetchAPIRequestConfig = {
 	credentials: "include",
 	headers: {
@@ -38,19 +35,13 @@ const baseConfig: FetchAPIRequestConfig = {
 	},
 };
 
-// ============================================================================
-// Tự refresh access token (sống 15 phút) khi gặp 401
-// ============================================================================
-
 let refreshing: Promise<unknown> | null = null;
 let onSessionExpired: (() => void) | null = null;
 
-/** Đăng ký hành động khi phiên hết hạn hẳn (refresh thất bại). Gọi một lần ở main.tsx. */
 export function setSessionExpiredHandler(handler: () => void) {
 	onSessionExpired = handler;
 }
 
-/** Các request 401 đồng thời dùng chung MỘT lần gọi refresh */
 function refreshSession() {
 	refreshing ??= globalServices.auth.refreshToken().finally(() => {
 		refreshing = null;
@@ -74,10 +65,6 @@ function createHttp(path: string) {
 	http.interceptors.error.push(authRefreshInterceptor);
 	return http;
 }
-
-// ============================================================================
-// Services
-// ============================================================================
 
 class GlobalServices {
 	public auth = new AuthApi(createHttp("/auth"));

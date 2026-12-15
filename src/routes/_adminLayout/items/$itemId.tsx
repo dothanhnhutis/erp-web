@@ -47,7 +47,6 @@ function ItemDetailPage() {
 	const canViewStock = usePermission("STOCK_VIEW");
 	const canViewBom = usePermission("BOM_VIEW");
 	const canViewOrders = usePermission("PRODUCTION_ORDER_VIEW");
-	// BTP / TP: công thức + lệnh SX làm ra hàng này; hàng khác: công thức + lệnh SX dùng hàng này
 	const producible = ["SEMI_FINISHED", "FINISHED_GOOD"].includes(
 		item.item_type,
 	);
@@ -161,7 +160,6 @@ function ItemDetailPage() {
 					<TabsTrigger value="documents">Tài liệu</TabsTrigger>
 				</TabsList>
 				<TabsContent value="info" className="pt-4">
-					{/* key: nạp lại form sau khi lưu */}
 					<ItemForm key={item.updated_at} item={item} />
 				</TabsContent>
 				<TabsContent value="units" className="pt-4">

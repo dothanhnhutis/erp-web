@@ -9,7 +9,6 @@ function useInvalidateUoms() {
 	return () =>
 		Promise.all([
 			queryClient.invalidateQueries({ queryKey: uomKeys.all }),
-			// Tên / trạng thái đơn vị hiện trong hàng hoá và bảng quy đổi
 			queryClient.invalidateQueries({ queryKey: itemKeys.all }),
 		]);
 }

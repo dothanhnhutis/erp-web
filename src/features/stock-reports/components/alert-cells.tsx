@@ -6,13 +6,11 @@ import { binPath } from "#/features/stock-docs/components/line-cells";
 import { formatNumber } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
-/** Số ngày tới hạn: ≤ 0 đỏ (đã tới / quá hạn), còn lại vàng */
 export function DaysLeft({
 	days,
 	overdueLabel,
 }: {
 	days: number;
-	/** vd "Đã hết hạn" / "Quá hạn kiểm lại" */
 	overdueLabel: string;
 }) {
 	return (
@@ -33,7 +31,6 @@ export function DaysLeft({
 	);
 }
 
-/** Các vị trí còn tồn của lô: `K1/NL/A01 · 10` */
 export function BalanceBins({
 	balances,
 	uom,
@@ -58,7 +55,6 @@ export function BalanceBins({
 	);
 }
 
-/** Ô "trong vòng N ngày": áp khi rời ô / Enter; trống = ngưỡng mặc định */
 export function WithinDaysFilter({
 	value,
 	onChange,

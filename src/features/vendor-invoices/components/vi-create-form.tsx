@@ -32,7 +32,6 @@ import { useCreateVendorInvoice } from "../hooks";
 import { invoiceHeaderFields, refineInvoiceHeader } from "../schema";
 import { UninvoicedGrChecklist } from "./uninvoiced-gr-checklist";
 
-/** Lựa chọn "loại tiền theo phiếu nhập" (không gửi `currency`) */
 const GR_CURRENCY = "GR";
 
 const schema = z
@@ -56,11 +55,6 @@ const schema = z
 		refineInvoiceHeader(v, ctx);
 	});
 
-/**
- * Tạo hoá đơn NCC nháp. Chọn NCC → tick các phiếu nhập còn hàng chưa lập hoá đơn để BE
- * điền sẵn dòng hàng (lượng còn lại, đơn giá phiếu nhập, VAT dòng PO); không chọn thì
- * thêm dòng ở trang chi tiết.
- */
 export function ViCreateForm({
 	initialVendor,
 	initialGrIds = [],

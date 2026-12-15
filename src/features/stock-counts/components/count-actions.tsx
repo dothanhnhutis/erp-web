@@ -11,12 +11,6 @@ import { countScope } from "../scope";
 
 type Dialog = "start" | "post" | "cancel" | null;
 
-/**
- * Hành động theo trạng thái phiếu kiểm kê:
- * - Nháp: Xoá / Bắt đầu đếm (khoá vị trí, chụp tồn sổ).
- * - Đang đếm: Huỷ (mở khoá vị trí) / Ghi sổ (cần đếm đủ mọi dòng).
- * - Đã ghi sổ: Huỷ (đảo chênh lệch).
- */
 export function CountActions({
 	count,
 	onDeleted,

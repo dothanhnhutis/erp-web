@@ -1,6 +1,5 @@
 import { cn } from "#/lib/utils";
 
-/** Một cặp nhãn / giá trị trong khối thông tin chỉ đọc (đặt trong `<dl>`) */
 export function InfoItem({
 	label,
 	children,

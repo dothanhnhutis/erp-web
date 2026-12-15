@@ -50,10 +50,8 @@ export const chargeTypeOptions: SelectOption<"FREIGHT" | "OTHER">[] = [
 
 export const INVOICE_XML_TYPES = ["application/xml", "text/xml", ".xml"];
 export const INVOICE_XML_MAX_BYTES = 5 * 1024 * 1024;
-/** Tối đa phiếu nhập điền sẵn trong một lần tạo hoá đơn */
 export const MAX_PREFILL_RECEIPTS = 50;
 
-/** Mô tả một vấn đề đối chiếu cho người dùng */
 export function describeMatchIssue(issue: MatchIssue, uom: string): string {
 	switch (issue.code) {
 		case "GR_NOT_POSTED":

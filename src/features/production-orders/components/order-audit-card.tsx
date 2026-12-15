@@ -4,7 +4,6 @@ import {
 	auditEvent,
 } from "#/components/common/audit-timeline";
 
-/** Lập / phát / hoàn thành / huỷ lệnh */
 export function OrderAuditCard({ order }: { order: ProductionOrderDetail }) {
 	return (
 		<AuditTimelineCard

@@ -10,8 +10,6 @@ import type {
 } from "#/api/warehouse-api";
 import { warehouseKeys } from "./queries";
 
-// Kho / khu vực / vị trí phụ thuộc nhau (số lượng con, trạng thái "dùng được" theo cấp trên)
-// → mọi thay đổi làm mới toàn bộ cache kho bãi.
 function useInvalidateWarehouse() {
 	const queryClient = useQueryClient();
 	return () => queryClient.invalidateQueries({ queryKey: warehouseKeys.all });

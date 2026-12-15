@@ -17,7 +17,6 @@ export const NOTIFICATION_TYPES = [
 	"VENDOR_INVOICE_VARIANCE",
 ] as const satisfies readonly NotificationType[];
 
-/** Chấm màu theo mức độ (chỉ hiện khi chưa đọc) */
 export const severityDot: Record<NotificationSeverity, string> = {
 	INFO: "bg-sky-500",
 	WARNING: "bg-amber-500",

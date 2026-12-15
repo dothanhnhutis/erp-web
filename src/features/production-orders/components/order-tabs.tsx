@@ -54,11 +54,8 @@ import { useOrderMutations } from "../hooks";
 const isActive = (o: ProductionOrderDetail) =>
 	o.status === "RELEASED" || o.status === "IN_PROGRESS";
 
-// ---------------------------------------------------------------- Giữ hàng
-
 const resCol = createDataTableColumns<Reservation>();
 
-/** Phần hàng đang / đã giữ cho lệnh; nhả từng dòng đang giữ */
 export function ReservationsTab({
 	order,
 	onReserve,
@@ -166,8 +163,6 @@ export function ReservationsTab({
 	);
 }
 
-// ---------------------------------------------------------------- Xuất / trả
-
 const issueCol = createDataTableColumns<OrderIssue>();
 const issueColumns = issueCol.columns([
 	issueCol.accessor("issue_number", {
@@ -199,7 +194,6 @@ const issueColumns = issueCol.columns([
 	}),
 ]);
 
-/** Phiếu xuất kho của lệnh (Phase 6) + phiếu trả vật tư thừa */
 export function IssuesReturnsTab({
 	order,
 	onReturn,
@@ -382,9 +376,6 @@ function ReturnBlock({
 	);
 }
 
-// ---------------------------------------------------------------- Thành phẩm
-
-/** Phiếu nhập lô ra khi hoàn thành lệnh */
 export function ReceiptTab({ order }: { order: ProductionOrderDetail }) {
 	const receipt = order.receipt;
 	if (!receipt)

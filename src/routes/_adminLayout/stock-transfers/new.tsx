@@ -13,7 +13,6 @@ import {
 } from "#/features/stock-transfers/components/transfer-header-form";
 import { getErrorMessage } from "#/lib/form-errors";
 
-// `?lot_ids=a,b`: mở từ danh sách lô (chờ cất hàng) / chi tiết lô → điền sẵn các chỗ tồn của lô
 const lotIdsSchema = z
 	.string()
 	.optional()

@@ -51,7 +51,6 @@ function GoodsReceiptDetailPage() {
 			: missingInvoice
 				? "Phiếu mua trực tiếp cần số và ngày hoá đơn trước khi ghi sổ"
 				: undefined;
-	// PO của các dòng (id → số phiếu) để link sang
 	const pos = [
 		...new Map(
 			gr.lines
@@ -122,7 +121,6 @@ function GoodsReceiptDetailPage() {
 							gr.status === "POSTED" && <PrintGrPackagesButton gr={gr} />
 						}
 					/>
-					{/* key: nạp lại form khi phiếu đổi (lưu, ghi sổ, huỷ) */}
 					<GrHeaderForm key={gr.updated_at} gr={gr} />
 				</div>
 				<div className="space-y-6">

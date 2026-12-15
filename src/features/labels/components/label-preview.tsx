@@ -19,10 +19,8 @@ import {
 import { LabelPage, paginateLabels } from "./label-sheet";
 
 const PX_PER_MM = 96 / 25.4;
-/** Chiều cao tối đa của trang xem trước (px) */
 const MAX_HEIGHT = 440;
 
-/** Bề ngang hiện tại của phần tử (theo dõi khi dialog đổi cỡ) */
 function useWidth<T extends HTMLElement>() {
 	const ref = useRef<T>(null);
 	const [width, setWidth] = useState(0);
@@ -39,10 +37,6 @@ function useWidth<T extends HTMLElement>() {
 	return [ref, width] as const;
 }
 
-/**
- * Xem trước nhãn đúng khổ / ô bắt đầu / số bản đang chọn, thu nhỏ vừa khung. Dữ liệu lấy từ API
- * chỉ đọc (tối đa `PREVIEW_LIMIT` nhãn đầu) nên không ghi nhật ký in.
- */
 export function LabelPreview({
 	request,
 	layout,
@@ -54,7 +48,6 @@ export function LabelPreview({
 	layout: LabelLayout;
 	startAt: number;
 	copies: number;
-	/** Tổng số trang khi in thật (mọi nhãn) */
 	totalPages: number;
 }) {
 	const queryClient = useQueryClient();
@@ -77,7 +70,6 @@ export function LabelPreview({
 		? paginateLabels({ layout, labels: preview.data.labels, copies, startAt })
 		: [];
 	const [page, setPage] = useState(0);
-	// Đổi khổ / ô bắt đầu / số bản → về trang đầu
 	// biome-ignore lint/correctness/useExhaustiveDependencies: chỉ chạy khi các lựa chọn đổi
 	useEffect(() => setPage(0), [layout.id, startAt, copies]);
 	const current = Math.min(page, Math.max(0, pages.length - 1));
@@ -86,11 +78,9 @@ export function LabelPreview({
 	const pageW = layout.page.width * PX_PER_MM;
 	const pageH = layout.page.height * PX_PER_MM;
 	const fit = width ? Math.min(1, width / pageW, MAX_HEIGHT / pageH) : 0;
-	// Tờ decal thu nhỏ nhiều thì chữ khó đọc: cho xem cỡ thật (cuộn trong khung)
 	const canZoom = fit > 0 && fit < 0.75;
 	const [zoom, setZoom] = useState(false);
 	const scale = zoom && canZoom ? 1 : fit;
-	// Nhãn đầu có thể chưa lấy hết (chỉ xem trước PREVIEW_LIMIT nhãn): trang cuối có thể thiếu
 	const partial = request.ids.length > PREVIEW_LIMIT;
 
 	return (

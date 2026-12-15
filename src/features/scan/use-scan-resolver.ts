@@ -9,13 +9,8 @@ export const scanKeys = {
 	code: (code: string) => [...scanKeys.all, code] as const,
 };
 
-/** Thùng đã huỷ: báo lỗi thay vì điền vào phiếu */
 export class ScanRejected extends Error {}
 
-/**
- * Tra mã vừa quét (`GET /scan/{code}`). Cache ngắn (5 giây) để quét lại cùng nhãn không gọi lại BE;
- * tồn của lô vẫn đủ mới cho việc điền sẵn dòng (BE kiểm lại khi lưu / ghi sổ).
- */
 export function useScanResolver() {
 	const queryClient = useQueryClient();
 	return useCallback(
@@ -37,10 +32,6 @@ export function useScanResolver() {
 	);
 }
 
-/**
- * Mã thùng đã quét trong phiếu (chỉ trong phiên trình duyệt, không lưu xuống BE): quét lại cùng
- * thùng → cảnh báo "Thùng này đã quét".
- */
 export function useScannedPackages(docId: string) {
 	const storageKey = `erp.scanned-packages.${docId}`;
 	const [codes, setCodes] = useState<Set<string>>(() => {
@@ -64,9 +55,7 @@ export function useScannedPackages(docId: string) {
 				const next = new Set(prev).add(code);
 				try {
 					sessionStorage.setItem(storageKey, JSON.stringify([...next]));
-				} catch {
-					// Trình duyệt chặn storage: chỉ nhớ trong trang
-				}
+				} catch {}
 				return next;
 			}),
 		[storageKey],

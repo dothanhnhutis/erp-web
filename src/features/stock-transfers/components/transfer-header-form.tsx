@@ -51,7 +51,6 @@ import {
 import { optionalTextSchema } from "#/lib/master-data";
 import { useCreateTransfer, useTransferMutations } from "../hooks";
 
-/** Một chỗ tồn (lô × vị trí) có thể chuyển, dùng để điền sẵn dòng khi tạo phiếu */
 export type TransferPrefillRow = {
 	key: string;
 	lot: LotDetail;
@@ -59,7 +58,6 @@ export type TransferPrefillRow = {
 	qty_base: string;
 };
 
-/** Các chỗ tồn của những lô đã chọn (vd từ danh sách lô "Chờ cất hàng") */
 export function toPrefillRows(lots: LotDetail[]): TransferPrefillRow[] {
 	return lots.flatMap((lot) =>
 		lot.balances.map((b) => ({
@@ -71,11 +69,9 @@ export function toPrefillRows(lots: LotDetail[]): TransferPrefillRow[] {
 	);
 }
 
-/** Chỗ tồn cần chuyển: lô đang nằm ở loại vị trí không hợp trạng thái QC (vd đã duyệt còn ở tạm trữ) */
 const misplaced = (row: TransferPrefillRow) =>
 	!transferBinTypesForLotStatus[row.lot.status].includes(row.bin.bin_type);
 
-/** Loại vị trí đến hợp với mọi lô đã chọn (giao các luật theo trạng thái QC) */
 function commonBinTypes(rows: TransferPrefillRow[]) {
 	const statuses = [...new Set(rows.map((r) => r.lot.status))];
 	if (statuses.length === 0) return undefined;
@@ -84,10 +80,6 @@ function commonBinTypes(rows: TransferPrefillRow[]) {
 	);
 }
 
-/**
- * Phần đầu phiếu chuyển kho. Không có `transfer` = tạo phiếu nháp; `prefill` = các chỗ tồn của lô
- * đã chọn → tick để thêm dòng chuyển hết lượng đó về một vị trí đến.
- */
 export function TransferHeaderForm({
 	transfer,
 	prefill = [],
@@ -220,7 +212,6 @@ export function TransferHeaderForm({
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (transfer && !editable)
 		return (
 			<InfoCard
@@ -292,7 +283,6 @@ export function TransferHeaderForm({
 								{(picked) => {
 									const rows = prefill.filter((r) => picked.includes(r.key));
 									const allowed = commonBinTypes(rows);
-									// Vị trí đến chung: khoá khu vực sai loại khi các lô cùng loại hàng
 									const itemTypes = new Set(
 										rows.map((r) => r.lot.item.item_type),
 									);

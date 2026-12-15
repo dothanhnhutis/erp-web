@@ -9,7 +9,6 @@ import { notificationLink } from "./links";
 import { notificationKeys } from "./queries";
 
 const MAX_BACKOFF = 30_000;
-/** Chỉ hiện toast cho thông báo mới (bỏ qua phần gửi bù cũ khi nối lại) */
 const TOAST_MAX_AGE = 2 * 60_000;
 
 const toastType = {
@@ -18,20 +17,10 @@ const toastType = {
 	CRITICAL: "error",
 } as const;
 
-/**
- * Một kết nối SSE `/notifications/stream` cho cả tab (gọi ở MỘT chỗ — chuông trên header).
- * - `notification`: làm mới hộp thư + toast (kèm nút "Xem").
- * - `unread_count`: cập nhật huy hiệu.
- * - `resync`: có thể đã lỡ thông báo → tải lại hộp thư + số chưa đọc.
- * Mất kết nối tạm thời: trình duyệt tự nối lại (gửi `Last-Event-ID` để nhận bù). Bị đóng hẳn
- * (401 khi access token hết hạn, 429 quá 5 kết nối...): gọi một API thường để tự refresh token,
- * rồi mở kết nối mới sau thời gian chờ tăng dần (1s → 30s) và tải lại hộp thư.
- */
 export function useNotificationStream(enabled: boolean) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const markRead = useMarkRead();
-	// Giữ bản mới nhất cho handler trong effect (effect chỉ chạy lại khi bật / tắt)
 	const latest = useRef({ navigate, markRead: markRead.mutate });
 	latest.current = { navigate, markRead: markRead.mutate };
 
@@ -82,16 +71,21 @@ export function useNotificationStream(enabled: boolean) {
 			source.addEventListener("unread_count", (event) => {
 				try {
 					const { count } = JSON.parse((event as MessageEvent<string>).data);
+					const before = queryClient.getQueryData<number>(
+						notificationKeys.unreadCount(),
+					);
 					queryClient.setQueryData(notificationKeys.unreadCount(), count);
-				} catch {
-					// bỏ qua sự kiện hỏng
-				}
+					if (before !== undefined && before !== count) {
+						void queryClient.invalidateQueries({
+							queryKey: notificationKeys.lists(),
+						});
+					}
+				} catch {}
 			});
 			source.addEventListener("resync", () => {
 				void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
 			});
 			source.onerror = () => {
-				// CONNECTING = trình duyệt đang tự nối lại; chỉ xử lý khi đã đóng hẳn
 				if (source?.readyState !== EventSource.CLOSED) return;
 				source.close();
 				reconnect();
@@ -104,12 +98,9 @@ export function useNotificationStream(enabled: boolean) {
 			timer = setTimeout(async () => {
 				if (stopped) return;
 				try {
-					// API thường: gặp 401 thì interceptor tự refresh token; hết phiên thì app tự đăng xuất
 					const { data } = await globalServices.notification.unreadCount();
 					queryClient.setQueryData(notificationKeys.unreadCount(), data.count);
-				} catch {
-					// mạng / server lỗi: thử lại ở lần sau
-				}
+				} catch {}
 				if (stopped) return;
 				void queryClient.invalidateQueries({
 					queryKey: notificationKeys.lists(),

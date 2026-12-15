@@ -1,9 +1,5 @@
 import React from "react";
 
-/**
- * Đếm ngược theo giây (vd chờ được gửi lại email).
- * `start(n)` bắt đầu đếm n giây; `remaining` về 0 khi xong.
- */
 export function useCountdown() {
 	const [deadline, setDeadline] = React.useState<number | null>(null);
 	const [remaining, setRemaining] = React.useState(0);

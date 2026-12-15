@@ -7,7 +7,6 @@ import {
 	InputGroupInput,
 } from "#/components/ui/input-group";
 
-/** Ô nhập mật khẩu có nút ẩn/hiện */
 export function PasswordInput(
 	props: Omit<React.ComponentProps<typeof InputGroupInput>, "type">,
 ) {

@@ -69,7 +69,6 @@ function StockTransferDetailPage() {
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<div className="min-w-0 space-y-6">
 					<TransferLinesCard transfer={transfer} />
-					{/* key: nạp lại form khi phiếu đổi (lưu, ghi sổ, huỷ) */}
 					<TransferHeaderForm key={transfer.updated_at} transfer={transfer} />
 				</div>
 				<div className="space-y-6">

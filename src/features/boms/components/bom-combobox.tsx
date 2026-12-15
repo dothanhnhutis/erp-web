@@ -7,7 +7,6 @@ import {
 import { formatDate } from "#/lib/format";
 import { bomKeys } from "../queries";
 
-/** Công thức rút gọn đã chọn */
 export type BomOption = Pick<
 	Bom,
 	"id" | "version" | "effective_from" | "effective_to"
@@ -17,7 +16,6 @@ export type BomOption = Pick<
 const period = (b: BomOption) =>
 	`từ ${formatDate(b.effective_from)}${b.effective_to ? ` đến trước ${formatDate(b.effective_to)}` : ""}`;
 
-/** Chọn công thức đang dùng (ACTIVE) của một hàng */
 export function BomCombobox({
 	itemId,
 	placeholder = "Theo ngày bắt đầu (tự chọn)",
@@ -51,7 +49,6 @@ export function BomCombobox({
 					: []
 			}
 			getId={(b) => b.id}
-			// Bản đang lưu của lệnh chỉ có số version (chưa tải ngày hiệu lực)
 			getLabel={(b) =>
 				b.effective_from ? `v${b.version} (${period(b)})` : `v${b.version}`
 			}

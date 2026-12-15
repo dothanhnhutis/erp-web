@@ -60,7 +60,6 @@ function BomDetailPage() {
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<div className="min-w-0">
 					{editable ? (
-						// key: nạp lại form khi công thức đổi (lưu, trả lại...)
 						<BomEditor
 							key={bom.updated_at}
 							bom={bom}

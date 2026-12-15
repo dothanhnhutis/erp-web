@@ -16,7 +16,6 @@ type InboxData = InfiniteData<Page<Notification>>;
 const markIn = (items: Notification[], id: string, now: string) =>
 	items.map((n) => (n.id === id && !n.read_at ? { ...n, read_at: now } : n));
 
-/** Đánh dấu đã đọc: cập nhật ngay trong cache, SSE / tải lại số chưa đọc sau */
 export function useMarkRead() {
 	const queryClient = useQueryClient();
 	return useMutation({

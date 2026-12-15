@@ -41,15 +41,12 @@ function sameSet(a: string[], b: string[]) {
 	return a.length === b.length && a.every((code) => b.includes(code));
 }
 
-/** Form tạo (`role` vắng mặt) hoặc sửa vai trò */
 export function RoleForm({ role }: { role?: RoleDetail }) {
 	const navigate = useNavigate();
 	const isEdit = !!role;
 	const canSave = usePermission(isEdit ? "ROLE_UPDATE" : "ROLE_CREATE");
-	// Vai trò hệ thống: chỉ sửa được tên và mô tả
 	const isSystem = role?.is_system ?? false;
 	const readOnly = !canSave;
-	// Thêm vai trò vào danh sách "được gán" chỉ trong phạm vi mình gán được (BE: 403)
 	const canAssign = usePermission("USER_ROLE_ASSIGN");
 	const initialGrantableIds = role?.grantable_roles.map((r) => r.id) ?? [];
 
@@ -67,7 +64,6 @@ export function RoleForm({ role }: { role?: RoleDetail }) {
 		onSubmit: async ({ value }) => {
 			const name = value.name.trim();
 			const description = value.description.trim();
-			// Vai trò không có quyền gán thì danh sách "được gán" vô nghĩa → gửi rỗng
 			const grantableIds = value.permission_codes.includes(USER_ROLE_ASSIGN)
 				? value.grantable_role_ids
 				: [];
@@ -89,7 +85,6 @@ export function RoleForm({ role }: { role?: RoleDetail }) {
 					return;
 				}
 
-				// Chỉ gửi trường đã đổi
 				const input: UpdateRoleInput = {};
 				if (name !== role.name) input.name = name;
 				if (description !== role.description) input.description = description;

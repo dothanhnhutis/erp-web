@@ -12,10 +12,6 @@ import { getErrorMessage } from "#/lib/form-errors";
 import { formatNumber } from "#/lib/format";
 import { itemDetailQueryOptions } from "../queries";
 
-/**
- * Ô chọn đơn vị của một hàng: đơn vị chính, đơn vị cùng nhóm hoặc đơn vị đã khai báo quy đổi của hàng
- * (lấy từ `units` của chi tiết hàng hoá). Chọn hàng mới → mặc định đơn vị chính.
- */
 export function UnitSelect({
 	id,
 	itemId,
@@ -28,7 +24,6 @@ export function UnitSelect({
 	itemId: string | undefined;
 	value: string;
 	onChange: (uomId: string) => void;
-	/** Đơn vị đang lưu của dòng (giữ hiển thị dù đơn vị đã tắt) */
 	current?: { id: string; code: string };
 	invalid?: boolean;
 }) {
@@ -53,7 +48,6 @@ export function UnitSelect({
 				? "Đơn vị chính"
 				: `= ${formatNumber(u.factor_to_base)} ${base?.code ?? ""}`,
 	}));
-	// Chưa tải xong: vẫn hiện nhãn đơn vị đang lưu
 	if (current && !options.some((o) => o.value === current.id))
 		options.push({ value: current.id, label: current.code, hint: "" });
 

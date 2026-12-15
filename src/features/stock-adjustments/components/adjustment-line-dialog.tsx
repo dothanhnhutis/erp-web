@@ -53,7 +53,6 @@ const directionLabels: Record<AdjustmentDirection, string> = {
 	decrease: "Giảm tồn",
 };
 
-/** Lượng chênh có dấu → chiều + độ lớn */
 function splitDelta(delta: string | undefined) {
 	if (!delta) return { direction: undefined, qty: "" };
 	const negative = delta.trim().startsWith("-");
@@ -63,10 +62,6 @@ function splitDelta(delta: string | undefined) {
 	};
 }
 
-/**
- * Thêm / sửa dòng điều chỉnh (phiếu nháp). Giảm: chọn vị trí lô đang có tồn; tăng: chọn vị trí bất
- * kỳ. Chiều theo lý do của phiếu. Không đổi được lô / vị trí của dòng.
- */
 export function AdjustmentLineDialog({
 	open,
 	onOpenChange,
@@ -80,11 +75,8 @@ export function AdjustmentLineDialog({
 	onOpenChange: (open: boolean) => void;
 	adjustment: StockAdjustmentDetail;
 	line?: StockAdjustmentLine;
-	/** Lô chọn sẵn khi thêm dòng (mở từ trang chi tiết lô) */
 	initialLot?: LotOption;
-	/** Điền sẵn lô / vị trí từ nhãn thùng / lô vừa quét */
 	prefill?: ScanPrefill;
-	/** Lưu xong — vd quét liên tục mở lại camera */
 	onSaved?: () => void;
 }) {
 	const { addLine, updateLine } = useAdjustmentMutations(adjustment.id);
@@ -191,7 +183,6 @@ export function AdjustmentLineDialog({
 		},
 	});
 
-	/** Quét: nhãn thùng / lô → lô (+ vị trí nếu lô chỉ ở một chỗ); nhãn vị trí → vị trí */
 	const applyScan = async (result: Parameters<typeof lotFieldScan>[0]) => {
 		const values = form.state.values;
 		if (result.kind === "BIN" && values.direction === "increase") {
@@ -248,7 +239,6 @@ export function AdjustmentLineDialog({
 									className="min-w-0 flex-1"
 									value={field.state.value}
 									onChange={field.handleChange}
-									// Chỉ tăng: lô đã hết tồn vẫn chọn được
 									filter={
 										directions.includes("increase")
 											? undefined

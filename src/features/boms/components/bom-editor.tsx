@@ -34,7 +34,6 @@ import { useBomMutations, useCreateBom } from "../hooks";
 import { BomHeaderCard } from "./bom-header-card";
 import { PackagingLines, PhaseSection } from "./bom-lines";
 
-/** Form soạn công thức: tạo mới (POST cả khối) hoặc sửa nháp (PATCH phần đầu + PUT nội dung) */
 function useBomEditorForm(bom: BomDetail | undefined) {
 	const navigate = useNavigate();
 	const { create } = useCreateBom();
@@ -90,17 +89,11 @@ function useBomEditorForm(bom: BomDetail | undefined) {
 
 export type BomForm = ReturnType<typeof useBomEditorForm>;
 
-/**
- * Soạn công thức: phần đầu + pha + dòng thành phần, lưu một lần. Không có `bom` = tạo mới;
- * có `bom` (nháp chưa gửi duyệt) = chỉ gửi phần đã đổi.
- * Pha chế: mỗi pha một bảng dòng; chiết rót: một bảng, không pha.
- */
 export function BomEditor({
 	bom,
 	onDirtyChange,
 }: {
 	bom?: BomDetail;
-	/** Báo trang ngoài khi có / hết thay đổi chưa lưu (vd khoá nút gửi duyệt) */
 	onDirtyChange?: (dirty: boolean) => void;
 }) {
 	const form = useBomEditorForm(bom);
@@ -108,7 +101,6 @@ export function BomEditor({
 	const isDirty = useStore(form.store, (s) => s.isDirty);
 	useEffect(() => onDirtyChange?.(isDirty), [isDirty, onDirtyChange]);
 
-	// Rời trang khi còn thay đổi chưa lưu → hỏi lại
 	useBlocker({
 		shouldBlockFn: () =>
 			form.state.isDirty &&
@@ -117,7 +109,6 @@ export function BomEditor({
 		enableBeforeUnload: () => form.state.isDirty,
 	});
 
-	/** Đổi loại sản xuất (chỉ khi tạo): chiết rót bỏ pha; pha chế gom mọi dòng vào pha A */
 	const changeType = (type: ProductionType) => {
 		const { lines, item } = form.state.values;
 		if (type === "PACKAGING") {
@@ -173,7 +164,6 @@ export function BomEditor({
 		>
 			<BomHeaderCard form={form} bom={bom} onTypeChange={changeType} />
 
-			{/* Vẽ lại khi đổi loại / thêm, xoá, đổi thứ tự pha hoặc dòng */}
 			<form.Subscribe
 				selector={(s) =>
 					[

@@ -11,13 +11,11 @@ import { getApiErrorMessage, isFetchAPIError } from "#/api/api";
 import { Button } from "#/components/ui/button";
 import { ForbiddenError } from "#/features/auth/guards";
 
-/** Màn hình lỗi mặc định cho route (lỗi trong beforeLoad / loader / render) */
 export function RouteError({ error }: ErrorComponentProps) {
 	const router = useRouter();
 	const [retrying, setRetrying] = React.useState(false);
 
 	const status = isFetchAPIError(error) ? error.status : undefined;
-	// Không có status nghĩa là không nhận được response: server tắt, mất mạng, timeout
 	const isNetworkError = isFetchAPIError(error) && status === undefined;
 	const isForbidden = error instanceof ForbiddenError || status === 403;
 	const isNotFound = status === 404;
@@ -51,13 +49,11 @@ export function RouteError({ error }: ErrorComponentProps) {
 		title = "Máy chủ đang gặp sự cố";
 	}
 
-	// Lỗi quyền / không tìm thấy: thử lại vô ích → cho quay lại trang trước
 	const canRetry = !isForbidden && !isNotFound;
 
 	const retry = async () => {
 		setRetrying(true);
 		try {
-			// Chạy lại beforeLoad/loader của các route hiện tại (gọi lại /me)
 			await router.invalidate();
 		} finally {
 			setRetrying(false);

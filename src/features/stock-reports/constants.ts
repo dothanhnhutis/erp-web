@@ -3,7 +3,6 @@ import type { SelectOption } from "#/components/common/form-fields";
 import type { StatusMap } from "#/components/common/status-badge";
 import { todayVN } from "#/lib/format";
 
-/** Dùng cho `z.enum` của bộ lọc trên URL */
 export const MOVEMENT_TYPES = [
 	"OPENING",
 	"RECEIPT",
@@ -36,18 +35,12 @@ export const movementTypeOptions: SelectOption<MovementType>[] = (
 	Object.keys(movementTypeMap) as MovementType[]
 ).map((value) => ({ value, label: movementTypeMap[value].label }));
 
-// ----------------------------------------------------------------------------
-// Khoảng ngày báo cáo (`YYYY-MM-DD`, giờ Việt Nam)
-// ----------------------------------------------------------------------------
-
 export type DateRange = { from: string; to: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
-/** Ngày cuối tháng (`month` 1–12) */
 const lastDay = (y: number, m: number) => new Date(y, m, 0).getDate();
 
-/** Từ đầu tháng đến hôm nay */
 export function thisMonthRange(): DateRange {
 	const today = todayVN();
 	return { from: `${today.slice(0, 8)}01`, to: today };
@@ -60,7 +53,6 @@ export function lastMonthRange(): DateRange {
 	return { from: ymd(py, pm, 1), to: ymd(py, pm, lastDay(py, pm)) };
 }
 
-/** Từ đầu quý đến hôm nay */
 export function thisQuarterRange(): DateRange {
 	const today = todayVN();
 	const [y, m] = today.split("-").map(Number);
@@ -68,13 +60,11 @@ export function thisQuarterRange(): DateRange {
 	return { from: ymd(y, qm, 1), to: today };
 }
 
-/** Từ đầu năm đến hôm nay */
 export function thisYearRange(): DateRange {
 	const today = todayVN();
 	return { from: `${today.slice(0, 4)}-01-01`, to: today };
 }
 
-/** Tháng `YYYY-MM` → khoảng ngày cả tháng */
 export function monthRange(period: string): DateRange {
 	const [y, m] = period.split("-").map(Number);
 	return { from: ymd(y, m, 1), to: ymd(y, m, lastDay(y, m)) };

@@ -80,7 +80,6 @@ const schema = z
 			});
 	});
 
-/** Thêm / sửa dòng tồn đầu kỳ (phiếu nháp). Không đổi được hàng của dòng */
 export function OpeningLineDialog({
 	open,
 	onOpenChange,
@@ -191,7 +190,6 @@ export function OpeningLineDialog({
 				<form.Field
 					name="item"
 					listeners={{
-						// Đổi hàng → chọn lại đơn vị, lô NCC
 						onChange: () => {
 							form.setFieldValue("uom_id", "");
 							form.setFieldValue("vendor_lot", null);
@@ -250,7 +248,6 @@ export function OpeningLineDialog({
 							<form.Field
 								name="lot_status"
 								listeners={{
-									// Đổi trạng thái QC → bỏ vị trí nếu không còn hợp loại
 									onChange: ({ value }) => {
 										const bin = form.getFieldValue("bin");
 										const allowed = binTypesForLotStatus[value as LotStatus];

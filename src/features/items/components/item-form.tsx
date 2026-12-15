@@ -70,10 +70,6 @@ const schema = z.object({
 	is_active: z.boolean(),
 });
 
-/**
- * Tạo (`item` vắng mặt) / sửa thông tin hàng hoá.
- * Đơn vị chính và "quản lý tồn kho" không đổi được sau khi tạo.
- */
 export function ItemForm({ item }: { item?: Item }) {
 	const navigate = useNavigate();
 	const canSave = usePermission(item ? "ITEM_UPDATE" : "ITEM_CREATE");
@@ -111,7 +107,6 @@ export function ItemForm({ item }: { item?: Item }) {
 				code: normalizeCode(value.code),
 				name: value.name.trim(),
 				item_type: value.item_type as ItemType,
-				// Hàng không quản lý tồn kho: không lô, không QC, không mức tồn / hạn dùng
 				is_lot_managed: tracked && value.is_lot_managed,
 				requires_qc: tracked && value.requires_qc,
 			};
@@ -151,7 +146,6 @@ export function ItemForm({ item }: { item?: Item }) {
 					{ ...common, alias: value.alias.trim(), is_active: value.is_active },
 					item,
 				);
-				// Số: `null` = xoá giá trị
 				if (!sameDecimal(levels.min_stock_qty_base, item.min_stock_qty_base))
 					patch.min_stock_qty_base = levels.min_stock_qty_base ?? null;
 				if (!sameDecimal(levels.reorder_qty_base, item.reorder_qty_base))

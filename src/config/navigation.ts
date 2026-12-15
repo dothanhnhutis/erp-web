@@ -16,14 +16,12 @@ import {
 	type PermissionRequirement,
 } from "#/features/auth/permissions";
 
-/** Nguồn số đếm hiện bên cạnh mục menu (nhóm hiện tổng của các mục con) */
 export type NavBadgeKey = "stockAlerts";
 
 export type NavSideBar = {
 	title: string;
 	url?: string | undefined;
 	icon: LucideIcon;
-	/** Quyền cần có để thấy mục này (nhóm tự ẩn khi không còn mục con nào) */
 	perm?: PermissionRequirement;
 	items?: (NavSiderBarItem | NavSideBar)[];
 };
@@ -35,10 +33,7 @@ export type NavSiderBarItem = {
 	badge?: NavBadgeKey;
 };
 
-// Menu theo các module của erp-be. Trang chưa làm sẽ hiện "không tìm thấy trang"
-// (xem defaultNotFoundComponent trong router.tsx) cho tới khi được xây dựng.
 export const navMain: NavSideBar[] = [
-	// Mọi user đăng nhập đều xem được (nội dung bên trong lọc theo quyền) → trang đích mặc định
 	{ title: "Tổng quan", url: "/dashboard", icon: LayoutDashboardIcon },
 	{
 		title: "Người dùng & Vai trò",
@@ -153,7 +148,6 @@ export const navMain: NavSideBar[] = [
 	},
 ];
 
-/** Bỏ các mục user không có quyền; nhóm không còn mục con thì bỏ luôn */
 export function filterNav<T extends NavSideBar | NavSiderBarItem>(
 	items: T[],
 	user: User | null | undefined,
@@ -168,7 +162,6 @@ export function filterNav<T extends NavSideBar | NavSiderBarItem>(
 	});
 }
 
-/** URL đầu tiên trong menu mà user có quyền (trang đích sau đăng nhập) */
 export function getHomePath(user: User | null | undefined): string {
 	const find = (
 		items: (NavSideBar | NavSiderBarItem)[],

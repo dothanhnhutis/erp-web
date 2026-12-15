@@ -6,10 +6,6 @@ import { toast } from "#/components/ui/toast";
 import { getErrorMessage } from "#/lib/form-errors";
 import { ConfirmDialog } from "./confirm-dialog";
 
-/**
- * Nút xoá + hộp xác nhận. Lỗi (vd 409 "đã được sử dụng; hãy tắt thay vì xoá") hiện bằng toast
- * và giữ hộp xác nhận mở.
- */
 export function DeleteAction({
 	label = "Xoá",
 	title,
@@ -28,11 +24,9 @@ export function DeleteAction({
 	successMessage?: string;
 	onDelete: () => Promise<unknown>;
 	onDeleted?: () => void;
-	/** Có giá trị → nút bị khoá, hiện lý do khi rê chuột */
 	disabledReason?: string;
 	size?: "default" | "sm";
 	variant?: "ghost" | "destructive" | "outline";
-	/** Chỉ hiện icon thùng rác (trong bảng) */
 	iconOnly?: boolean;
 }) {
 	const [open, setOpen] = useState(false);

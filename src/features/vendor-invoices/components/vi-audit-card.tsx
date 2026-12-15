@@ -4,7 +4,6 @@ import {
 	auditEvent,
 } from "#/components/common/audit-timeline";
 
-/** Ai lập / gửi / trả lại / duyệt / ghi sổ / huỷ hoá đơn, lúc nào (kèm lý do) */
 export function ViAuditCard({ invoice }: { invoice: VendorInvoice }) {
 	return (
 		<AuditTimelineCard

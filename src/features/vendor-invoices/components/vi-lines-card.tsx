@@ -38,7 +38,6 @@ const right = {
 	headerClassName: "text-right",
 };
 
-/** Dòng hàng + dòng phí của hoá đơn và tổng tiền. Chỉ hoá đơn nháp thêm / sửa / xoá được dòng */
 export function ViLinesCard({ invoice }: { invoice: VendorInvoiceDetail }) {
 	const canEdit =
 		usePermission("VENDOR_INVOICE_UPDATE") && invoice.status === "DRAFT";

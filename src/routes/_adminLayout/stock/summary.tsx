@@ -37,7 +37,6 @@ const searchSchema = z.object({
 });
 type Search = z.infer<typeof searchSchema>;
 
-/** Khoảng ngày vắng trên URL → từ đầu tháng tới hôm nay (BE bắt buộc cả hai) */
 function toQuery({ from, to, ...rest }: Search): StockSummaryQuery {
 	const fallback = thisMonthRange();
 	return from && to && from <= to
@@ -59,7 +58,6 @@ export const Route = createFileRoute("/_adminLayout/stock/summary")({
 const col = createDataTableColumns<StockSummaryRow>();
 const qty = (v: string) => (sameDecimal(v, "0") ? "" : formatNumber(v));
 const money = (v: string) => (sameDecimal(v, "0") ? "" : formatMoney(v, "VND"));
-/** Cột số có viền trái ở đầu mỗi nhóm cho dễ đọc */
 const groupStart = {
 	className: `${numberCell.className} border-l`,
 	headerClassName: `${numberCell.headerClassName} border-l`,

@@ -7,7 +7,6 @@ import { stockKeys } from "#/features/stock-reports/queries";
 
 type Res<D> = Promise<{ data: D }>;
 
-/** Các thao tác chung của một loại phiếu kho (khớp API của erp-be) */
 export type StockDocApi<D, U, L, UL> = {
 	update: (id: string, input: U) => Res<D>;
 	addLine: (id: string, input: L) => Res<D>;
@@ -23,11 +22,6 @@ export type StockDocKeys = {
 	detail: (id: string) => QueryKey;
 };
 
-/**
- * Mutation cho một phiếu kho. Thao tác trả về chi tiết phiếu → ghi thẳng vào cache;
- * thao tác 204 (xoá dòng) → tải lại chi tiết. Ghi sổ / huỷ còn làm mới báo cáo kho và `affects`
- * (vd danh sách lô, phiếu mua hàng) vì tồn kho / số đã nhận thay đổi.
- */
 export function useStockDocMutations<D, U, L, UL>(
 	api: StockDocApi<D, U, L, UL>,
 	keys: StockDocKeys,

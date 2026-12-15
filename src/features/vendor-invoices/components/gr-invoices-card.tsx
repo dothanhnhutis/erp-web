@@ -18,10 +18,6 @@ import { formatDate, formatMoney } from "#/lib/format";
 import { invoiceStatusMap } from "../constants";
 import { viListQueryOptions } from "../queries";
 
-/**
- * Hoá đơn NCC có dòng thuộc phiếu nhập (chỉ phiếu theo PO). Phiếu đã ghi sổ → nút lập hoá đơn
- * điền sẵn phần chưa lập hoá đơn.
- */
 export function GrInvoicesCard({ gr }: { gr: GoodsReceiptDetail }) {
 	const canView = usePermission("VENDOR_INVOICE_VIEW");
 	const canCreate = usePermission("VENDOR_INVOICE_CREATE");

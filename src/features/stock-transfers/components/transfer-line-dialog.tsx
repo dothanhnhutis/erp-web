@@ -71,7 +71,6 @@ const schema = z
 			});
 	});
 
-/** Vị trí đến không dùng được cho lô → lý do */
 export function toBinProblem(
 	lot: Pick<LotOption, "status">,
 	from: LotBinOption | null,
@@ -84,7 +83,6 @@ export function toBinProblem(
 	return null;
 }
 
-/** Thêm / sửa dòng chuyển kho (phiếu nháp). Không đổi được lô của dòng */
 export function TransferLineDialog({
 	open,
 	onOpenChange,
@@ -98,11 +96,8 @@ export function TransferLineDialog({
 	onOpenChange: (open: boolean) => void;
 	transfer: StockTransferDetail;
 	line?: StockTransferLine;
-	/** Điền sẵn lô / vị trí đi / SL từ nhãn thùng / lô vừa quét */
 	prefill?: ScanPrefill;
-	/** Vị trí đến từ nhãn vị trí vừa quét */
 	prefillToBin?: BinOption;
-	/** Lưu xong — vd quét liên tục mở lại camera */
 	onSaved?: () => void;
 }) {
 	const { addLine, updateLine } = useTransferMutations(transfer.id);
@@ -163,7 +158,6 @@ export function TransferLineDialog({
 		},
 	});
 
-	/** Quét ô lô: nhãn thùng / lô → lô (+ vị trí đi, SL thùng); nhãn vị trí → vị trí đi */
 	const scanLot = async (result: Parameters<typeof lotFieldScan>[0]) => {
 		const values = form.state.values;
 		const scan = await lotFieldScan(result, {
@@ -179,7 +173,6 @@ export function TransferLineDialog({
 		const toBin = values.to_bin;
 		form.setFieldValue("lot", scan.prefill.lot);
 		form.setFieldValue("from", scan.prefill.from);
-		// Giữ vị trí đến đã chọn nếu vẫn hợp trạng thái lô mới
 		if (
 			toBin &&
 			transferBinTypesForLotStatus[scan.prefill.lot.status].includes(
@@ -208,7 +201,6 @@ export function TransferLineDialog({
 			<form.Field
 				name="lot"
 				listeners={{
-					// Đổi lô → chọn lại vị trí đi / đến và đơn vị
 					onChange: () => {
 						form.setFieldValue("from", null);
 						form.setFieldValue("to_bin", null);

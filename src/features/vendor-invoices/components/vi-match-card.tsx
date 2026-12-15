@@ -139,7 +139,6 @@ const columns = col.columns([
 	}),
 ]);
 
-/** Tóm tắt kết quả đối chiếu cho banner / nút gửi ghi sổ */
 export function matchSummary(match: InvoiceMatch) {
 	if (match.blocked)
 		return {
@@ -166,7 +165,6 @@ const toneClass = {
 		"border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
 };
 
-/** Đối chiếu 3 bên PO – phiếu nhập – hoá đơn cho từng dòng hàng */
 export function ViMatchCard({
 	match,
 }: {

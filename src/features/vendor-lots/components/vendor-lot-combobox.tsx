@@ -7,7 +7,6 @@ import {
 import { formatPartialDate } from "#/lib/partial-date";
 import { vendorLotKeys } from "../queries";
 
-/** Chọn lô NCC có sẵn của một hàng (lọc thêm theo NCC nếu có) */
 export function VendorLotCombobox({
 	itemId,
 	vendorId,

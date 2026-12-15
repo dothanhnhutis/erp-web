@@ -11,8 +11,6 @@ import { emptyLine, type PhaseValue } from "../bom-form";
 import { componentItemTypes } from "../constants";
 import type { BomForm } from "./bom-editor";
 
-// Phần "Thành phần" của trình soạn công thức: pha (pha chế) và các dòng thành phần.
-
 const LINE_GRID =
 	"md:grid-cols-[2rem_minmax(0,1fr)_7rem_9rem_6rem_minmax(0,12rem)_2.25rem]";
 
@@ -32,7 +30,6 @@ export function LinesHeader() {
 	);
 }
 
-/** Một ô của dòng: trên điện thoại có nhãn phía trên (máy tính dùng tiêu đề bảng) */
 function LineCell({
 	label,
 	className,
@@ -50,7 +47,6 @@ function LineCell({
 	);
 }
 
-/** Một dòng thành phần (`index` trong `lines`, `no` = số thứ tự hiển thị trong pha) */
 export function LineRow({
 	form,
 	index,
@@ -169,7 +165,6 @@ export function LineRow({
 	);
 }
 
-/** Bảng dòng + nút thêm dòng (`phaseKey` null = công thức chiết rót, không pha) */
 function LinesTable({
 	form,
 	indexes,
@@ -210,7 +205,6 @@ function LinesTable({
 	);
 }
 
-/** Công thức chiết rót: một bảng, không pha */
 export function PackagingLines({ form }: { form: BomForm }) {
 	const { lines } = form.state.values;
 	return (
@@ -224,7 +218,6 @@ export function PackagingLines({ form }: { form: BomForm }) {
 	);
 }
 
-/** Một pha của công thức pha chế: mã, tên, hướng dẫn, đổi thứ tự / xoá, và các dòng của pha */
 export function PhaseSection({
 	form,
 	phase,
@@ -235,7 +228,6 @@ export function PhaseSection({
 	form: BomForm;
 	phase: PhaseValue;
 	index: number;
-	/** Tổng số pha (khoá nút xuống / xoá) */
 	count: number;
 	onRemove: () => void;
 }) {

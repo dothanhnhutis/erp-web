@@ -7,10 +7,6 @@ import {
 	InputGroupInput,
 } from "#/components/ui/input-group";
 
-/**
- * Ô tìm kiếm cho trang danh sách: gõ xong `delay` ms mới gọi `onChange`
- * (tránh gọi API mỗi lần gõ phím). `value` là giá trị đang nằm trên URL.
- */
 export function SearchInput({
 	value,
 	onChange,
@@ -26,7 +22,6 @@ export function SearchInput({
 }) {
 	const [text, setText] = React.useState(value ?? "");
 
-	// Đồng bộ khi URL đổi từ bên ngoài (Back/Forward, xoá filter)
 	React.useEffect(() => {
 		setText(value ?? "");
 	}, [value]);

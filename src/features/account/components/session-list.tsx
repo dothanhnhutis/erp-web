@@ -17,7 +17,6 @@ const deviceIcon = {
 	mobile: SmartphoneIcon,
 } as const;
 
-/** Phiên hiện tại lên đầu, còn lại theo lần hoạt động gần nhất */
 export function sortSessions(sessions: Session[]) {
 	return [...sessions].sort(
 		(a, b) =>
@@ -30,10 +29,6 @@ export function sessionTitle(session: Session) {
 	return session.device_name || describeUserAgent(session.user_agent);
 }
 
-/**
- * Danh sách phiên đăng nhập (dùng cho "của tôi" và trang quản trị người dùng).
- * `onRevoke` vắng mặt → không hiện nút đăng xuất.
- */
 export function SessionList({
 	query,
 	onRevoke,

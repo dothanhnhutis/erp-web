@@ -46,11 +46,9 @@ import { TransferLineDialog, toBinProblem } from "./transfer-line-dialog";
 
 const col = createDataTableColumns<StockTransferLine>();
 
-/** Dòng đã không còn hợp luật vị trí đến (vd lô đổi trạng thái QC sau khi thêm dòng) */
 const toBinMismatch = (line: StockTransferLine) =>
 	!transferBinTypesForLotStatus[line.lot.status].includes(line.to_bin.bin_type);
 
-/** Dòng chuyển kho. Chỉ phiếu nháp thêm / sửa / xoá được dòng */
 export function TransferLinesCard({
 	transfer,
 }: {
@@ -63,7 +61,6 @@ export function TransferLinesCard({
 	const { removeLine } = useTransferMutations(transfer.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
 
-	// ---- Quét mã: nhãn thùng / lô → (nhãn vị trí đến) → dialog thêm dòng điền sẵn ----
 	const queryClient = useQueryClient();
 	const resolveScan = useScanResolver();
 	const scanned = useScannedPackages(transfer.id);
@@ -73,7 +70,6 @@ export function TransferLinesCard({
 		lot: ScanPrefill;
 		toBin?: BinOption;
 	}>();
-	// Ref: dialog quét đóng ngay sau khi xử lý mã, trước khi state kịp render lại
 	const pending = useRef<{ lot: ScanPrefill; toBin?: BinOption } | null>(null);
 	const [pendingLabel, setPendingLabel] = useState<string>();
 

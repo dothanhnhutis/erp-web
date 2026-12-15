@@ -24,7 +24,6 @@ export const roleDetailQueryOptions = (id: string) =>
 		queryFn: async () => (await globalServices.role.get(id)).data,
 	});
 
-/** Vai trò đang hoạt động để gán cho người dùng (cần ROLE_VIEW) */
 export const activeRolesQueryOptions = queryOptions({
 	queryKey: roleKeys.active(),
 	queryFn: async () =>
@@ -38,7 +37,6 @@ export const activeRolesQueryOptions = queryOptions({
 	staleTime: 60_000,
 });
 
-/** Danh sách quyền gần như không đổi khi app đang chạy */
 export const permissionsQueryOptions = queryOptions({
 	queryKey: roleKeys.permissions,
 	queryFn: async () => (await globalServices.role.permissions()).data,

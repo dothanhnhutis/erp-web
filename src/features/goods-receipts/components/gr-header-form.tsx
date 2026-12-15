@@ -89,11 +89,6 @@ const schema = z
 			});
 	});
 
-/**
- * Phần đầu phiếu nhập kho (trang chi tiết).
- * Nháp: sửa được mọi trường (loại tiền khoá khi đã có dòng).
- * Đã ghi sổ: chỉ số / ngày hoá đơn, số phiếu giao hàng, ghi chú. Đã huỷ: chỉ xem.
- */
 export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 	const canSave = usePermission("GOODS_RECEIPT_UPDATE");
 	const { update } = useGrMutations(gr.id);
@@ -143,7 +138,6 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 						? normalizeDecimal(value.exchange_rate)
 						: undefined;
 				if (currency !== gr.currency) patch.currency = currency;
-				// Đổi sang USD phải gửi kèm tỉ giá
 				if (
 					rate &&
 					(currency !== gr.currency || !sameDecimal(rate, gr.exchange_rate))
@@ -166,7 +160,6 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (gr && !editable)
 		return (
 			<InfoCard

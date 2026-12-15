@@ -119,7 +119,6 @@ function BinsPage() {
 
 	const { setSearch, setFilter: applyFilter } =
 		listSearchSetters<Search>(navigate);
-	// Đổi bộ lọc → bỏ các dòng đang chọn
 	const setFilter = (patch: Partial<Search>) => {
 		setSelection({});
 		applyFilter(patch);
@@ -143,7 +142,6 @@ function BinsPage() {
 				/>
 				<LocationFilter
 					value={search.location_id}
-					// Đổi kho → bỏ lọc khu vực (có thể không thuộc kho mới)
 					onChange={(location_id) =>
 						setFilter({ location_id, zone_id: undefined })
 					}

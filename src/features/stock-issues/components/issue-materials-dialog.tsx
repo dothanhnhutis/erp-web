@@ -31,7 +31,6 @@ import { useIssueMutations } from "../hooks";
 
 type Row = { material_id: string; checked: boolean; qty: string };
 
-/** Còn phải xuất trừ phần đã có trong phiếu nháp này (đơn vị chính, ≥ 0) */
 function stillNeeded(m: OrderMaterial, issue: StockIssueDetail) {
 	const drafted = issue.lines
 		.filter((l) => l.material_id === m.id)
@@ -39,10 +38,6 @@ function stillNeeded(m: OrderMaterial, issue: StockIssueDetail) {
 	return dec.positive(dec.sub(m.remaining_qty_base, drafted));
 }
 
-/**
- * Thêm nhiều dòng định mức vào phiếu xuất sản xuất nháp một lần: chọn dòng + lượng (đơn vị chính),
- * lô / vị trí theo FEFO (ưu tiên lô lệnh đang giữ). Một dòng lỗi → không thêm dòng nào.
- */
 export function IssueMaterialsDialog({
 	open,
 	onOpenChange,
@@ -114,7 +109,6 @@ export function IssueMaterialsDialog({
 				});
 				onOpenChange(false);
 			} catch (error) {
-				// Lỗi theo `lines[i]` không khớp ô nào của dialog → báo chung
 				toast.add({ type: "error", title: getErrorMessage(error) });
 			}
 		},

@@ -38,7 +38,6 @@ import {
 	toOptionalDecimal,
 } from "#/lib/master-data";
 
-/** Tối đa số hàng đưa vào một PO từ màn cảnh báo */
 export const MAX_PO_ITEMS = 30;
 
 type Line = {
@@ -48,17 +47,12 @@ type Line = {
 	vat_rate_pct: string;
 };
 
-/** Lượng gợi ý → ô nhập (làm tròn lên 3 chữ số thập phân, giới hạn SL của PO) */
 function suggestedQty(value: string) {
 	if (dec.sign(value) <= 0) return "";
 	const cut = dec.trunc(value, 3);
 	return dec.lt(cut, value) ? dec.add(cut, "0.001") : cut;
 }
 
-/**
- * Tạo PO nháp cho các hàng dưới tồn tối thiểu: chọn NCC, SL điền sẵn lượng nên đặt (đơn vị cơ sở),
- * nhập đơn giá. Hàng không có trong danh sách hàng của NCC bị khoá (BE từ chối).
- */
 export function CreatePoDialog({
 	open,
 	onOpenChange,
@@ -71,14 +65,12 @@ export function CreatePoDialog({
 	const navigate = useNavigate();
 	const create = useCreatePo();
 
-	// NCC cung cấp từng hàng (tối đa 100 NCC / hàng; quá thì coi như không biết → để BE kiểm)
 	const vendorLists = useQueries({
 		queries: items.map((i) => ({
 			...vendorsListQueryOptions({ item_id: i.item.id, page_size: 100 }),
 			enabled: open,
 		})),
 	});
-	// Đơn vị cơ sở (id) của từng hàng cho dòng PO
 	const details = useQueries({
 		queries: items.map((i) => ({
 			...itemDetailQueryOptions(i.item.id),
@@ -86,7 +78,6 @@ export function CreatePoDialog({
 		})),
 	});
 
-	/** `undefined` = chưa biết (đang tải / quá nhiều NCC) */
 	const supplies = (index: number, vendor: VendorRef | null) => {
 		const data = vendorLists[index]?.data;
 		if (!vendor || !data || data.pagination.total > data.items.length)
@@ -94,7 +85,6 @@ export function CreatePoDialog({
 		return data.items.some((v) => v.id === vendor.id);
 	};
 
-	/** NCC cung cấp được mọi hàng đã chọn (gợi ý nhanh) */
 	const vendorsForAll = useMemo(() => {
 		if (vendorLists.some((q) => !q.data)) return [];
 		const [first, ...rest] = vendorLists.map((q) => q.data?.items ?? []);
@@ -205,7 +195,6 @@ export function CreatePoDialog({
 		},
 	});
 
-	/** Ô số trong bảng dòng (không có nhãn riêng; lỗi hiện ngay dưới ô) */
 	const lineInput = (
 		name:
 			| `lines[${number}].qty`
@@ -250,7 +239,6 @@ export function CreatePoDialog({
 			<form.Field
 				name="vendor"
 				listeners={{
-					// Bỏ chọn sẵn các hàng NCC mới không cung cấp
 					onChange: ({ value }) =>
 						items.forEach((_, i) => {
 							if (supplies(i, value) === false)

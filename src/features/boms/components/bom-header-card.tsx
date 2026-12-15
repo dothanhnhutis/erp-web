@@ -24,7 +24,6 @@ import {
 } from "../constants";
 import type { BomForm } from "./bom-editor";
 
-/** Phần đầu công thức: loại SX (chỉ khi tạo), hàng ra, lượng quy chiếu, hiệu suất, hiệu lực */
 export function BomHeaderCard({
 	form,
 	bom,

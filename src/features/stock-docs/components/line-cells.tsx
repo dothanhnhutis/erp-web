@@ -12,7 +12,6 @@ import { formatPartialDate } from "#/lib/partial-date";
 import { cn } from "#/lib/utils";
 import { lotStatusMap } from "../constants";
 
-/** Ô hàng hoá: tên + mã (+ ghi chú dòng) */
 export function ItemCell({
 	item,
 	notes,
@@ -35,7 +34,6 @@ export function ItemCell({
 	);
 }
 
-/** Đường dẫn vị trí `KHO/KHU/VỊ TRÍ` */
 export const binPath = (bin: {
 	code: string;
 	zone: { code: string };
@@ -54,7 +52,6 @@ export function BinCell({ bin }: { bin: StockBin }) {
 	);
 }
 
-/** Số lượng theo đơn vị nhập, kèm quy đổi về đơn vị cơ sở khi khác */
 export function QtyCell({
 	qty,
 	uomCode,
@@ -102,7 +99,6 @@ export function VendorLotCell({
 	);
 }
 
-/** Lô sinh ra / gắn với dòng phiếu: link sang chi tiết lô (+ trạng thái QC) */
 export function LotLink({
 	lot,
 	status,
@@ -125,7 +121,6 @@ export function LotLink({
 	);
 }
 
-/** Lô của dòng phiếu: mã (link) + trạng thái QC + hạn dùng (đỏ nếu đã hết hạn) */
 export function LotCell({ lot }: { lot: LotSummary }) {
 	return (
 		<div className="flex flex-col items-start gap-1">
@@ -144,7 +139,6 @@ export function LotCell({ lot }: { lot: LotSummary }) {
 	);
 }
 
-/** Lượng chênh có dấu, xanh = tăng, đỏ = giảm */
 export function DeltaQty({ delta, uom }: { delta: string; uom: string }) {
 	const negative = delta.trim().startsWith("-");
 	return (

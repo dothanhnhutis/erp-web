@@ -46,11 +46,6 @@ const sourceLabel: Record<ItemUnit["source"], string> = {
 	CONVERSION: "Khai báo riêng",
 };
 
-/**
- * Đơn vị nhập số lượng được cho hàng hoá:
- * - đơn vị chính + đơn vị cùng nhóm (tự quy đổi theo tỉ lệ chuẩn),
- * - đơn vị khác nhóm (thùng, chai...) khai báo hệ số riêng cho hàng này.
- */
 export function ConversionsCard({ item }: { item: ItemDetail }) {
 	const canEdit = usePermission("ITEM_UPDATE");
 	const dialog = useDialogState<ItemUnit>();
@@ -162,7 +157,6 @@ function ConversionDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	item: ItemDetail;
-	/** Có = sửa hệ số của đơn vị này */
 	unit?: ItemUnit;
 }) {
 	const { save } = useConversionMutations(item.id);
@@ -224,7 +218,6 @@ function ConversionDialog({
 								id={field.name}
 								value={field.state.value}
 								onChange={field.handleChange}
-								// Cùng nhóm với đơn vị chính đã tự quy đổi (BE trả 422)
 								excludeDimension={base.dimension}
 								invalid={field.state.meta.errors.length > 0}
 							/>

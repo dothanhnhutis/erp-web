@@ -56,7 +56,6 @@ body {
   --sidebar-ring: oklch(0.723 0.014 214.4);
 }
 
-/* Ô ngày, thanh cuộn... của trình duyệt đổi theo giao diện */
 :root {
   color-scheme: light;
 }
@@ -150,7 +149,6 @@ body {
     @apply font-sans;
   }
 }
-/* In nhãn: chỉ in vùng #print-root (dựng bởi features/labels), ẩn toàn bộ ứng dụng */
 #print-root {
   display: none;
 }

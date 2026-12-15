@@ -5,7 +5,6 @@ import { lotStatusMap } from "#/features/stock-docs/constants";
 import { formatNumber } from "#/lib/format";
 import { formatPartialDate } from "#/lib/partial-date";
 
-/** Kết quả "Gợi ý lô" (FEFO) cho một dòng: các lô / vị trí sẽ được xuất + phần thiếu */
 export function PickPreview({ suggestion }: { suggestion: PickSuggestion }) {
 	if (suggestion.error)
 		return (

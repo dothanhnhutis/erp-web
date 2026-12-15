@@ -54,7 +54,6 @@ import {
 
 const NO_IDS: string[] = [];
 
-/** Lựa chọn "loại tiền theo PO" (không gửi `currency`, BE lấy theo các PO) */
 const PO_CURRENCY = "PO";
 
 const schema = z
@@ -110,14 +109,8 @@ const schema = z
 		}
 	});
 
-/**
- * Tạo phiếu nhập kho nháp.
- * - Theo PO: chọn NCC → các PO đang mở + kho nhận; BE tự đổ dòng còn lại vào vị trí tạm trữ.
- * - Mua trực tiếp: NCC tuỳ chọn hoặc tên người bán; dòng thêm ở trang chi tiết.
- */
 export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 	const navigate = useNavigate();
-	// onSubmit của form tạo một lần: đọc kế hoạch nhận mới nhất qua object ổn định này
 	const [planRef] = useState<{
 		needs: ReceivingNeed[] | null;
 		problems: ReceivingNeed[];
@@ -155,7 +148,6 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 				});
 				return;
 			}
-			// Chỉ gửi vị trí của các loại khu mà dòng PO cần
 			const receivingBinIds = prefill
 				? (planRef.needs ?? [])
 						.map((n) => value.receiving_bins[n.zoneType]?.id)

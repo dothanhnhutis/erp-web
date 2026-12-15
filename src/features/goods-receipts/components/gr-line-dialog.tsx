@@ -109,16 +109,9 @@ const baseSchema = z
 		}
 	});
 
-/** Phần còn nhận được của dòng PO (đơn vị cơ sở) — chỉ để hiển thị / gợi ý */
 const poLineRemaining = (l: PurchaseOrderLine) =>
 	dec.sub(l.ordered_qty_base, l.received_qty);
 
-/**
- * Thêm / sửa dòng phiếu nhập (phiếu nháp).
- * - Phiếu theo PO: chọn PO → dòng PO (hàng, đơn vị, đơn giá theo PO; đơn giá sửa được).
- * - Mua trực tiếp: chọn hàng + đơn vị + đơn giá.
- * Lô NCC: không / chọn lô có sẵn / khai báo mới (BE tạo lô NCC ngay khi lưu dòng).
- */
 export function GrLineDialog({
 	open,
 	onOpenChange,
@@ -131,7 +124,6 @@ export function GrLineDialog({
 	line?: GoodsReceiptLine;
 }) {
 	const byPo = gr.source_type === "PURCHASE_ORDER";
-	/** Dòng theo PO: đơn vị cố định theo PO; dòng trực tiếp: chọn đơn vị + đơn giá bắt buộc */
 	const poMode = line ? !!line.po_line : byPo;
 	const vendorId = gr.vendor?.id;
 	const canPickVendorItems = usePermission("VENDOR_VIEW");
@@ -248,7 +240,6 @@ export function GrLineDialog({
 		},
 	});
 
-	// SL thực nhận chạy theo SL hoá đơn tới khi người dùng tự sửa khác đi
 	const lastInvoice = useRef(line?.invoice_qty ?? "");
 	const followInvoice = (value: string) => {
 		const received = form.getFieldValue("received_qty");
@@ -257,7 +248,6 @@ export function GrLineDialog({
 		lastInvoice.current = value;
 	};
 
-	// Dữ liệu phụ thuộc lựa chọn trong form
 	const poId = useStore(form.store, (s) => s.values.po_id);
 	const poLine = useStore(form.store, (s) => s.values.po_line);
 	const pickedItemId = useStore(form.store, (s) => s.values.item?.id);
@@ -298,7 +288,6 @@ export function GrLineDialog({
 			submitLabel={line ? "Lưu" : "Thêm dòng"}
 			className="sm:max-w-2xl"
 		>
-			{/* ---- Hàng / dòng PO ---- */}
 			{line ? (
 				<Field>
 					<FieldLabel>Hàng hoá</FieldLabel>
@@ -356,10 +345,8 @@ export function GrLineDialog({
 					<form.Field
 						name="po_line"
 						listeners={{
-							// Gợi ý lượng còn lại theo đơn vị đặt mua
 							onChange: ({ value }) => {
 								if (!value || form.getFieldValue("invoice_qty")) return;
-								// Làm tròn xuống 3 chữ số (giới hạn lượng nhập) để không vượt phần còn lại
 								const left = dec.div(
 									poLineRemaining(value),
 									value.conversion_factor,
@@ -464,7 +451,6 @@ export function GrLineDialog({
 				</form.Field>
 			)}
 
-			{/* ---- Số lượng (hoá đơn / thực nhận), đơn vị, đơn giá ---- */}
 			<div className="grid gap-4 sm:grid-cols-2">
 				<form.Field
 					name="invoice_qty"
@@ -556,7 +542,6 @@ export function GrLineDialog({
 				</div>
 			)}
 
-			{/* ---- Vị trí nhận ---- */}
 			<form.Field name="bin">
 				{(field) => (
 					<FormField
@@ -583,7 +568,6 @@ export function GrLineDialog({
 				)}
 			</form.Field>
 
-			{/* ---- Lô NCC ---- */}
 			<div className="space-y-3 rounded-2xl border p-4">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<span className="text-sm font-medium">Lô nhà cung cấp</span>
@@ -677,7 +661,6 @@ export function GrLineDialog({
 				)}
 			</div>
 
-			{/* ---- Thùng, ghi chú ---- */}
 			<div className="grid gap-4 sm:grid-cols-2">
 				<form.Field name="package_count">
 					{(field) => (
@@ -705,7 +688,6 @@ export function GrLineDialog({
 	);
 }
 
-/** Chênh lệch thực nhận − hoá đơn: dư (xanh) / hụt (đỏ); tồn / lô / số thùng theo SL thực nhận */
 function ReceiveDiff({
 	invoice,
 	received,

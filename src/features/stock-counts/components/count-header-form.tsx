@@ -46,7 +46,6 @@ const schema = z
 		message: "Kiểm kê một vị trí phải chọn cả khu vực của vị trí đó",
 	});
 
-/** Phạm vi đang lưu của phiếu → giá trị ô chọn (chỉ cần mã / tên để hiển thị) */
 function scopeOf(count: StockCountDetail | undefined) {
 	if (!count) return { location: null, zone: null, bin: null };
 	const bin: BinOption | null =
@@ -55,7 +54,6 @@ function scopeOf(count: StockCountDetail | undefined) {
 					id: count.bin.id,
 					code: count.bin.code,
 					name: count.bin.name,
-					// Không dùng tới (ô chọn không lọc theo loại vị trí)
 					bin_type: "PRESERVATION",
 					zone: { id: count.zone.id, code: count.zone.code },
 					location: { id: count.location.id, code: count.location.code },
@@ -65,10 +63,6 @@ function scopeOf(count: StockCountDetail | undefined) {
 	return { location: count.location, zone: count.zone, bin };
 }
 
-/**
- * Phạm vi + ghi chú của phiếu kiểm kê. Không có `count` = tạo phiếu nháp. Chỉ phiếu nháp sửa được;
- * đổi phạm vi gửi lại đủ kho / khu vực / vị trí.
- */
 export function CountHeaderForm({ count }: { count?: StockCountDetail }) {
 	const navigate = useNavigate();
 	const canSave = usePermission(
@@ -130,7 +124,6 @@ export function CountHeaderForm({ count }: { count?: StockCountDetail }) {
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (count && !editable)
 		return (
 			<InfoCard

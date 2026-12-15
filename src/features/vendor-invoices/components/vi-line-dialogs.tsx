@@ -48,7 +48,6 @@ const vatSchema = optionalDecimalSchema(
 ).refine((v) => !v.trim() || dec.lte(v, 100), "Thuế suất VAT tối đa 100%");
 const notesSchema = optionalTextSchema(500, "Ghi chú dòng");
 
-/** Thành tiền xem trước (chưa / có VAT) theo giá trị đang nhập */
 function AmountPreview({
 	qty,
 	price,
@@ -88,7 +87,6 @@ function AmountPreview({
 	);
 }
 
-/** Phần thay đổi của dòng khi sửa (chỉ gửi trường khác giá trị cũ) */
 function linePatch(
 	line: VendorInvoiceLine,
 	value: {
@@ -110,8 +108,6 @@ function linePatch(
 	return patch;
 }
 
-// ---------------------------------------------------------------- dòng hàng
-
 const goodsSchema = z
 	.object({
 		gr_line: z.custom<UninvoicedLine | null>(),
@@ -129,10 +125,6 @@ const goodsSchema = z
 			});
 	});
 
-/**
- * Thêm dòng hàng (chọn dòng phiếu nhập còn chưa lập hoá đơn) / sửa lượng, đơn giá, VAT.
- * Đơn giá trống = đơn giá phiếu nhập; VAT trống = VAT dòng PO. Không đổi được dòng phiếu nhập.
- */
 export function ViGoodsLineDialog({
 	open,
 	onOpenChange,
@@ -323,8 +315,6 @@ export function ViGoodsLineDialog({
 	);
 }
 
-// ---------------------------------------------------------------- dòng phí
-
 const chargeSchema = z.object({
 	line_type: z.string(),
 	description: z
@@ -338,7 +328,6 @@ const chargeSchema = z.object({
 	notes: notesSchema,
 });
 
-/** Thêm / sửa dòng phí (vận chuyển, bốc xếp... hoặc khoản khác). Không đổi được loại phí khi sửa */
 export function ViChargeLineDialog({
 	open,
 	onOpenChange,

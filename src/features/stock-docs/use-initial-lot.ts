@@ -3,11 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import type { LotOption } from "#/features/lots/components/lot-combobox";
 import { lotDetailQueryOptions } from "#/features/lots/queries";
 
-/**
- * `?add_lot=<lotId>` trên trang chi tiết phiếu (mở từ trang chi tiết lô → tạo phiếu): tải lô rồi
- * mở dialog thêm dòng một lần với lô đó chọn sẵn. `onConsumed`: xoá tham số khỏi URL.
- * Trả `[lô, xoá]` — gọi `xoá` khi dialog đóng để lần "Thêm dòng" sau không chọn sẵn nữa.
- */
 export function useInitialLot({
 	lotId,
 	enabled,

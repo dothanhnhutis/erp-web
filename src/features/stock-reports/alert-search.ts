@@ -11,7 +11,6 @@ import { enumSearch, idSearchSchema, toBoolFilter } from "#/lib/list-search";
 export const ALERT_TABS = ["expiring", "retest", "low-stock"] as const;
 export type AlertTab = (typeof ALERT_TABS)[number];
 
-/** Search params của `/stock/alerts` (chung cho 3 tab; đổi tab thì bỏ bộ lọc riêng) */
 export const alertSearchSchema = z.object({
 	tab: z.enum(ALERT_TABS).optional().catch(undefined),
 	page: z.number().int().min(1).max(10_000).optional().catch(undefined),
@@ -62,11 +61,8 @@ export const toLowStockQuery = ({
 	item_type,
 });
 
-/** Props chung của nội dung một tab */
 export type AlertTabProps = {
 	search: AlertSearch;
-	/** Đổi bộ lọc (về trang 1) */
 	onFilter: (patch: Partial<AlertSearch>) => void;
-	/** Đổi trang / cỡ trang */
 	onSearch: (patch: Partial<AlertSearch>) => void;
 };

@@ -19,7 +19,6 @@ export function useCreateItem() {
 	});
 }
 
-/** Mọi thay đổi trên hàng hoá: làm mới chi tiết + danh sách (+ danh sách hàng của NCC) */
 function useInvalidateItem(id: string) {
 	const queryClient = useQueryClient();
 	return () =>
@@ -37,7 +36,6 @@ export function useUpdateItem(id: string) {
 		mutationFn: (input: UpdateItemInput) =>
 			globalServices.item.update(id, input),
 		onSuccess: ({ data }) => {
-			// PATCH trả `Item` (không có units / images) → ghép vào chi tiết đang có
 			queryClient.setQueryData<ItemDetail>(itemKeys.detail(id), (prev) =>
 				prev ? { ...prev, ...data } : prev,
 			);

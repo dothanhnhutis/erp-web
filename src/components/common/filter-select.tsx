@@ -11,10 +11,6 @@ export type FilterOption<V extends string = string> = {
 	label: string;
 };
 
-/**
- * Ô lọc dạng chọn một giá trị cho trang danh sách, có lựa chọn "Tất cả" (= bỏ lọc).
- * `value` undefined = đang không lọc.
- */
 export function FilterSelect<V extends string>({
 	value,
 	onChange,
@@ -41,7 +37,6 @@ export function FilterSelect<V extends string>({
 			<SelectTrigger className={className}>
 				<SelectValue />
 			</SelectTrigger>
-			{/* Danh sách rộng ít nhất bằng ô, đủ để hiện nhãn dài */}
 			<SelectContent className="w-auto min-w-(--anchor-width)">
 				{items.map((item) => (
 					<SelectItem

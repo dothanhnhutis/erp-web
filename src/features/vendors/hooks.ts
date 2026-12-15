@@ -40,13 +40,11 @@ export function useDeleteVendor() {
 	});
 }
 
-/** Thêm / sửa mã-tên của NCC / bỏ hàng trong danh sách hàng NCC cung cấp */
 export function useVendorItemMutations(vendorId: string) {
 	const queryClient = useQueryClient();
 	const invalidate = () =>
 		Promise.all([
 			queryClient.invalidateQueries({ queryKey: vendorKeys.items(vendorId) }),
-			// Lọc NCC theo hàng (`item_id`) đổi kết quả
 			queryClient.invalidateQueries({ queryKey: vendorKeys.lists() }),
 		]);
 	return {

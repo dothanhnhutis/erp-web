@@ -22,10 +22,6 @@ const error = (text: string): LotFieldScan => ({
 	feedback: { tone: "error", text },
 });
 
-/**
- * Quét trong dialog dòng (ô lô / vị trí lô): nhãn thùng / lô → chọn lô (+ vị trí nếu lô chỉ ở một
- * chỗ, + SL thùng); nhãn vị trí → chọn vị trí của lô đang chọn (lô phải còn tồn ở đó).
- */
 export async function lotFieldScan(
 	result: ScanResult,
 	options: {
@@ -35,7 +31,6 @@ export async function lotFieldScan(
 		allowedBinTypes?: readonly BinType[];
 		allowedStatuses?: readonly LotStatus[];
 		rejectExpired?: boolean;
-		/** Mặc định `true`: lô phải còn tồn (điều chỉnh tăng → `false`) */
 		requireStock?: boolean;
 	},
 ): Promise<LotFieldScan> {

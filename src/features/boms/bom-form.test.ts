@@ -14,7 +14,6 @@ import { percentToRate, rateToPercent } from "./constants";
 const item = (id: string, item_type: ItemOption["item_type"]) =>
 	({ id, code: id, name: id, item_type }) as ItemOption;
 
-/** Công thức pha chế 2 pha (A, B), lưu dòng theo thứ tự pha */
 const bom = {
 	production_type: "COMPOUNDING",
 	item: item("BTP", "SEMI_FINISHED"),

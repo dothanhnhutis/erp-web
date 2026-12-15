@@ -11,11 +11,9 @@ import { LabelSheet } from "./components/label-sheet";
 import type { LabelLayout } from "./layouts";
 
 type Request = { kind: LabelKind; ids: string[]; copies?: number };
-/** Cách dàn nhãn khi in (không gửi BE) */
 type Placement = { layout: LabelLayout; startAt: number };
 type Sheet = PrintLabelsResult & Placement & { codes: Map<string, LabelCodes> };
 
-/** BE trả 422 khi có nhãn đã in mà chưa ghi lý do in lại */
 function isReprintReasonError(error: unknown) {
 	return (
 		isFetchAPIError(error) &&
@@ -24,11 +22,6 @@ function isReprintReasonError(error: unknown) {
 	);
 }
 
-/**
- * In nhãn: gọi `POST /labels/print` (ghi nhật ký in) → vẽ QR + Code128 → mở hộp thoại in.
- * Nhãn đã in trước đó → hỏi lý do in lại rồi gửi lại.
- * Trả `element` để render (dialog lý do + trang in) và `print()` để gọi.
- */
 export function usePrintLabels() {
 	const [sheet, setSheet] = useState<Sheet | null>(null);
 	const [pending, setPending] = useState<{
@@ -48,7 +41,6 @@ export function usePrintLabels() {
 		},
 	});
 
-	// Trang in đã render vào DOM → mở hộp thoại in; in xong (hoặc huỷ) thì dọn
 	useEffect(() => {
 		if (!sheet || printedRef.current) return;
 		printedRef.current = true;

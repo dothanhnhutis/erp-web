@@ -8,7 +8,6 @@ import {
 import { itemTypeLabels } from "#/features/items/constants";
 import { vendorKeys } from "../queries";
 
-/** Chọn hàng (đang dùng) trong danh sách hàng NCC cung cấp. Cần quyền VENDOR_VIEW */
 export function VendorItemCombobox({
 	vendorId,
 	placeholder = "Chọn hàng của NCC...",

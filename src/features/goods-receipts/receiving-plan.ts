@@ -3,7 +3,6 @@ import type { Bin, Zone, ZoneType } from "#/api/warehouse-api";
 import { itemTypeLabels } from "#/features/items/constants";
 import { dec } from "#/lib/decimal";
 
-/** Dòng PO còn phải nhận (sẽ được điền sẵn vào phiếu nhập) */
 export type PendingPoLine = {
 	poNumber: string;
 	lineNo: number;
@@ -11,18 +10,14 @@ export type PendingPoLine = {
 	itemName: string;
 };
 
-/** Một loại khu mà các dòng PO cần, cùng vị trí nhận mặc định / vấn đề của kho nhận */
 export type ReceivingNeed = {
 	zoneType: ZoneType;
 	label: string;
 	lines: PendingPoLine[];
-	/** Vị trí tạm trữ BE sẽ dùng nếu không chọn (khu mã nhỏ nhất, vị trí mã nhỏ nhất) */
 	defaultBin: Bin | null;
-	/** `null` = nhận được; có lỗi → BE từ chối điền sẵn */
 	problem: string | null;
 };
 
-/** Dòng PO còn lại > 0 của các PO đã chọn, theo loại khu (= loại hàng) */
 export function pendingLinesByZone(orders: readonly PurchaseOrderDetail[]) {
 	const out = new Map<ZoneType, PendingPoLine[]>();
 	for (const po of orders) {
@@ -42,10 +37,6 @@ export function pendingLinesByZone(orders: readonly PurchaseOrderDetail[]) {
 	return out;
 }
 
-/**
- * Với kho nhận: mỗi loại khu cần có ít nhất một khu đang dùng và một vị trí tạm trữ đang dùng
- * (giống BE lúc điền sẵn). `zones` / `temporaryBins` = khu / vị trí tạm trữ đang dùng của kho.
- */
 export function receivingPlan(
 	pending: Map<ZoneType, PendingPoLine[]>,
 	locationCode: string,

@@ -15,7 +15,6 @@ describe("dec", () => {
 	it("cộng / trừ không mất chính xác", () => {
 		expect(dec.add("0.1", "0.2")).toBe("0.3");
 		expect(dec.sub("1", "0.9")).toBe("0.1");
-		// 18 chữ số có nghĩa: Number làm tròn sai
 		expect(dec.add("123456789012.123456", "0.000001")).toBe(
 			"123456789012.123457",
 		);

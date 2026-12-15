@@ -4,7 +4,6 @@ import type React from "react";
 import { buttonVariants } from "#/components/ui/button";
 import { useSetDocCrumb } from "#/hooks/use-doc-crumb";
 
-/** Tiêu đề trang: nút quay lại (tuỳ chọn) + tiêu đề + mô tả + các nút hành động bên phải */
 export function PageHeader({
 	title,
 	description,
@@ -13,7 +12,6 @@ export function PageHeader({
 	crumb,
 }: {
 	title: React.ReactNode;
-	/** Trang chi tiết: tên ngắn thay chữ "Chi tiết" ở cuối breadcrumb (vd số chứng từ) */
 	crumb?: string;
 	description?: React.ReactNode;
 	actions?: React.ReactNode;

@@ -17,7 +17,6 @@ type ButtonProps = {
 	size?: "default" | "sm";
 };
 
-/** Nút in nhãn chung: lấy danh sách → chọn khổ in / ô bắt đầu / số bản → in. Ẩn khi thiếu LABEL_PRINT */
 function PrintButton({
 	kind,
 	getIds,
@@ -32,7 +31,6 @@ function PrintButton({
 	getIds: () => string[] | Promise<string[]>;
 	label: string;
 	emptyMessage: string;
-	/** Nhãn thùng: lô chứa các thùng (để dựng bản xem trước) */
 	lotIds?: string[];
 }) {
 	const canPrint = usePermission("LABEL_PRINT");
@@ -49,7 +47,6 @@ function PrintButton({
 				toast.add({ type: "info", title: emptyMessage });
 				return;
 			}
-			// BE nhận tối đa 200 nhãn mỗi lần
 			if (all.length > 200)
 				toast.add({
 					type: "info",
@@ -92,7 +89,6 @@ function PrintButton({
 	);
 }
 
-/** In nhãn các thùng đã chọn (id thùng) */
 export function PrintPackagesButton({
 	packageIds,
 	lotId,
@@ -112,7 +108,6 @@ export function PrintPackagesButton({
 	);
 }
 
-/** In nhãn tất cả thùng (đang dùng) của các lô (lấy danh sách thùng từng lô) */
 export function PrintLotPackagesButton({
 	lotIds,
 	...props
@@ -137,7 +132,6 @@ export function PrintLotPackagesButton({
 	);
 }
 
-/** In nhãn tất cả thùng của các lô sinh ra từ phiếu nhập */
 export function PrintGrPackagesButton({
 	gr,
 	...props
@@ -148,7 +142,6 @@ export function PrintGrPackagesButton({
 	return <PrintLotPackagesButton {...props} lotIds={lotIds} />;
 }
 
-/** In nhãn lô (mã lô + hàng + HSD; không in trạng thái QC — quét mã để tra) */
 export function PrintLotStatusButton({
 	lotIds,
 	label = "In nhãn lô",
@@ -166,7 +159,6 @@ export function PrintLotStatusButton({
 	);
 }
 
-/** In nhãn vị trí kho (dán lên kệ) */
 export function PrintBinsButton({
 	binIds,
 	label = "In nhãn vị trí",

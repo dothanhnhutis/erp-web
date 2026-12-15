@@ -9,7 +9,6 @@ import { assignableRolesQueryOptions } from "#/features/users/queries";
 import { getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime, userName } from "#/lib/format";
 
-/** Vai trò đang có; `granted_*` có khi là vai trò của user (không có ở danh sách được gán) */
 type CurrentRole = RoleRef & {
 	granted_at?: string;
 	granted_by?: UserRef | null;
@@ -21,12 +20,6 @@ function grantedText(role: CurrentRole): string | undefined {
 	return `Gán bởi ${by} · ${formatDateTime(role.granted_at)}`;
 }
 
-/**
- * Chọn nhiều vai trò trong phạm vi mình gán được (`GET /users/assignable-roles`, cần
- * USER_ROLE_ASSIGN). `assigned`: vai trò đang có — vai trò không còn trong phạm vi (ngưng sử
- * dụng / ngoài phạm vi) vẫn được hiển thị để không bị gỡ mất khi lưu.
- * `exclude`: loại vai trò không được chọn (vd form vai trò: chính nó, vai trò hệ thống).
- */
 export function RoleCheckboxList({
 	value,
 	onChange,
@@ -109,7 +102,6 @@ export function RoleCheckboxList({
 	);
 }
 
-/** Danh sách vai trò chỉ đọc (khi không có quyền gán), kèm ai gán / lúc nào nếu có */
 export function AssignedRoleList({
 	roles,
 	empty = "Chưa có vai trò nào.",

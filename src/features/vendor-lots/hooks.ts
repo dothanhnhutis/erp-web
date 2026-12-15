@@ -7,7 +7,6 @@ import type {
 } from "#/api/vendor-lot-api";
 import { vendorLotKeys } from "./queries";
 
-/** Lô nội bộ hiển thị HSD / COA theo lô NCC → làm mới cả danh sách lô */
 const LOT_KEY = ["lots"] as const;
 
 export function useCreateVendorLot() {
@@ -24,7 +23,6 @@ export function useCreateVendorLot() {
 	});
 }
 
-/** Sửa / COA / xoá của một lô NCC: kết quả ghi thẳng vào cache chi tiết */
 export function useVendorLotMutations(id: string) {
 	const queryClient = useQueryClient();
 	const apply = (data: VendorLot) => {

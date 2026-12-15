@@ -26,15 +26,10 @@ import { LabelPreview } from "./label-preview";
 
 export type PrintOptions = {
 	layout: LabelLayout;
-	/** Ô bắt đầu trên tờ decal (1 = ô đầu) */
 	startAt: number;
 	copies: number;
 };
 
-/**
- * Chọn khổ in (tờ decal A4 / A5 hoặc cuộn của máy in nhãn), ô bắt đầu trên tờ decal đã dùng dở
- * và số bản mỗi nhãn, kèm xem trước. Khổ đã chọn được nhớ theo loại nhãn.
- */
 export function PrintOptionsDialog({
 	open,
 	onOpenChange,
@@ -46,7 +41,6 @@ export function PrintOptionsDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	kind: LabelKind;
-	/** Nhãn sẽ in (id + lô của thùng) để xem trước */
 	preview: PreviewRequest;
 	pending?: boolean;
 	onConfirm: (options: PrintOptions) => void;

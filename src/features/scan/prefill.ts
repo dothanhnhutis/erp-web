@@ -8,26 +8,16 @@ import { lotStatusMap } from "#/features/stock-docs/constants";
 import type { BinOption } from "#/features/warehouse/components/warehouse-comboboxes";
 import { dec } from "#/lib/decimal";
 
-/** Dữ liệu điền sẵn dòng phiếu từ nhãn thùng / nhãn lô */
 export type ScanPrefill = {
-	/** Mã đã quét (chuẩn hoá) */
 	code: string;
 	kind: "PACKAGE" | "LOT";
 	lot: LotOption;
-	/** Vị trí lô đang có tồn (đã lọc theo loại vị trí được phép) */
 	bins: LotBinOption[];
-	/** Vị trí chọn sẵn: đúng vị trí ưu tiên, hoặc lô chỉ nằm ở một vị trí */
 	from: LotBinOption | null;
-	/** Lượng danh nghĩa của thùng (đơn vị cơ sở); quét nhãn lô → không có */
 	qty?: string;
 	packageCode?: string;
 };
 
-/**
- * Kết quả quét → lô / vị trí / SL cho dòng phiếu. Nhãn vị trí / mã hàng → `null`.
- * `allowedBinTypes`: chỉ lấy vị trí đúng loại (vd xuất bán: vị trí lưu trữ).
- * `preferBinId`: vị trí vừa quét nhãn → chọn nếu lô có tồn ở đó.
- */
 export function prefillFromScan(
 	result: ScanResult,
 	options: {
@@ -69,12 +59,10 @@ export function prefillFromScan(
 	};
 }
 
-/** Nhãn vị trí → lựa chọn cho `BinCombobox` */
 export function binFromScan(result: ScanResult): BinOption | null {
 	return result.kind === "BIN" ? result.bin : null;
 }
 
-/** Vị trí lô đang có tồn khớp nhãn vị trí vừa quét */
 export function lotBinFromScan(
 	result: ScanResult,
 	bins: readonly LotBinOption[],
@@ -83,7 +71,6 @@ export function lotBinFromScan(
 	return bins.find((b) => b.bin.id === result.bin.id) ?? null;
 }
 
-/** Thông báo ngắn cho mã đã quét */
 export function describeScan(result: ScanResult) {
 	switch (result.kind) {
 		case "PACKAGE":
@@ -97,7 +84,6 @@ export function describeScan(result: ScanResult) {
 	}
 }
 
-/** Lô quét được không dùng được cho phiếu (trạng thái QC / hết hạn) → lý do; dùng được → `null` */
 export function lotProblem(
 	lot: Pick<LotOption, "lot_code" | "status" | "is_expired">,
 	options: { allowedStatuses?: readonly LotStatus[]; rejectExpired?: boolean },

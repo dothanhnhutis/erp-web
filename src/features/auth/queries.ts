@@ -12,13 +12,10 @@ export const authQueryOptions = queryOptions({
 			const { data } = await globalServices.user.me();
 			return data;
 		} catch (error) {
-			// Chỉ 401 mới nghĩa là "chưa đăng nhập". Lỗi mạng / 5xx phải ném ra,
-			// nếu không người dùng sẽ bị đá về trang login khi server gặp sự cố.
 			if (isFetchAPIError(error) && error.status === 401) return null;
 			throw error;
 		}
 	},
-	// Login / logout cập nhật cache chủ động nên không cần refetch /me liên tục.
 	staleTime: 5 * 60_000,
 	retry: false,
 });

@@ -52,10 +52,6 @@ const schema = z
 		message: "Ngày hết hạn không được trước ngày ban hành",
 	});
 
-/**
- * Upload tài liệu mới (`document` vắng mặt) hoặc sửa thông tin tài liệu.
- * Không thay được file của tài liệu đã có: upload bản mới (bản cũ giữ trong lịch sử).
- */
 export function DocumentDialog({
 	open,
 	onOpenChange,
@@ -111,7 +107,6 @@ export function DocumentDialog({
 						fields,
 						document,
 					);
-					// Tiêu đề rỗng → BE 422; bỏ trống = giữ nguyên
 					if (patch.title === "") delete patch.title;
 					if ((value.vendor?.id ?? null) !== (document.vendor?.id ?? null))
 						patch.vendor_id = value.vendor?.id ?? null;
@@ -201,7 +196,6 @@ export function DocumentDialog({
 											return;
 										}
 										field.handleChange(picked);
-										// Gợi ý tiêu đề từ tên file
 										if (!form.getFieldValue("title"))
 											form.setFieldValue(
 												"title",

@@ -37,10 +37,6 @@ const schema = z.object({
 	notes: optionalTextSchema(2000, "Ghi chú"),
 });
 
-/**
- * Phần đầu phiếu tồn đầu kỳ. Không có `opening` = tạo phiếu nháp (dòng thêm ở trang chi tiết).
- * Chỉ phiếu nháp sửa được.
- */
 export function OpeningHeaderForm({
 	opening,
 }: {
@@ -93,7 +89,6 @@ export function OpeningHeaderForm({
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (opening && !editable)
 		return (
 			<InfoCard

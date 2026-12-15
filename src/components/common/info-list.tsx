@@ -11,13 +11,11 @@ import { cn } from "#/lib/utils";
 export type InfoItem = {
 	label: string;
 	value: React.ReactNode;
-	/** Chiếm cả hàng (ghi chú, diễn giải dài) */
 	wide?: boolean;
 };
 
 const empty = (v: React.ReactNode) => v == null || v === "" || v === false;
 
-/** Danh sách nhãn – giá trị dạng lưới (xem thông tin, không sửa); giá trị trống → "—" */
 export function InfoList({
 	items,
 	className,
@@ -50,7 +48,6 @@ export function InfoList({
 	);
 }
 
-/** Thẻ thông tin phần đầu chứng từ khi không sửa được (đã ghi sổ / đã huỷ / không có quyền) */
 export function InfoCard({
 	title,
 	description,

@@ -1,6 +1,5 @@
 import type { Notification } from "#/api/notification-api";
 
-/** Trang mở khi bấm thông báo (theo `entity_type` + `entity_id`); null = không có trang */
 export function notificationLink(n: Notification) {
 	const id = n.entity_id;
 	switch (n.entity_type) {
@@ -28,7 +27,6 @@ export function notificationLink(n: Notification) {
 				? ({ to: "/stock-counts/$countId", params: { countId: id } } as const)
 				: null;
 		case "INVENTORY_PERIOD": {
-			// Kỳ trên đường dẫn là `YYYY-MM` (lấy từ `data.period`)
 			const period = n.data.period;
 			return typeof period === "string"
 				? ({ to: "/inventory-periods/$period", params: { period } } as const)

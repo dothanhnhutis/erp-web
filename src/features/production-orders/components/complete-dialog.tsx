@@ -61,11 +61,9 @@ type Usage = {
 	notes: string;
 };
 
-/** Lệch = (đã xuất − đã trả) − dùng − hỏng (ô trống / sai = 0) */
 const variance = (m: OrderMaterial, u: Usage) =>
 	dec.sub(dec.sub(m.net_issued_qty_base, u.used), u.damaged);
 
-/** NSX mặc định của BE: ngày nhập kho (giờ VN), bỏ trống = hôm nay */
 function effectiveMfg(completedAt: string): string {
 	return completedAt ? completedAt.slice(0, 10) : todayVN();
 }
@@ -83,11 +81,6 @@ function expiryHint(d: CompletionDefaults | undefined): string {
 	return parts.join(" ");
 }
 
-/**
- * Hoàn thành lệnh đang sản xuất: nhập lô ra (mã = số lô ra) vào vị trí (hàng cần QC → tạm trữ,
- * không cần QC → bảo quản) và khai lượng dùng / hỏng từng dòng định mức. Chiết rót: dòng bao bì
- * bắt buộc khai đủ; lệch khác 0 phải ghi chú.
- */
 export function CompleteDialog({
 	open,
 	onOpenChange,
@@ -231,7 +224,6 @@ export function CompleteDialog({
 		},
 	});
 
-	// HSD điền sẵn theo NSX (bỏ trống = ngày nhập kho), tới khi người dùng tự sửa ô HSD.
 	const mfgInput = useStore(form.store, (s) => s.values.mfg_date);
 	const completedAt = useStore(form.store, (s) => s.values.completed_at);
 	const mfg = mfgInput || effectiveMfg(completedAt);

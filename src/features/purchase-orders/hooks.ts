@@ -21,10 +21,6 @@ export function useCreatePo() {
 	});
 }
 
-/**
- * Mọi thao tác trên một phiếu. Thao tác trả về chi tiết phiếu → ghi thẳng vào cache
- * (tổng tiền, trạng thái do BE tính); xoá dòng (204) → tải lại chi tiết.
- */
 export function usePoMutations(id: string) {
 	const queryClient = useQueryClient();
 	const apply = (detail?: PurchaseOrderDetail) => {

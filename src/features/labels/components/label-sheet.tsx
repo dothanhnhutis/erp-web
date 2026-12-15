@@ -7,21 +7,12 @@ import { formatPartialDate } from "#/lib/partial-date";
 import type { LabelCodes } from "../barcodes";
 import type { LabelLayout } from "../layouts";
 
-// Nhãn không in trạng thái QC: mã trên nhãn (mã thùng / mã lô / đường dẫn vị trí) không đổi
-// theo trạng thái → quét QR để tra trạng thái mới nhất, khỏi in lại nhãn khi QC đổi.
-
-/**
- * Kích thước các phần của nhãn (mm / pt) theo ô và mức chi tiết. Bố cục: dòng 1 là Code128 (rộng
- * hết nhãn, có chữ bên dưới), dòng 2 là QR cỡ vừa + thông tin.
- */
 function metrics(layout: LabelLayout) {
 	const { width, height } = layout.cell;
 	const d = layout.density;
 	const short = height <= 40;
 	const pad = d === "lg" ? 3 : d === "sm" ? 1.5 : short ? 2 : 2.5;
-	/** Chiều cao dòng Code128 (không in chữ dưới vạch: mã đã có trong phần thông tin) */
 	const barcode = d === "lg" ? 14 : d === "sm" ? 7 : short ? 8 : 10;
-	/** Khoảng cách giữa 2 dòng */
 	const gap = d === "sm" ? 0.8 : 1.5;
 	const qrCap = d === "lg" ? 22 : d === "sm" ? 14 : short ? 14 : 18;
 	const qr = Math.min(height - 2 * pad - barcode - gap, width * 0.3, qrCap);
@@ -34,7 +25,6 @@ function metrics(layout: LabelLayout) {
 					? { title: 7.5, body: 6 }
 					: { title: 8.5, body: 6.5 };
 	const qrGap = d === "sm" ? 1.5 : 2;
-	/** Bề ngang phần chữ bên phải QR (mm) */
 	const textWidth = width - 2 * pad - qr - qrGap;
 	return {
 		pad,
@@ -54,14 +44,9 @@ type Placement = {
 	layout: LabelLayout;
 	labels: Label[];
 	copies: number;
-	/** Ô bắt đầu (1 = ô đầu tiên) trên tờ decal */
 	startAt?: number;
 };
 
-/**
- * Chia nhãn thành các trang: tờ decal xếp theo lưới, bỏ trống `startAt - 1` ô đầu (tờ đã dùng
- * dở); cuộn mỗi nhãn một trang. Mỗi nhãn lặp `copies` lần. `null` = ô trống.
- */
 export function paginateLabels({
 	layout,
 	labels,
@@ -79,10 +64,6 @@ export function paginateLabels({
 	return pages;
 }
 
-/**
- * Một trang nhãn đúng kích thước thật (mm). `outline`: viền đứt quanh từng ô (chỉ dùng khi xem
- * trước trên màn hình).
- */
 export function LabelPage({
 	layout,
 	cells,
@@ -96,7 +77,6 @@ export function LabelPage({
 }) {
 	const m = metrics(layout);
 	const perPage = layout.cols * layout.rows;
-	// Xem trước: vẽ đủ ô của tờ để thấy chỗ trống
 	const all = outline
 		? [...cells, ...Array.from({ length: perPage - cells.length }, () => null)]
 		: cells;
@@ -139,10 +119,6 @@ export function LabelPage({
 	);
 }
 
-/**
- * Trang in nhãn: render vào `#print-root` (ngoài cây React của app) để `@media print` chỉ in
- * nhãn.
- */
 export function LabelSheet({
 	codes,
 	...placement
@@ -188,7 +164,6 @@ function LabelCell({
 				gap: `${m.gap}mm`,
 			}}
 		>
-			{/* Dòng 1: mã vạch Code128 (vạch giãn ngang, chừa lề yên tĩnh 2 bên) */}
 			<Svg
 				svg={code?.code128}
 				style={{
@@ -198,7 +173,6 @@ function LabelCell({
 					flexShrink: 0,
 				}}
 			/>
-			{/* Dòng 2: QR + thông tin */}
 			<div
 				style={{
 					display: "flex",
@@ -237,7 +211,6 @@ function getPrintRoot() {
 	return root;
 }
 
-/** SVG do bwip-js sinh từ chuỗi mã (chữ vẽ bằng path) */
 function Svg({ svg, style }: { svg?: string; style: React.CSSProperties }) {
 	if (!svg) return null;
 	return (
@@ -250,7 +223,6 @@ function Svg({ svg, style }: { svg?: string; style: React.CSSProperties }) {
 	);
 }
 
-/** Tên hàng: tối đa 2 dòng, cắt phần thừa */
 function Title({ children, m }: { children: React.ReactNode; m: Metrics }) {
 	return (
 		<div
@@ -318,7 +290,6 @@ function PackageText({ data, m }: { data: PackageLabel; m: Metrics }) {
 	);
 }
 
-/** Nhãn lô (kind `LOT_STATUS` của BE): mã lô + hàng + hạn dùng, không in trạng thái */
 function LotText({ data, m }: { data: LotStatusLabel; m: Metrics }) {
 	return (
 		<>
@@ -357,8 +328,6 @@ function BinText({
 	barcode: string;
 	m: Metrics;
 }) {
-	// Đường dẫn `kho/khu/vị trí` phải nằm trọn một dòng: co chữ theo độ dài
-	// (bề ngang ký tự đậm ≈ 0,62em; 1pt = 0,3528mm)
 	const fit = m.textWidth / (barcode.length * 0.62 * 0.3528);
 	const big = Math.min(
 		m.density === "lg" ? 20 : m.density === "sm" ? 9 : 14,

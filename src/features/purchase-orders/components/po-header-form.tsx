@@ -94,10 +94,6 @@ const schema = z
 			});
 	});
 
-/**
- * Phần đầu phiếu mua hàng. Không có `po` = tạo phiếu nháp (dòng hàng thêm ở trang chi tiết).
- * Nháp: sửa mọi trường. Đã xác nhận / nhận một phần: chỉ ngày giao dự kiến và ghi chú.
- */
 export function PoHeaderForm({ po }: { po?: PurchaseOrderDetail }) {
 	const navigate = useNavigate();
 	const canSave = usePermission(
@@ -108,7 +104,6 @@ export function PoHeaderForm({ po }: { po?: PurchaseOrderDetail }) {
 
 	const isDraft = !po || po.status === "DRAFT";
 	const editable = canSave && (isDraft || isOpenPo(po.status));
-	// Trường chỉ sửa được khi phiếu còn nháp
 	const draftOnly = !canSave || !isDraft;
 
 	const form = useForm({
@@ -167,7 +162,6 @@ export function PoHeaderForm({ po }: { po?: PurchaseOrderDetail }) {
 					if (value.order_date !== po.order_date)
 						patch.order_date = value.order_date;
 					if (currency !== po.currency) patch.currency = currency;
-					// Đổi sang USD phải kèm tỉ giá; VND thì BE tự đặt về 1
 					if (
 						rate &&
 						(currency !== po.currency || !sameDecimal(rate, po.exchange_rate))
@@ -191,7 +185,6 @@ export function PoHeaderForm({ po }: { po?: PurchaseOrderDetail }) {
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (po && !editable)
 		return (
 			<InfoCard

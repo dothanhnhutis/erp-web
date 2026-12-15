@@ -10,7 +10,6 @@ import { getErrorMessage } from "#/lib/form-errors";
 import { formatDate, formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
-/** PO đang chờ nhận hàng (đã xác nhận / nhận một phần) của một NCC, cũ trước */
 export function useOpenPurchaseOrders(vendorId: string | undefined) {
 	return useQuery({
 		queryKey: [...poKeys.lists(), "open", vendorId],
@@ -34,7 +33,6 @@ export function useOpenPurchaseOrders(vendorId: string | undefined) {
 	});
 }
 
-/** Chọn nhiều PO đang mở của NCC để điền sẵn dòng phiếu nhập */
 export function OpenPoChecklist({
 	vendorId,
 	value,

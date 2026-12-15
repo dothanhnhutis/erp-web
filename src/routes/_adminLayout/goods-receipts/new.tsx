@@ -9,7 +9,6 @@ import { poDetailQueryOptions } from "#/features/purchase-orders/queries";
 import { idSearchSchema } from "#/lib/list-search";
 
 export const Route = createFileRoute("/_adminLayout/goods-receipts/new")({
-	// `?po_id=`: mở từ trang phiếu mua hàng → chọn sẵn NCC + PO
 	validateSearch: z.object({ po_id: idSearchSchema }),
 	beforeLoad: ({ context, location }) =>
 		requirePermission(context.queryClient, location, "GOODS_RECEIPT_CREATE"),
@@ -33,7 +32,6 @@ function NewGoodsReceiptPage() {
 			{po_id && po.isPending ? (
 				<Skeleton className="h-96 w-full rounded-2xl" />
 			) : (
-				// key: dựng lại form khi PO tải xong
 				<GrCreateForm key={po.data?.id ?? "blank"} initialPo={po.data} />
 			)}
 		</div>

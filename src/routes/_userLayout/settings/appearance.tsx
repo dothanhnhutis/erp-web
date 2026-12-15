@@ -15,7 +15,6 @@ export const Route = createFileRoute("/_userLayout/settings/appearance")({
 	component: AppearancePage,
 });
 
-/** Hình thu nhỏ của một giao diện (hệ thống = nửa sáng nửa tối) */
 function Preview({ value }: { value: (typeof themeOptions)[number]["value"] }) {
 	const pane = (dark: boolean) => (
 		<div

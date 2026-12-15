@@ -22,9 +22,6 @@ import { DatePicker, DateTimePicker } from "./date-pickers";
 import { DecimalInput } from "./decimal-input";
 import { PasswordInput } from "./password-input";
 
-// Các ô nhập dùng chung cho TanStack Form: label + input + mô tả + lỗi (zod hoặc từ server).
-// Dùng: <form.Field name="email">{(field) => <TextFormField field={field} label="Email" />}</form.Field>
-
 type BaseProps = {
 	field: AnyFieldApi;
 	label: React.ReactNode;
@@ -33,7 +30,6 @@ type BaseProps = {
 	className?: string;
 };
 
-/** Khung label + nội dung tuỳ ý + mô tả + lỗi (cho combobox, ô chọn riêng...) */
 export function FormField({
 	field,
 	label,
@@ -70,7 +66,6 @@ function inputProps(field: AnyFieldApi, normalize?: (value: string) => string) {
 	};
 }
 
-/** Ô số (`inputMode="decimal"`): hiển thị `1.250.000,5`, giá trị form vẫn là `1250000.5` */
 function decimalProps(field: AnyFieldApi) {
 	return {
 		id: field.name,
@@ -82,7 +77,6 @@ function decimalProps(field: AnyFieldApi) {
 	};
 }
 
-/** Ô trong bảng (không label): nội dung tuỳ ý + lỗi của trường ngay bên dưới */
 export function CellField({
 	field,
 	className,
@@ -100,7 +94,6 @@ export function CellField({
 	);
 }
 
-/** Ô nhập chữ / số trong bảng, gắn với trường của form (giá trị, blur, lỗi) */
 export function CellInput({
 	field,
 	normalize,
@@ -112,7 +105,6 @@ export function CellInput({
 	"id" | "name" | "value" | "onChange" | "onBlur"
 > & {
 	field: AnyFieldApi;
-	/** Chuẩn hoá khi gõ (vd viết hoa mã) */
 	normalize?: (value: string) => string;
 }) {
 	return (
@@ -148,12 +140,9 @@ export function TextFormField({
 	autoComplete?: string;
 	maxLength?: number;
 	disabled?: boolean;
-	/** Chuẩn hoá khi gõ (vd viết hoa mã) */
 	normalize?: (value: string) => string;
 	inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
-	/** Chữ phía sau ô nhập (vd đơn vị tính) */
 	suffix?: React.ReactNode;
-	/** Ô ngày: giới hạn `YYYY-MM-DD` (ngày giờ: `YYYY-MM-DDTHH:mm`) */
 	min?: string;
 	max?: string;
 }) {
@@ -169,7 +158,6 @@ export function TextFormField({
 		clearable: !base.required,
 		placeholder,
 	};
-	// Ngày / ngày giờ: bộ chọn shadcn (giá trị vẫn là chuỗi `YYYY-MM-DD` / `YYYY-MM-DDTHH:mm`)
 	if (type === "date")
 		return (
 			<FormField {...base}>
@@ -262,7 +250,6 @@ export type SelectOption<V extends string = string> = {
 	description?: string;
 };
 
-/** Chọn một giá trị trong danh sách cố định (enum) */
 export function SelectFormField<V extends string>({
 	options,
 	placeholder = "Chọn...",
@@ -311,7 +298,6 @@ export function SelectFormField<V extends string>({
 	);
 }
 
-/** Ô tích (bật/tắt một cờ) kèm mô tả */
 export function CheckboxFormField({
 	field,
 	label,

@@ -7,7 +7,6 @@ import {
 } from "#/components/common/entity-combobox";
 import { vendorKeys } from "../queries";
 
-/** Chọn nhà cung cấp (mặc định chỉ NCC đang dùng) */
 export function VendorCombobox({
 	activeOnly = true,
 	placeholder = "Chọn nhà cung cấp...",

@@ -61,14 +61,12 @@ export const Route = createFileRoute("/_adminLayout/notifications")({
 
 const col = createDataTableColumns<Notification>();
 
-/** Toàn bộ thông báo của user: lọc chưa đọc / theo loại, phân trang (mới nhất trước) */
 function NotificationsPage() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	const { setSearch, setFilter } = listSearchSetters<Search>(navigate);
 	const list = useQuery(notificationPageQueryOptions(toQuery(search)));
 	const { data: unread = 0 } = useQuery(unreadCountQueryOptions);
-	// Nhãn loại thông báo do BE trả kèm tuỳ chọn email (chỉ các loại user nhận được)
 	const prefs = useQuery(preferencesQueryOptions);
 	const markRead = useMarkRead();
 	const markAll = useMarkAllRead();
@@ -110,7 +108,6 @@ function NotificationsPage() {
 				col.display({
 					id: "content",
 					header: "Thông báo",
-					// Cột chính, rộng nhất: chiếm phần còn lại, xuống dòng thay vì kéo bảng rộng ra
 					meta: {
 						className: "w-full min-w-72 whitespace-normal",
 						mobile: "title",
@@ -125,7 +122,6 @@ function NotificationsPage() {
 							/>
 							<div className="min-w-0">
 								<div className={cn(!n.read_at && "font-medium")}>{n.title}</div>
-								{/* Nội dung BE có xuống dòng (vd danh sách hàng) */}
 								<div className="text-sm whitespace-pre-line text-muted-foreground">
 									{n.body}
 								</div>

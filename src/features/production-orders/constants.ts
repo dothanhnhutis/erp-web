@@ -23,13 +23,9 @@ export const reservationStatusMap: StatusMap<ReservationStatus> = {
 	RELEASED: { label: "Đã nhả", tone: "neutral" },
 };
 
-// Giới hạn số (khớp BE)
 export const ORDER_QTY_LIMIT = { scale: 3, intDigits: 12 };
 export const ORDER_QTY_MESSAGE =
 	"Lượng phải lớn hơn 0, tối đa 12 chữ số phần nguyên và 3 chữ số thập phân";
-/** Lượng giữ (đơn vị chính) */
 export const RESERVE_QTY_LIMIT = { scale: 6, intDigits: 12 };
-/** Lượng dùng / hỏng khi hoàn thành (đơn vị chính, cho phép 0) */
 export const USAGE_QTY_LIMIT = { scale: 6, intDigits: 12, allowZero: true };
-/** Số lô ra nhập tay (cùng luật mã lô) */
 export const BATCH_NO_MAX = 50;

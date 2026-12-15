@@ -57,15 +57,9 @@ function readHistory(): string[] {
 function writeHistory(history: string[]) {
 	try {
 		sessionStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-	} catch {
-		// Trình duyệt chặn storage: lịch sử chỉ sống trong trang
-	}
+	} catch {}
 }
 
-/**
- * Quét mã thùng: máy quét (QR / Code128) gõ chuỗi + Enter vào ô nhập → tra thùng và lô.
- * Ô nhập luôn được focus lại sau mỗi lần quét để quét liên tục.
- */
 function PackageScanPage() {
 	const { code } = Route.useSearch();
 	const navigate = Route.useNavigate();

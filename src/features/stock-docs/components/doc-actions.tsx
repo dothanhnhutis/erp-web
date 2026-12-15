@@ -7,10 +7,6 @@ import { Button } from "#/components/ui/button";
 import { type Permission, usePermission } from "#/features/auth/permissions";
 import { useRunStockAction } from "../use-run-stock-action";
 
-/**
- * Thanh hành động chung của phiếu kho: Xoá (nháp) / Ghi sổ (nháp) / Huỷ (đã ghi sổ, bắt lý do).
- * Nút ẩn khi thiếu quyền; `postBlockedReason` khoá nút ghi sổ (vd phiếu chưa có dòng).
- */
 export function StockDocActions({
 	docLabel,
 	number,
@@ -25,7 +21,6 @@ export function StockDocActions({
 	onDelete,
 	onDeleted,
 }: {
-	/** vd "phiếu nhập kho" */
 	docLabel: string;
 	number: string;
 	status: StockDocStatus;

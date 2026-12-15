@@ -8,7 +8,6 @@ import type {
 import { roleKeys } from "#/features/roles/queries";
 import { userKeys } from "./queries";
 
-/** Ghi kết quả mới vào cache chi tiết, làm mới danh sách + số người dùng của vai trò */
 function useApplyUser() {
 	const queryClient = useQueryClient();
 	return (user?: UserDetail) => {
@@ -44,7 +43,6 @@ export function useSetUserStatus(id: string) {
 		mutationFn: (status: "ACTIVE" | "DEACTIVATED") =>
 			globalServices.user.setStatus(id, status),
 		onSuccess: ({ data }) => {
-			// Vô hiệu hoá → BE thu hồi mọi phiên của user
 			queryClient.invalidateQueries({ queryKey: userKeys.sessions(id) });
 			return apply(data);
 		},

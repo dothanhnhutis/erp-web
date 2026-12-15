@@ -108,7 +108,6 @@ const baseColumns = col.columns([
 	}),
 ]);
 
-/** Sau khi hoàn thành: lượng dùng / hỏng đã khai */
 const usageColumns = col.columns([
 	col.accessor("used_qty_base", {
 		header: "Dùng",
@@ -127,7 +126,6 @@ const usageColumns = col.columns([
 	}),
 ]);
 
-/** Lượng đang giữ / thiếu theo hàng (tình hình nguyên vật liệu, tính lại mỗi lần mở) */
 const shortageColumns = (shortages: Map<string, MaterialShortage>) =>
 	col.columns([
 		col.display({
@@ -160,7 +158,6 @@ const shortageColumns = (shortages: Map<string, MaterialShortage>) =>
 		}),
 	]);
 
-/** Dòng chọn được để xuất / giữ: hàng quản lý tồn còn phải xuất */
 const selectable = (m: OrderMaterial) =>
 	m.is_stock_tracked && Number(m.remaining_qty_base) > 0;
 
@@ -184,7 +181,6 @@ function MaterialsTable({
 			onRowSelectionChange={
 				onSelectionChange &&
 				((next) => {
-					// Nhiều bảng (theo pha) dùng chung một vùng chọn: chỉ đổi các dòng của bảng này
 					const merged = { ...selection };
 					for (const m of materials)
 						if (next[m.id]) merged[m.id] = true;
@@ -198,10 +194,6 @@ function MaterialsTable({
 	);
 }
 
-/**
- * Định mức của lệnh theo pha (đơn vị chính của hàng) kèm lượng đang giữ / thiếu. Lệnh đã phát /
- * đang SX: chọn nhiều dòng → tạo phiếu xuất (lô FEFO, ưu tiên lô đã giữ) hoặc giữ hàng.
- */
 export function MaterialsTab({ order }: { order: ProductionOrderDetail }) {
 	const active = order.status === "RELEASED" || order.status === "IN_PROGRESS";
 	const canIssue = usePermission("STOCK_ISSUE_CREATE");

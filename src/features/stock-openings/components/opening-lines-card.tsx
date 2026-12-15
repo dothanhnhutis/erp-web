@@ -38,7 +38,6 @@ const right = {
 	headerClassName: "text-right",
 };
 
-/** Dòng tồn đầu kỳ + tổng giá trị. Chỉ phiếu nháp thêm / sửa / xoá được dòng */
 export function OpeningLinesCard({ opening }: { opening: StockOpeningDetail }) {
 	const canEdit =
 		usePermission("STOCK_OPENING_UPDATE") && opening.status === "DRAFT";

@@ -21,7 +21,6 @@ export const themeOptions = [
 	icon: typeof SunIcon;
 }[];
 
-/** Nút đổi giao diện trên header: Sáng / Tối / Theo hệ thống */
 export function ThemeToggle() {
 	const { theme, setTheme } = useTheme();
 	const current =

@@ -6,8 +6,6 @@ import { AdjustmentHeaderForm } from "#/features/stock-adjustments/components/ad
 import { idSearchSchema } from "#/lib/list-search";
 
 export const Route = createFileRoute("/_adminLayout/stock-adjustments/new")({
-	// `?lot_id=`: mở từ chi tiết lô → sau khi tạo phiếu mở sẵn dialog thêm dòng cho lô đó.
-	// `?reason=`: lý do chọn sẵn (vd EXPIRED từ màn cảnh báo hết hạn)
 	validateSearch: z.object({
 		lot_id: idSearchSchema,
 		reason: z

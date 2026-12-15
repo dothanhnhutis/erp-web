@@ -1,7 +1,3 @@
-// ============================================================================
-// Types
-// ============================================================================
-
 export type QueryValue = string | number | boolean | null | undefined | Date;
 
 export interface FetchAPIRequestConfig extends Omit<RequestInit, "body"> {
@@ -9,13 +5,9 @@ export interface FetchAPIRequestConfig extends Omit<RequestInit, "body"> {
 	baseUrl?: string;
 	params?: Record<string, QueryValue | QueryValue[]>;
 	data?: unknown;
-	/** Timeout tính bằng ms (0 hoặc undefined = không giới hạn) */
 	timeout?: number;
-	/** Kiểu parse body trả về. Mặc định "auto": JSON nếu được, ngược lại là text */
 	responseType?: "auto" | "json" | "text" | "blob" | "arrayBuffer";
-	/** Quyết định status nào được coi là thành công. Mặc định: res.ok (200-299) */
 	validateStatus?: (status: number) => boolean;
-	/** Bỏ qua cơ chế tự refresh token khi gặp 401 (dùng cho chính login / refresh-token) */
 	skipAuthRefresh?: boolean;
 }
 
@@ -36,24 +28,14 @@ export type ResponseInterceptor = <T>(
 	response: FetchAPIResponse<T>,
 ) => FetchAPIResponse<T> | Promise<FetchAPIResponse<T>>;
 
-/**
- * Chạy khi request ném FetchAPIError. Interceptor phải trả về một response (đã khắc phục,
- * vd refresh token rồi gọi `retry()`) hoặc ném lỗi (thường là ném lại `error`).
- * `retry()` gửi lại đúng request ban đầu và KHÔNG chạy lại error interceptor (tránh lặp vô hạn).
- */
 export type ErrorInterceptor = (
 	error: FetchAPIError,
 	retry: () => Promise<FetchAPIResponse<unknown>>,
 ) => Promise<FetchAPIResponse<unknown>>;
 
-// ============================================================================
-// Error
-// ============================================================================
-
 export class FetchAPIError<T = unknown> extends Error {
 	readonly isAPIError = true;
 	readonly config: FetchAPIRequestConfig;
-	/** undefined khi lỗi mạng / timeout / abort (không nhận được response) */
 	readonly response?: FetchAPIResponse<T>;
 	readonly status?: number;
 
@@ -68,7 +50,7 @@ export class FetchAPIError<T = unknown> extends Error {
 		this.config = config;
 		this.response = response;
 		this.status = response?.status;
-		Object.setPrototypeOf(this, new.target.prototype); // instanceof đúng khi target ES5
+		Object.setPrototypeOf(this, new.target.prototype);
 	}
 }
 
@@ -78,17 +60,14 @@ export function isFetchAPIError<T = unknown>(
 	return err instanceof FetchAPIError;
 }
 
-/** Dạng body lỗi backend trả về */
 export type ApiErrorBody = { error?: string };
 
-/** Số giây phải chờ khi bị giới hạn tần suất (429 + header `Retry-After`) */
 export function getRetryAfterSeconds(err: unknown): number | undefined {
 	if (!isFetchAPIError(err) || err.status !== 429) return undefined;
 	const value = Number(err.response?.headers.get("Retry-After"));
 	return Number.isFinite(value) && value > 0 ? Math.ceil(value) : undefined;
 }
 
-/** Lấy thông báo lỗi từ body backend; trả về fallback nếu không có */
 export function getApiErrorMessage(err: unknown, fallback: string): string {
 	if (isFetchAPIError<ApiErrorBody>(err)) {
 		const message = err.response?.data?.error;
@@ -96,10 +75,6 @@ export function getApiErrorMessage(err: unknown, fallback: string): string {
 	}
 	return fallback;
 }
-
-// ============================================================================
-// Helpers
-// ============================================================================
 
 const ABSOLUTE_URL = /^[a-z][a-z\d+\-.]*:\/\//i;
 
@@ -119,7 +94,7 @@ function buildQuery(params: FetchAPIRequestConfig["params"]): string {
 	for (const [key, value] of Object.entries(params)) {
 		const values = Array.isArray(value) ? value : [value];
 		for (const v of values) {
-			if (v === undefined || v === null) continue; // bỏ qua thay vì gửi "undefined"
+			if (v === undefined || v === null) continue;
 			search.append(key, serializeValue(v));
 		}
 	}
@@ -137,7 +112,6 @@ function mergeHeaders(...sources: (HeadersInit | undefined)[]): Headers {
 	return result;
 }
 
-/** Các kiểu body fetch gửi được trực tiếp, không cần JSON.stringify */
 function isNativeBody(data: unknown): data is BodyInit {
 	return (
 		typeof data === "string" ||
@@ -179,7 +153,7 @@ async function parseBody(
 				return JSON.parse(text);
 			} catch (e) {
 				if (type === "json") throw e;
-				return text; // "auto": trả về text gốc thay vì nuốt mất thành null
+				return text;
 			}
 		}
 	}
@@ -213,10 +187,6 @@ function createSignal(
 		},
 	};
 }
-
-// ============================================================================
-// Client
-// ============================================================================
 
 export class FetchAPI {
 	defaults: FetchAPIRequestConfig;
@@ -260,7 +230,6 @@ export class FetchAPI {
 	private async send<T = unknown>(
 		config: FetchAPIRequestConfig,
 	): Promise<FetchAPIResponse<T>> {
-		// Gộp cấu hình: headers và params được gộp sâu, không ghi đè cả object
 		let merged: FetchAPIRequestConfig = {
 			...this.defaults,
 			...config,
@@ -296,8 +265,7 @@ export class FetchAPI {
 
 		if (data !== undefined && method !== "GET" && method !== "HEAD") {
 			if (isNativeBody(data)) {
-				body = data; // FormData/Blob/... : để trình duyệt tự đặt Content-Type
-				// FormData cần Content-Type kèm boundary do trình duyệt sinh → bỏ giá trị mặc định
+				body = data;
 				if (typeof FormData !== "undefined" && data instanceof FormData)
 					headers.delete("Content-Type");
 			} else {
@@ -387,32 +355,3 @@ export class FetchAPI {
 		return this.request<T>({ ...config, url, data, method: "PATCH" });
 	}
 }
-
-// ============================================================================
-// Ví dụ sử dụng
-// ============================================================================
-
-// const api = FetchAPI.create({
-//   baseUrl: "https://api.example.com",
-//   headers: { Authorization: "Bearer token" },
-//   timeout: 10_000,
-// });
-//
-// api.interceptors.request.push((config) => {
-//   // thêm token, logging, ...
-//   return config;
-// });
-//
-// api.interceptors.response.push((response) => {
-//   // kiểm tra, chuyển đổi dữ liệu response, ...
-//   return response;
-// });
-//
-// try {
-//   const { data, status } = await api.post<{ result: string }>("/endpoint", { key: "value" });
-//   console.log(data.result, status);
-// } catch (err) {
-//   if (isFetchAPIError<{ message: string }>(err)) {
-//     console.error(err.status, err.response?.data?.message ?? err.message);
-//   }
-// }

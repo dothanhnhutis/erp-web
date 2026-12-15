@@ -5,7 +5,6 @@ import {
 	auditEvent,
 } from "#/components/common/audit-timeline";
 
-/** Ai lập / ghi sổ / huỷ phiếu kho, lúc nào (kèm lý do huỷ) */
 export function DocAuditCard({
 	doc,
 	createdBy,
@@ -15,7 +14,6 @@ export function DocAuditCard({
 	doc: StockDocAudit;
 	createdBy: UserRef;
 	createdLabel?: string;
-	/** Mốc riêng của loại phiếu, đặt sau "Lập phiếu" (vd bắt đầu đếm của kiểm kê) */
 	extraEvents?: (AuditEvent | null)[];
 }) {
 	return (

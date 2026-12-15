@@ -7,10 +7,6 @@ import {
 import type { ApiValidationErrorBody } from "#/api/types";
 import { toast } from "#/components/ui/toast";
 
-/**
- * Chuẩn hoá `field.state.meta.errors` (issue của zod hoặc chuỗi lỗi từ server)
- * thành dạng `<FieldError errors={...} />` nhận.
- */
 export function toFieldErrors(errors: unknown[]): { message?: string }[] {
 	return errors.map((e) =>
 		typeof e === "string"
@@ -19,7 +15,6 @@ export function toFieldErrors(errors: unknown[]): { message?: string }[] {
 	);
 }
 
-/** Lấy lỗi theo field từ response 422 `{errors: {field: string[]}}`, nếu có */
 export function getValidationErrors(
 	error: unknown,
 ): Record<string, string[]> | null {
@@ -29,7 +24,6 @@ export function getValidationErrors(
 	return errors && typeof errors === "object" ? errors : null;
 }
 
-/** Thông báo lỗi chung cho người dùng, theo loại lỗi */
 export function getErrorMessage(
 	error: unknown,
 	fallback = "Đã có lỗi xảy ra, vui lòng thử lại",
@@ -56,12 +50,6 @@ export function getErrorMessage(
 	return getApiErrorMessage(error, fallback);
 }
 
-/**
- * Xử lý lỗi từ API sau khi submit form:
- * - 422 có `errors`: gán từng thông báo vào đúng field của form (như lỗi zod).
- *   Field không có trên form thì gộp lại hiển thị bằng toast.
- * - Lỗi khác (`{error}`, mạng, 5xx...): hiện toast.
- */
 export function applyServerErrors(
 	form: AnyFormApi,
 	error: unknown,

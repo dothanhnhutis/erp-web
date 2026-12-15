@@ -53,12 +53,10 @@ import {
 import { ORDER_QTY_LIMIT, ORDER_QTY_MESSAGE } from "../constants";
 import { useCreateOrder, useOrderMutations } from "../hooks";
 
-/** Hàng ra được của lệnh: mọi loại hàng ra của pha chế / chiết rót */
 const OUTPUT_TYPES = [
 	...new Set([...outputItemTypes.COMPOUNDING, ...outputItemTypes.PACKAGING]),
 ];
 
-/** `currentBatch`: số lô đang lưu (dạng hệ thống cấp vẫn hợp lệ nếu không đổi) */
 const buildSchema = (currentBatch?: string) =>
 	z
 		.object({
@@ -86,16 +84,11 @@ const buildSchema = (currentBatch?: string) =>
 			message: "Ngày kết thúc không được trước ngày bắt đầu",
 		});
 
-/**
- * Phần đầu lệnh sản xuất. Không có `order` = tạo nháp (theo hàng → BE lấy công thức đang dùng tại
- * ngày bắt đầu, hoặc chọn đích danh một bản). Chỉ lệnh nháp sửa được; không đổi được hàng ra.
- */
 export function OrderHeaderForm({
 	order,
 	initialBom,
 }: {
 	order?: ProductionOrderDetail;
-	/** Tạo từ trang công thức (`?bom_id=`) */
 	initialBom?: BomOption & { item: ItemOption };
 }) {
 	const navigate = useNavigate();
@@ -105,7 +98,6 @@ export function OrderHeaderForm({
 	const create = useCreateOrder();
 	const { update } = useOrderMutations(order?.id ?? "");
 	const editable = canSave && (!order || order.status === "DRAFT");
-	/** Đã phát / đang sản xuất: chỉ sửa được số lô thị trường */
 	const marketLotEditable =
 		canSave &&
 		!!order &&
@@ -185,7 +177,6 @@ export function OrderHeaderForm({
 		},
 	});
 
-	// Không sửa được (đã ghi sổ / đã huỷ / không có quyền): xem gọn, không hiện form khoá
 	if (order && !editable)
 		return (
 			<>

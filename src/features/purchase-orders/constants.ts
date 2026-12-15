@@ -15,7 +15,6 @@ export const poStatusOptions = (Object.keys(poStatusMap) as PoStatus[]).map(
 	(value) => ({ value, label: poStatusMap[value].label }),
 );
 
-/** Phiếu đang chờ nhận hàng: chỉ sửa được ngày giao dự kiến và ghi chú */
 export function isOpenPo(status: PoStatus) {
 	return status === "CONFIRMED" || status === "PARTIALLY_RECEIVED";
 }
@@ -25,7 +24,6 @@ export const currencyOptions: SelectOption<Currency>[] = [
 	{ value: "USD", label: "USD — Đô la Mỹ" },
 ];
 
-// Giới hạn số (khớp NUMERIC của BE)
 export const QTY_LIMIT = { scale: 3, intDigits: 12 };
 export const PRICE_LIMIT = { scale: 4, intDigits: 11, allowZero: true };
 export const VAT_LIMIT = { scale: 2, intDigits: 3, allowZero: true };

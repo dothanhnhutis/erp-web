@@ -8,7 +8,6 @@ type Identity = {
 	avatar?: UserAvatar | null;
 };
 
-/** Chữ viết tắt từ tên (hoặc email) để làm ảnh đại diện mặc định */
 export function getInitials(user: Pick<Identity, "username" | "email">) {
 	const source = user.username?.trim() || user.email;
 	const words = source.split(/[\s@._-]+/).filter(Boolean);
@@ -41,7 +40,6 @@ export function UserAvatarImage({
 	);
 }
 
-/** Avatar + tên hiển thị + email */
 export function UserIdentity({
 	user,
 	className,

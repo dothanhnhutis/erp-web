@@ -10,10 +10,8 @@ import { getRouter, queryClient } from "./router";
 
 const router = getRouter();
 
-// Refresh token thất bại giữa phiên → xoá user khỏi cache và chạy lại guard của route
-// hiện tại: requireAuth sẽ chuyển về trang login kèm ?redirect=.
 setSessionExpiredHandler(() => {
-  if (!queryClient.getQueryData(authQueryKey)) return; // chưa đăng nhập: /me tự trả null
+  if (!queryClient.getQueryData(authQueryKey)) return;
   queryClient.setQueryData(authQueryKey, null);
   void router.invalidate();
 });
