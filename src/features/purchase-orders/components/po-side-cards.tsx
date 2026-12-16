@@ -73,6 +73,9 @@ export function PoHistoryCard({ po }: { po: PurchaseOrderDetail }) {
 				auditEvent("Xác nhận", po.confirmed_by, po.confirmed_at, {
 					tone: "success",
 				}),
+				auditEvent("Đóng phiếu", po.closed_by, po.closed_at, {
+					note: po.close_reason,
+				}),
 				auditEvent("Huỷ phiếu", po.cancelled_by, po.cancelled_at, {
 					note: po.cancel_reason,
 					tone: "danger",

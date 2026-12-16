@@ -22,6 +22,28 @@ const right = {
 	headerClassName: "text-right",
 };
 
+function PriceDiff({
+	label,
+	pct,
+	warn,
+}: {
+	label: string;
+	pct: string | null;
+	warn: boolean;
+}) {
+	if (pct === null || Number(pct) === 0) return null;
+	return (
+		<div
+			className={cn(
+				"text-xs text-muted-foreground",
+				warn && "text-amber-700 dark:text-amber-400",
+			)}
+		>
+			{signedPct(pct)} so với {label}
+		</div>
+	);
+}
+
 const columns = col.columns([
 	col.accessor("line_no", {
 		header: "#",
@@ -38,7 +60,7 @@ const columns = col.columns([
 		meta: right,
 		cell: ({
 			row: {
-				original: { po_line: po },
+				original: { po_line: po, gr_currency: currency },
 			},
 		}) =>
 			po ? (
@@ -50,7 +72,7 @@ const columns = col.columns([
 						{formatNumber(po.ordered_qty)} {po.uom_code}
 					</div>
 					<div className="text-xs text-muted-foreground">
-						{formatNumber(po.unit_price)} / {po.uom_code}
+						Giá đơn mua {formatPrice(po.unit_price, currency)}
 					</div>
 				</>
 			) : (
@@ -70,7 +92,7 @@ const columns = col.columns([
 					{formatNumber(line.gr_line.received_qty)} {line.uom_code}
 				</div>
 				<div className="text-xs text-muted-foreground">
-					{formatPrice(line.gr_line.unit_cost, line.gr_currency)}
+					Giá nhập {formatPrice(line.gr_line.unit_cost, line.gr_currency)}
 				</div>
 			</>
 		),
@@ -95,19 +117,18 @@ const columns = col.columns([
 					{formatNumber(line.qty)} {line.uom_code}
 				</div>
 				<div className="text-xs text-muted-foreground">
-					{formatNumber(line.unit_price)}
-					{line.price_diff_pct !== null &&
-						Number(line.price_diff_pct) !== 0 && (
-							<span
-								className={cn(
-									"ml-1",
-									line.has_variance && "text-amber-700 dark:text-amber-400",
-								)}
-							>
-								({signedPct(line.price_diff_pct)})
-							</span>
-						)}
+					Giá hoá đơn {formatNumber(line.unit_price)}
 				</div>
+				<PriceDiff
+					label="đơn mua"
+					pct={line.po_price_diff_pct}
+					warn={line.issues.some((i) => i.code === "PO_PRICE_VARIANCE")}
+				/>
+				<PriceDiff
+					label="phiếu nhập"
+					pct={line.price_diff_pct}
+					warn={line.issues.some((i) => i.code === "PRICE_VARIANCE")}
+				/>
 			</>
 		),
 	}),

@@ -32,6 +32,7 @@ import {
 	sameDecimal,
 	toOptionalDecimal,
 } from "#/lib/master-data";
+import { priceGapWarning } from "#/lib/price-gap";
 import { chargeTypeOptions } from "../constants";
 import { useVendorInvoiceMutations } from "../hooks";
 import { UninvoicedLineCombobox } from "./uninvoiced-line-combobox";
@@ -217,6 +218,9 @@ export function ViGoodsLineDialog({
 					<InfoItem label="Đơn giá phiếu nhập">
 						{formatPrice(line.gr_line.unit_cost, invoice.currency)}
 					</InfoItem>
+					<InfoItem label="Đơn giá đơn mua">
+						{formatPrice(line.gr_line.po_unit_price, invoice.currency)}
+					</InfoItem>
 				</dl>
 			) : (
 				<form.Field
@@ -245,7 +249,7 @@ export function ViGoodsLineDialog({
 				</form.Field>
 			)}
 			{picked && (
-				<dl className="grid gap-3 rounded-2xl border p-3 text-sm sm:grid-cols-3">
+				<dl className="grid gap-3 rounded-2xl border p-3 text-sm sm:grid-cols-2">
 					<InfoItem label="Đã nhận">
 						{formatNumber(picked.received_qty)} {picked.uom_code}
 					</InfoItem>
@@ -254,6 +258,9 @@ export function ViGoodsLineDialog({
 					</InfoItem>
 					<InfoItem label="Đơn giá phiếu nhập">
 						{formatPrice(picked.unit_cost, picked.currency)}
+					</InfoItem>
+					<InfoItem label="Đơn giá đơn mua">
+						{formatPrice(picked.po_unit_price, picked.currency)}
 					</InfoItem>
 				</dl>
 			)}
@@ -280,6 +287,21 @@ export function ViGoodsLineDialog({
 							suffix={invoice.currency}
 							placeholder={picked ? formatNumber(picked.unit_cost) : undefined}
 							description={line ? undefined : "Trống = đơn giá phiếu nhập."}
+							warning={priceGapWarning(
+								field.state.value || picked?.unit_cost || "",
+								[
+									{
+										label: "giá đơn mua",
+										price:
+											line?.gr_line?.po_unit_price ?? picked?.po_unit_price,
+									},
+									{
+										label: "giá phiếu nhập",
+										price: line?.gr_line?.unit_cost ?? picked?.unit_cost,
+									},
+								],
+								invoice.currency,
+							)}
 						/>
 					)}
 				</form.Field>

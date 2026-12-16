@@ -54,6 +54,7 @@ export type GrPoLineRef = {
 	ordered_qty: Decimal;
 	ordered_qty_base: Decimal;
 	received_qty_base: Decimal;
+	unit_price: Decimal;
 };
 
 export type GoodsReceiptLine = {

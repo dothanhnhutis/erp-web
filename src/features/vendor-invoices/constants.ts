@@ -70,6 +70,10 @@ export function describeMatchIssue(issue: MatchIssue, uom: string): string {
 			return issue.diff_pct === null
 				? "Lệch giá (phiếu nhập giá 0)"
 				: `Lệch giá ${signedPct(issue.diff_pct)} so với phiếu nhập`;
+		case "PO_PRICE_VARIANCE":
+			return issue.diff_pct === null
+				? "Lệch giá (đơn mua giá 0)"
+				: `Lệch giá ${signedPct(issue.diff_pct)} so với đơn mua`;
 		case "QTY_OVER_ORDERED":
 			return `Tổng lập hoá đơn ${formatNumber(issue.invoiced_qty_base)} vượt lượng đặt ${formatNumber(issue.ordered_qty_base)} (đơn vị chính)`;
 	}

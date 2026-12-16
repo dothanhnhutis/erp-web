@@ -14,6 +14,7 @@ export type PoStatus =
 	| "CONFIRMED"
 	| "PARTIALLY_RECEIVED"
 	| "RECEIVED"
+	| "CLOSED"
 	| "CANCELLED";
 
 import type { StockDocStatus } from "./stock-types";
@@ -42,6 +43,9 @@ export type PurchaseOrder = {
 	cancelled_by: UserRef | null;
 	cancelled_at: string | null;
 	cancel_reason: string | null;
+	closed_by: UserRef | null;
+	closed_at: string | null;
+	close_reason: string | null;
 	created_at: string;
 	updated_at: string;
 };
@@ -162,5 +166,13 @@ export class PurchaseOrderApi {
 
 	cancel(id: string, reason: string) {
 		return this.http.post<PurchaseOrderDetail>(`/${id}/cancel`, { reason });
+	}
+
+	close(id: string, reason: string) {
+		return this.http.post<PurchaseOrderDetail>(`/${id}/close`, { reason });
+	}
+
+	reopen(id: string) {
+		return this.http.post<PurchaseOrderDetail>(`/${id}/reopen`);
 	}
 }

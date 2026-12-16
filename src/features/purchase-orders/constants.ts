@@ -8,6 +8,7 @@ export const poStatusMap: StatusMap<PoStatus> = {
 	CONFIRMED: { label: "Đã xác nhận", tone: "info" },
 	PARTIALLY_RECEIVED: { label: "Nhận một phần", tone: "warning" },
 	RECEIVED: { label: "Đã nhận đủ", tone: "success" },
+	CLOSED: { label: "Đã đóng", tone: "neutral" },
 	CANCELLED: { label: "Đã huỷ", tone: "danger" },
 };
 

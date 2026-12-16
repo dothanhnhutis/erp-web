@@ -33,7 +33,14 @@ const dateSchema = z
 
 const searchSchema = listSearchSchema.extend({
 	status: z
-		.enum(["DRAFT", "CONFIRMED", "PARTIALLY_RECEIVED", "RECEIVED", "CANCELLED"])
+		.enum([
+			"DRAFT",
+			"CONFIRMED",
+			"PARTIALLY_RECEIVED",
+			"RECEIVED",
+			"CLOSED",
+			"CANCELLED",
+		])
 		.optional()
 		.catch(undefined),
 	vendor_id: z.uuid().optional().catch(undefined),

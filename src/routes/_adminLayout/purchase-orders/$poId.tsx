@@ -1,6 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { BanIcon, CheckCircle2Icon, PackagePlusIcon } from "lucide-react";
+import {
+	ArchiveIcon,
+	BanIcon,
+	CheckCircle2Icon,
+	PackagePlusIcon,
+	RotateCcwIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { DeleteAction } from "#/components/common/delete-action";
@@ -36,8 +42,10 @@ function PurchaseOrderDetailPage() {
 	const canConfirm = usePermission("PURCHASE_ORDER_CONFIRM");
 	const canDelete = usePermission("PURCHASE_ORDER_DELETE");
 	const canReceive = usePermission("GOODS_RECEIPT_CREATE");
-	const { confirm, cancel, remove } = usePoMutations(po.id);
-	const [dialog, setDialog] = useState<"confirm" | "cancel" | null>(null);
+	const { confirm, cancel, close, reopen, remove } = usePoMutations(po.id);
+	const [dialog, setDialog] = useState<
+		"confirm" | "cancel" | "close" | "reopen" | null
+	>(null);
 
 	const isDraft = po.status === "DRAFT";
 	const cancellable = po.status === "CONFIRMED" && po.receipts.length === 0;
@@ -81,6 +89,18 @@ function PurchaseOrderDetailPage() {
 							<Button variant="outline" onClick={() => setDialog("cancel")}>
 								<BanIcon />
 								Huỷ phiếu
+							</Button>
+						)}
+						{canConfirm && po.status === "PARTIALLY_RECEIVED" && (
+							<Button variant="outline" onClick={() => setDialog("close")}>
+								<ArchiveIcon />
+								Đóng phiếu
+							</Button>
+						)}
+						{canConfirm && po.status === "CLOSED" && (
+							<Button variant="outline" onClick={() => setDialog("reopen")}>
+								<RotateCcwIcon />
+								Mở lại phiếu
 							</Button>
 						)}
 						{canReceive && isOpenPo(po.status) && (
@@ -143,6 +163,30 @@ function PurchaseOrderDetailPage() {
 				reasonMaxLength={500}
 				onConfirm={(reason) =>
 					runAction(() => cancel.mutateAsync(reason), "Đã huỷ phiếu")
+				}
+			/>
+			<ConfirmDialog
+				open={dialog === "close"}
+				onOpenChange={(open) => setDialog(open ? "close" : null)}
+				title={`Đóng phiếu ${po.po_number}?`}
+				description="Dùng khi nhà cung cấp không giao phần còn lại. Phiếu đã đóng không nhận thêm hàng và không tính vào hàng sắp về; có thể mở lại."
+				confirmLabel="Đóng phiếu"
+				cancelLabel="Không đóng"
+				reason="required"
+				reasonLabel="Lý do đóng"
+				reasonMaxLength={500}
+				onConfirm={(reason) =>
+					runAction(() => close.mutateAsync(reason), "Đã đóng phiếu")
+				}
+			/>
+			<ConfirmDialog
+				open={dialog === "reopen"}
+				onOpenChange={(open) => setDialog(open ? "reopen" : null)}
+				title={`Mở lại phiếu ${po.po_number}?`}
+				description="Phiếu nhận hàng tiếp được và phần còn lại được tính vào hàng sắp về."
+				confirmLabel="Mở lại phiếu"
+				onConfirm={() =>
+					runAction(() => reopen.mutateAsync(), "Đã mở lại phiếu")
 				}
 			/>
 		</div>

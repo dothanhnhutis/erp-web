@@ -26,6 +26,7 @@ type BaseProps = {
 	field: AnyFieldApi;
 	label: React.ReactNode;
 	description?: React.ReactNode;
+	warning?: React.ReactNode;
 	required?: boolean;
 	className?: string;
 };
@@ -34,6 +35,7 @@ export function FormField({
 	field,
 	label,
 	description,
+	warning,
 	required,
 	className,
 	children,
@@ -47,6 +49,9 @@ export function FormField({
 			</FieldLabel>
 			{children}
 			{description && <FieldDescription>{description}</FieldDescription>}
+			{warning && (
+				<p className="text-sm text-amber-700 dark:text-amber-400">{warning}</p>
+			)}
 			<FieldError errors={toFieldErrors(field.state.meta.errors)} />
 		</Field>
 	);

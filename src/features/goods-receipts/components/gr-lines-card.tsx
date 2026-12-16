@@ -144,7 +144,17 @@ export function GrLinesCard({
 			col.accessor("unit_cost", {
 				header: "Đơn giá",
 				meta: right,
-				cell: ({ getValue }) => formatPrice(getValue(), currency),
+				cell: ({ row: { original: line } }) => (
+					<>
+						<div>{formatPrice(line.unit_cost, currency)}</div>
+						{line.po_line &&
+							dec.cmp(line.unit_cost, line.po_line.unit_price) !== 0 && (
+								<div className="text-xs text-amber-700 dark:text-amber-400">
+									Đơn mua {formatPrice(line.po_line.unit_price, currency)}
+								</div>
+							)}
+					</>
+				),
 			}),
 			col.accessor("line_amount", {
 				header: "Thành tiền",

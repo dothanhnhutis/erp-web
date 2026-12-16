@@ -64,6 +64,7 @@ import {
 	toOptionalInt,
 } from "#/lib/master-data";
 import { expiryAfterMfg, optionalPartialDateSchema } from "#/lib/partial-date";
+import { priceGapWarning } from "#/lib/price-gap";
 import { useGrMutations } from "../hooks";
 import { useOpenPurchaseOrders } from "./open-po-checklist";
 
@@ -251,6 +252,7 @@ export function GrLineDialog({
 	const poId = useStore(form.store, (s) => s.values.po_id);
 	const poLine = useStore(form.store, (s) => s.values.po_line);
 	const pickedItemId = useStore(form.store, (s) => s.values.item?.id);
+	const poPrice = line?.po_line?.unit_price ?? poLine?.unit_price;
 	const itemId = line?.item.id ?? poLine?.item.id ?? pickedItemId;
 	const vlMode = useStore(form.store, (s) => s.values.vl_mode);
 
@@ -503,6 +505,11 @@ export function GrLineDialog({
 									poLine ? formatNumber(poLine.unit_price) : "Theo PO"
 								}
 								description="Bỏ trống = theo đơn giá PO; sửa nếu hoá đơn khác giá. Thành tiền = SL hoá đơn × đơn giá."
+								warning={priceGapWarning(
+									field.state.value,
+									[{ label: "giá đơn mua", price: poPrice }],
+									gr.currency,
+								)}
 							/>
 						)}
 					</form.Field>

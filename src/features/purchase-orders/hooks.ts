@@ -61,6 +61,14 @@ export function usePoMutations(id: string) {
 			mutationFn: (reason: string) => po.cancel(id, reason),
 			onSuccess: ({ data }) => apply(data),
 		}),
+		close: useMutation({
+			mutationFn: (reason: string) => po.close(id, reason),
+			onSuccess: ({ data }) => apply(data),
+		}),
+		reopen: useMutation({
+			mutationFn: () => po.reopen(id),
+			onSuccess: ({ data }) => apply(data),
+		}),
 		remove: useMutation({
 			mutationFn: () => po.remove(id),
 			onSuccess: () => {

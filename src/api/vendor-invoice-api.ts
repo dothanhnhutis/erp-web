@@ -73,6 +73,7 @@ export type InvoiceGrLine = {
 	lot_id: string | null;
 	lot_code: string | null;
 	po_number: string | null;
+	po_unit_price: Decimal | null;
 };
 
 export type VendorInvoiceLine = {
@@ -167,6 +168,13 @@ export type MatchIssue =
 			diff_pct: Decimal | null;
 	  }
 	| {
+			code: "PO_PRICE_VARIANCE";
+			blocking: boolean;
+			po_price: Decimal;
+			invoice_price: Decimal;
+			diff_pct: Decimal | null;
+	  }
+	| {
 			code: "QTY_OVER_ORDERED";
 			blocking: boolean;
 			ordered_qty_base: Decimal;
@@ -195,6 +203,7 @@ export type MatchLine = {
 	qty: Decimal;
 	unit_price: Decimal;
 	price_diff_pct: Decimal | null;
+	po_price_diff_pct: Decimal | null;
 	blocked: boolean;
 	has_variance: boolean;
 	issues: MatchIssue[];
@@ -213,6 +222,7 @@ export type UninvoicedLine = {
 	received_at: string;
 	vendor: VendorRef;
 	po_number: string;
+	po_unit_price: Decimal;
 	line_no: number;
 	item: ItemRef;
 	uom_code: string;
