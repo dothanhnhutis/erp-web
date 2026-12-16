@@ -200,7 +200,7 @@ export function BomEditor({
 			{bom && outdated && (
 				<div
 					role="alert"
-					className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+					className="sticky top-18 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
 				>
 					<div className="min-w-0 flex-1">
 						<p className="font-medium">

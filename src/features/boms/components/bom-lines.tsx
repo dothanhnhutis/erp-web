@@ -12,12 +12,12 @@ import { componentItemTypes } from "../constants";
 import type { BomForm } from "./bom-editor";
 
 const LINE_GRID =
-	"md:grid-cols-[2rem_minmax(0,1fr)_7rem_9rem_6rem_minmax(0,12rem)_2.25rem]";
+	"@2xl:grid-cols-[1.5rem_minmax(10rem,2fr)_6rem_8rem_5rem_minmax(4rem,1fr)_2.25rem]";
 
 export function LinesHeader() {
 	return (
 		<div
-			className={`hidden ${LINE_GRID} gap-2 border-b pb-2 text-xs font-medium text-muted-foreground md:grid`}
+			className={`hidden ${LINE_GRID} gap-2 border-b pb-2 text-xs font-medium text-muted-foreground @2xl:grid`}
 		>
 			<span>#</span>
 			<span>Hàng thành phần</span>
@@ -41,7 +41,7 @@ function LineCell({
 }) {
 	return (
 		<div className={cn("min-w-0 space-y-1", className)}>
-			<div className="text-xs text-muted-foreground md:hidden">{label}</div>
+			<div className="text-xs text-muted-foreground @2xl:hidden">{label}</div>
 			{children}
 		</div>
 	);
@@ -72,14 +72,14 @@ export function LineRow({
 	);
 	return (
 		<div
-			className={`grid grid-cols-2 gap-x-2 gap-y-3 border-b py-3 last:border-0 md:gap-y-2 ${LINE_GRID} md:items-start`}
+			className={`grid grid-cols-2 gap-x-2 gap-y-3 border-b py-3 last:border-0 @2xl:gap-y-2 ${LINE_GRID} @2xl:items-start`}
 		>
-			<div className="col-span-2 flex items-center justify-between md:col-span-1 md:block md:pt-2">
+			<div className="col-span-2 flex items-center justify-between @2xl:col-span-1 @2xl:block @2xl:pt-2">
 				<span className="text-sm text-muted-foreground tabular-nums">
-					<span className="md:hidden">Dòng </span>
+					<span className="@2xl:hidden">Dòng </span>
 					{no}
 				</span>
-				{remove("md:hidden")}
+				{remove("@2xl:hidden")}
 			</div>
 			<form.Field
 				name={`lines[${index}].component`}
@@ -90,7 +90,7 @@ export function LineRow({
 				{(field) => (
 					<LineCell
 						label="Hàng thành phần"
-						className="col-span-2 md:col-span-1"
+						className="col-span-2 @2xl:col-span-1"
 					>
 						<CellField field={field}>
 							<form.Subscribe selector={(s) => s.values.item?.id}>
@@ -160,7 +160,7 @@ export function LineRow({
 					</LineCell>
 				)}
 			</form.Field>
-			{remove("mt-1 hidden md:inline-flex")}
+			{remove("mt-1 hidden @2xl:inline-flex")}
 		</div>
 	);
 }
@@ -180,7 +180,7 @@ function LinesTable({
 }) {
 	const { lines } = form.state.values;
 	return (
-		<div>
+		<div className="@container">
 			<LinesHeader />
 			{indexes.map((i, n) => (
 				<LineRow

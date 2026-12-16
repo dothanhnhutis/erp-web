@@ -47,7 +47,7 @@ export function NavUser() {
 						</Avatar>
 						<div className="grid flex-1 text-left text-sm leading-tight">
 							<span className="truncate font-medium">
-								{user?.username || "error"}
+								{user?.username || "Chưa đặt tên"}
 							</span>
 							<span className="truncate text-xs">{user?.email}</span>
 						</div>
@@ -71,7 +71,7 @@ export function NavUser() {
 									</Avatar>
 									<div className="grid flex-1 text-left text-sm leading-tight">
 										<span className="truncate font-medium">
-											{user?.username || "error"}
+											{user?.username || "Chưa đặt tên"}
 										</span>
 										<span className="truncate text-xs">{user?.email}</span>
 									</div>

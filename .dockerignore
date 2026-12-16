@@ -1,0 +1,9 @@
+.git
+.github
+.claude
+.tanstack
+.vscode
+node_modules
+dist
+.env
+.env.*
