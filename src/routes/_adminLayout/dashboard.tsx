@@ -306,6 +306,7 @@ function ProductionCard() {
 		...(released.data?.items ?? []),
 	].slice(0, 6);
 	const loading = inProgress.isPending || released.isPending;
+	const failed = inProgress.isError || released.isError;
 
 	return (
 		<Card>
@@ -322,6 +323,10 @@ function ProductionCard() {
 			<CardContent>
 				{loading ? (
 					<ListSkeleton />
+				) : failed ? (
+					<p className="text-sm text-destructive">
+						Không tải được danh sách lệnh sản xuất.
+					</p>
 				) : orders.length === 0 ? (
 					<p className="text-sm text-muted-foreground">
 						Không có lệnh nào đang chạy.
