@@ -1,19 +1,18 @@
 
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ich-erp-web</title>
     <script>
-      (function () {
-        try {
-          var theme = localStorage.getItem("vite-ui-theme") || "system";
-          if (theme === "system")
-            theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          document.documentElement.classList.add(theme);
-        } catch (e) {}
-      })();
+      try {
+        const stored = localStorage.getItem("vite-ui-theme") || "system";
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.add(
+          stored === "system" ? (dark ? "dark" : "light") : stored,
+        );
+      } catch {}
     </script>
   </head>
   <body>

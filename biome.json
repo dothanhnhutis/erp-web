@@ -10,8 +10,8 @@
 		"includes": [
 			"**/src/**/*",
 			"**/.vscode/**/*",
-			"**/index.html",
-			"**/vite.config.ts",
+			"index.html",
+			"vite.config.ts",
 			"!**/src/routeTree.gen.ts",
 			"!**/src/styles.css",
 			"!**/src/components/ui/*",
