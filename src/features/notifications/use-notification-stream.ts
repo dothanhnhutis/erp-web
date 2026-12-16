@@ -10,6 +10,8 @@ import { notificationKeys } from "./queries";
 
 const MAX_BACKOFF = 30_000;
 const TOAST_MAX_AGE = 2 * 60_000;
+const FIRST_EVENT_TIMEOUT = 10_000;
+const POLL_INTERVAL = 60_000;
 
 const toastType = {
 	INFO: "info",
@@ -30,6 +32,19 @@ export function useNotificationStream(enabled: boolean) {
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let attempt = 0;
 		let stopped = false;
+		let live = false;
+		let openedAt = 0;
+
+		const applyCount = (count: number) => {
+			const before = queryClient.getQueryData<number>(
+				notificationKeys.unreadCount(),
+			);
+			queryClient.setQueryData(notificationKeys.unreadCount(), count);
+			if (before !== undefined && before !== count)
+				void queryClient.invalidateQueries({
+					queryKey: notificationKeys.lists(),
+				});
+		};
 
 		const onNotification = (event: MessageEvent<string>) => {
 			let n: Notification;
@@ -61,6 +76,8 @@ export function useNotificationStream(enabled: boolean) {
 		};
 
 		const open = () => {
+			live = false;
+			openedAt = Date.now();
 			source = new EventSource(`${host}/notifications/stream`, {
 				withCredentials: true,
 			});
@@ -71,15 +88,8 @@ export function useNotificationStream(enabled: boolean) {
 			source.addEventListener("unread_count", (event) => {
 				try {
 					const { count } = JSON.parse((event as MessageEvent<string>).data);
-					const before = queryClient.getQueryData<number>(
-						notificationKeys.unreadCount(),
-					);
-					queryClient.setQueryData(notificationKeys.unreadCount(), count);
-					if (before !== undefined && before !== count) {
-						void queryClient.invalidateQueries({
-							queryKey: notificationKeys.lists(),
-						});
-					}
+					if (Date.now() - openedAt < FIRST_EVENT_TIMEOUT) live = true;
+					applyCount(count);
 				} catch {}
 			});
 			source.addEventListener("resync", () => {
@@ -109,9 +119,18 @@ export function useNotificationStream(enabled: boolean) {
 			}, delay);
 		};
 
+		const poll = setInterval(async () => {
+			if (live || document.hidden) return;
+			try {
+				const { data } = await globalServices.notification.unreadCount();
+				if (!stopped) applyCount(data.count);
+			} catch {}
+		}, POLL_INTERVAL);
+
 		open();
 		return () => {
 			stopped = true;
+			clearInterval(poll);
 			clearTimeout(timer);
 			source?.close();
 		};
