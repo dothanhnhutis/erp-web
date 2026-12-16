@@ -1,6 +1,6 @@
 import { CheckIcon, PencilIcon, PlusIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { isFetchAPIError } from "#/api/api";
+import { useMemo, useState } from "react";
+import { isFetchAPIError, isStaleError } from "#/api/api";
 import type { StockCountDetail, StockCountLine } from "#/api/stock-count-api";
 import {
 	createDataTableColumns,
@@ -59,40 +59,43 @@ import {
 
 type Filter = "all" | "uncounted" | "diff";
 
+type QtyDraft = { text: string; revision: number };
+
 function CountQtyInput({
 	line,
 	onSave,
 }: {
 	line: StockCountLine;
-	onSave: (lineId: string, qty: string) => Promise<unknown>;
+	onSave: (
+		lineId: string,
+		revision: number,
+		qty: string,
+	) => Promise<StockCountLine | undefined>;
 }) {
 	const saved = line.counted_qty_base ?? "";
-	const [value, setValue] = useState(saved);
-	const [state, setState] = useState<"idle" | "saving" | "error">("idle");
-	useEffect(() => setValue(saved), [saved]);
+	const [draft, setDraft] = useState<QtyDraft | null>(null);
+	const [state, setState] = useState<"idle" | "saving" | "error" | "stale">(
+		"idle",
+	);
+	const value = draft?.text ?? saved;
 
-	const commit = async () => {
-		const next = normalizeDecimal(value);
-		if (!next) {
-			setValue(saved);
-			setState("idle");
-			return;
-		}
-		if (!isValidDecimal(next, COUNT_QTY_LIMIT)) {
-			setState("error");
-			toast.add({ type: "error", title: COUNT_QTY_MESSAGE });
-			return;
-		}
-		if (saved && sameDecimal(next, saved)) {
-			setState("idle");
-			return;
-		}
+	const discard = () => {
+		setDraft(null);
+		setState("idle");
+	};
+
+	const save = async (text: string, revision: number) => {
 		setState("saving");
 		try {
-			await onSave(line.id, next);
+			const updated = await onSave(line.id, revision, normalizeDecimal(text));
+			setDraft((d) =>
+				d && d.text !== text && updated
+					? { text: d.text, revision: updated.revision }
+					: null,
+			);
 			setState("idle");
 		} catch (error) {
-			setState("error");
+			setState(isStaleError(error) ? "stale" : "error");
 			toast.add({
 				type: "error",
 				title: `Dòng ${line.line_no}: ${getErrorMessage(error)}`,
@@ -100,40 +103,88 @@ function CountQtyInput({
 		}
 	};
 
+	const commit = async () => {
+		if (!draft || state === "stale" || state === "saving") return;
+		const next = normalizeDecimal(draft.text);
+		if (!next || (saved && sameDecimal(next, saved))) {
+			discard();
+			return;
+		}
+		if (!isValidDecimal(next, COUNT_QTY_LIMIT)) {
+			setState("error");
+			toast.add({ type: "error", title: COUNT_QTY_MESSAGE });
+			return;
+		}
+		await save(draft.text, draft.revision);
+	};
+
 	return (
-		<div className="flex items-center justify-end gap-1.5">
-			<DecimalInput
-				data-count-input
-				value={value}
-				aria-label={`Số đếm dòng ${line.line_no}`}
-				aria-invalid={state === "error" || undefined}
-				placeholder="—"
-				className="h-8 w-28 text-right tabular-nums"
-				onValueChange={(next) => {
-					setValue(next);
-					if (state === "error") setState("idle");
-				}}
-				onBlur={commit}
-				onKeyDown={(e) => {
-					if (e.key !== "Enter") return;
-					e.preventDefault();
-					const inputs = [
-						...document.querySelectorAll<HTMLInputElement>(
-							"[data-count-input]",
-						),
-					];
-					const next = inputs[inputs.indexOf(e.currentTarget) + 1];
-					if (next) next.focus();
-					else e.currentTarget.blur();
-				}}
-			/>
-			<span className="w-4 shrink-0">
-				{state === "saving" ? (
-					<Spinner className="size-4" />
-				) : saved && state === "idle" ? (
-					<CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
-				) : null}
-			</span>
+		<div className="space-y-1">
+			<div className="flex items-center justify-end gap-1.5">
+				<DecimalInput
+					data-count-input
+					value={value}
+					aria-label={`Số đếm dòng ${line.line_no}`}
+					aria-invalid={state === "error" || state === "stale" || undefined}
+					placeholder="—"
+					className="h-8 w-28 text-right tabular-nums"
+					onValueChange={(next) => {
+						setDraft((d) => ({
+							text: next,
+							revision: d?.revision ?? line.revision,
+						}));
+						if (state === "error") setState("idle");
+					}}
+					onBlur={commit}
+					onKeyDown={(e) => {
+						if (e.key !== "Enter") return;
+						e.preventDefault();
+						const inputs = [
+							...document.querySelectorAll<HTMLInputElement>(
+								"[data-count-input]",
+							),
+						];
+						const next = inputs[inputs.indexOf(e.currentTarget) + 1];
+						if (next) next.focus();
+						else e.currentTarget.blur();
+					}}
+				/>
+				<span className="w-4 shrink-0">
+					{state === "saving" ? (
+						<Spinner className="size-4" />
+					) : saved && state === "idle" ? (
+						<CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
+					) : null}
+				</span>
+			</div>
+			{state === "stale" && draft && (
+				<div
+					role="alert"
+					className="ml-auto max-w-64 space-y-1.5 text-right text-xs whitespace-normal text-amber-700 dark:text-amber-400"
+				>
+					<p>
+						{line.counted_by?.username ??
+							line.counted_by?.email ??
+							"Người khác"}{" "}
+						vừa cập nhật:{" "}
+						{line.counted_qty_base === null
+							? "chưa có số đếm"
+							: `${formatNumber(line.counted_qty_base)} ${line.item.base_uom_code}`}
+					</p>
+					<div className="flex flex-wrap justify-end gap-1">
+						<Button variant="outline" size="xs" onClick={discard}>
+							Lấy số mới
+						</Button>
+						<Button
+							variant="outline"
+							size="xs"
+							onClick={() => save(draft.text, line.revision)}
+						>
+							Ghi số của tôi
+						</Button>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 }
@@ -157,8 +208,13 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 	const [q, setQ] = useState<string | undefined>();
 
 	const onSave = useMemo(
-		() => (lineId: string, qty: string) =>
-			updateLineAsync({ lineId, input: { counted_qty_base: qty } }),
+		() => async (lineId: string, revision: number, qty: string) => {
+			const { data } = await updateLineAsync({
+				lineId,
+				input: { revision, counted_qty_base: qty },
+			});
+			return data.lines.find((l) => l.id === lineId);
+		},
 		[updateLineAsync],
 	);
 

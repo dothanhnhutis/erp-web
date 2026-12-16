@@ -1,4 +1,5 @@
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useState } from "react";
 import * as z from "zod";
 import type {
 	StockCountDetail,
@@ -11,6 +12,7 @@ import {
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { Button } from "#/components/ui/button";
 import { Field, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
@@ -27,6 +29,7 @@ import {
 	type BinOption,
 } from "#/features/warehouse/components/warehouse-comboboxes";
 import { applyServerErrors } from "#/lib/form-errors";
+import { formatNumber } from "#/lib/format";
 import {
 	decimalSchema,
 	normalizeDecimal,
@@ -48,7 +51,7 @@ export function CountLineDialog({
 	open,
 	onOpenChange,
 	count,
-	line,
+	line: opened,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -56,6 +59,8 @@ export function CountLineDialog({
 	line: StockCountLine | null;
 }) {
 	const { updateLine } = useCountMutations(count.id);
+	const [line, setLine] = useState(opened);
+	const latest = count.lines.find((l) => l.id === line?.id);
 	const form = useForm({
 		defaultValues: {
 			counted: line?.counted_qty_base ?? "",
@@ -66,7 +71,7 @@ export function CountLineDialog({
 			if (!line) return;
 			const counted = normalizeDecimal(value.counted);
 			const notes = value.notes.trim();
-			const patch: UpdateCountLineInput = {};
+			const patch: UpdateCountLineInput = { revision: line.revision };
 			if (
 				line.counted_qty_base === null ||
 				!sameDecimal(counted, line.counted_qty_base)
@@ -74,7 +79,7 @@ export function CountLineDialog({
 				patch.counted_qty_base = counted;
 			if (notes !== (line.notes ?? "")) patch.notes = notes;
 			try {
-				if (Object.keys(patch).length > 0)
+				if (patch.counted_qty_base !== undefined || patch.notes !== undefined)
 					await updateLine.mutateAsync({ lineId: line.id, input: patch });
 				toast.add({
 					type: "success",
@@ -86,6 +91,12 @@ export function CountLineDialog({
 			}
 		},
 	});
+
+	const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
+	const outdated =
+		open && !isSubmitting && line && latest && latest.revision > line.revision
+			? latest
+			: null;
 
 	return (
 		<FormDialog
@@ -109,6 +120,34 @@ export function CountLineDialog({
 						<FieldLabel>Vị trí</FieldLabel>
 						<Input value={binPath(line.bin)} disabled />
 					</Field>
+				</div>
+			)}
+			{outdated && (
+				<div
+					role="alert"
+					className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+				>
+					<p className="min-w-0 flex-1">
+						Dòng này vừa có số mới:{" "}
+						{outdated.counted_qty_base === null
+							? "chưa đếm"
+							: `${formatNumber(outdated.counted_qty_base)} ${outdated.item.base_uom_code}`}
+						{outdated.notes && ` · ${outdated.notes}`}
+					</p>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={() => {
+							setLine(outdated);
+							form.reset({
+								counted: outdated.counted_qty_base ?? "",
+								notes: outdated.notes ?? "",
+							});
+						}}
+					>
+						Tải số mới
+					</Button>
 				</div>
 			)}
 			<form.Field name="counted">

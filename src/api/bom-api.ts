@@ -10,6 +10,7 @@ export type Bom = {
 	item: ItemRef;
 	production_type: ProductionType;
 	version: number;
+	revision: number;
 	output_qty: Decimal;
 	uom_id: string;
 	uom_code: string;
@@ -128,12 +129,12 @@ export class BomApi {
 		return this.http.post<BomDetail>("", input);
 	}
 
-	update(id: string, input: UpdateBomInput) {
-		return this.http.patch<BomDetail>(`/${id}`, input);
+	update(id: string, revision: number, input: UpdateBomInput) {
+		return this.http.patch<BomDetail>(`/${id}`, { revision, ...input });
 	}
 
-	replaceContent(id: string, input: BomContentInput) {
-		return this.http.put<BomDetail>(`/${id}/content`, input);
+	replaceContent(id: string, revision: number, input: BomContentInput) {
+		return this.http.put<BomDetail>(`/${id}/content`, { revision, ...input });
 	}
 
 	remove(id: string) {

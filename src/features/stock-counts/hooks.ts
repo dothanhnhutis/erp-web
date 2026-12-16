@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isStaleError } from "#/api/api";
 import globalServices from "#/api/global";
 import type {
 	AddCountLineInput,
@@ -61,6 +62,10 @@ export function useCountMutations(id: string) {
 			onSuccess: ({ data }) => {
 				queryClient.setQueryData(countKeys.detail(id), data);
 			},
+			onError: (error) =>
+				isStaleError(error)
+					? queryClient.invalidateQueries({ queryKey: countKeys.detail(id) })
+					: undefined,
 		}),
 		scanPackage: useMutation({
 			mutationFn: (input: ScanCountPackageInput) => api.scanPackage(id, input),

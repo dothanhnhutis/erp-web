@@ -28,6 +28,7 @@ export type StockCount = StockDocAudit & {
 export type StockCountLine = {
 	id: string;
 	line_no: number;
+	revision: number;
 	item: ItemRef;
 	lot: LotSummary;
 	bin: StockBin;
@@ -66,6 +67,7 @@ export type UpdateStockCountInput = {
 };
 
 export type UpdateCountLineInput = {
+	revision: number;
 	counted_qty_base?: Decimal;
 	notes?: string;
 };

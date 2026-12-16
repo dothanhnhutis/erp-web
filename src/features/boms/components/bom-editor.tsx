@@ -1,10 +1,10 @@
 import { useForm, useStore } from "@tanstack/react-form";
-import { useBlocker, useNavigate } from "@tanstack/react-router";
+import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useState } from "react";
 import type { BomDetail } from "#/api/bom-api";
 import type { ProductionType } from "#/api/production-order-api";
-import { Button } from "#/components/ui/button";
+import { Button, buttonVariants } from "#/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -17,6 +17,7 @@ import { FieldError } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { toast } from "#/components/ui/toast";
 import { applyServerErrors, toFieldErrors } from "#/lib/form-errors";
+import { formatDateTime } from "#/lib/format";
 import { normalizeDecimal } from "#/lib/master-data";
 import {
 	type BomFormValues,
@@ -39,14 +40,19 @@ function useBomEditorForm(bom: BomDetail | undefined) {
 	const { create } = useCreateBom();
 	const { update, replaceContent } = useBomMutations(bom?.id ?? "");
 
-	const defaultValues = useMemo(() => toFormValues(bom), [bom]);
+	const [base, setBase] = useState(() => ({ bom, values: toFormValues(bom) }));
+	const rebase = (next: BomDetail) => {
+		const values = toFormValues(next);
+		setBase({ bom: next, values });
+		return values;
+	};
 
 	const form = useForm({
-		defaultValues,
+		defaultValues: base.values,
 		validators: { onSubmit: bomFormSchema },
 		onSubmit: async ({ value, formApi }) => {
 			try {
-				if (!bom) {
+				if (!base.bom) {
 					const item = value.item as NonNullable<BomFormValues["item"]>;
 					const { data } = await create.mutateAsync({
 						item_id: item.id,
@@ -72,24 +78,52 @@ function useBomEditorForm(bom: BomDetail | undefined) {
 					});
 					return;
 				}
-				const patch = headerPatch(value, bom);
+				let saved = base.bom;
+				const patch = headerPatch(value, saved);
 				const content = toContentInput(value);
 				const contentChanged =
-					JSON.stringify(content) !== JSON.stringify(contentOf(bom));
+					JSON.stringify(content) !== JSON.stringify(contentOf(saved));
 				if (Object.keys(patch).length === 0 && !contentChanged) return;
-				if (Object.keys(patch).length > 0) await update.mutateAsync(patch);
-				if (contentChanged) await replaceContent.mutateAsync(content);
-				formApi.reset(value);
+				if (Object.keys(patch).length > 0) {
+					saved = (
+						await update.mutateAsync({
+							revision: saved.revision,
+							input: patch,
+						})
+					).data;
+					rebase(saved);
+				}
+				if (contentChanged)
+					saved = (
+						await replaceContent.mutateAsync({
+							revision: saved.revision,
+							input: content,
+						})
+					).data;
+				formApi.reset(rebase(saved));
 				toast.add({ type: "success", title: "Đã lưu công thức" });
 			} catch (error) {
 				applyServerErrors(form, error);
 			}
 		},
 	});
-	return form;
+
+	const isDirty = useStore(form.store, (s) => s.isDirty);
+	const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
+	const outdated =
+		!!bom && !isSubmitting && bom.revision > (base.bom?.revision ?? 0);
+	const loadLatest = () => {
+		if (bom) form.reset(rebase(bom));
+	};
+	const adoptSilently = outdated && !isDirty;
+	useEffect(() => {
+		if (adoptSilently) loadLatest();
+	});
+
+	return { form, isDirty, outdated: outdated && isDirty, loadLatest };
 }
 
-export type BomForm = ReturnType<typeof useBomEditorForm>;
+export type BomForm = ReturnType<typeof useBomEditorForm>["form"];
 
 export function BomEditor({
 	bom,
@@ -98,9 +132,8 @@ export function BomEditor({
 	bom?: BomDetail;
 	onDirtyChange?: (dirty: boolean) => void;
 }) {
-	const form = useBomEditorForm(bom);
+	const { form, isDirty, outdated, loadLatest } = useBomEditorForm(bom);
 
-	const isDirty = useStore(form.store, (s) => s.isDirty);
 	useEffect(() => onDirtyChange?.(isDirty), [isDirty, onDirtyChange]);
 
 	useBlocker({
@@ -164,6 +197,44 @@ export function BomEditor({
 				form.handleSubmit();
 			}}
 		>
+			{bom && outdated && (
+				<div
+					role="alert"
+					className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+				>
+					<div className="min-w-0 flex-1">
+						<p className="font-medium">
+							Công thức đã có bản mới lúc {formatDateTime(bom.updated_at)}
+						</p>
+						<p>
+							Phần bạn đang sửa vẫn còn trên màn hình nhưng chưa lưu được. Mở
+							bản mới để đối chiếu, rồi tải bản mới và sửa lại.
+						</p>
+					</div>
+					<div className="flex flex-wrap gap-2">
+						<Link
+							to="/boms/$bomId"
+							params={{ bomId: bom.id }}
+							target="_blank"
+							className={buttonVariants({ variant: "outline", size: "sm" })}
+						>
+							Xem bản mới ở thẻ khác
+						</Link>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => {
+								if (window.confirm("Bỏ phần đang sửa và tải bản mới?"))
+									loadLatest();
+							}}
+						>
+							Bỏ phần đang sửa, tải bản mới
+						</Button>
+					</div>
+				</div>
+			)}
+
 			<BomHeaderCard form={form} bom={bom} onTypeChange={changeType} />
 
 			<form.Subscribe
@@ -247,7 +318,9 @@ export function BomEditor({
 											)}
 											<Button
 												type="submit"
-												disabled={(!!bom && !isDirty) || isSubmitting}
+												disabled={
+													(!!bom && !isDirty) || outdated || isSubmitting
+												}
 											>
 												{isSubmitting && <Spinner />}
 												{bom ? "Lưu công thức" : "Tạo công thức nháp"}

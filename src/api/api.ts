@@ -60,7 +60,15 @@ export function isFetchAPIError<T = unknown>(
 	return err instanceof FetchAPIError;
 }
 
-export type ApiErrorBody = { error?: string };
+export type ApiErrorBody = { error?: string; code?: string };
+
+export function isStaleError(err: unknown): boolean {
+	return (
+		isFetchAPIError<ApiErrorBody>(err) &&
+		err.status === 409 &&
+		err.response?.data?.code === "STALE"
+	);
+}
 
 export function getRetryAfterSeconds(err: unknown): number | undefined {
 	if (!isFetchAPIError(err) || err.status !== 429) return undefined;

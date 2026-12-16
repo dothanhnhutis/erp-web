@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isStaleError } from "#/api/api";
 import type {
 	BomContentInput,
 	BomDetail,
@@ -39,14 +40,32 @@ export function useBomMutations(id: string) {
 		queryClient.setQueryData(bomKeys.detail(id), data);
 		return queryClient.invalidateQueries({ queryKey: bomKeys.lists() });
 	};
+	const reloadIfStale = (error: unknown) =>
+		isStaleError(error)
+			? queryClient.invalidateQueries({ queryKey: bomKeys.detail(id) })
+			: undefined;
 	return {
 		update: useMutation({
-			mutationFn: (input: UpdateBomInput) => api.update(id, input),
+			mutationFn: ({
+				revision,
+				input,
+			}: {
+				revision: number;
+				input: UpdateBomInput;
+			}) => api.update(id, revision, input),
 			onSuccess: apply,
+			onError: reloadIfStale,
 		}),
 		replaceContent: useMutation({
-			mutationFn: (input: BomContentInput) => api.replaceContent(id, input),
+			mutationFn: ({
+				revision,
+				input,
+			}: {
+				revision: number;
+				input: BomContentInput;
+			}) => api.replaceContent(id, revision, input),
 			onSuccess: apply,
+			onError: reloadIfStale,
 		}),
 		submit: useMutation({
 			mutationFn: () => api.submit(id),
