@@ -72,8 +72,9 @@ export function useBomMutations(id: string) {
 			onSuccess: apply,
 		}),
 		approve: useMutation({
-			mutationFn: () => api.approve(id),
+			mutationFn: (revision: number) => api.approve(id, revision),
 			onSuccess: apply,
+			onError: reloadIfStale,
 		}),
 		reject: useMutation({
 			mutationFn: (reason: string) => api.reject(id, reason),

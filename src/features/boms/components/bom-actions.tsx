@@ -43,6 +43,7 @@ export function BomActions({
 	const canCreateOrder = usePermission("PRODUCTION_ORDER_CREATE");
 	const { submit, approve, reject, obsolete, remove } = useBomMutations(bom.id);
 	const [dialog, setDialog] = useState<Dialog>(null);
+	const [reviewed, setReviewed] = useState(bom.revision);
 	const openChange = (name: Dialog) => (open: boolean) =>
 		setDialog(open ? name : null);
 
@@ -108,7 +109,10 @@ export function BomActions({
 								? "Người duyệt công thức phải khác người lập và người gửi duyệt"
 								: undefined
 						}
-						onClick={() => setDialog("approve")}
+						onClick={() => {
+							setReviewed(bom.revision);
+							setDialog("approve");
+						}}
 					>
 						<CheckIcon />
 						Duyệt
@@ -131,7 +135,7 @@ export function BomActions({
 				description={`Công thức chuyển sang đang dùng, hiệu lực từ ${formatDate(bom.effective_from)}${bom.effective_to ? ` đến trước ${formatDate(bom.effective_to)}` : ""}. Lệnh sản xuất mới của hàng sẽ dùng công thức này trong khoảng hiệu lực.`}
 				confirmLabel="Duyệt"
 				onConfirm={() =>
-					runAction(() => approve.mutateAsync(), "Đã duyệt công thức")
+					runAction(() => approve.mutateAsync(reviewed), "Đã duyệt công thức")
 				}
 			/>
 			<ConfirmDialog

@@ -145,8 +145,8 @@ export class BomApi {
 		return this.http.post<BomDetail>(`/${id}/submit`);
 	}
 
-	approve(id: string) {
-		return this.http.post<BomDetail>(`/${id}/approve`);
+	approve(id: string, revision: number) {
+		return this.http.post<BomDetail>(`/${id}/approve`, { revision });
 	}
 
 	reject(id: string, reason: string) {
