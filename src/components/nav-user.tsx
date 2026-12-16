@@ -1,13 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
-  BadgeCheck,
   Bell,
   ChevronsUpDown,
-  CreditCard,
   LogOut,
   SettingsIcon,
-  Sparkles,
 } from "lucide-react";
 import { useLogout } from "#/features/auth/hooks";
 import { authQueryOptions } from "#/features/auth/queries";

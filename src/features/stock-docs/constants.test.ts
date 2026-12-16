@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { binTypesForLotStatus, lotCodeError } from "./constants";
+import {
+	binTypesForLotStatus,
+	issueLotStatuses,
+	lotCodeError,
+} from "./constants";
 
 describe("lotCodeError", () => {
 	it("trống = để hệ thống cấp", () => {
@@ -16,6 +20,25 @@ describe("lotCodeError", () => {
 		expect(lotCodeError("-ABC")).toBeDefined();
 		expect(lotCodeError("Lô 1")).toBeDefined();
 		expect(lotCodeError("A".repeat(51))).toBeDefined();
+	});
+});
+
+describe("trạng thái lô được xuất theo loại phiếu", () => {
+	it("khớp IssueType::allows_status của BE", () => {
+		expect(issueLotStatuses.PRODUCTION).toEqual(["RELEASED"]);
+		expect(issueLotStatuses.SALE).toEqual(["RELEASED"]);
+		expect([...issueLotStatuses.QC_SAMPLE].sort()).toEqual([
+			"QUARANTINE",
+			"RELEASED",
+			"RETEST",
+		]);
+		for (const type of ["RETURN_VENDOR", "SCRAP"] as const)
+			expect([...issueLotStatuses[type]].sort()).toEqual([
+				"QUARANTINE",
+				"REJECTED",
+				"RELEASED",
+				"RETEST",
+			]);
 	});
 });
 

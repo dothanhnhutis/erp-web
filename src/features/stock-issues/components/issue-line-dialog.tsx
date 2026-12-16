@@ -42,6 +42,7 @@ import {
 	LotCombobox,
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
+import { issueQtyOf } from "#/features/production-orders/material-picks";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
 import type { ScanPrefill } from "#/features/scan/prefill";
 import { ScanFieldButton } from "#/features/scan/scan-button";
@@ -258,7 +259,10 @@ export function IssueLineDialog({
 		}
 		form.setFieldValue("lot", lot);
 		form.setFieldValue("from", from);
-		if (qty) form.setFieldValue("qty", qty);
+		if (qty) {
+			form.setFieldValue("uom_id", "");
+			form.setFieldValue("qty", qty);
+		}
 		return scan.feedback;
 	};
 
@@ -334,7 +338,7 @@ export function IssueLineDialog({
 									form.setFieldValue("lot", null);
 									form.setFieldValue("from", null);
 									if (Number(m.remaining_qty_base) > 0)
-										form.setFieldValue("qty", m.remaining_qty_base);
+										form.setFieldValue("qty", issueQtyOf(m.remaining_qty_base));
 								},
 							}}
 						>

@@ -50,13 +50,22 @@ export function getErrorMessage(
 	return getApiErrorMessage(error, fallback);
 }
 
+const arrayLabels: Record<string, string> = { lines: "Dòng", phases: "Pha" };
+
+export function describeFieldError(field: string, messages: string[]) {
+	const message = messages.join(", ");
+	const match = /^(\w+)\[(\d+)\]/.exec(field);
+	if (!match) return message;
+	return `${arrayLabels[match[1]] ?? "Mục"} ${Number(match[2]) + 1}: ${message}`;
+}
+
 export function applyServerErrors(
 	form: AnyFormApi,
 	error: unknown,
 	fallback?: string,
 ): void {
 	const fieldErrors = getValidationErrors(error);
-	if (!fieldErrors) {
+	if (!fieldErrors || Object.keys(fieldErrors).length === 0) {
 		toast.add({ type: "error", title: getErrorMessage(error, fallback) });
 		return;
 	}
@@ -64,13 +73,13 @@ export function applyServerErrors(
 	const unmatched: string[] = [];
 	for (const [field, messages] of Object.entries(fieldErrors)) {
 		const message = messages.join(", ");
-		if (field in form.fieldInfo) {
+		if (!field.includes("[") && field in form.fieldInfo) {
 			form.setFieldMeta(field, (prev) => ({
 				...prev,
 				errorMap: { ...prev?.errorMap, onSubmit: message },
 			}));
 		} else {
-			unmatched.push(message);
+			unmatched.push(describeFieldError(field, messages));
 		}
 	}
 	if (unmatched.length > 0) {

@@ -1,3 +1,4 @@
+import { FormApi } from "@tanstack/react-form";
 import { describe, expect, it } from "vitest";
 import type { BomDetail } from "#/api/bom-api";
 import type { ItemOption } from "#/features/items/components/item-combobox";
@@ -159,5 +160,22 @@ describe("bomFormSchema", () => {
 		v.phases = [];
 		v.lines = [{ ...v.lines[0], component: item("CHAI", "PACKAGING") }];
 		expect(issues(v)).toContain("lines");
+	});
+});
+
+describe("lưu công thức lỗi giữa chừng", () => {
+	it("header đã lưu, dòng chưa lưu: giữ dòng đang sửa, lần sau chỉ gửi dòng", () => {
+		const form = new FormApi({ defaultValues: toFormValues(bom) });
+		form.mount();
+		form.setFieldValue("output_qty", "200");
+		form.setFieldValue("lines[0].qty", "60");
+
+		const saved = { ...bom, output_qty: "200" } as BomDetail;
+		form.update({ defaultValues: toFormValues(saved) });
+
+		const { values } = form.state;
+		expect(values.lines[0].qty).toBe("60");
+		expect(headerPatch(values, saved)).toEqual({});
+		expect(toContentInput(values)).not.toEqual(contentOf(saved));
 	});
 });

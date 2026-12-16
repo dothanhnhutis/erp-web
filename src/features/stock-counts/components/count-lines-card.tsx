@@ -1,5 +1,6 @@
 import { CheckIcon, PencilIcon, PlusIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { isFetchAPIError } from "#/api/api";
 import type { StockCountDetail, StockCountLine } from "#/api/stock-count-api";
 import {
 	createDataTableColumns,
@@ -29,10 +30,7 @@ import {
 	type ScanFeedback,
 	ScannerDialog,
 } from "#/features/scan/scanner-dialog";
-import {
-	useScannedPackages,
-	useScanResolver,
-} from "#/features/scan/use-scan-resolver";
+import { useScanResolver } from "#/features/scan/use-scan-resolver";
 import {
 	BinCell,
 	binPath,
@@ -41,7 +39,6 @@ import {
 	LotCell,
 } from "#/features/stock-docs/components/line-cells";
 import { useDialogState } from "#/hooks/use-dialog-state";
-import { dec } from "#/lib/decimal";
 import { getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime, formatNumber } from "#/lib/format";
 import {
@@ -147,7 +144,7 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 	const counting = count.status === "COUNTING";
 	const canEdit = usePermission("STOCK_COUNT_UPDATE") && counting;
 	const showBook = usePermission("STOCK_COUNT_POST");
-	const { updateLine } = useCountMutations(count.id);
+	const { updateLine, scanPackage } = useCountMutations(count.id);
 	const { mutateAsync: updateLineAsync } = updateLine;
 	const lineDialog = useDialogState<StockCountLine>();
 	const { openEdit } = lineDialog;
@@ -182,16 +179,9 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 	}, [count.lines, filter, q]);
 
 	const resolveScan = useScanResolver();
-	const scanned = useScannedPackages(count.id);
 	const [scannerOpen, setScannerOpen] = useState(false);
 	const [cumulative, setCumulative] = useState(false);
 	const [countBin, setCountBin] = useState<{ id: string; code: string }>();
-	const latestCounted = useRef(new Map<string, string | null>());
-	useEffect(() => {
-		latestCounted.current = new Map(
-			count.lines.map((l) => [l.id, l.counted_qty_base]),
-		);
-	}, [count.lines]);
 
 	const onScan = async (code: string): Promise<ScanFeedback> => {
 		const result = await resolveScan(code);
@@ -224,8 +214,7 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 				text: `Lô ${lot.lot_code} có ở ${matches.length} vị trí trong phiếu — quét nhãn vị trí trước`,
 			};
 		const line = matches[0];
-		const pkgQty =
-			result.kind === "PACKAGE" ? result.package.qty_base : undefined;
+		const pkg = result.kind === "PACKAGE" ? result.package : undefined;
 		if (!line) {
 			const inScope = lot.balances
 				.map((b) => b.bin)
@@ -240,7 +229,12 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 			setScannerOpen(false);
 			setAddPrefill((p) => ({
 				key: p.key + 1,
-				value: { lot, bin, counted: pkgQty },
+				value: {
+					lot,
+					bin,
+					counted: pkg?.qty_base,
+					packageCode: pkg?.package_code,
+				},
 			}));
 			setAddOpen(true);
 			return {
@@ -248,31 +242,25 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 				text: `Lô ${lot.lot_code} không có trong danh sách đếm — thêm lô tìm thấy`,
 			};
 		}
-		if (!(cumulative && result.kind === "PACKAGE")) {
+		if (!cumulative || !pkg) {
 			setScannerOpen(false);
 			openEdit(line);
 			return { tone: "ok", text: `Dòng ${line.line_no} · ${lot.lot_code}` };
 		}
-		const pkg = result.package.package_code;
-		if (scanned.has(pkg))
+		try {
+			const { data } = await scanPackage.mutateAsync({
+				package_code: pkg.package_code,
+				storage_bin_id: line.bin.id,
+			});
 			return {
-				tone: "warn",
-				text: `Thùng ${pkg} đã cộng vào số đếm — bỏ qua (sửa tay nếu cần)`,
+				tone: "ok",
+				text: `Dòng ${data.line_no}: +${formatNumber(data.qty_base)} → ${formatNumber(data.counted_qty_base)} ${line.item.base_uom_code}`,
 			};
-		const before = latestCounted.current.get(line.id) ?? line.counted_qty_base;
-		const next = dec.add(before ?? "0", result.package.qty_base);
-		const { data } = await updateLineAsync({
-			lineId: line.id,
-			input: { counted_qty_base: next },
-		});
-		const saved =
-			data.lines.find((l) => l.id === line.id)?.counted_qty_base ?? next;
-		latestCounted.current.set(line.id, saved);
-		scanned.add(pkg);
-		return {
-			tone: "ok",
-			text: `Dòng ${line.line_no}: +${formatNumber(result.package.qty_base)} → ${formatNumber(saved)} ${line.item.base_uom_code}`,
-		};
+		} catch (error) {
+			if (isFetchAPIError(error) && error.status === 409)
+				return { tone: "warn", text: getErrorMessage(error) };
+			throw error;
+		}
 	};
 
 	const columns = useMemo(
@@ -503,7 +491,7 @@ export function CountLinesCard({ count }: { count: StockCountDetail }) {
 								? `Đang đếm vị trí ${countBin.code}. `
 								: "Quét nhãn vị trí trước nếu một lô nằm nhiều chỗ. "}
 							{cumulative
-								? "Mỗi nhãn thùng cộng SL thùng vào số đếm của dòng; mỗi thùng chỉ cộng một lần."
+								? "Mỗi nhãn thùng cộng SL thùng vào số đếm của dòng; mỗi thùng chỉ cộng một lần, kể cả khi nhiều người cùng quét. Nhập 0 ở dòng để quét lại từ đầu."
 								: "Quét nhãn thùng / lô để mở dòng đếm."}
 						</>
 					}

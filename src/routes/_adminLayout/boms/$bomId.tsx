@@ -61,7 +61,7 @@ function BomDetailPage() {
 				<div className="min-w-0">
 					{editable ? (
 						<BomEditor
-							key={bom.updated_at}
+							key={bom.id}
 							bom={bom}
 							onDirtyChange={setDirty}
 						/>

@@ -3,6 +3,7 @@ import globalServices from "#/api/global";
 import type {
 	AddCountLineInput,
 	CreateStockCountInput,
+	ScanCountPackageInput,
 	StockCountDetail,
 	UpdateCountLineInput,
 	UpdateStockCountInput,
@@ -60,6 +61,14 @@ export function useCountMutations(id: string) {
 			onSuccess: ({ data }) => {
 				queryClient.setQueryData(countKeys.detail(id), data);
 			},
+		}),
+		scanPackage: useMutation({
+			mutationFn: (input: ScanCountPackageInput) => api.scanPackage(id, input),
+			onSuccess: ({ data }) => {
+				queryClient.setQueryData(countKeys.detail(id), data.count);
+			},
+			onError: () =>
+				queryClient.invalidateQueries({ queryKey: countKeys.detail(id) }),
 		}),
 		post: useMutation({
 			mutationFn: () => api.post(id),

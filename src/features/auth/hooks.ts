@@ -20,6 +20,7 @@ export function useLogin({ redirect }: { redirect?: string } = {}) {
 	return useMutation({
 		mutationFn: (input: LoginForm) => globalServices.auth.login(input),
 		onSuccess: async () => {
+			queryClient.clear();
 			const user = await queryClient.query({
 				...authQueryOptions,
 				staleTime: 0,

@@ -48,7 +48,8 @@ export function BomActions({
 
 	const label = `${bom.item.code} v${bom.version}`;
 	const isDraft = bom.status === "DRAFT";
-	const selfCreated = me?.id === bom.created_by.id;
+	const selfInvolved =
+		!!me && (me.id === bom.created_by.id || me.id === bom.submitted_by?.id);
 
 	return (
 		<>
@@ -101,10 +102,10 @@ export function BomActions({
 						Trả lại
 					</Button>
 					<Button
-						disabled={selfCreated}
+						disabled={selfInvolved}
 						title={
-							selfCreated
-								? "Người duyệt công thức phải khác người lập"
+							selfInvolved
+								? "Người duyệt công thức phải khác người lập và người gửi duyệt"
 								: undefined
 						}
 						onClick={() => setDialog("approve")}

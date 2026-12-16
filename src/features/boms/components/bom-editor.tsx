@@ -1,7 +1,7 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import type { BomDetail } from "#/api/bom-api";
 import type { ProductionType } from "#/api/production-order-api";
 import { Button } from "#/components/ui/button";
@@ -39,8 +39,10 @@ function useBomEditorForm(bom: BomDetail | undefined) {
 	const { create } = useCreateBom();
 	const { update, replaceContent } = useBomMutations(bom?.id ?? "");
 
+	const defaultValues = useMemo(() => toFormValues(bom), [bom]);
+
 	const form = useForm({
-		defaultValues: toFormValues(bom),
+		defaultValues,
 		validators: { onSubmit: bomFormSchema },
 		onSubmit: async ({ value, formApi }) => {
 			try {

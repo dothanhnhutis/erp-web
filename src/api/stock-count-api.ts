@@ -75,6 +75,21 @@ export type AddCountLineInput = {
 	storage_bin_id: string;
 	counted_qty_base: Decimal;
 	notes?: string | null;
+	package_code?: string;
+};
+
+export type ScanCountPackageInput = {
+	package_code: string;
+	storage_bin_id?: string;
+};
+
+export type StockCountScan = {
+	line_id: string;
+	line_no: number;
+	package_code: string;
+	qty_base: Decimal;
+	counted_qty_base: Decimal;
+	count: StockCountDetail;
 };
 
 export class StockCountApi {
@@ -110,6 +125,10 @@ export class StockCountApi {
 
 	updateLine(id: string, lineId: string, input: UpdateCountLineInput) {
 		return this.http.patch<StockCountDetail>(`/${id}/lines/${lineId}`, input);
+	}
+
+	scanPackage(id: string, input: ScanCountPackageInput) {
+		return this.http.post<StockCountScan>(`/${id}/scans`, input);
 	}
 
 	post(id: string) {

@@ -1,8 +1,4 @@
-import {
-	type ErrorInterceptor,
-	FetchAPI,
-	type FetchAPIRequestConfig,
-} from "./api";
+import { FetchAPI, type FetchAPIRequestConfig } from "./api";
 import AuthApi from "./auth-api";
 import { BomApi } from "./bom-api";
 import { GoodsReceiptApi } from "./goods-receipt-api";
@@ -13,6 +9,7 @@ import { NotificationApi } from "./notification-api";
 import { ProductionOrderApi } from "./production-order-api";
 import { PurchaseOrderApi } from "./purchase-order-api";
 import RoleApi from "./role-api";
+import { createAuthRefreshInterceptor } from "./session-refresh";
 import { StockAdjustmentApi } from "./stock-adjustment-api";
 import { StockApi } from "./stock-api";
 import { StockCountApi } from "./stock-count-api";
@@ -35,30 +32,16 @@ const baseConfig: FetchAPIRequestConfig = {
 	},
 };
 
-let refreshing: Promise<unknown> | null = null;
 let onSessionExpired: (() => void) | null = null;
 
 export function setSessionExpiredHandler(handler: () => void) {
 	onSessionExpired = handler;
 }
 
-function refreshSession() {
-	refreshing ??= globalServices.auth.refreshToken().finally(() => {
-		refreshing = null;
-	});
-	return refreshing;
-}
-
-const authRefreshInterceptor: ErrorInterceptor = async (error, retry) => {
-	if (error.status !== 401 || error.config.skipAuthRefresh) throw error;
-	try {
-		await refreshSession();
-	} catch {
-		onSessionExpired?.();
-		throw error;
-	}
-	return retry();
-};
+const authRefreshInterceptor = createAuthRefreshInterceptor({
+	refresh: () => globalServices.auth.refreshToken(),
+	onExpired: () => onSessionExpired?.(),
+});
 
 function createHttp(path: string) {
 	const http = FetchAPI.create({ ...baseConfig, baseUrl: `${host}${path}` });

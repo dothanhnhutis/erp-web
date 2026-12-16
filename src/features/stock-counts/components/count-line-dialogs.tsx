@@ -145,6 +145,7 @@ const addSchema = z.object({
 		"Số đếm phải lớn hơn 0, tối đa 12 chữ số phần nguyên và 6 chữ số thập phân",
 	),
 	notes: optionalTextSchema(500, "Ghi chú dòng"),
+	package_code: z.string(),
 });
 
 export function countScopeProblem(count: StockCountDetail, bin: BinOption) {
@@ -161,6 +162,7 @@ export type FoundLotPrefill = {
 	lot: LotOption;
 	bin: BinOption | null;
 	counted?: string;
+	packageCode?: string;
 };
 
 export function AddFoundLotDialog({
@@ -181,6 +183,7 @@ export function AddFoundLotDialog({
 			bin: (prefill?.bin ?? null) as BinOption | null,
 			counted: prefill?.counted ?? "",
 			notes: "",
+			package_code: prefill?.packageCode ?? "",
 		},
 		validators: { onSubmit: addSchema },
 		onSubmit: async ({ value }) => {
@@ -191,6 +194,7 @@ export function AddFoundLotDialog({
 					storage_bin_id: (value.bin as BinOption).id,
 					counted_qty_base: normalizeDecimal(value.counted),
 					notes: notes || null,
+					package_code: value.package_code || undefined,
 				});
 				toast.add({ type: "success", title: "Đã thêm lô tìm thấy" });
 				onOpenChange(false);
@@ -212,7 +216,12 @@ export function AddFoundLotDialog({
 			className="sm:max-w-2xl"
 		>
 			<div className="grid gap-4 sm:grid-cols-2">
-				<form.Field name="lot">
+				<form.Field
+					name="lot"
+					listeners={{
+						onChange: () => form.setFieldValue("package_code", ""),
+					}}
+				>
 					{(field) => (
 						<FormField field={field} label="Lô" required>
 							<div className="flex gap-2">
@@ -231,12 +240,18 @@ export function AddFoundLotDialog({
 											return undefined;
 										const problem = lotProblem(result.lot, {});
 										if (problem) return { tone: "error", text: problem };
-										field.handleChange(result.lot);
+										if (result.lot.id !== field.state.value?.id)
+											field.handleChange(result.lot);
 										if (
 											result.kind === "PACKAGE" &&
 											!form.getFieldValue("counted")
-										)
+										) {
 											form.setFieldValue("counted", result.package.qty_base);
+											form.setFieldValue(
+												"package_code",
+												result.package.package_code,
+											);
+										}
 										return undefined;
 									}}
 								/>

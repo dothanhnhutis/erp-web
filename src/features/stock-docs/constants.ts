@@ -112,9 +112,9 @@ export const issueTypeOptions: SelectOption<IssueType>[] = [
 export const issueLotStatuses: Record<IssueType, readonly LotStatus[]> = {
 	PRODUCTION: ["RELEASED"],
 	SALE: ["RELEASED"],
-	QC_SAMPLE: ["QUARANTINE", "RELEASED"],
-	RETURN_VENDOR: ["QUARANTINE", "RELEASED", "REJECTED"],
-	SCRAP: ["QUARANTINE", "RELEASED", "REJECTED"],
+	QC_SAMPLE: ["QUARANTINE", "RELEASED", "RETEST"],
+	RETURN_VENDOR: ["QUARANTINE", "RELEASED", "RETEST", "REJECTED"],
+	SCRAP: ["QUARANTINE", "RELEASED", "RETEST", "REJECTED"],
 };
 
 export const issueStrict = (type: IssueType) =>
