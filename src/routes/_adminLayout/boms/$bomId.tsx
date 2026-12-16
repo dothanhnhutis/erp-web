@@ -60,11 +60,7 @@ function BomDetailPage() {
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<div className="min-w-0">
 					{editable ? (
-						<BomEditor
-							key={bom.id}
-							bom={bom}
-							onDirtyChange={setDirty}
-						/>
+						<BomEditor key={bom.id} bom={bom} onDirtyChange={setDirty} />
 					) : (
 						<BomView bom={bom} />
 					)}
