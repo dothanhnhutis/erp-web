@@ -13,6 +13,7 @@ export type VendorLot = {
 	item: ItemRef;
 	vendor: VendorRef | null;
 	vendor_lot_code: string;
+	coa_name: string | null;
 	manufacturer: string | null;
 	mfg_date: PartialDate | null;
 	expiry_date: PartialDate | null;
@@ -35,6 +36,7 @@ export type CreateVendorLotInput = {
 	item_id: string;
 	vendor_id?: string | null;
 	vendor_lot_code: string;
+	coa_name?: string | null;
 	manufacturer?: string | null;
 	mfg_date?: PartialDate | null;
 	expiry_date?: PartialDate | null;
@@ -43,6 +45,7 @@ export type CreateVendorLotInput = {
 
 export type UpdateVendorLotInput = {
 	vendor_lot_code?: string;
+	coa_name?: string;
 	manufacturer?: string;
 	mfg_date?: PartialDate | null;
 	expiry_date?: PartialDate | null;
@@ -54,6 +57,12 @@ export class VendorLotApi {
 
 	list(query: VendorLotListQuery) {
 		return this.http.get<Page<VendorLot>>("", { params: query });
+	}
+
+	coaNameSuggestion(itemId: string, vendorId?: string) {
+		return this.http.get<{ coa_name: string | null }>("/coa-name-suggestion", {
+			params: { item_id: itemId, vendor_id: vendorId },
+		});
 	}
 
 	get(id: string) {

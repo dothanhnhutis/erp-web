@@ -43,6 +43,10 @@ import {
 	QTY_LIMIT,
 	QTY_MESSAGE,
 } from "#/features/stock-docs/constants";
+import {
+	CoaNameField,
+	useCoaNameSuggestion,
+} from "#/features/vendor-lots/components/coa-name-field";
 import { VendorLotCombobox } from "#/features/vendor-lots/components/vendor-lot-combobox";
 import { VendorItemCombobox } from "#/features/vendors/components/vendor-item-combobox";
 import {
@@ -88,6 +92,7 @@ const baseSchema = z
 		vl_mode: z.string(),
 		vendor_lot: z.custom<VendorLotRef | null>(),
 		new_code: z.string().max(100, "Số lô NCC tối đa 100 ký tự"),
+		new_coa_name: optionalTextSchema(255, "Tên trên COA"),
 		new_manufacturer: optionalTextSchema(255, "Nhà sản xuất"),
 		new_mfg: optionalPartialDateSchema("Ngày sản xuất"),
 		new_expiry: optionalPartialDateSchema("Hạn dùng"),
@@ -143,6 +148,7 @@ export function GrLineDialog({
 			vl_mode: (line?.vendor_lot ? "existing" : "none") as string,
 			vendor_lot: (line?.vendor_lot ?? null) as VendorLotRef | null,
 			new_code: "",
+			new_coa_name: "",
 			new_manufacturer: "",
 			new_mfg: "",
 			new_expiry: "",
@@ -174,6 +180,7 @@ export function GrLineDialog({
 				mode === "new"
 					? {
 							vendor_lot_code: value.new_code.trim(),
+							coa_name: value.new_coa_name.trim() || null,
 							manufacturer: value.new_manufacturer.trim() || null,
 							mfg_date: value.new_mfg || null,
 							expiry_date: value.new_expiry || null,
@@ -255,6 +262,15 @@ export function GrLineDialog({
 	const poPrice = line?.po_line?.unit_price ?? poLine?.unit_price;
 	const itemId = line?.item.id ?? poLine?.item.id ?? pickedItemId;
 	const vlMode = useStore(form.store, (s) => s.values.vl_mode);
+
+	const suggestedName = useCoaNameSuggestion({
+		form,
+		name: "new_coa_name",
+		itemId,
+		vendorId,
+		active: open && vlMode === "new",
+		autofill: true,
+	});
 
 	const openPos = useOpenPurchaseOrders(!line && poMode ? vendorId : undefined);
 	const po = useQuery({ ...poDetailQueryOptions(poId), enabled: !!poId });
@@ -632,6 +648,11 @@ export function GrLineDialog({
 								)}
 							</form.Field>
 						</div>
+						<form.Field name="new_coa_name">
+							{(field) => (
+								<CoaNameField field={field} suggested={suggestedName} />
+							)}
+						</form.Field>
 						<div className="grid gap-4 sm:grid-cols-2">
 							<form.Field name="new_mfg">
 								{(field) => (

@@ -45,6 +45,7 @@ export function useOrderMutations(id: string) {
 			stockKeys.all,
 			issueKeys.all,
 			productionOrderKeys.materials(id),
+			productionOrderKeys.dossier(id),
 		])
 			void queryClient.invalidateQueries({ queryKey });
 		return apply(detail);

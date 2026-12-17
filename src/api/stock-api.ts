@@ -1,4 +1,4 @@
-import { getExcel } from "#/lib/excel-export";
+import { getFile } from "#/lib/file-export";
 import type { FetchAPI } from "./api";
 import type { LotBalance } from "./lot-api";
 import type { IssueLineInput } from "./stock-issue-api";
@@ -184,7 +184,7 @@ export class StockApi {
 	}
 
 	exportBalances(query: BalanceListQuery) {
-		return getExcel(this.http, "/balances/export", query);
+		return getFile(this.http, "/balances/export", query);
 	}
 
 	movements(query: MovementListQuery) {
@@ -192,7 +192,7 @@ export class StockApi {
 	}
 
 	exportMovements(query: MovementListQuery) {
-		return getExcel(this.http, "/movements/export", query);
+		return getFile(this.http, "/movements/export", query);
 	}
 
 	itemCard(itemId: string, query: StockCardQuery) {
@@ -202,7 +202,7 @@ export class StockApi {
 	}
 
 	exportItemCard(itemId: string, query: StockCardQuery) {
-		return getExcel(this.http, `/items/${itemId}/card/export`, query);
+		return getFile(this.http, `/items/${itemId}/card/export`, query);
 	}
 
 	summary(query: StockSummaryQuery) {
@@ -210,7 +210,7 @@ export class StockApi {
 	}
 
 	exportSummary(query: StockSummaryQuery) {
-		return getExcel(this.http, "/summary/export", query);
+		return getFile(this.http, "/summary/export", query);
 	}
 
 	expiringAlerts(query: ExpiringAlertQuery) {

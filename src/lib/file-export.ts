@@ -1,14 +1,19 @@
 import type { FetchAPI, FetchAPIResponse, QueryParams } from "#/api/api";
 
-export type ExcelResponse = FetchAPIResponse<Blob>;
+export type FileResponse = FetchAPIResponse<Blob>;
 
 const EXPORT_TIMEOUT_MS = 5 * 60_000;
 
-export const getExcel = (http: FetchAPI, url: string, query: QueryParams) =>
+export const getFile = (
+	http: FetchAPI,
+	url: string,
+	query?: QueryParams,
+	timeout = EXPORT_TIMEOUT_MS,
+) =>
 	http.get<Blob>(url, {
 		params: query,
 		responseType: "blob",
-		timeout: EXPORT_TIMEOUT_MS,
+		timeout,
 	});
 
 export function fileNameFrom(disposition: string | null, fallback: string) {
@@ -23,14 +28,11 @@ export function fileNameFrom(disposition: string | null, fallback: string) {
 	return /filename="([^"]+)"/i.exec(disposition ?? "")?.[1] ?? fallback;
 }
 
-export function saveExcel({ data, headers }: ExcelResponse) {
+export function saveFile({ data, headers }: FileResponse, fallback: string) {
 	const url = URL.createObjectURL(data);
 	const link = document.createElement("a");
 	link.href = url;
-	link.download = fileNameFrom(
-		headers.get("Content-Disposition"),
-		"bao-cao.xlsx",
-	);
+	link.download = fileNameFrom(headers.get("Content-Disposition"), fallback);
 	document.body.append(link);
 	link.click();
 	link.remove();

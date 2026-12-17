@@ -144,6 +144,11 @@ export const navMain: NavSideBar[] = [
 			{ title: "Thẻ kho", url: "/stock/card", perm: "STOCK_VIEW" },
 			{ title: "Nhập – xuất – tồn", url: "/stock/summary", perm: "STOCK_VIEW" },
 			{
+				title: "Kiểm nhập nguyên liệu",
+				url: "/reports/material-receipts",
+				perm: "GOODS_RECEIPT_VIEW",
+			},
+			{
 				title: "Điều chỉnh giá vốn",
 				url: "/cost-adjustments",
 				perm: "STOCK_VIEW",

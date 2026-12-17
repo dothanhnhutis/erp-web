@@ -10,6 +10,8 @@ export const productionOrderKeys = {
 	detail: (id: string) => [...productionOrderKeys.all, "detail", id] as const,
 	materials: (id: string) =>
 		[...productionOrderKeys.detail(id), "materials"] as const,
+	dossier: (id: string) =>
+		[...productionOrderKeys.detail(id), "dossier"] as const,
 	completionDefaults: (id: string, mfgDate: string) =>
 		[
 			...productionOrderKeys.detail(id),
@@ -39,6 +41,13 @@ export const orderMaterialsQueryOptions = (id: string) =>
 		queryKey: productionOrderKeys.materials(id),
 		queryFn: async () =>
 			(await globalServices.productionOrder.materials(id)).data,
+	});
+
+export const orderDossierQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: productionOrderKeys.dossier(id),
+		queryFn: async () =>
+			(await globalServices.productionOrder.dossier(id)).data,
 	});
 
 export const completionDefaultsQueryOptions = (id: string, mfgDate: string) =>

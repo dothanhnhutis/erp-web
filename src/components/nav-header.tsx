@@ -203,6 +203,7 @@ const reportGroup: NavBreadcrumb = {
 		{ label: "Sổ kho", url: "/stock/movements" },
 		{ label: "Thẻ kho", url: "/stock/card" },
 		{ label: "Nhập – xuất – tồn", url: "/stock/summary" },
+		{ label: "Kiểm nhập nguyên liệu", url: "/reports/material-receipts" },
 		{ label: "Điều chỉnh giá vốn", url: "/cost-adjustments" },
 		{ label: "Cảnh báo", url: "/stock/alerts" },
 		{ label: "Khoá sổ kho", url: "/inventory-periods" },
@@ -388,6 +389,10 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 	{
 		pattern: "/stock/summary",
 		crumbs: () => report("Nhập – xuất – tồn", "/stock/summary"),
+	},
+	{
+		pattern: "/reports/material-receipts",
+		crumbs: () => report("Kiểm nhập nguyên liệu", "/reports/material-receipts"),
 	},
 	{
 		pattern: "/stock/alerts",

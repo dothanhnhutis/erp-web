@@ -10,6 +10,7 @@ import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
 import { productionTypeLabels } from "#/features/boms/constants";
 import { CompleteDialog } from "#/features/production-orders/components/complete-dialog";
+import { DossierTab } from "#/features/production-orders/components/dossier-tab";
 import { MaterialsTab } from "#/features/production-orders/components/materials-tab";
 import { OrderActions } from "#/features/production-orders/components/order-actions";
 import { OrderAuditCard } from "#/features/production-orders/components/order-audit-card";
@@ -31,6 +32,7 @@ const TABS = [
 	"reservations",
 	"issues",
 	"receipt",
+	"dossier",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -59,11 +61,13 @@ function ProductionOrderDetailPage() {
 		productionOrderDetailQueryOptions(orderId),
 	);
 	const canViewBom = usePermission("BOM_VIEW");
+	const canViewDossier = usePermission("STOCK_VIEW");
 	const [dialog, setDialog] = useState<DialogKind>(null);
 	const openChange = (kind: DialogKind) => (open: boolean) =>
 		setDialog(open ? kind : null);
-	const tab: Tab =
-		search.tab ?? (order.status === "DRAFT" ? "info" : "materials");
+	const wanted =
+		search.tab === "dossier" && !canViewDossier ? undefined : search.tab;
+	const tab: Tab = wanted ?? (order.status === "DRAFT" ? "info" : "materials");
 
 	return (
 		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
@@ -129,6 +133,9 @@ function ProductionOrderDetailPage() {
 							Xuất / trả ({order.issues.length + order.returns.length})
 						</TabsTrigger>
 						<TabsTrigger value="receipt">Thành phẩm</TabsTrigger>
+						{canViewDossier && (
+							<TabsTrigger value="dossier">Hồ sơ mẻ</TabsTrigger>
+						)}
 					</TabsList>
 					<TabsContent value="info" className="mt-4">
 						<OrderHeaderForm key={order.updated_at} order={order} />
@@ -151,6 +158,11 @@ function ProductionOrderDetailPage() {
 					<TabsContent value="receipt" className="mt-4">
 						<ReceiptTab order={order} />
 					</TabsContent>
+					{canViewDossier && (
+						<TabsContent value="dossier" className="mt-4">
+							<DossierTab orderId={order.id} />
+						</TabsContent>
+					)}
 				</Tabs>
 				<div className="space-y-6">
 					<OrderAuditCard order={order} />

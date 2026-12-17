@@ -1,4 +1,4 @@
-import { getExcel } from "#/lib/excel-export";
+import { getFile } from "#/lib/file-export";
 import type { FetchAPI } from "./api";
 import type { CustomerRef } from "./customer-api";
 import type { StockDocStatus } from "./stock-types";
@@ -148,7 +148,7 @@ export class SalesOrderApi {
 	}
 
 	exportList(query: SalesOrderListQuery) {
-		return getExcel(this.http, "/export", query);
+		return getFile(this.http, "/export", query);
 	}
 
 	get(id: string) {

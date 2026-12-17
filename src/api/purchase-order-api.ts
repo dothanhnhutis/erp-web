@@ -1,4 +1,4 @@
-import { getExcel } from "#/lib/excel-export";
+import { getFile } from "#/lib/file-export";
 import type { FetchAPI } from "./api";
 import type {
 	Currency,
@@ -131,7 +131,7 @@ export class PurchaseOrderApi {
 	}
 
 	exportList(query: PurchaseOrderListQuery) {
-		return getExcel(this.http, "/export", query);
+		return getFile(this.http, "/export", query);
 	}
 
 	get(id: string) {

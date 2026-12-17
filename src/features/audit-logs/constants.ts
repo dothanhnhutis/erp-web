@@ -33,6 +33,7 @@ const fieldLabels: Record<string, string> = {
 	close_reason: "Lý do đóng",
 	closed_at: "Thời điểm đóng",
 	closed_by: "Người đóng",
+	coa_name: "Tên trên COA",
 	code: "Mã",
 	completed_at: "Thời điểm hoàn thành",
 	completed_by: "Người hoàn thành",

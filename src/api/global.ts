@@ -8,6 +8,7 @@ import { GoodsReceiptApi } from "./goods-receipt-api";
 import { InventoryPeriodApi } from "./inventory-period-api";
 import { ItemApi } from "./item-api";
 import { LotApi, MarketLotApi, PackageApi, ScanApi } from "./lot-api";
+import { MaterialReceiptReportApi } from "./material-receipt-report-api";
 import { NotificationApi } from "./notification-api";
 import { PayableApi } from "./payable-api";
 import { ProductionOrderApi } from "./production-order-api";
@@ -101,6 +102,9 @@ class GlobalServices {
 	public stock = new StockApi(createHttp("/stock"));
 	public bom = new BomApi(createHttp("/boms"));
 	public notification = new NotificationApi(createHttp("/notifications"));
+	public materialReceiptReport = new MaterialReceiptReportApi(
+		createHttp("/reports/material-receipts"),
+	);
 	public inventoryPeriod = new InventoryPeriodApi(
 		createHttp("/inventory-periods"),
 	);

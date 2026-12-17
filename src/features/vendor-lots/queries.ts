@@ -7,6 +7,8 @@ export const vendorLotKeys = {
 	lists: () => [...vendorLotKeys.all, "list"] as const,
 	list: (query: VendorLotListQuery) =>
 		[...vendorLotKeys.lists(), query] as const,
+	coaName: (itemId: string, vendorId?: string) =>
+		[...vendorLotKeys.all, "coa-name", itemId, vendorId ?? null] as const,
 	detail: (id: string) => [...vendorLotKeys.all, "detail", id] as const,
 };
 
@@ -21,4 +23,15 @@ export const vendorLotQueryOptions = (id: string) =>
 	queryOptions({
 		queryKey: vendorLotKeys.detail(id),
 		queryFn: async () => (await globalServices.vendorLot.get(id)).data,
+	});
+
+export const coaNameSuggestionQueryOptions = (
+	itemId: string,
+	vendorId?: string,
+) =>
+	queryOptions({
+		queryKey: vendorLotKeys.coaName(itemId, vendorId),
+		queryFn: async () =>
+			(await globalServices.vendorLot.coaNameSuggestion(itemId, vendorId)).data
+				.coa_name,
 	});

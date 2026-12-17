@@ -1,3 +1,4 @@
+import { getFile } from "#/lib/file-export";
 import type { FetchAPI } from "./api";
 import type { BomStatus } from "./bom-api";
 import type {
@@ -256,6 +257,56 @@ export type CompletionDefaults = {
 	market_lot_code: string | null;
 };
 
+export type DossierOrder = {
+	id: string;
+	order_number: string;
+	batch_no: string;
+	production_type: ProductionType;
+	status: ProductionOrderStatus;
+	item: ItemRef;
+	market_lot_code: string | null;
+};
+
+export type DossierFile = { original_name: string; size_bytes: number };
+
+export type DossierInvoice = {
+	source: "VENDOR_INVOICE" | "GOODS_RECEIPT";
+	id: string;
+	number: string | null;
+	invoice_date: DateString | null;
+	files: DossierFile[];
+};
+
+export type DossierMissing = "COA" | "INVOICE";
+
+export type DossierMaterial = {
+	item: ItemRef;
+	lot: { id: string; lot_code: string };
+	vendor_lot: { id: string; vendor_lot_code: string } | null;
+	vendor_name: string | null;
+	qty_base: Decimal;
+	base_uom_code: string;
+	produced_by_order_id: string | null;
+	coa: DossierFile | null;
+	invoices: DossierInvoice[];
+	missing: DossierMissing[];
+};
+
+export type DossierBatch = {
+	order: DossierOrder;
+	materials: DossierMaterial[];
+};
+
+export type ProductionDossier = {
+	order: DossierOrder;
+	batches: DossierBatch[];
+	file_count: number;
+	total_bytes: number;
+	missing_count: number;
+};
+
+const DOSSIER_TIMEOUT_MS = 15 * 60_000;
+
 export class ProductionOrderApi {
 	constructor(private readonly http: FetchAPI) {}
 
@@ -269,6 +320,19 @@ export class ProductionOrderApi {
 
 	materials(id: string) {
 		return this.http.get<MaterialShortage[]>(`/${id}/materials`);
+	}
+
+	dossier(id: string) {
+		return this.http.get<ProductionDossier>(`/${id}/dossier`);
+	}
+
+	downloadDossier(id: string) {
+		return getFile(
+			this.http,
+			`/${id}/dossier/download`,
+			undefined,
+			DOSSIER_TIMEOUT_MS,
+		);
 	}
 
 	create(input: CreateProductionOrderInput) {

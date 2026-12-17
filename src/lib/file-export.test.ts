@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileNameFrom } from "./excel-export";
+import { fileNameFrom } from "./file-export";
 
 describe("fileNameFrom", () => {
 	it("đọc tên file từ Content-Disposition", () => {

@@ -144,6 +144,11 @@ function VendorLotDetailPage() {
 										? `${vendorLot.vendor.code} — ${vendorLot.vendor.name}`
 										: "Không có (mua lẻ)"}
 								</InfoItem>
+								<InfoItem label="Tên trên COA">
+									{vendorLot.coa_name ?? (
+										<span className="text-muted-foreground">Chưa nhập</span>
+									)}
+								</InfoItem>
 								<InfoItem label="Nhà sản xuất">
 									{vendorLot.manufacturer ?? "—"}
 								</InfoItem>

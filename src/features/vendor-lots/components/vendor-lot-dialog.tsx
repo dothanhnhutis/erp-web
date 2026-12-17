@@ -1,4 +1,4 @@
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import * as z from "zod";
 import type { ItemRef, VendorRef } from "#/api/vendor-api";
@@ -24,6 +24,7 @@ import { applyServerErrors } from "#/lib/form-errors";
 import { optionalTextSchema } from "#/lib/master-data";
 import { expiryAfterMfg, optionalPartialDateSchema } from "#/lib/partial-date";
 import { useCreateVendorLot, useVendorLotMutations } from "../hooks";
+import { CoaNameField, useCoaNameSuggestion } from "./coa-name-field";
 
 const schema = z
 	.object({
@@ -34,6 +35,7 @@ const schema = z
 			.trim()
 			.min(1, "Vui lòng nhập số lô NCC")
 			.max(100, "Số lô NCC tối đa 100 ký tự"),
+		coa_name: optionalTextSchema(255, "Tên trên COA"),
 		manufacturer: optionalTextSchema(255, "Nhà sản xuất"),
 		mfg_date: optionalPartialDateSchema("Ngày sản xuất"),
 		expiry_date: optionalPartialDateSchema("Hạn dùng"),
@@ -64,6 +66,7 @@ export function VendorLotDialog({
 			vendor: (vendorLot?.vendor ?? null) as VendorRef | null,
 			item: (vendorLot?.item ?? null) as ItemOption | null,
 			vendor_lot_code: vendorLot?.vendor_lot_code ?? "",
+			coa_name: vendorLot?.coa_name ?? "",
 			manufacturer: vendorLot?.manufacturer ?? "",
 			mfg_date: vendorLot?.mfg_date ?? "",
 			expiry_date: vendorLot?.expiry_date ?? "",
@@ -79,12 +82,14 @@ export function VendorLotDialog({
 		},
 		onSubmit: async ({ value }) => {
 			const code = value.vendor_lot_code.trim();
+			const coaName = value.coa_name.trim();
 			const manufacturer = value.manufacturer.trim();
 			const notes = value.notes.trim();
 			try {
 				if (vendorLot) {
 					const patch: UpdateVendorLotInput = {};
 					if (code !== vendorLot.vendor_lot_code) patch.vendor_lot_code = code;
+					if (coaName !== (vendorLot.coa_name ?? "")) patch.coa_name = coaName;
 					if (manufacturer !== (vendorLot.manufacturer ?? ""))
 						patch.manufacturer = manufacturer;
 					if (value.mfg_date !== (vendorLot.mfg_date ?? ""))
@@ -100,6 +105,7 @@ export function VendorLotDialog({
 						item_id: (value.item as ItemOption).id,
 						vendor_id: value.vendor?.id ?? null,
 						vendor_lot_code: code,
+						coa_name: coaName || null,
 						manufacturer: manufacturer || null,
 						mfg_date: value.mfg_date || null,
 						expiry_date: value.expiry_date || null,
@@ -117,6 +123,17 @@ export function VendorLotDialog({
 				applyServerErrors(form, error);
 			}
 		},
+	});
+
+	const itemId = useStore(form.store, (s) => s.values.item?.id);
+	const vendorId = useStore(form.store, (s) => s.values.vendor?.id);
+	const suggestedName = useCoaNameSuggestion({
+		form,
+		name: "coa_name",
+		itemId,
+		vendorId,
+		active: open && canSave,
+		autofill: !vendorLot,
 	});
 
 	return (
@@ -236,6 +253,15 @@ export function VendorLotDialog({
 					)}
 				</form.Field>
 			</div>
+			<form.Field name="coa_name">
+				{(field) => (
+					<CoaNameField
+						field={field}
+						suggested={suggestedName}
+						disabled={!canSave}
+					/>
+				)}
+			</form.Field>
 			<div className="grid gap-4 sm:grid-cols-2">
 				<form.Field name="mfg_date">
 					{(field) => (

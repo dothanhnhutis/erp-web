@@ -50,6 +50,7 @@ import { Route as AdminLayoutProductionOrdersNewRouteImport } from './routes/_ad
 import { Route as AdminLayoutPurchaseOrdersIndexRouteImport } from './routes/_adminLayout/purchase-orders/index'
 import { Route as AdminLayoutPurchaseOrdersPoIdRouteImport } from './routes/_adminLayout/purchase-orders/$poId'
 import { Route as AdminLayoutPurchaseOrdersNewRouteImport } from './routes/_adminLayout/purchase-orders/new'
+import { Route as AdminLayoutReportsMaterialReceiptsRouteImport } from './routes/_adminLayout/reports/material-receipts'
 import { Route as AdminLayoutRolesIndexRouteImport } from './routes/_adminLayout/roles/index'
 import { Route as AdminLayoutRolesRoleIdRouteImport } from './routes/_adminLayout/roles/$roleId'
 import { Route as AdminLayoutRolesNewRouteImport } from './routes/_adminLayout/roles/new'
@@ -325,6 +326,12 @@ const AdminLayoutPurchaseOrdersNewRoute =
   AdminLayoutPurchaseOrdersNewRouteImport.update({
     id: '/purchase-orders/new',
     path: '/purchase-orders/new',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutReportsMaterialReceiptsRoute =
+  AdminLayoutReportsMaterialReceiptsRouteImport.update({
+    id: '/reports/material-receipts',
+    path: '/reports/material-receipts',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
 const AdminLayoutRolesIndexRoute = AdminLayoutRolesIndexRouteImport.update({
@@ -639,6 +646,7 @@ export interface FileRoutesByFullPath {
   '/production-orders/new': typeof AdminLayoutProductionOrdersNewRoute
   '/purchase-orders/$poId': typeof AdminLayoutPurchaseOrdersPoIdRoute
   '/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
+  '/reports/material-receipts': typeof AdminLayoutReportsMaterialReceiptsRoute
   '/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
   '/roles/new': typeof AdminLayoutRolesNewRoute
   '/sales-orders/$soId': typeof AdminLayoutSalesOrdersSoIdRoute
@@ -727,6 +735,7 @@ export interface FileRoutesByTo {
   '/production-orders/new': typeof AdminLayoutProductionOrdersNewRoute
   '/purchase-orders/$poId': typeof AdminLayoutPurchaseOrdersPoIdRoute
   '/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
+  '/reports/material-receipts': typeof AdminLayoutReportsMaterialReceiptsRoute
   '/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
   '/roles/new': typeof AdminLayoutRolesNewRoute
   '/sales-orders/$soId': typeof AdminLayoutSalesOrdersSoIdRoute
@@ -820,6 +829,7 @@ export interface FileRoutesById {
   '/_adminLayout/production-orders/new': typeof AdminLayoutProductionOrdersNewRoute
   '/_adminLayout/purchase-orders/$poId': typeof AdminLayoutPurchaseOrdersPoIdRoute
   '/_adminLayout/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
+  '/_adminLayout/reports/material-receipts': typeof AdminLayoutReportsMaterialReceiptsRoute
   '/_adminLayout/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
   '/_adminLayout/roles/new': typeof AdminLayoutRolesNewRoute
   '/_adminLayout/sales-orders/$soId': typeof AdminLayoutSalesOrdersSoIdRoute
@@ -912,6 +922,7 @@ export interface FileRouteTypes {
     | '/production-orders/new'
     | '/purchase-orders/$poId'
     | '/purchase-orders/new'
+    | '/reports/material-receipts'
     | '/roles/$roleId'
     | '/roles/new'
     | '/sales-orders/$soId'
@@ -1000,6 +1011,7 @@ export interface FileRouteTypes {
     | '/production-orders/new'
     | '/purchase-orders/$poId'
     | '/purchase-orders/new'
+    | '/reports/material-receipts'
     | '/roles/$roleId'
     | '/roles/new'
     | '/sales-orders/$soId'
@@ -1092,6 +1104,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/production-orders/new'
     | '/_adminLayout/purchase-orders/$poId'
     | '/_adminLayout/purchase-orders/new'
+    | '/_adminLayout/reports/material-receipts'
     | '/_adminLayout/roles/$roleId'
     | '/_adminLayout/roles/new'
     | '/_adminLayout/sales-orders/$soId'
@@ -1452,6 +1465,13 @@ declare module '@tanstack/react-router' {
       path: '/purchase-orders/new'
       fullPath: '/purchase-orders/new'
       preLoaderRoute: typeof AdminLayoutPurchaseOrdersNewRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/reports/material-receipts': {
+      id: '/_adminLayout/reports/material-receipts'
+      path: '/reports/material-receipts'
+      fullPath: '/reports/material-receipts'
+      preLoaderRoute: typeof AdminLayoutReportsMaterialReceiptsRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/roles/': {
@@ -1840,6 +1860,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutProductionOrdersNewRoute: typeof AdminLayoutProductionOrdersNewRoute
   AdminLayoutPurchaseOrdersPoIdRoute: typeof AdminLayoutPurchaseOrdersPoIdRoute
   AdminLayoutPurchaseOrdersNewRoute: typeof AdminLayoutPurchaseOrdersNewRoute
+  AdminLayoutReportsMaterialReceiptsRoute: typeof AdminLayoutReportsMaterialReceiptsRoute
   AdminLayoutRolesRoleIdRoute: typeof AdminLayoutRolesRoleIdRoute
   AdminLayoutRolesNewRoute: typeof AdminLayoutRolesNewRoute
   AdminLayoutSalesOrdersSoIdRoute: typeof AdminLayoutSalesOrdersSoIdRoute
@@ -1923,6 +1944,8 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutProductionOrdersNewRoute: AdminLayoutProductionOrdersNewRoute,
   AdminLayoutPurchaseOrdersPoIdRoute: AdminLayoutPurchaseOrdersPoIdRoute,
   AdminLayoutPurchaseOrdersNewRoute: AdminLayoutPurchaseOrdersNewRoute,
+  AdminLayoutReportsMaterialReceiptsRoute:
+    AdminLayoutReportsMaterialReceiptsRoute,
   AdminLayoutRolesRoleIdRoute: AdminLayoutRolesRoleIdRoute,
   AdminLayoutRolesNewRoute: AdminLayoutRolesNewRoute,
   AdminLayoutSalesOrdersSoIdRoute: AdminLayoutSalesOrdersSoIdRoute,
