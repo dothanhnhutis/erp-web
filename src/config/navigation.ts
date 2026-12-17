@@ -42,6 +42,11 @@ export const navMain: NavSideBar[] = [
 		items: [
 			{ title: "Người dùng", url: "/users", perm: "USER_VIEW" },
 			{ title: "Vai trò", url: "/roles", perm: "ROLE_VIEW" },
+			{
+				title: "Nhật ký thay đổi",
+				url: "/audit-logs",
+				perm: "AUDIT_LOG_VIEW",
+			},
 		],
 	},
 	{

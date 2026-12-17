@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import * as z from "zod";
+import globalServices from "#/api/global";
 import type { PurchaseOrder } from "#/api/purchase-order-api";
 import {
 	copyAction,
@@ -9,6 +10,7 @@ import {
 	DataTable,
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
+import { ExportButton } from "#/components/common/export-button";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
@@ -143,12 +145,17 @@ function PurchaseOrdersPage() {
 				title="Phiếu mua hàng"
 				description="Đặt hàng nhà cung cấp: nháp → xác nhận → nhận hàng qua phiếu nhập kho."
 				actions={
-					<Can perm="PURCHASE_ORDER_CREATE">
-						<Link to="/purchase-orders/new" className={buttonVariants()}>
-							<PlusIcon />
-							Tạo phiếu
-						</Link>
-					</Can>
+					<>
+						<ExportButton
+							fetchFile={() => globalServices.purchaseOrder.exportList(search)}
+						/>
+						<Can perm="PURCHASE_ORDER_CREATE">
+							<Link to="/purchase-orders/new" className={buttonVariants()}>
+								<PlusIcon />
+								Tạo phiếu
+							</Link>
+						</Can>
+					</>
 				}
 			/>
 

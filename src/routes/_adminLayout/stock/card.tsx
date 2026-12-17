@@ -2,8 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClipboardListIcon } from "lucide-react";
 import * as z from "zod";
+import globalServices from "#/api/global";
 import type { StockCardQuery } from "#/api/stock-api";
 import { DataTable } from "#/components/common/data-table";
+import { ExportButton } from "#/components/common/export-button";
 import { PageHeader } from "#/components/common/page-header";
 import {
 	Card,
@@ -85,6 +87,14 @@ function StockCardPage() {
 			<PageHeader
 				title="Thẻ kho"
 				description="Biến động của một mặt hàng trong khoảng ngày: tồn đầu kỳ, từng bút toán nhập / xuất kèm tồn luỹ kế, tồn cuối kỳ."
+				actions={
+					<ExportButton
+						fetchFile={() =>
+							globalServices.stock.exportItemCard(search.item_id ?? "", query)
+						}
+						disabled={!search.item_id}
+					/>
+				}
 			/>
 
 			<div className="flex flex-wrap items-center gap-2">

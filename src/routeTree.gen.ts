@@ -19,6 +19,7 @@ import { Route as AdminLayoutDashboardRouteImport } from './routes/_adminLayout/
 import { Route as AdminLayoutNotificationsRouteImport } from './routes/_adminLayout/notifications'
 import { Route as AdminLayoutWarehousesRouteRouteImport } from './routes/_adminLayout/warehouses/route'
 import { Route as UserLayoutSettingsRouteRouteImport } from './routes/_userLayout/settings/route'
+import { Route as AdminLayoutAuditLogsIndexRouteImport } from './routes/_adminLayout/audit-logs/index'
 import { Route as AdminLayoutBomsIndexRouteImport } from './routes/_adminLayout/boms/index'
 import { Route as AdminLayoutBomsBomIdRouteImport } from './routes/_adminLayout/boms/$bomId'
 import { Route as AdminLayoutBomsNewRouteImport } from './routes/_adminLayout/boms/new'
@@ -149,6 +150,12 @@ const UserLayoutSettingsRouteRoute = UserLayoutSettingsRouteRouteImport.update({
   path: '/settings',
   getParentRoute: () => UserLayoutRouteRoute,
 } as any)
+const AdminLayoutAuditLogsIndexRoute =
+  AdminLayoutAuditLogsIndexRouteImport.update({
+    id: '/audit-logs/',
+    path: '/audit-logs/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutBomsIndexRoute = AdminLayoutBomsIndexRouteImport.update({
   id: '/boms/',
   path: '/boms/',
@@ -663,6 +670,7 @@ export interface FileRoutesByFullPath {
   '/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
+  '/audit-logs/': typeof AdminLayoutAuditLogsIndexRoute
   '/boms/': typeof AdminLayoutBomsIndexRoute
   '/cost-adjustments/': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/customer-returns/': typeof AdminLayoutCustomerReturnsIndexRoute
@@ -750,6 +758,7 @@ export interface FileRoutesByTo {
   '/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
+  '/audit-logs': typeof AdminLayoutAuditLogsIndexRoute
   '/boms': typeof AdminLayoutBomsIndexRoute
   '/cost-adjustments': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/customer-returns': typeof AdminLayoutCustomerReturnsIndexRoute
@@ -842,6 +851,7 @@ export interface FileRoutesById {
   '/_userLayout/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/_userLayout/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/_userLayout/settings/sessions': typeof UserLayoutSettingsSessionsRoute
+  '/_adminLayout/audit-logs/': typeof AdminLayoutAuditLogsIndexRoute
   '/_adminLayout/boms/': typeof AdminLayoutBomsIndexRoute
   '/_adminLayout/cost-adjustments/': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/_adminLayout/customer-returns/': typeof AdminLayoutCustomerReturnsIndexRoute
@@ -933,6 +943,7 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/notification'
     | '/settings/sessions'
+    | '/audit-logs/'
     | '/boms/'
     | '/cost-adjustments/'
     | '/customer-returns/'
@@ -1020,6 +1031,7 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/notification'
     | '/settings/sessions'
+    | '/audit-logs'
     | '/boms'
     | '/cost-adjustments'
     | '/customer-returns'
@@ -1111,6 +1123,7 @@ export interface FileRouteTypes {
     | '/_userLayout/settings/appearance'
     | '/_userLayout/settings/notification'
     | '/_userLayout/settings/sessions'
+    | '/_adminLayout/audit-logs/'
     | '/_adminLayout/boms/'
     | '/_adminLayout/cost-adjustments/'
     | '/_adminLayout/customer-returns/'
@@ -1223,6 +1236,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof UserLayoutSettingsRouteRouteImport
       parentRoute: typeof UserLayoutRouteRoute
+    }
+    '/_adminLayout/audit-logs/': {
+      id: '/_adminLayout/audit-logs/'
+      path: '/audit-logs'
+      fullPath: '/audit-logs/'
+      preLoaderRoute: typeof AdminLayoutAuditLogsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/boms/': {
       id: '/_adminLayout/boms/'
@@ -1846,6 +1866,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutVendorPaymentsPaymentIdRoute: typeof AdminLayoutVendorPaymentsPaymentIdRoute
   AdminLayoutVendorPaymentsNewRoute: typeof AdminLayoutVendorPaymentsNewRoute
   AdminLayoutVendorsVendorIdRoute: typeof AdminLayoutVendorsVendorIdRoute
+  AdminLayoutAuditLogsIndexRoute: typeof AdminLayoutAuditLogsIndexRoute
   AdminLayoutBomsIndexRoute: typeof AdminLayoutBomsIndexRoute
   AdminLayoutCostAdjustmentsIndexRoute: typeof AdminLayoutCostAdjustmentsIndexRoute
   AdminLayoutCustomerReturnsIndexRoute: typeof AdminLayoutCustomerReturnsIndexRoute
@@ -1934,6 +1955,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
     AdminLayoutVendorPaymentsPaymentIdRoute,
   AdminLayoutVendorPaymentsNewRoute: AdminLayoutVendorPaymentsNewRoute,
   AdminLayoutVendorsVendorIdRoute: AdminLayoutVendorsVendorIdRoute,
+  AdminLayoutAuditLogsIndexRoute: AdminLayoutAuditLogsIndexRoute,
   AdminLayoutBomsIndexRoute: AdminLayoutBomsIndexRoute,
   AdminLayoutCostAdjustmentsIndexRoute: AdminLayoutCostAdjustmentsIndexRoute,
   AdminLayoutCustomerReturnsIndexRoute: AdminLayoutCustomerReturnsIndexRoute,

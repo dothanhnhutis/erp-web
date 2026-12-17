@@ -1,3 +1,4 @@
+import { getExcel } from "#/lib/excel-export";
 import type { FetchAPI } from "./api";
 import type { LotBalance } from "./lot-api";
 import type { IssueLineInput } from "./stock-issue-api";
@@ -182,8 +183,16 @@ export class StockApi {
 		return this.http.get<Page<Balance>>("/balances", { params: query });
 	}
 
+	exportBalances(query: BalanceListQuery) {
+		return getExcel(this.http, "/balances/export", query);
+	}
+
 	movements(query: MovementListQuery) {
 		return this.http.get<Page<Movement>>("/movements", { params: query });
+	}
+
+	exportMovements(query: MovementListQuery) {
+		return getExcel(this.http, "/movements/export", query);
 	}
 
 	itemCard(itemId: string, query: StockCardQuery) {
@@ -192,8 +201,16 @@ export class StockApi {
 		});
 	}
 
+	exportItemCard(itemId: string, query: StockCardQuery) {
+		return getExcel(this.http, `/items/${itemId}/card/export`, query);
+	}
+
 	summary(query: StockSummaryQuery) {
 		return this.http.get<Page<StockSummaryRow>>("/summary", { params: query });
+	}
+
+	exportSummary(query: StockSummaryQuery) {
+		return getExcel(this.http, "/summary/export", query);
 	}
 
 	expiringAlerts(query: ExpiringAlertQuery) {

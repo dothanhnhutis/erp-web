@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import * as z from "zod";
+import globalServices from "#/api/global";
 import type { Balance, BalanceListQuery } from "#/api/stock-api";
 import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
 import { DatePicker } from "#/components/common/date-pickers";
+import { ExportButton } from "#/components/common/export-button";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
@@ -181,6 +183,13 @@ function BalancesPage() {
 			<PageHeader
 				title="Tồn kho"
 				description="Tồn theo lô × vị trí, mặc định xếp theo FEFO (hàng → hạn dùng → ngày nhận). Số lượng theo đơn vị cơ sở của hàng."
+				actions={
+					<ExportButton
+						fetchFile={() =>
+							globalServices.stock.exportBalances(toQuery(search))
+						}
+					/>
+				}
 			/>
 
 			<div className="flex flex-wrap items-center gap-2">

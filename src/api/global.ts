@@ -1,4 +1,5 @@
 import { FetchAPI, type FetchAPIRequestConfig } from "./api";
+import { AuditLogApi } from "./audit-log-api";
 import AuthApi from "./auth-api";
 import { BomApi } from "./bom-api";
 import { CustomerApi } from "./customer-api";
@@ -58,6 +59,7 @@ class GlobalServices {
 	public auth = new AuthApi(createHttp("/auth"));
 	public user = new UserApi(createHttp("/users"));
 	public role = new RoleApi(createHttp("/roles"), createHttp("/permissions"));
+	public auditLog = new AuditLogApi(createHttp("/audit-logs"));
 	public warehouse = new WarehouseApi(createHttp("/warehouse"));
 	public uom = new UomApi(createHttp("/uoms"));
 	public item = new ItemApi(createHttp("/items"));

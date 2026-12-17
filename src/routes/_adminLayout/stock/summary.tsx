@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import * as z from "zod";
+import globalServices from "#/api/global";
 import type { StockSummaryQuery, StockSummaryRow } from "#/api/stock-api";
 import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
+import { ExportButton } from "#/components/common/export-button";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
@@ -170,6 +172,11 @@ function StockSummaryPage() {
 			<PageHeader
 				title="Nhập – xuất – tồn"
 				description={`Theo mã hàng, từ ${formatDate(query.from)} đến ${formatDate(query.to)}. Số lượng theo đơn vị cơ sở, giá trị VND; cuối kỳ = đầu kỳ + nhập − xuất (+ điều chỉnh giá vốn). Bấm một dòng để xem thẻ kho.`}
+				actions={
+					<ExportButton
+						fetchFile={() => globalServices.stock.exportSummary(query)}
+					/>
+				}
 			/>
 
 			<div className="flex flex-wrap items-center gap-2">

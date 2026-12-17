@@ -1,9 +1,11 @@
 export type QueryValue = string | number | boolean | null | undefined | Date;
 
+export type QueryParams = Record<string, QueryValue | QueryValue[]>;
+
 export interface FetchAPIRequestConfig extends Omit<RequestInit, "body"> {
 	url?: string;
 	baseUrl?: string;
-	params?: Record<string, QueryValue | QueryValue[]>;
+	params?: QueryParams;
 	data?: unknown;
 	timeout?: number;
 	responseType?: "auto" | "json" | "text" | "blob" | "arrayBuffer";
@@ -291,7 +293,7 @@ export class FetchAPI {
 		let parsed: unknown;
 		try {
 			res = await fetch(url, { ...init, method, headers, body, signal });
-			parsed = await parseBody(res, responseType, method);
+			parsed = await parseBody(res, res.ok ? responseType : "auto", method);
 		} catch (err) {
 			const reason = err instanceof Error ? err.message : String(err);
 			throw new FetchAPIError(reason || "Network Error", merged, undefined, {

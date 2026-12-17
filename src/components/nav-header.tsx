@@ -61,6 +61,7 @@ const roleGroup: NavBreadcrumb = {
 	items: [
 		{ label: "Người dùng", url: "/users" },
 		{ label: "Vai trò", url: "/roles" },
+		{ label: "Nhật ký thay đổi", url: "/audit-logs" },
 	],
 };
 const roles: NavBreadcrumb[] = [
@@ -274,6 +275,10 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 	{
 		pattern: "/users/$id",
 		crumbs: () => [...users, { type: "page", label: "Chi tiết" }],
+	},
+	{
+		pattern: "/audit-logs",
+		crumbs: () => [roleGroup, { type: "page", label: "Nhật ký thay đổi" }],
 	},
 	{ pattern: "/items", crumbs: () => items },
 	{

@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import * as z from "zod";
+import globalServices from "#/api/global";
 import type { Movement } from "#/api/stock-types";
 import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
+import { ExportButton } from "#/components/common/export-button";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -146,6 +148,11 @@ function MovementsPage() {
 			<PageHeader
 				title="Sổ kho"
 				description="Mọi bút toán nhập / xuất / chuyển / điều chỉnh đã ghi sổ, mới nhất trước. Huỷ chứng từ sinh bút toán đảo. Số lượng theo đơn vị cơ sở, giá trị VND."
+				actions={
+					<ExportButton
+						fetchFile={() => globalServices.stock.exportMovements(search)}
+					/>
+				}
 			/>
 
 			<div className="flex flex-wrap items-center gap-2">
