@@ -69,7 +69,7 @@ export function CoaNameField({
 						Dùng tên đã biết: {suggested}
 					</button>
 				) : (
-					"Tên này được in trong bảng kiểm nhập nguyên liệu."
+					"In trong bảng kiểm nhập nguyên liệu. QC duyệt lô rồi thì tên bị khoá."
 				)
 			}
 		/>

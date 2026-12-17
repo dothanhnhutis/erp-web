@@ -24,6 +24,7 @@ const material = (
 		receipt: null,
 		produced_by_order_id: null,
 		coa: null,
+		reevaluations: [],
 		invoices: [],
 		missing: [],
 		...patch,

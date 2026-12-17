@@ -64,8 +64,8 @@ export function DossierTab({ orderId }: { orderId: string }) {
 					<div className="min-w-0 space-y-1.5">
 						<CardTitle>Hồ sơ mẻ</CardTitle>
 						<CardDescription>
-							COA nhà cung cấp và hoá đơn mua của mọi thứ đã dùng trong mẻ, gồm
-							cả các mẻ bán thành phẩm bên trong.{" "}
+							COA nhà cung cấp, giấy đánh giá lại và hoá đơn mua của mọi thứ đã
+							dùng trong mẻ, gồm cả các mẻ bán thành phẩm bên trong.{" "}
 							{data.file_count > 0 &&
 								`Hiện có ${formatNumber(data.file_count)} file, ${formatFileSize(data.total_bytes)}.`}
 						</CardDescription>
@@ -232,6 +232,19 @@ function MaterialRow({
 				</div>
 			</div>
 			<div className="min-w-0 space-y-1.5">
+				{material.reevaluations.map((r) => (
+					<FileLine
+						key={`${r.tested_on}-${r.original_name}`}
+						label="Đánh giá lại"
+						name={[
+							`ngày ${formatPartialDate(r.tested_on)}`,
+							r.new_expiry_date &&
+								`hạn mới ${formatPartialDate(r.new_expiry_date)}`,
+						]
+							.filter(Boolean)
+							.join(" · ")}
+					/>
+				))}
 				{material.produced_by_order_id ? (
 					<ProducedNote producedBatch={producedBatch} />
 				) : (

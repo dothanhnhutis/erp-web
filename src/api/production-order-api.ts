@@ -269,6 +269,11 @@ export type DossierOrder = {
 
 export type DossierFile = { original_name: string; size_bytes: number };
 
+export type DossierReevaluation = DossierFile & {
+	tested_on: DateString;
+	new_expiry_date: DateString | null;
+};
+
 export type DossierInvoice = {
 	source: "VENDOR_INVOICE" | "GOODS_RECEIPT";
 	id: string;
@@ -289,6 +294,7 @@ export type DossierMaterial = {
 	receipt: { id: string; gr_number: string } | null;
 	produced_by_order_id: string | null;
 	coa: DossierFile | null;
+	reevaluations: DossierReevaluation[];
 	invoices: DossierInvoice[];
 	missing: DossierMissing[];
 };
