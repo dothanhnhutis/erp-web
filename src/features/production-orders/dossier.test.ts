@@ -21,6 +21,7 @@ const material = (
 	({
 		lot: { id: lotId, lot_code: lotId },
 		vendor_lot: { id: `vl-${lotId}`, vendor_lot_code: "A1" },
+		receipt: null,
 		produced_by_order_id: null,
 		coa: null,
 		invoices: [],
@@ -80,29 +81,18 @@ describe("nơi bổ sung giấy tờ", () => {
 		});
 	});
 
-	it("hoá đơn: ưu tiên phiếu nhập, rồi hoá đơn NCC, rồi lô", () => {
-		const invoice = {
-			number: "0001",
-			invoice_date: "2026-11-03",
-			files: [],
-		};
-		const fromVendor = {
-			...invoice,
-			source: "VENDOR_INVOICE" as const,
-			id: "vi",
-		};
-		const fromReceipt = {
-			...invoice,
-			source: "GOODS_RECEIPT" as const,
-			id: "gr",
-		};
-		expect(
-			invoiceTarget(material("l1", { invoices: [fromVendor, fromReceipt] })),
-		).toEqual({ kind: "goods-receipt", id: "gr" });
-		expect(invoiceTarget(material("l1", { invoices: [fromVendor] }))).toEqual({
-			kind: "vendor-invoice",
-			id: "vi",
+	it("hoá đơn: mở phiếu nhập, không có hoặc không xem được thì mở lô", () => {
+		const received = material("l1", {
+			receipt: { id: "gr", gr_number: "GR2611-0001" },
 		});
-		expect(invoiceTarget(material("l1"))).toEqual({ kind: "lot", id: "l1" });
+		expect(invoiceTarget(received, true)).toEqual({
+			kind: "goods-receipt",
+			id: "gr",
+		});
+		expect(invoiceTarget(received, false)).toEqual({ kind: "lot", id: "l1" });
+		expect(invoiceTarget(material("l1"), true)).toEqual({
+			kind: "lot",
+			id: "l1",
+		});
 	});
 });

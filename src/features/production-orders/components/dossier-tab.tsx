@@ -239,22 +239,20 @@ function MaterialRow({
 						{material.coa && (
 							<FileLine label="COA" name={material.coa.original_name} />
 						)}
-						{material.invoices
-							.filter((invoice) => invoice.files.length > 0)
-							.map((invoice) => (
-								<FileLine
-									key={`${invoice.source}-${invoice.id}`}
-									label="Hoá đơn"
-									name={[
-										invoice.number,
-										invoice.invoice_date &&
-											`ngày ${formatPartialDate(invoice.invoice_date)}`,
-										`${invoice.files.length} file`,
-									]
-										.filter(Boolean)
-										.join(" · ")}
-								/>
-							))}
+						{material.invoices.map((invoice) => (
+							<FileLine
+								key={`${invoice.source}-${invoice.id}`}
+								label="Hoá đơn"
+								name={[
+									invoice.number,
+									invoice.invoice_date &&
+										`ngày ${formatPartialDate(invoice.invoice_date)}`,
+									`${invoice.files.length} file`,
+								]
+									.filter(Boolean)
+									.join(" · ")}
+							/>
+						))}
 						{missing.map((kind) => (
 							<MissingLine key={kind} kind={kind} material={material} />
 						))}
@@ -308,7 +306,11 @@ function MissingLine({
 	kind: DossierMissing;
 	material: DossierMaterial;
 }) {
-	const target = kind === "COA" ? coaTarget(material) : invoiceTarget(material);
+	const canViewReceipts = usePermission("GOODS_RECEIPT_VIEW");
+	const target =
+		kind === "COA"
+			? coaTarget(material)
+			: invoiceTarget(material, canViewReceipts);
 	return (
 		<div className="flex flex-wrap items-center gap-2 text-xs">
 			<Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400">
@@ -322,8 +324,6 @@ function MissingLine({
 const linkClass = "underline underline-offset-4 hover:text-foreground";
 
 function TargetLink({ target }: { target: DossierTarget }) {
-	const canViewReceipts = usePermission("GOODS_RECEIPT_VIEW");
-	const canViewInvoices = usePermission("VENDOR_INVOICE_VIEW");
 	switch (target.kind) {
 		case "vendor-lot":
 			return (
@@ -336,7 +336,7 @@ function TargetLink({ target }: { target: DossierTarget }) {
 				</Link>
 			);
 		case "goods-receipt":
-			return canViewReceipts ? (
+			return (
 				<Link
 					to="/goods-receipts/$grId"
 					params={{ grId: target.id }}
@@ -344,17 +344,7 @@ function TargetLink({ target }: { target: DossierTarget }) {
 				>
 					Mở phiếu nhập để gắn hoá đơn
 				</Link>
-			) : null;
-		case "vendor-invoice":
-			return canViewInvoices ? (
-				<Link
-					to="/vendor-invoices/$invoiceId"
-					params={{ invoiceId: target.id }}
-					className={linkClass}
-				>
-					Mở hoá đơn NCC để tải file lên
-				</Link>
-			) : null;
+			);
 		case "lot":
 			return (
 				<Link

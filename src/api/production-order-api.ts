@@ -286,6 +286,7 @@ export type DossierMaterial = {
 	vendor_name: string | null;
 	qty_base: Decimal;
 	base_uom_code: string;
+	receipt: { id: string; gr_number: string } | null;
 	produced_by_order_id: string | null;
 	coa: DossierFile | null;
 	invoices: DossierInvoice[];

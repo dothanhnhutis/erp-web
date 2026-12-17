@@ -39,15 +39,13 @@ export const coaTarget = (material: DossierMaterial) =>
 		? ({ kind: "vendor-lot", id: material.vendor_lot.id } as const)
 		: ({ kind: "lot", id: material.lot.id } as const);
 
-export function invoiceTarget(material: DossierMaterial) {
-	const invoice =
-		material.invoices.find((i) => i.source === "GOODS_RECEIPT") ??
-		material.invoices[0];
-	if (!invoice) return { kind: "lot", id: material.lot.id } as const;
-	return invoice.source === "GOODS_RECEIPT"
-		? ({ kind: "goods-receipt", id: invoice.id } as const)
-		: ({ kind: "vendor-invoice", id: invoice.id } as const);
-}
+export const invoiceTarget = (
+	material: DossierMaterial,
+	canViewReceipts: boolean,
+) =>
+	material.receipt && canViewReceipts
+		? ({ kind: "goods-receipt", id: material.receipt.id } as const)
+		: ({ kind: "lot", id: material.lot.id } as const);
 
 export type DossierTarget =
 	| ReturnType<typeof coaTarget>
