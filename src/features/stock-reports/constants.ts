@@ -15,6 +15,7 @@ export const MOVEMENT_TYPES = [
 	"PRODUCTION_IN",
 	"PRODUCTION_RETURN",
 	"COST_ADJUSTMENT",
+	"CUSTOMER_RETURN",
 ] as const satisfies readonly MovementType[];
 
 export const movementTypeMap: StatusMap<MovementType> = {
@@ -29,6 +30,7 @@ export const movementTypeMap: StatusMap<MovementType> = {
 	PRODUCTION_IN: { label: "Nhập sản xuất", tone: "success" },
 	PRODUCTION_RETURN: { label: "Trả vật tư", tone: "success" },
 	COST_ADJUSTMENT: { label: "Điều chỉnh giá vốn", tone: "neutral" },
+	CUSTOMER_RETURN: { label: "Khách trả hàng", tone: "success" },
 };
 
 export const movementTypeOptions: SelectOption<MovementType>[] = (

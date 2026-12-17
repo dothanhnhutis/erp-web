@@ -24,6 +24,7 @@ type ConfirmDialogProps = {
 	reason?: "required" | "optional";
 	reasonLabel?: string;
 	reasonMaxLength?: number;
+	children?: React.ReactNode;
 	onConfirm: (reason: string) => Promise<unknown> | undefined;
 };
 
@@ -38,6 +39,7 @@ export function ConfirmDialog({
 	reason,
 	reasonLabel = "Lý do",
 	reasonMaxLength = 500,
+	children,
 	onConfirm,
 }: ConfirmDialogProps) {
 	const [pending, setPending] = React.useState(false);
@@ -74,6 +76,8 @@ export function ConfirmDialog({
 						<AlertDialogDescription>{description}</AlertDialogDescription>
 					)}
 				</AlertDialogHeader>
+
+				{children}
 
 				{reason && (
 					<Field>

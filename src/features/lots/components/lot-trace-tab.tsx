@@ -19,6 +19,7 @@ import {
 } from "#/components/ui/card";
 import { Skeleton } from "#/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import { CustomerLink } from "#/features/customers/components/customer-link";
 import { DocLink } from "#/features/stock-docs/components/doc-link";
 import { binPath } from "#/features/stock-docs/components/line-cells";
 import { lotStatusMap } from "#/features/stock-docs/constants";
@@ -268,8 +269,19 @@ function LotNode({
 						<li key={`${d.issue.id}-${d.issued_at}`}>
 							Xuất <DocLink doc={d.issue} showKind={false} />{" "}
 							{formatNumber(d.qty_base)} {base}
-							{(d.vendor || d.counterparty) &&
-								` cho ${d.vendor ? d.vendor.name : d.counterparty}`}{" "}
+							{(d.customer || d.vendor || d.counterparty) && (
+								<>
+									{" "}
+									cho{" "}
+									{d.customer ? (
+										<CustomerLink customer={d.customer} />
+									) : d.vendor ? (
+										d.vendor.name
+									) : (
+										d.counterparty
+									)}
+								</>
+							)}{" "}
 							· {formatDateTime(d.issued_at)}
 						</li>
 					))}

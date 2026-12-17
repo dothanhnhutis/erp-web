@@ -4,6 +4,7 @@ import type { Label, LotStatusLabel, PackageLabel } from "#/api/lot-api";
 import type { StockBin } from "#/api/stock-types";
 import { formatDate, formatNumber } from "#/lib/format";
 import { formatPartialDate } from "#/lib/partial-date";
+import { getPrintRoot } from "#/lib/print-root";
 import type { LabelCodes } from "../barcodes";
 import type { LabelLayout } from "../layouts";
 
@@ -199,16 +200,6 @@ function LabelCell({
 			</div>
 		</div>
 	);
-}
-
-function getPrintRoot() {
-	let root = document.getElementById("print-root");
-	if (!root) {
-		root = document.createElement("div");
-		root.id = "print-root";
-		document.body.appendChild(root);
-	}
-	return root;
 }
 
 function Svg({ svg, style }: { svg?: string; style: React.CSSProperties }) {

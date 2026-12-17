@@ -8,12 +8,14 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ProductionOrderDetail } from "#/api/production-order-api";
+import type { SalesOrderDetail } from "#/api/sales-order-api";
 import type { StockIssueDetail, StockIssueLine } from "#/api/stock-issue-api";
 import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
+import { LoadError } from "#/components/common/load-error";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -25,6 +27,7 @@ import {
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { authQueryOptions } from "#/features/auth/queries";
+import { deliveryRows, soLineForItem } from "#/features/sales-orders/delivery";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
 import type { ScanPrefill } from "#/features/scan/prefill";
 import {
@@ -52,6 +55,7 @@ import { cn } from "#/lib/utils";
 import { useIssueMutations } from "../hooks";
 import { IssueLineDialog } from "./issue-line-dialog";
 import { IssueMaterialsDialog } from "./issue-materials-dialog";
+import { IssueOrderLinesDialog } from "./issue-order-lines-dialog";
 import { WeighDialog, weighDiff } from "./weigh-dialog";
 
 const col = createDataTableColumns<StockIssueLine>();
@@ -60,12 +64,18 @@ export function IssueLinesCard({
 	issue,
 	order,
 	orderError,
+	salesOrder,
+	salesOrderProblem,
+	onRetrySalesOrder,
 	addLotId,
 	onAddLotConsumed,
 }: {
 	issue: StockIssueDetail;
 	order?: ProductionOrderDetail;
 	orderError?: unknown;
+	salesOrder?: SalesOrderDetail;
+	salesOrderProblem?: string;
+	onRetrySalesOrder?: () => void;
 	addLotId?: string;
 	onAddLotConsumed: () => void;
 }) {
@@ -79,16 +89,26 @@ export function IssueLinesCard({
 	const dialog = useDialogState<StockIssueLine>();
 	const weighDialog = useDialogState<StockIssueLine>();
 	const [materialsOpen, setMaterialsOpen] = useState(false);
+	const [orderLinesOpen, setOrderLinesOpen] = useState(false);
+	const waitingOrder = !!issue.sales_order && !salesOrder;
+	const orderDone =
+		!!salesOrder &&
+		deliveryRows(salesOrder.lines, {}, issue.lines).length === 0;
 	const { openEdit, openCreate } = dialog;
 	const { removeLine, verifyLine } = useIssueMutations(issue.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
 	const { mutateAsync: verifyAsync, isPending: verifying } = verifyLine;
 	const [initialLot, clearInitialLot] = useInitialLot({
 		lotId: addLotId,
-		enabled: canEdit,
+		enabled: canEdit && !waitingOrder,
 		openCreate,
 		onConsumed: onAddLotConsumed,
 	});
+	const orderLineNos = useMemo(
+		() =>
+			new Map((salesOrder?.lines ?? []).map((l) => [l.id, `#${l.line_no}`])),
+		[salesOrder],
+	);
 	const materialNames = useMemo(
 		() =>
 			new Map(
@@ -140,6 +160,11 @@ export function IssueLinesCard({
 				tone: "error" as const,
 				text: `Hàng ${item.code} không có trong định mức của lệnh`,
 			};
+		if (salesOrder && !soLineForItem(salesOrder.lines, item.id))
+			return {
+				tone: "error" as const,
+				text: `Hàng ${item.code} không có trong đơn bán`,
+			};
 		const pkg = scan.prefill.packageCode;
 		if (pkg && scanned.has(pkg))
 			toast.add({
@@ -173,6 +198,12 @@ export function IssueLinesCard({
 									Định mức {materialNames.get(line.material_id)}
 								</div>
 							)}
+							{line.sales_order_line_id &&
+								orderLineNos.has(line.sales_order_line_id) && (
+									<div className="text-xs text-muted-foreground">
+										Dòng đơn bán {orderLineNos.get(line.sales_order_line_id)}
+									</div>
+								)}
 						</div>
 					),
 				}),
@@ -365,6 +396,7 @@ export function IssueLinesCard({
 			isDraft,
 			me?.id,
 			materialNames,
+			orderLineNos,
 			openEdit,
 			removeLineAsync,
 			weighing,
@@ -393,21 +425,50 @@ export function IssueLinesCard({
 							checked={continuous}
 							onCheckedChange={setContinuous}
 						/>
-						<ScanButton onClick={() => setScannerOpen(true)} />
+						<ScanButton
+							disabled={waitingOrder}
+							onClick={() => setScannerOpen(true)}
+						/>
+						{salesOrder && (
+							<Button
+								variant="outline"
+								disabled={orderDone}
+								title={
+									orderDone
+										? "Phiếu đã có đủ hàng cho phần còn phải giao"
+										: undefined
+								}
+								onClick={() => setOrderLinesOpen(true)}
+							>
+								<ListChecksIcon />
+								Thêm từ đơn bán
+							</Button>
+						)}
 						{order && (
 							<Button variant="outline" onClick={() => setMaterialsOpen(true)}>
 								<ListChecksIcon />
 								Thêm từ định mức
 							</Button>
 						)}
-						<Button variant="outline" onClick={openCreate}>
+						<Button
+							variant="outline"
+							disabled={waitingOrder}
+							onClick={openCreate}
+						>
 							<PlusIcon />
 							Thêm dòng
 						</Button>
 					</div>
 				)}
 			</CardHeader>
-			<CardContent>
+			<CardContent className="space-y-4">
+				{canEdit && waitingOrder && salesOrderProblem && (
+					<LoadError
+						error={undefined}
+						fallback={salesOrderProblem}
+						onRetry={onRetrySalesOrder}
+					/>
+				)}
 				<DataTable
 					columns={columns}
 					data={issue.lines}
@@ -430,6 +491,7 @@ export function IssueLinesCard({
 				line={dialog.target ?? undefined}
 				order={order}
 				orderError={orderError}
+				salesOrder={salesOrder}
 				initialLot={dialog.target ? undefined : initialLot}
 				prefill={dialog.target ? undefined : prefill}
 				onSaved={() => {
@@ -458,6 +520,15 @@ export function IssueLinesCard({
 					onOpenChange={setMaterialsOpen}
 					issue={issue}
 					order={order}
+				/>
+			)}
+			{canEdit && salesOrder && (
+				<IssueOrderLinesDialog
+					key={`o-${orderLinesOpen}`}
+					open={orderLinesOpen}
+					onOpenChange={setOrderLinesOpen}
+					issue={issue}
+					order={salesOrder}
 				/>
 			)}
 			{weighDialog.target && (

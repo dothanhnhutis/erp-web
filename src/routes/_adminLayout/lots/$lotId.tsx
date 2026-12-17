@@ -1,9 +1,11 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { MegaphoneIcon } from "lucide-react";
 import * as z from "zod";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { Badge } from "#/components/ui/badge";
+import { buttonVariants } from "#/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
@@ -62,6 +64,14 @@ function LotDetailPage() {
 				description={`${lot.item.code} — ${lot.item.name} · Tồn ${formatNumber(lot.qty_base)} ${lot.item.base_uom_code}`}
 				actions={
 					<>
+						<Link
+							to="/lots/$lotId/recall"
+							params={{ lotId: lot.id }}
+							className={buttonVariants({ variant: "outline" })}
+						>
+							<MegaphoneIcon />
+							Thu hồi
+						</Link>
 						<PrintLotStatusButton lotIds={[lot.id]} />
 						<LotQcActions lot={lot} lotManaged={item.data?.is_lot_managed} />
 					</>

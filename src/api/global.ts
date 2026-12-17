@@ -1,6 +1,8 @@
 import { FetchAPI, type FetchAPIRequestConfig } from "./api";
 import AuthApi from "./auth-api";
 import { BomApi } from "./bom-api";
+import { CustomerApi } from "./customer-api";
+import { CustomerReturnApi } from "./customer-return-api";
 import { GoodsReceiptApi } from "./goods-receipt-api";
 import { InventoryPeriodApi } from "./inventory-period-api";
 import { ItemApi } from "./item-api";
@@ -9,6 +11,7 @@ import { NotificationApi } from "./notification-api";
 import { ProductionOrderApi } from "./production-order-api";
 import { PurchaseOrderApi } from "./purchase-order-api";
 import RoleApi from "./role-api";
+import { SalesOrderApi } from "./sales-order-api";
 import { createAuthRefreshInterceptor } from "./session-refresh";
 import { StockAdjustmentApi } from "./stock-adjustment-api";
 import { StockApi } from "./stock-api";
@@ -58,6 +61,11 @@ class GlobalServices {
 	public item = new ItemApi(createHttp("/items"));
 	public vendor = new VendorApi(createHttp("/vendors"));
 	public purchaseOrder = new PurchaseOrderApi(createHttp("/purchase-orders"));
+	public customer = new CustomerApi(createHttp("/customers"));
+	public salesOrder = new SalesOrderApi(createHttp("/sales-orders"));
+	public customerReturn = new CustomerReturnApi(
+		createHttp("/customer-returns"),
+	);
 	public stockOpening = new StockOpeningApi(createHttp("/stock-openings"));
 	public goodsReceipt = new GoodsReceiptApi(createHttp("/goods-receipts"));
 	public lot = new LotApi(createHttp("/lots"));

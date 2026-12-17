@@ -1,4 +1,6 @@
 import type { FetchAPI } from "./api";
+import type { CustomerRef } from "./customer-api";
+import type { SalesOrderRef } from "./sales-order-api";
 import type {
 	IssueType,
 	ItemRef,
@@ -22,6 +24,9 @@ export type StockIssue = StockDocHeader & {
 	issue_type: IssueType;
 	production_order: ProductionOrderRef | null;
 	vendor: VendorRef | null;
+	customer: CustomerRef | null;
+	sales_order: SalesOrderRef | null;
+	ship_address: string | null;
 	counterparty: string | null;
 	issued_at: string;
 };
@@ -40,6 +45,7 @@ export type StockIssueLine = {
 	qty_base: Decimal;
 	planned_qty: Decimal;
 	material_id: string | null;
+	sales_order_line_id: string | null;
 	weighed_by: UserRef | null;
 	weighed_at: string | null;
 	verified_by: UserRef | null;
@@ -56,6 +62,8 @@ export type StockIssueListQuery = PageQuery & {
 	issue_type?: IssueType;
 	vendor_id?: string;
 	production_order_id?: string;
+	customer_id?: string;
+	sales_order_id?: string;
 	item_id?: string;
 	lot_id?: string;
 	location_id?: string;
@@ -71,6 +79,7 @@ export type IssueLineInput = {
 	uom_id?: string;
 	qty: Decimal;
 	material_id?: string;
+	sales_order_line_id?: string;
 	notes?: string | null;
 };
 
@@ -84,6 +93,9 @@ export type CreateStockIssueInput = {
 	issue_type: IssueType;
 	production_order_id?: string;
 	vendor_id?: string;
+	customer_id?: string;
+	sales_order_id?: string;
+	ship_address?: string | null;
 	counterparty?: string | null;
 	issued_at?: string;
 	reason?: string | null;
@@ -93,6 +105,8 @@ export type CreateStockIssueInput = {
 
 export type UpdateStockIssueInput = {
 	vendor_id?: string | null;
+	customer_id?: string;
+	ship_address?: string;
 	counterparty?: string;
 	issued_at?: string;
 	reason?: string;

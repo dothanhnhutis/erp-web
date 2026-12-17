@@ -5,6 +5,7 @@ import { useState } from "react";
 import * as z from "zod";
 import globalServices from "#/api/global";
 import type { ProductionOrderDetail } from "#/api/production-order-api";
+import type { SalesOrderDetail } from "#/api/sales-order-api";
 import type { PickSuggestion } from "#/api/stock-api";
 import type {
 	IssueLineInput,
@@ -43,6 +44,11 @@ import {
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
 import { issueQtyOf } from "#/features/production-orders/material-picks";
+import {
+	deliveryUnit,
+	remainingToDeliver,
+	soLineForItem,
+} from "#/features/sales-orders/delivery";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
 import type { ScanPrefill } from "#/features/scan/prefill";
 import { ScanFieldButton } from "#/features/scan/scan-button";
@@ -68,6 +74,7 @@ import { PickPreview } from "./pick-preview";
 
 type Values = {
 	material_id: string;
+	sales_order_line_id: string;
 	item: ItemOption | null;
 	uom_id: string;
 	qty: string;
@@ -79,6 +86,7 @@ type Values = {
 
 const editSchema = z.object({
 	material_id: z.string(),
+	sales_order_line_id: z.string(),
 	item: z.custom<ItemOption | null>(),
 	uom_id: z.string(),
 	qty: decimalSchema(QTY_LIMIT, QTY_MESSAGE),
@@ -103,6 +111,15 @@ const schema = editSchema.superRefine((v, ctx) => {
 		});
 });
 
+const orderSchema = schema.superRefine((v, ctx) => {
+	if (!v.sales_order_line_id)
+		ctx.addIssue({
+			code: "custom",
+			path: ["sales_order_line_id"],
+			message: "Phiếu theo đơn bán, phải chọn dòng của đơn",
+		});
+});
+
 function toLineInput(v: Values): IssueLineInput | null {
 	if (!v.item || !isValidDecimal(v.qty, QTY_LIMIT)) return null;
 	return {
@@ -113,6 +130,7 @@ function toLineInput(v: Values): IssueLineInput | null {
 		uom_id: v.uom_id || undefined,
 		qty: normalizeDecimal(v.qty),
 		material_id: v.material_id || undefined,
+		sales_order_line_id: v.sales_order_line_id || undefined,
 	};
 }
 
@@ -131,6 +149,7 @@ export function IssueLineDialog({
 	line,
 	order,
 	orderError,
+	salesOrder,
 	initialLot,
 	prefill,
 	onSaved,
@@ -141,6 +160,7 @@ export function IssueLineDialog({
 	line?: StockIssueLine;
 	order?: ProductionOrderDetail;
 	orderError?: unknown;
+	salesOrder?: SalesOrderDetail;
 	initialLot?: LotOption;
 	prefill?: ScanPrefill;
 	onSaved?: () => void;
@@ -151,6 +171,12 @@ export function IssueLineDialog({
 	const strict = issueStrict(type);
 	const materials = (order?.materials ?? []).filter((m) => m.is_stock_tracked);
 	const scanLot = prefill?.lot;
+	const forOrder = !!issue.sales_order;
+	const soLines = salesOrder?.lines ?? [];
+	const firstLot = initialLot ?? scanLot;
+	const firstSoLine = firstLot
+		? soLineForItem(soLines, firstLot.item.id, issue.lines)
+		: undefined;
 	const [preview, setPreview] = useState<{
 		key: string;
 		result: PickSuggestion;
@@ -164,6 +190,7 @@ export function IssueLineDialog({
 				(scanLot && type === "PRODUCTION"
 					? (materialFor(materials, scanLot.item.id)?.id ?? "")
 					: ""),
+			sales_order_line_id: line?.sales_order_line_id ?? firstSoLine?.id ?? "",
 			item: (line?.item ??
 				initialLot?.item ??
 				scanLot?.item ??
@@ -175,7 +202,9 @@ export function IssueLineDialog({
 			location: null as Location | null,
 			notes: line?.notes ?? "",
 		} satisfies Values as Values,
-		validators: { onSubmit: line ? editSchema : schema },
+		validators: {
+			onSubmit: line ? editSchema : forOrder ? orderSchema : schema,
+		},
 		onSubmit: async ({ value }) => {
 			const notes = value.notes.trim();
 			try {
@@ -253,6 +282,19 @@ export function IssueLineDialog({
 						dontRunListeners: true,
 					},
 				);
+			}
+		} else if (forOrder) {
+			const soLine = soLineForItem(soLines, lot.item.id, issue.lines);
+			if (!soLine)
+				return {
+					tone: "error" as const,
+					text: `Hàng ${lot.item.code} không có trong đơn bán`,
+				};
+			if (values.item?.id !== lot.item.id) {
+				form.setFieldValue("item", lot.item);
+				form.setFieldValue("sales_order_line_id", soLine.id, {
+					dontRunListeners: true,
+				});
 			}
 		} else if (values.item?.id !== lot.item.id) {
 			form.setFieldValue("item", lot.item);
@@ -393,6 +435,70 @@ export function IssueLineDialog({
 						</form.Field>
 					)}
 
+					{forOrder && (
+						<form.Field
+							name="sales_order_line_id"
+							listeners={{
+								onChange: ({ value }) => {
+									const soLine = soLines.find((x) => x.id === value);
+									if (!soLine) return;
+									const { uom_id, qty } = deliveryUnit(
+										soLine,
+										remainingToDeliver(soLine, issue.lines),
+									);
+									form.setFieldValue("item", soLine.item);
+									form.setFieldValue("uom_id", uom_id ?? "");
+									if (Number(qty) > 0) form.setFieldValue("qty", qty);
+								},
+							}}
+						>
+							{(field) => (
+								<FormField
+									field={field}
+									label="Dòng đơn bán"
+									required
+									description="Số còn phải giao đã trừ các dòng đang có trong phiếu này."
+								>
+									<Select<string | null>
+										value={field.state.value || null}
+										onValueChange={(next) => field.handleChange(next ?? "")}
+										items={soLines.map((l) => ({
+											value: l.id,
+											label: `#${l.line_no} ${l.item.code} — ${l.item.name}`,
+										}))}
+										disabled={soLines.length === 0}
+									>
+										<SelectTrigger
+											id={field.name}
+											className="w-full"
+											aria-invalid={
+												field.state.meta.errors.length > 0 || undefined
+											}
+										>
+											<SelectValue placeholder="Chọn dòng của đơn..." />
+										</SelectTrigger>
+										<SelectContent>
+											{soLines.map((l) => (
+												<SelectItem key={l.id} value={l.id}>
+													<span className="flex w-full items-baseline justify-between gap-4">
+														<span className="min-w-0 truncate">
+															#{l.line_no} {l.item.code} — {l.item.name}
+														</span>
+														<span className="shrink-0 text-xs text-muted-foreground">
+															còn{" "}
+															{formatNumber(remainingToDeliver(l, issue.lines))}{" "}
+															{l.item.base_uom_code}
+														</span>
+													</span>
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</FormField>
+							)}
+						</form.Field>
+					)}
+
 					<form.Field
 						name="item"
 						listeners={{
@@ -413,6 +519,7 @@ export function IssueLineDialog({
 										form.setFieldValue("material_id", "");
 									}}
 									filter={{ is_stock_tracked: true }}
+									disabled={forOrder}
 									invalid={field.state.meta.errors.length > 0}
 								/>
 							</FormField>

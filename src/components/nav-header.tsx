@@ -81,6 +81,7 @@ const catalogGroup: NavBreadcrumb = {
 		{ label: "Đơn vị tính", url: "/uoms" },
 		{ label: "Kho bãi", url: "/warehouses" },
 		{ label: "Nhà cung cấp", url: "/vendors" },
+		{ label: "Khách hàng", url: "/customers" },
 	],
 };
 const items: NavBreadcrumb[] = [
@@ -90,6 +91,10 @@ const items: NavBreadcrumb[] = [
 const vendors: NavBreadcrumb[] = [
 	catalogGroup,
 	{ type: "link", label: "Nhà cung cấp", url: "/vendors" },
+];
+const customers: NavBreadcrumb[] = [
+	catalogGroup,
+	{ type: "link", label: "Khách hàng", url: "/customers" },
 ];
 const warehouses: NavBreadcrumb[] = [
 	catalogGroup,
@@ -166,6 +171,22 @@ const purchaseOrders: NavBreadcrumb[] = [
 const vendorInvoices: NavBreadcrumb[] = [
 	purchaseGroup,
 	{ type: "link", label: "Hoá đơn NCC", url: "/vendor-invoices" },
+];
+const salesGroup: NavBreadcrumb = {
+	type: "dropdown",
+	label: "Bán hàng",
+	items: [
+		{ label: "Đơn bán hàng", url: "/sales-orders" },
+		{ label: "Khách trả hàng", url: "/customer-returns" },
+	],
+};
+const salesOrders: NavBreadcrumb[] = [
+	salesGroup,
+	{ type: "link", label: "Đơn bán hàng", url: "/sales-orders" },
+];
+const customerReturns: NavBreadcrumb[] = [
+	salesGroup,
+	{ type: "link", label: "Khách trả hàng", url: "/customer-returns" },
 ];
 const reportGroup: NavBreadcrumb = {
 	type: "dropdown",
@@ -265,6 +286,29 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 	{
 		pattern: "/vendors/$id",
 		crumbs: () => [...vendors, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/customers", crumbs: () => customers },
+	{
+		pattern: "/customers/$id",
+		crumbs: () => [...customers, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/sales-orders", crumbs: () => salesOrders },
+	{
+		pattern: "/sales-orders/new",
+		crumbs: () => [...salesOrders, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/sales-orders/$id",
+		crumbs: () => [...salesOrders, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/customer-returns", crumbs: () => customerReturns },
+	{
+		pattern: "/customer-returns/new",
+		crumbs: () => [...customerReturns, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/customer-returns/$id",
+		crumbs: () => [...customerReturns, { type: "page", label: "Chi tiết" }],
 	},
 	{ pattern: "/purchase-orders", crumbs: () => purchaseOrders },
 	{
@@ -395,6 +439,14 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 	{
 		pattern: "/lots/$id",
 		crumbs: () => [...lots, { type: "page", label: "Chi tiết" }],
+	},
+	{
+		pattern: "/lots/$id/recall",
+		crumbs: () => [...lots, { type: "page", label: "Thu hồi" }],
+	},
+	{
+		pattern: "/market-lots/$id/recall",
+		crumbs: () => [...marketLots, { type: "page", label: "Thu hồi" }],
 	},
 	{ pattern: "/vendor-lots", crumbs: () => vendorLots },
 	{

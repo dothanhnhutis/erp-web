@@ -15,7 +15,7 @@ export function PageHeader({
 	crumb?: string;
 	description?: React.ReactNode;
 	actions?: React.ReactNode;
-	back?: { to: LinkProps["to"]; label: string };
+	back?: Pick<LinkProps, "to" | "params" | "search"> & { label: string };
 }) {
 	useSetDocCrumb(crumb);
 	return (
@@ -23,6 +23,8 @@ export function PageHeader({
 			{back && (
 				<Link
 					to={back.to}
+					params={back.params}
+					search={back.search}
 					className={buttonVariants({
 						variant: "link",
 						size: "sm",

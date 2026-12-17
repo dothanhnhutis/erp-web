@@ -5,6 +5,7 @@ import {
 	LayoutDashboardIcon,
 	type LucideIcon,
 	PackageIcon,
+	ReceiptTextIcon,
 	SettingsIcon,
 	ShoppingCartIcon,
 	UserKeyIcon,
@@ -51,6 +52,7 @@ export const navMain: NavSideBar[] = [
 			{ title: "Đơn vị tính", url: "/uoms", perm: "ITEM_VIEW" },
 			{ title: "Kho bãi", url: "/warehouses", perm: "WAREHOUSE_VIEW" },
 			{ title: "Nhà cung cấp", url: "/vendors", perm: "VENDOR_VIEW" },
+			{ title: "Khách hàng", url: "/customers", perm: "CUSTOMER_VIEW" },
 		],
 	},
 	{
@@ -66,6 +68,22 @@ export const navMain: NavSideBar[] = [
 				title: "Hoá đơn NCC",
 				url: "/vendor-invoices",
 				perm: "VENDOR_INVOICE_VIEW",
+			},
+		],
+	},
+	{
+		title: "Bán hàng",
+		icon: ReceiptTextIcon,
+		items: [
+			{
+				title: "Đơn bán hàng",
+				url: "/sales-orders",
+				perm: "SALES_ORDER_VIEW",
+			},
+			{
+				title: "Khách trả hàng",
+				url: "/customer-returns",
+				perm: "CUSTOMER_RETURN_VIEW",
 			},
 		],
 	},

@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { MegaphoneIcon } from "lucide-react";
 import * as z from "zod";
 import type { LotTrace, TraceLot } from "#/api/lot-api";
 import {
@@ -8,6 +9,7 @@ import {
 } from "#/components/common/data-table";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
+import { buttonVariants } from "#/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -16,6 +18,7 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { requirePermission } from "#/features/auth/guards";
+import { CustomerLink } from "#/features/customers/components/customer-link";
 import { TraceTree } from "#/features/lots/components/lot-trace-tab";
 import { marketLotDetailQueryOptions } from "#/features/market-lots/queries";
 import { DocLink } from "#/features/stock-docs/components/doc-link";
@@ -170,9 +173,13 @@ const saleColumns = saleCol.columns([
 		id: "party",
 		header: "Xuất cho",
 		cell: ({ row: { original: d } }) =>
-			d.vendor
-				? `${d.vendor.code} — ${d.vendor.name}`
-				: (d.counterparty ?? "—"),
+			d.customer ? (
+				<CustomerLink customer={d.customer} />
+			) : d.vendor ? (
+				`${d.vendor.code} — ${d.vendor.name}`
+			) : (
+				(d.counterparty ?? "—")
+			),
 	}),
 	saleCol.display({
 		id: "lot",
@@ -223,6 +230,17 @@ function MarketLotDetailPage() {
 					</span>
 				}
 				description={`${batches.length} mẻ`}
+				actions={
+					<Link
+						to="/market-lots/$code/recall"
+						params={{ code: data.market_lot_code }}
+						search={{ item_id }}
+						className={buttonVariants({ variant: "outline" })}
+					>
+						<MegaphoneIcon />
+						Thu hồi
+					</Link>
+				}
 			/>
 
 			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

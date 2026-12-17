@@ -6,6 +6,7 @@ import type {
 } from "#/api/stock-issue-api";
 import { lotKeys } from "#/features/lots/queries";
 import { productionOrderKeys } from "#/features/production-orders/queries";
+import { soKeys } from "#/features/sales-orders/queries";
 import { useStockDocMutations } from "#/features/stock-docs/hooks";
 import { issueKeys } from "./queries";
 
@@ -16,6 +17,10 @@ export function useCreateIssue() {
 			globalServices.stockIssue.create(input),
 		onSuccess: ({ data }) => {
 			queryClient.setQueryData(issueKeys.detail(data.id), data);
+			if (data.sales_order)
+				void queryClient.invalidateQueries({
+					queryKey: soKeys.detail(data.sales_order.id),
+				});
 			return queryClient.invalidateQueries({ queryKey: issueKeys.lists() });
 		},
 	});
@@ -26,6 +31,7 @@ export function useIssueMutations(id: string) {
 	const base = useStockDocMutations(globalServices.stockIssue, issueKeys, id, [
 		lotKeys.all,
 		productionOrderKeys.all,
+		soKeys.all,
 	]);
 	const verifyLine = useMutation({
 		mutationFn: (lineId: string) =>

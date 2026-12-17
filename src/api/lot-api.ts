@@ -1,5 +1,7 @@
 import type { FetchAPI } from "./api";
+import type { CustomerRef } from "./customer-api";
 import type { ProductionOrder } from "./production-order-api";
+import type { SalesOrderRef } from "./sales-order-api";
 import type {
 	BinType,
 	DateString,
@@ -159,6 +161,7 @@ export type TraceLot = {
 				issue_type: IssueType;
 				issued_at: string;
 				vendor: VendorRef | null;
+				customer: CustomerRef | null;
 				counterparty: string | null;
 				qty_base: Decimal;
 		  }[]
@@ -173,6 +176,35 @@ export type LotTrace = {
 	lots: TraceLot[];
 	production_orders: TraceProductionOrder[];
 	links: TraceLink[];
+	truncated: boolean;
+};
+
+export type RecallDelivery = {
+	issue: StockDocRef;
+	issued_at: string;
+	lot_code: string;
+	qty_base: Decimal;
+	sales_order: SalesOrderRef | null;
+};
+
+export type RecallCustomer = {
+	customer: CustomerRef | null;
+	name: string | null;
+	phone: string | null;
+	email: string | null;
+	address: string | null;
+	contact_name: string | null;
+	item: ItemRef;
+	base_uom_code: string;
+	issued_qty_base: Decimal;
+	returned_qty_base: Decimal;
+	outstanding_qty_base: Decimal;
+	deliveries: RecallDelivery[];
+};
+
+export type Recall = {
+	lots: { id: string; lot_code: string; item: ItemRef }[];
+	customers: RecallCustomer[];
 	truncated: boolean;
 };
 
@@ -365,6 +397,10 @@ export class LotApi {
 		return this.http.get<LotTrace>(`/${id}/trace`, { params: { direction } });
 	}
 
+	recall(id: string) {
+		return this.http.get<Recall>(`/${id}/recall`);
+	}
+
 	movements(id: string, query: { page?: number; page_size?: number }) {
 		return this.http.get<StockCard>(`/${id}/movements`, { params: query });
 	}
@@ -387,6 +423,12 @@ export class MarketLotApi {
 
 	get(code: string, itemId?: string) {
 		return this.http.get<MarketLotDetail>(`/${encodeURIComponent(code)}`, {
+			params: { item_id: itemId },
+		});
+	}
+
+	recall(code: string, itemId?: string) {
+		return this.http.get<Recall>(`/${encodeURIComponent(code)}/recall`, {
 			params: { item_id: itemId },
 		});
 	}

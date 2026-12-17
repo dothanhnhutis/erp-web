@@ -60,7 +60,8 @@ export type StockDocKind =
 	| "ADJUSTMENT"
 	| "PRODUCTION_RECEIPT"
 	| "PRODUCTION_RETURN"
-	| "VENDOR_INVOICE";
+	| "VENDOR_INVOICE"
+	| "CUSTOMER_RETURN";
 
 export type StockDocRef = {
 	kind: StockDocKind;
@@ -80,7 +81,8 @@ export type MovementType =
 	| "ADJUSTMENT"
 	| "PRODUCTION_IN"
 	| "PRODUCTION_RETURN"
-	| "COST_ADJUSTMENT";
+	| "COST_ADJUSTMENT"
+	| "CUSTOMER_RETURN";
 
 export type IssueType =
 	| "PRODUCTION"

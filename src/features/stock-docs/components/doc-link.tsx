@@ -98,6 +98,17 @@ export function DocLink({
 					{label}
 				</Link>
 			);
+		case "CUSTOMER_RETURN":
+			return (
+				<Link
+					to="/customer-returns/$returnId"
+					params={{ returnId: doc.id }}
+					className="hover:underline"
+					onClick={stop}
+				>
+					{label}
+				</Link>
+			);
 		case "PRODUCTION_RECEIPT":
 		case "PRODUCTION_RETURN":
 			return doc.production_order_id ? (

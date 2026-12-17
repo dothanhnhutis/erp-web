@@ -71,6 +71,7 @@ export const stockDocKindLabels: Record<StockDocKind, string> = {
 	PRODUCTION_RECEIPT: "Nhập thành phẩm",
 	PRODUCTION_RETURN: "Trả vật tư",
 	VENDOR_INVOICE: "Hoá đơn NCC",
+	CUSTOMER_RETURN: "Khách trả hàng",
 };
 
 export const issueTypeLabels: Record<IssueType, string> = {

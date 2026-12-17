@@ -16,6 +16,7 @@ import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
 import { requirePermission } from "#/features/auth/guards";
 import { Can } from "#/features/auth/permissions";
+import { CustomerFilter } from "#/features/customers/components/customer-filter";
 import { ItemFilter } from "#/features/items/components/item-filter";
 import {
 	issueTypeLabels,
@@ -45,6 +46,8 @@ const searchSchema = listSearchSchema.extend({
 	lot_id: idSearchSchema,
 	vendor_id: idSearchSchema,
 	production_order_id: idSearchSchema,
+	customer_id: idSearchSchema,
+	sales_order_id: idSearchSchema,
 	location_id: idSearchSchema,
 	date_from: dateSchema,
 	date_to: dateSchema,
@@ -65,7 +68,14 @@ export const Route = createFileRoute("/_adminLayout/stock-issues/")({
 const recipient = (o: StockIssue) =>
 	o.production_order
 		? `${o.production_order.order_number} · mẻ ${o.production_order.batch_no}`
-		: [o.vendor?.name, o.counterparty].filter(Boolean).join(" · ") || "—";
+		: [
+				o.vendor?.name,
+				o.customer?.name,
+				o.sales_order?.so_number,
+				o.customer ? undefined : o.counterparty,
+			]
+				.filter(Boolean)
+				.join(" · ") || "—";
 
 const col = createDataTableColumns<StockIssue>();
 const columns = col.columns([
@@ -128,6 +138,8 @@ function StockIssuesPage() {
 		search.lot_id ||
 		search.vendor_id ||
 		search.production_order_id ||
+		search.customer_id ||
+		search.sales_order_id ||
 		search.location_id ||
 		search.date_from ||
 		search.date_to;
@@ -152,7 +164,7 @@ function StockIssuesPage() {
 					className="w-full sm:w-64"
 					value={search.q}
 					onChange={(q) => setFilter({ q })}
-					placeholder="Tìm số phiếu, lệnh SX, bên nhận..."
+					placeholder="Tìm số phiếu, lệnh SX, khách, bên nhận..."
 				/>
 				<FilterSelect
 					value={search.issue_type}
@@ -169,6 +181,10 @@ function StockIssuesPage() {
 				<ItemFilter
 					value={search.item_id}
 					onChange={(item_id) => setFilter({ item_id })}
+				/>
+				<CustomerFilter
+					value={search.customer_id}
+					onChange={(customer_id) => setFilter({ customer_id })}
 				/>
 				<LocationFilter
 					value={search.location_id}

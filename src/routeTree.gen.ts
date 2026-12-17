@@ -24,6 +24,11 @@ import { Route as AdminLayoutBomsBomIdRouteImport } from './routes/_adminLayout/
 import { Route as AdminLayoutBomsNewRouteImport } from './routes/_adminLayout/boms/new'
 import { Route as AdminLayoutCostAdjustmentsIndexRouteImport } from './routes/_adminLayout/cost-adjustments/index'
 import { Route as AdminLayoutCostAdjustmentsAdjustmentIdRouteImport } from './routes/_adminLayout/cost-adjustments/$adjustmentId'
+import { Route as AdminLayoutCustomerReturnsIndexRouteImport } from './routes/_adminLayout/customer-returns/index'
+import { Route as AdminLayoutCustomerReturnsReturnIdRouteImport } from './routes/_adminLayout/customer-returns/$returnId'
+import { Route as AdminLayoutCustomerReturnsNewRouteImport } from './routes/_adminLayout/customer-returns/new'
+import { Route as AdminLayoutCustomersIndexRouteImport } from './routes/_adminLayout/customers/index'
+import { Route as AdminLayoutCustomersCustomerIdRouteImport } from './routes/_adminLayout/customers/$customerId'
 import { Route as AdminLayoutGoodsReceiptsIndexRouteImport } from './routes/_adminLayout/goods-receipts/index'
 import { Route as AdminLayoutGoodsReceiptsGrIdRouteImport } from './routes/_adminLayout/goods-receipts/$grId'
 import { Route as AdminLayoutGoodsReceiptsNewRouteImport } from './routes/_adminLayout/goods-receipts/new'
@@ -46,6 +51,9 @@ import { Route as AdminLayoutPurchaseOrdersNewRouteImport } from './routes/_admi
 import { Route as AdminLayoutRolesIndexRouteImport } from './routes/_adminLayout/roles/index'
 import { Route as AdminLayoutRolesRoleIdRouteImport } from './routes/_adminLayout/roles/$roleId'
 import { Route as AdminLayoutRolesNewRouteImport } from './routes/_adminLayout/roles/new'
+import { Route as AdminLayoutSalesOrdersIndexRouteImport } from './routes/_adminLayout/sales-orders/index'
+import { Route as AdminLayoutSalesOrdersSoIdRouteImport } from './routes/_adminLayout/sales-orders/$soId'
+import { Route as AdminLayoutSalesOrdersNewRouteImport } from './routes/_adminLayout/sales-orders/new'
 import { Route as AdminLayoutStockAdjustmentsIndexRouteImport } from './routes/_adminLayout/stock-adjustments/index'
 import { Route as AdminLayoutStockAdjustmentsAdjustmentIdRouteImport } from './routes/_adminLayout/stock-adjustments/$adjustmentId'
 import { Route as AdminLayoutStockAdjustmentsNewRouteImport } from './routes/_adminLayout/stock-adjustments/new'
@@ -83,6 +91,8 @@ import { Route as UserLayoutSettingsIndexRouteImport } from './routes/_userLayou
 import { Route as UserLayoutSettingsAppearanceRouteImport } from './routes/_userLayout/settings/appearance'
 import { Route as UserLayoutSettingsNotificationRouteImport } from './routes/_userLayout/settings/notification'
 import { Route as UserLayoutSettingsSessionsRouteImport } from './routes/_userLayout/settings/sessions'
+import { Route as AdminLayoutLotsLotIdRecallRouteImport } from './routes/_adminLayout/lots/$lotId_.recall'
+import { Route as AdminLayoutMarketLotsCodeRecallRouteImport } from './routes/_adminLayout/market-lots/$code_.recall'
 import { Route as AdminLayoutUsersUserIdIndexRouteImport } from './routes/_adminLayout/users/$userId/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -160,6 +170,36 @@ const AdminLayoutCostAdjustmentsAdjustmentIdRoute =
   AdminLayoutCostAdjustmentsAdjustmentIdRouteImport.update({
     id: '/cost-adjustments/$adjustmentId',
     path: '/cost-adjustments/$adjustmentId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutCustomerReturnsIndexRoute =
+  AdminLayoutCustomerReturnsIndexRouteImport.update({
+    id: '/customer-returns/',
+    path: '/customer-returns/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutCustomerReturnsReturnIdRoute =
+  AdminLayoutCustomerReturnsReturnIdRouteImport.update({
+    id: '/customer-returns/$returnId',
+    path: '/customer-returns/$returnId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutCustomerReturnsNewRoute =
+  AdminLayoutCustomerReturnsNewRouteImport.update({
+    id: '/customer-returns/new',
+    path: '/customer-returns/new',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutCustomersIndexRoute =
+  AdminLayoutCustomersIndexRouteImport.update({
+    id: '/customers/',
+    path: '/customers/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutCustomersCustomerIdRoute =
+  AdminLayoutCustomersCustomerIdRouteImport.update({
+    id: '/customers/$customerId',
+    path: '/customers/$customerId',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
 const AdminLayoutGoodsReceiptsIndexRoute =
@@ -285,6 +325,24 @@ const AdminLayoutRolesNewRoute = AdminLayoutRolesNewRouteImport.update({
   path: '/roles/new',
   getParentRoute: () => AdminLayoutRouteRoute,
 } as any)
+const AdminLayoutSalesOrdersIndexRoute =
+  AdminLayoutSalesOrdersIndexRouteImport.update({
+    id: '/sales-orders/',
+    path: '/sales-orders/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutSalesOrdersSoIdRoute =
+  AdminLayoutSalesOrdersSoIdRouteImport.update({
+    id: '/sales-orders/$soId',
+    path: '/sales-orders/$soId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutSalesOrdersNewRoute =
+  AdminLayoutSalesOrdersNewRouteImport.update({
+    id: '/sales-orders/new',
+    path: '/sales-orders/new',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutStockAdjustmentsIndexRoute =
   AdminLayoutStockAdjustmentsIndexRouteImport.update({
     id: '/stock-adjustments/',
@@ -500,6 +558,18 @@ const UserLayoutSettingsSessionsRoute =
     path: '/sessions',
     getParentRoute: () => UserLayoutSettingsRouteRoute,
   } as any)
+const AdminLayoutLotsLotIdRecallRoute =
+  AdminLayoutLotsLotIdRecallRouteImport.update({
+    id: '/lots/$lotId_/recall',
+    path: '/lots/$lotId/recall',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutMarketLotsCodeRecallRoute =
+  AdminLayoutMarketLotsCodeRecallRouteImport.update({
+    id: '/market-lots/$code_/recall',
+    path: '/market-lots/$code/recall',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutUsersUserIdIndexRoute =
   AdminLayoutUsersUserIdIndexRouteImport.update({
     id: '/users/$userId/',
@@ -519,6 +589,9 @@ export interface FileRoutesByFullPath {
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
   '/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
+  '/customer-returns/$returnId': typeof AdminLayoutCustomerReturnsReturnIdRoute
+  '/customer-returns/new': typeof AdminLayoutCustomerReturnsNewRoute
+  '/customers/$customerId': typeof AdminLayoutCustomersCustomerIdRoute
   '/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
@@ -533,6 +606,8 @@ export interface FileRoutesByFullPath {
   '/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
   '/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
   '/roles/new': typeof AdminLayoutRolesNewRoute
+  '/sales-orders/$soId': typeof AdminLayoutSalesOrdersSoIdRoute
+  '/sales-orders/new': typeof AdminLayoutSalesOrdersNewRoute
   '/stock-adjustments/$adjustmentId': typeof AdminLayoutStockAdjustmentsAdjustmentIdRoute
   '/stock-adjustments/new': typeof AdminLayoutStockAdjustmentsNewRoute
   '/stock-counts/$countId': typeof AdminLayoutStockCountsCountIdRoute
@@ -560,6 +635,8 @@ export interface FileRoutesByFullPath {
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/boms/': typeof AdminLayoutBomsIndexRoute
   '/cost-adjustments/': typeof AdminLayoutCostAdjustmentsIndexRoute
+  '/customer-returns/': typeof AdminLayoutCustomerReturnsIndexRoute
+  '/customers/': typeof AdminLayoutCustomersIndexRoute
   '/goods-receipts/': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/inventory-periods/': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/items/': typeof AdminLayoutItemsIndexRoute
@@ -568,6 +645,7 @@ export interface FileRoutesByFullPath {
   '/production-orders/': typeof AdminLayoutProductionOrdersIndexRoute
   '/purchase-orders/': typeof AdminLayoutPurchaseOrdersIndexRoute
   '/roles/': typeof AdminLayoutRolesIndexRoute
+  '/sales-orders/': typeof AdminLayoutSalesOrdersIndexRoute
   '/stock-adjustments/': typeof AdminLayoutStockAdjustmentsIndexRoute
   '/stock-counts/': typeof AdminLayoutStockCountsIndexRoute
   '/stock-issues/': typeof AdminLayoutStockIssuesIndexRoute
@@ -580,6 +658,8 @@ export interface FileRoutesByFullPath {
   '/vendors/': typeof AdminLayoutVendorsIndexRoute
   '/warehouses/': typeof AdminLayoutWarehousesIndexRoute
   '/settings/': typeof UserLayoutSettingsIndexRoute
+  '/lots/$lotId/recall': typeof AdminLayoutLotsLotIdRecallRoute
+  '/market-lots/$code/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
   '/users/$userId/': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -592,6 +672,9 @@ export interface FileRoutesByTo {
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
   '/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
+  '/customer-returns/$returnId': typeof AdminLayoutCustomerReturnsReturnIdRoute
+  '/customer-returns/new': typeof AdminLayoutCustomerReturnsNewRoute
+  '/customers/$customerId': typeof AdminLayoutCustomersCustomerIdRoute
   '/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
@@ -606,6 +689,8 @@ export interface FileRoutesByTo {
   '/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
   '/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
   '/roles/new': typeof AdminLayoutRolesNewRoute
+  '/sales-orders/$soId': typeof AdminLayoutSalesOrdersSoIdRoute
+  '/sales-orders/new': typeof AdminLayoutSalesOrdersNewRoute
   '/stock-adjustments/$adjustmentId': typeof AdminLayoutStockAdjustmentsAdjustmentIdRoute
   '/stock-adjustments/new': typeof AdminLayoutStockAdjustmentsNewRoute
   '/stock-counts/$countId': typeof AdminLayoutStockCountsCountIdRoute
@@ -633,6 +718,8 @@ export interface FileRoutesByTo {
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/boms': typeof AdminLayoutBomsIndexRoute
   '/cost-adjustments': typeof AdminLayoutCostAdjustmentsIndexRoute
+  '/customer-returns': typeof AdminLayoutCustomerReturnsIndexRoute
+  '/customers': typeof AdminLayoutCustomersIndexRoute
   '/goods-receipts': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/inventory-periods': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/items': typeof AdminLayoutItemsIndexRoute
@@ -641,6 +728,7 @@ export interface FileRoutesByTo {
   '/production-orders': typeof AdminLayoutProductionOrdersIndexRoute
   '/purchase-orders': typeof AdminLayoutPurchaseOrdersIndexRoute
   '/roles': typeof AdminLayoutRolesIndexRoute
+  '/sales-orders': typeof AdminLayoutSalesOrdersIndexRoute
   '/stock-adjustments': typeof AdminLayoutStockAdjustmentsIndexRoute
   '/stock-counts': typeof AdminLayoutStockCountsIndexRoute
   '/stock-issues': typeof AdminLayoutStockIssuesIndexRoute
@@ -653,6 +741,8 @@ export interface FileRoutesByTo {
   '/vendors': typeof AdminLayoutVendorsIndexRoute
   '/warehouses': typeof AdminLayoutWarehousesIndexRoute
   '/settings': typeof UserLayoutSettingsIndexRoute
+  '/lots/$lotId/recall': typeof AdminLayoutLotsLotIdRecallRoute
+  '/market-lots/$code/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
   '/users/$userId': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRoutesById {
@@ -670,6 +760,9 @@ export interface FileRoutesById {
   '/_adminLayout/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/_adminLayout/boms/new': typeof AdminLayoutBomsNewRoute
   '/_adminLayout/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
+  '/_adminLayout/customer-returns/$returnId': typeof AdminLayoutCustomerReturnsReturnIdRoute
+  '/_adminLayout/customer-returns/new': typeof AdminLayoutCustomerReturnsNewRoute
+  '/_adminLayout/customers/$customerId': typeof AdminLayoutCustomersCustomerIdRoute
   '/_adminLayout/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/_adminLayout/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/_adminLayout/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
@@ -684,6 +777,8 @@ export interface FileRoutesById {
   '/_adminLayout/purchase-orders/new': typeof AdminLayoutPurchaseOrdersNewRoute
   '/_adminLayout/roles/$roleId': typeof AdminLayoutRolesRoleIdRoute
   '/_adminLayout/roles/new': typeof AdminLayoutRolesNewRoute
+  '/_adminLayout/sales-orders/$soId': typeof AdminLayoutSalesOrdersSoIdRoute
+  '/_adminLayout/sales-orders/new': typeof AdminLayoutSalesOrdersNewRoute
   '/_adminLayout/stock-adjustments/$adjustmentId': typeof AdminLayoutStockAdjustmentsAdjustmentIdRoute
   '/_adminLayout/stock-adjustments/new': typeof AdminLayoutStockAdjustmentsNewRoute
   '/_adminLayout/stock-counts/$countId': typeof AdminLayoutStockCountsCountIdRoute
@@ -711,6 +806,8 @@ export interface FileRoutesById {
   '/_userLayout/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/_adminLayout/boms/': typeof AdminLayoutBomsIndexRoute
   '/_adminLayout/cost-adjustments/': typeof AdminLayoutCostAdjustmentsIndexRoute
+  '/_adminLayout/customer-returns/': typeof AdminLayoutCustomerReturnsIndexRoute
+  '/_adminLayout/customers/': typeof AdminLayoutCustomersIndexRoute
   '/_adminLayout/goods-receipts/': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/_adminLayout/inventory-periods/': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/_adminLayout/items/': typeof AdminLayoutItemsIndexRoute
@@ -719,6 +816,7 @@ export interface FileRoutesById {
   '/_adminLayout/production-orders/': typeof AdminLayoutProductionOrdersIndexRoute
   '/_adminLayout/purchase-orders/': typeof AdminLayoutPurchaseOrdersIndexRoute
   '/_adminLayout/roles/': typeof AdminLayoutRolesIndexRoute
+  '/_adminLayout/sales-orders/': typeof AdminLayoutSalesOrdersIndexRoute
   '/_adminLayout/stock-adjustments/': typeof AdminLayoutStockAdjustmentsIndexRoute
   '/_adminLayout/stock-counts/': typeof AdminLayoutStockCountsIndexRoute
   '/_adminLayout/stock-issues/': typeof AdminLayoutStockIssuesIndexRoute
@@ -731,6 +829,8 @@ export interface FileRoutesById {
   '/_adminLayout/vendors/': typeof AdminLayoutVendorsIndexRoute
   '/_adminLayout/warehouses/': typeof AdminLayoutWarehousesIndexRoute
   '/_userLayout/settings/': typeof UserLayoutSettingsIndexRoute
+  '/_adminLayout/lots/$lotId_/recall': typeof AdminLayoutLotsLotIdRecallRoute
+  '/_adminLayout/market-lots/$code_/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
   '/_adminLayout/users/$userId/': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -747,6 +847,9 @@ export interface FileRouteTypes {
     | '/boms/$bomId'
     | '/boms/new'
     | '/cost-adjustments/$adjustmentId'
+    | '/customer-returns/$returnId'
+    | '/customer-returns/new'
+    | '/customers/$customerId'
     | '/goods-receipts/$grId'
     | '/goods-receipts/new'
     | '/inventory-periods/$period'
@@ -761,6 +864,8 @@ export interface FileRouteTypes {
     | '/purchase-orders/new'
     | '/roles/$roleId'
     | '/roles/new'
+    | '/sales-orders/$soId'
+    | '/sales-orders/new'
     | '/stock-adjustments/$adjustmentId'
     | '/stock-adjustments/new'
     | '/stock-counts/$countId'
@@ -788,6 +893,8 @@ export interface FileRouteTypes {
     | '/settings/sessions'
     | '/boms/'
     | '/cost-adjustments/'
+    | '/customer-returns/'
+    | '/customers/'
     | '/goods-receipts/'
     | '/inventory-periods/'
     | '/items/'
@@ -796,6 +903,7 @@ export interface FileRouteTypes {
     | '/production-orders/'
     | '/purchase-orders/'
     | '/roles/'
+    | '/sales-orders/'
     | '/stock-adjustments/'
     | '/stock-counts/'
     | '/stock-issues/'
@@ -808,6 +916,8 @@ export interface FileRouteTypes {
     | '/vendors/'
     | '/warehouses/'
     | '/settings/'
+    | '/lots/$lotId/recall'
+    | '/market-lots/$code/recall'
     | '/users/$userId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -820,6 +930,9 @@ export interface FileRouteTypes {
     | '/boms/$bomId'
     | '/boms/new'
     | '/cost-adjustments/$adjustmentId'
+    | '/customer-returns/$returnId'
+    | '/customer-returns/new'
+    | '/customers/$customerId'
     | '/goods-receipts/$grId'
     | '/goods-receipts/new'
     | '/inventory-periods/$period'
@@ -834,6 +947,8 @@ export interface FileRouteTypes {
     | '/purchase-orders/new'
     | '/roles/$roleId'
     | '/roles/new'
+    | '/sales-orders/$soId'
+    | '/sales-orders/new'
     | '/stock-adjustments/$adjustmentId'
     | '/stock-adjustments/new'
     | '/stock-counts/$countId'
@@ -861,6 +976,8 @@ export interface FileRouteTypes {
     | '/settings/sessions'
     | '/boms'
     | '/cost-adjustments'
+    | '/customer-returns'
+    | '/customers'
     | '/goods-receipts'
     | '/inventory-periods'
     | '/items'
@@ -869,6 +986,7 @@ export interface FileRouteTypes {
     | '/production-orders'
     | '/purchase-orders'
     | '/roles'
+    | '/sales-orders'
     | '/stock-adjustments'
     | '/stock-counts'
     | '/stock-issues'
@@ -881,6 +999,8 @@ export interface FileRouteTypes {
     | '/vendors'
     | '/warehouses'
     | '/settings'
+    | '/lots/$lotId/recall'
+    | '/market-lots/$code/recall'
     | '/users/$userId'
   id:
     | '__root__'
@@ -897,6 +1017,9 @@ export interface FileRouteTypes {
     | '/_adminLayout/boms/$bomId'
     | '/_adminLayout/boms/new'
     | '/_adminLayout/cost-adjustments/$adjustmentId'
+    | '/_adminLayout/customer-returns/$returnId'
+    | '/_adminLayout/customer-returns/new'
+    | '/_adminLayout/customers/$customerId'
     | '/_adminLayout/goods-receipts/$grId'
     | '/_adminLayout/goods-receipts/new'
     | '/_adminLayout/inventory-periods/$period'
@@ -911,6 +1034,8 @@ export interface FileRouteTypes {
     | '/_adminLayout/purchase-orders/new'
     | '/_adminLayout/roles/$roleId'
     | '/_adminLayout/roles/new'
+    | '/_adminLayout/sales-orders/$soId'
+    | '/_adminLayout/sales-orders/new'
     | '/_adminLayout/stock-adjustments/$adjustmentId'
     | '/_adminLayout/stock-adjustments/new'
     | '/_adminLayout/stock-counts/$countId'
@@ -938,6 +1063,8 @@ export interface FileRouteTypes {
     | '/_userLayout/settings/sessions'
     | '/_adminLayout/boms/'
     | '/_adminLayout/cost-adjustments/'
+    | '/_adminLayout/customer-returns/'
+    | '/_adminLayout/customers/'
     | '/_adminLayout/goods-receipts/'
     | '/_adminLayout/inventory-periods/'
     | '/_adminLayout/items/'
@@ -946,6 +1073,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/production-orders/'
     | '/_adminLayout/purchase-orders/'
     | '/_adminLayout/roles/'
+    | '/_adminLayout/sales-orders/'
     | '/_adminLayout/stock-adjustments/'
     | '/_adminLayout/stock-counts/'
     | '/_adminLayout/stock-issues/'
@@ -958,6 +1086,8 @@ export interface FileRouteTypes {
     | '/_adminLayout/vendors/'
     | '/_adminLayout/warehouses/'
     | '/_userLayout/settings/'
+    | '/_adminLayout/lots/$lotId_/recall'
+    | '/_adminLayout/market-lots/$code_/recall'
     | '/_adminLayout/users/$userId/'
   fileRoutesById: FileRoutesById
 }
@@ -1075,6 +1205,41 @@ declare module '@tanstack/react-router' {
       path: '/cost-adjustments/$adjustmentId'
       fullPath: '/cost-adjustments/$adjustmentId'
       preLoaderRoute: typeof AdminLayoutCostAdjustmentsAdjustmentIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/customer-returns/': {
+      id: '/_adminLayout/customer-returns/'
+      path: '/customer-returns'
+      fullPath: '/customer-returns/'
+      preLoaderRoute: typeof AdminLayoutCustomerReturnsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/customer-returns/$returnId': {
+      id: '/_adminLayout/customer-returns/$returnId'
+      path: '/customer-returns/$returnId'
+      fullPath: '/customer-returns/$returnId'
+      preLoaderRoute: typeof AdminLayoutCustomerReturnsReturnIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/customer-returns/new': {
+      id: '/_adminLayout/customer-returns/new'
+      path: '/customer-returns/new'
+      fullPath: '/customer-returns/new'
+      preLoaderRoute: typeof AdminLayoutCustomerReturnsNewRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/customers/': {
+      id: '/_adminLayout/customers/'
+      path: '/customers'
+      fullPath: '/customers/'
+      preLoaderRoute: typeof AdminLayoutCustomersIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/customers/$customerId': {
+      id: '/_adminLayout/customers/$customerId'
+      path: '/customers/$customerId'
+      fullPath: '/customers/$customerId'
+      preLoaderRoute: typeof AdminLayoutCustomersCustomerIdRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/goods-receipts/': {
@@ -1229,6 +1394,27 @@ declare module '@tanstack/react-router' {
       path: '/roles/new'
       fullPath: '/roles/new'
       preLoaderRoute: typeof AdminLayoutRolesNewRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/sales-orders/': {
+      id: '/_adminLayout/sales-orders/'
+      path: '/sales-orders'
+      fullPath: '/sales-orders/'
+      preLoaderRoute: typeof AdminLayoutSalesOrdersIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/sales-orders/$soId': {
+      id: '/_adminLayout/sales-orders/$soId'
+      path: '/sales-orders/$soId'
+      fullPath: '/sales-orders/$soId'
+      preLoaderRoute: typeof AdminLayoutSalesOrdersSoIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/sales-orders/new': {
+      id: '/_adminLayout/sales-orders/new'
+      path: '/sales-orders/new'
+      fullPath: '/sales-orders/new'
+      preLoaderRoute: typeof AdminLayoutSalesOrdersNewRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/stock-adjustments/': {
@@ -1490,6 +1676,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserLayoutSettingsSessionsRouteImport
       parentRoute: typeof UserLayoutSettingsRouteRoute
     }
+    '/_adminLayout/lots/$lotId_/recall': {
+      id: '/_adminLayout/lots/$lotId_/recall'
+      path: '/lots/$lotId/recall'
+      fullPath: '/lots/$lotId/recall'
+      preLoaderRoute: typeof AdminLayoutLotsLotIdRecallRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/market-lots/$code_/recall': {
+      id: '/_adminLayout/market-lots/$code_/recall'
+      path: '/market-lots/$code/recall'
+      fullPath: '/market-lots/$code/recall'
+      preLoaderRoute: typeof AdminLayoutMarketLotsCodeRecallRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
     '/_adminLayout/users/$userId/': {
       id: '/_adminLayout/users/$userId/'
       path: '/users/$userId'
@@ -1525,6 +1725,9 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutBomsBomIdRoute: typeof AdminLayoutBomsBomIdRoute
   AdminLayoutBomsNewRoute: typeof AdminLayoutBomsNewRoute
   AdminLayoutCostAdjustmentsAdjustmentIdRoute: typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
+  AdminLayoutCustomerReturnsReturnIdRoute: typeof AdminLayoutCustomerReturnsReturnIdRoute
+  AdminLayoutCustomerReturnsNewRoute: typeof AdminLayoutCustomerReturnsNewRoute
+  AdminLayoutCustomersCustomerIdRoute: typeof AdminLayoutCustomersCustomerIdRoute
   AdminLayoutGoodsReceiptsGrIdRoute: typeof AdminLayoutGoodsReceiptsGrIdRoute
   AdminLayoutGoodsReceiptsNewRoute: typeof AdminLayoutGoodsReceiptsNewRoute
   AdminLayoutInventoryPeriodsPeriodRoute: typeof AdminLayoutInventoryPeriodsPeriodRoute
@@ -1539,6 +1742,8 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutPurchaseOrdersNewRoute: typeof AdminLayoutPurchaseOrdersNewRoute
   AdminLayoutRolesRoleIdRoute: typeof AdminLayoutRolesRoleIdRoute
   AdminLayoutRolesNewRoute: typeof AdminLayoutRolesNewRoute
+  AdminLayoutSalesOrdersSoIdRoute: typeof AdminLayoutSalesOrdersSoIdRoute
+  AdminLayoutSalesOrdersNewRoute: typeof AdminLayoutSalesOrdersNewRoute
   AdminLayoutStockAdjustmentsAdjustmentIdRoute: typeof AdminLayoutStockAdjustmentsAdjustmentIdRoute
   AdminLayoutStockAdjustmentsNewRoute: typeof AdminLayoutStockAdjustmentsNewRoute
   AdminLayoutStockCountsCountIdRoute: typeof AdminLayoutStockCountsCountIdRoute
@@ -1561,6 +1766,8 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutVendorsVendorIdRoute: typeof AdminLayoutVendorsVendorIdRoute
   AdminLayoutBomsIndexRoute: typeof AdminLayoutBomsIndexRoute
   AdminLayoutCostAdjustmentsIndexRoute: typeof AdminLayoutCostAdjustmentsIndexRoute
+  AdminLayoutCustomerReturnsIndexRoute: typeof AdminLayoutCustomerReturnsIndexRoute
+  AdminLayoutCustomersIndexRoute: typeof AdminLayoutCustomersIndexRoute
   AdminLayoutGoodsReceiptsIndexRoute: typeof AdminLayoutGoodsReceiptsIndexRoute
   AdminLayoutInventoryPeriodsIndexRoute: typeof AdminLayoutInventoryPeriodsIndexRoute
   AdminLayoutItemsIndexRoute: typeof AdminLayoutItemsIndexRoute
@@ -1569,6 +1776,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutProductionOrdersIndexRoute: typeof AdminLayoutProductionOrdersIndexRoute
   AdminLayoutPurchaseOrdersIndexRoute: typeof AdminLayoutPurchaseOrdersIndexRoute
   AdminLayoutRolesIndexRoute: typeof AdminLayoutRolesIndexRoute
+  AdminLayoutSalesOrdersIndexRoute: typeof AdminLayoutSalesOrdersIndexRoute
   AdminLayoutStockAdjustmentsIndexRoute: typeof AdminLayoutStockAdjustmentsIndexRoute
   AdminLayoutStockCountsIndexRoute: typeof AdminLayoutStockCountsIndexRoute
   AdminLayoutStockIssuesIndexRoute: typeof AdminLayoutStockIssuesIndexRoute
@@ -1579,6 +1787,8 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutVendorInvoicesIndexRoute: typeof AdminLayoutVendorInvoicesIndexRoute
   AdminLayoutVendorLotsIndexRoute: typeof AdminLayoutVendorLotsIndexRoute
   AdminLayoutVendorsIndexRoute: typeof AdminLayoutVendorsIndexRoute
+  AdminLayoutLotsLotIdRecallRoute: typeof AdminLayoutLotsLotIdRecallRoute
+  AdminLayoutMarketLotsCodeRecallRoute: typeof AdminLayoutMarketLotsCodeRecallRoute
   AdminLayoutUsersUserIdIndexRoute: typeof AdminLayoutUsersUserIdIndexRoute
 }
 
@@ -1590,6 +1800,10 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutBomsNewRoute: AdminLayoutBomsNewRoute,
   AdminLayoutCostAdjustmentsAdjustmentIdRoute:
     AdminLayoutCostAdjustmentsAdjustmentIdRoute,
+  AdminLayoutCustomerReturnsReturnIdRoute:
+    AdminLayoutCustomerReturnsReturnIdRoute,
+  AdminLayoutCustomerReturnsNewRoute: AdminLayoutCustomerReturnsNewRoute,
+  AdminLayoutCustomersCustomerIdRoute: AdminLayoutCustomersCustomerIdRoute,
   AdminLayoutGoodsReceiptsGrIdRoute: AdminLayoutGoodsReceiptsGrIdRoute,
   AdminLayoutGoodsReceiptsNewRoute: AdminLayoutGoodsReceiptsNewRoute,
   AdminLayoutInventoryPeriodsPeriodRoute:
@@ -1606,6 +1820,8 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutPurchaseOrdersNewRoute: AdminLayoutPurchaseOrdersNewRoute,
   AdminLayoutRolesRoleIdRoute: AdminLayoutRolesRoleIdRoute,
   AdminLayoutRolesNewRoute: AdminLayoutRolesNewRoute,
+  AdminLayoutSalesOrdersSoIdRoute: AdminLayoutSalesOrdersSoIdRoute,
+  AdminLayoutSalesOrdersNewRoute: AdminLayoutSalesOrdersNewRoute,
   AdminLayoutStockAdjustmentsAdjustmentIdRoute:
     AdminLayoutStockAdjustmentsAdjustmentIdRoute,
   AdminLayoutStockAdjustmentsNewRoute: AdminLayoutStockAdjustmentsNewRoute,
@@ -1633,6 +1849,8 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutVendorsVendorIdRoute: AdminLayoutVendorsVendorIdRoute,
   AdminLayoutBomsIndexRoute: AdminLayoutBomsIndexRoute,
   AdminLayoutCostAdjustmentsIndexRoute: AdminLayoutCostAdjustmentsIndexRoute,
+  AdminLayoutCustomerReturnsIndexRoute: AdminLayoutCustomerReturnsIndexRoute,
+  AdminLayoutCustomersIndexRoute: AdminLayoutCustomersIndexRoute,
   AdminLayoutGoodsReceiptsIndexRoute: AdminLayoutGoodsReceiptsIndexRoute,
   AdminLayoutInventoryPeriodsIndexRoute: AdminLayoutInventoryPeriodsIndexRoute,
   AdminLayoutItemsIndexRoute: AdminLayoutItemsIndexRoute,
@@ -1641,6 +1859,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutProductionOrdersIndexRoute: AdminLayoutProductionOrdersIndexRoute,
   AdminLayoutPurchaseOrdersIndexRoute: AdminLayoutPurchaseOrdersIndexRoute,
   AdminLayoutRolesIndexRoute: AdminLayoutRolesIndexRoute,
+  AdminLayoutSalesOrdersIndexRoute: AdminLayoutSalesOrdersIndexRoute,
   AdminLayoutStockAdjustmentsIndexRoute: AdminLayoutStockAdjustmentsIndexRoute,
   AdminLayoutStockCountsIndexRoute: AdminLayoutStockCountsIndexRoute,
   AdminLayoutStockIssuesIndexRoute: AdminLayoutStockIssuesIndexRoute,
@@ -1651,6 +1870,8 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutVendorInvoicesIndexRoute: AdminLayoutVendorInvoicesIndexRoute,
   AdminLayoutVendorLotsIndexRoute: AdminLayoutVendorLotsIndexRoute,
   AdminLayoutVendorsIndexRoute: AdminLayoutVendorsIndexRoute,
+  AdminLayoutLotsLotIdRecallRoute: AdminLayoutLotsLotIdRecallRoute,
+  AdminLayoutMarketLotsCodeRecallRoute: AdminLayoutMarketLotsCodeRecallRoute,
   AdminLayoutUsersUserIdIndexRoute: AdminLayoutUsersUserIdIndexRoute,
 }
 

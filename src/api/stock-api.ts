@@ -167,6 +167,7 @@ export type PickedLot = {
 
 export type PickSuggestion = {
 	line: number;
+	sales_order_line_id?: string | null;
 	item?: ItemRef;
 	requested_qty_base: Decimal | null;
 	picks: PickedLot[];
