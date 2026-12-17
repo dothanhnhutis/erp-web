@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import globalServices from "#/api/global";
 import { DatePicker } from "#/components/common/date-pickers";
+import { ExportButton } from "#/components/common/export-button";
 import { PageHeader } from "#/components/common/page-header";
 import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
@@ -7,8 +9,10 @@ import { requirePermission } from "#/features/auth/guards";
 import { PayableInvoicesTab } from "#/features/payables/components/payable-invoices-tab";
 import { PayableSummaryTab } from "#/features/payables/components/payable-summary-tab";
 import {
+	invoicesQuery,
 	type PayableSearch,
 	payableSearchSchema,
+	summaryQuery,
 } from "#/features/payables/search";
 import { formatDate, todayVN } from "#/lib/format";
 import { listSearchSetters } from "#/lib/list-search";
@@ -33,14 +37,23 @@ function PayablesPage() {
 				title="Công nợ nhà cung cấp"
 				description={`Tính theo ngày hoá đơn và ngày chi đến hết ${formatDate(search.as_of ?? today)}. Mỗi loại tiền tính riêng.`}
 				actions={
-					<DatePicker
-						value={search.as_of ?? today}
-						max={today}
-						className="w-44"
-						onChange={(date) =>
-							setters.setFilter({ as_of: date === today ? undefined : date })
-						}
-					/>
+					<>
+						<ExportButton
+							fetchFile={() =>
+								view === "invoices"
+									? globalServices.payable.exportInvoices(invoicesQuery(search))
+									: globalServices.payable.exportSummary(summaryQuery(search))
+							}
+						/>
+						<DatePicker
+							value={search.as_of ?? today}
+							max={today}
+							className="w-44"
+							onChange={(date) =>
+								setters.setFilter({ as_of: date === today ? undefined : date })
+							}
+						/>
+					</>
 				}
 			/>
 			<Tabs

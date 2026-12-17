@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import * as z from "zod";
+import globalServices from "#/api/global";
 import type { SalesOrder } from "#/api/sales-order-api";
 import {
 	copyAction,
@@ -9,6 +10,7 @@ import {
 	DataTable,
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
+import { ExportButton } from "#/components/common/export-button";
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
@@ -139,12 +141,17 @@ function SalesOrdersPage() {
 				title="Đơn bán hàng"
 				description="Đơn của khách: nháp → xác nhận → giao hàng qua phiếu xuất kho."
 				actions={
-					<Can perm="SALES_ORDER_CREATE">
-						<Link to="/sales-orders/new" className={buttonVariants()}>
-							<PlusIcon />
-							Tạo đơn
-						</Link>
-					</Can>
+					<>
+						<ExportButton
+							fetchFile={() => globalServices.salesOrder.exportList(search)}
+						/>
+						<Can perm="SALES_ORDER_CREATE">
+							<Link to="/sales-orders/new" className={buttonVariants()}>
+								<PlusIcon />
+								Tạo đơn
+							</Link>
+						</Can>
+					</>
 				}
 			/>
 

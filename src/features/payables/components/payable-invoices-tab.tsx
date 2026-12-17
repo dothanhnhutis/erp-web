@@ -17,8 +17,7 @@ import { DueText } from "#/features/vendor-payments/components/due-text";
 import { payableInvoicesQueryOptions } from "#/features/vendor-payments/queries";
 import { VendorFilter } from "#/features/vendors/components/vendor-filter";
 import { formatDate, formatMoney } from "#/lib/format";
-import { toBoolFilter } from "#/lib/list-search";
-import type { PayableTabProps } from "../search";
+import { invoicesQuery, type PayableTabProps } from "../search";
 
 const meta = {
 	className: "text-right whitespace-nowrap tabular-nums",
@@ -100,10 +99,7 @@ export function PayableInvoicesTab({
 	const canViewInvoice = usePermission("VENDOR_INVOICE_VIEW");
 	const canCreate = usePermission("VENDOR_PAYMENT_CREATE");
 	const columns = useMemo(() => buildColumns(search.as_of), [search.as_of]);
-	const { view: _, overdue, ...rest } = search;
-	const list = useQuery(
-		payableInvoicesQueryOptions({ ...rest, overdue: toBoolFilter(overdue) }),
-	);
+	const list = useQuery(payableInvoicesQueryOptions(invoicesQuery(search)));
 	const filtered =
 		search.q ||
 		search.vendor_id ||

@@ -1,3 +1,4 @@
+import { getExcel } from "#/lib/excel-export";
 import type { FetchAPI } from "./api";
 import type { VendorRef } from "./stock-types";
 import type { Currency, DateString, Decimal, Page, PageQuery } from "./types";
@@ -58,6 +59,14 @@ export class PayableApi {
 
 	summary(query: PayableSummaryQuery) {
 		return this.http.get<PayableSummary>("/summary", { params: query });
+	}
+
+	exportSummary(query: PayableSummaryQuery) {
+		return getExcel(this.http, "/summary/export", query);
+	}
+
+	exportInvoices(query: PayableInvoiceQuery) {
+		return getExcel(this.http, "/invoices/export", query);
 	}
 
 	invoices(query: PayableInvoiceQuery) {

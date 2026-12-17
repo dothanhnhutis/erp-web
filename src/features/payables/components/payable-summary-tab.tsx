@@ -20,7 +20,7 @@ import { dec } from "#/lib/decimal";
 import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 import { agingBuckets, overdueTotal } from "../aging";
-import type { PayableTabProps } from "../search";
+import { type PayableTabProps, summaryQuery } from "../search";
 
 const meta = {
 	className: "text-right whitespace-nowrap tabular-nums",
@@ -81,9 +81,7 @@ const columns = col.columns([
 export function PayableSummaryTab({ search, setFilter }: PayableTabProps) {
 	const navigate = useNavigate();
 	const canCreate = usePermission("VENDOR_PAYMENT_CREATE");
-	const summary = useQuery(
-		payableSummaryQueryOptions({ as_of: search.as_of, q: search.q }),
-	);
+	const summary = useQuery(payableSummaryQueryOptions(summaryQuery(search)));
 
 	return (
 		<div className="space-y-4">
