@@ -162,6 +162,8 @@ const purchaseGroup: NavBreadcrumb = {
 	items: [
 		{ label: "Phiếu mua hàng", url: "/purchase-orders" },
 		{ label: "Hoá đơn NCC", url: "/vendor-invoices" },
+		{ label: "Phiếu chi NCC", url: "/vendor-payments" },
+		{ label: "Công nợ NCC", url: "/payables" },
 	],
 };
 const purchaseOrders: NavBreadcrumb[] = [
@@ -171,6 +173,10 @@ const purchaseOrders: NavBreadcrumb[] = [
 const vendorInvoices: NavBreadcrumb[] = [
 	purchaseGroup,
 	{ type: "link", label: "Hoá đơn NCC", url: "/vendor-invoices" },
+];
+const vendorPayments: NavBreadcrumb[] = [
+	purchaseGroup,
+	{ type: "link", label: "Phiếu chi NCC", url: "/vendor-payments" },
 ];
 const salesGroup: NavBreadcrumb = {
 	type: "dropdown",
@@ -327,6 +333,19 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 	{
 		pattern: "/vendor-invoices/$id",
 		crumbs: () => [...vendorInvoices, { type: "page", label: "Chi tiết" }],
+	},
+	{ pattern: "/vendor-payments", crumbs: () => vendorPayments },
+	{
+		pattern: "/vendor-payments/new",
+		crumbs: () => [...vendorPayments, { type: "page", label: "Tạo mới" }],
+	},
+	{
+		pattern: "/vendor-payments/$id",
+		crumbs: () => [...vendorPayments, { type: "page", label: "Chi tiết" }],
+	},
+	{
+		pattern: "/payables",
+		crumbs: () => [purchaseGroup, { type: "page", label: "Công nợ NCC" }],
 	},
 	{ pattern: "/cost-adjustments", crumbs: () => costAdjustments },
 	{ pattern: "/boms", crumbs: () => boms },

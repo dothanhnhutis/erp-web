@@ -69,6 +69,16 @@ export const navMain: NavSideBar[] = [
 				url: "/vendor-invoices",
 				perm: "VENDOR_INVOICE_VIEW",
 			},
+			{
+				title: "Phiếu chi NCC",
+				url: "/vendor-payments",
+				perm: "VENDOR_PAYMENT_VIEW",
+			},
+			{
+				title: "Công nợ NCC",
+				url: "/payables",
+				perm: "VENDOR_PAYMENT_VIEW",
+			},
 		],
 	},
 	{

@@ -9,7 +9,9 @@ import {
 	type LucideIcon,
 	PackageOpenIcon,
 	ReceiptTextIcon,
+	TimerIcon,
 	TruckIcon,
+	WalletIcon,
 } from "lucide-react";
 import type React from "react";
 import type { Page } from "#/api/types";
@@ -39,6 +41,10 @@ import { productionOrderListQueryOptions } from "#/features/production-orders/qu
 import { poListQueryOptions } from "#/features/purchase-orders/queries";
 import { alertSummaryQueryOptions } from "#/features/stock-reports/queries";
 import { viListQueryOptions } from "#/features/vendor-invoices/queries";
+import {
+	payableInvoicesQueryOptions,
+	vpListQueryOptions,
+} from "#/features/vendor-payments/queries";
 import { formatDate, formatNumber, formatRelativeTime } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
@@ -55,6 +61,8 @@ function DashboardPage() {
 	const canQc = usePermission("LOT_QC");
 	const canBomApprove = usePermission("BOM_APPROVE");
 	const canViApprove = usePermission("VENDOR_INVOICE_APPROVE");
+	const canPaymentView = usePermission("VENDOR_PAYMENT_VIEW");
+	const canPaymentApprove = usePermission("VENDOR_PAYMENT_APPROVE");
 	const canReceive = usePermission("GOODS_RECEIPT_CREATE");
 	const canProduction = usePermission("PRODUCTION_ORDER_VIEW");
 
@@ -70,6 +78,14 @@ function DashboardPage() {
 	const pendingVis = useQuery({
 		...viListQueryOptions({ ...COUNT, status: "PENDING_APPROVAL" }),
 		enabled: canViApprove,
+	});
+	const pendingPayments = useQuery({
+		...vpListQueryOptions({ ...COUNT, status: "PENDING_APPROVAL" }),
+		enabled: canPaymentView && canPaymentApprove,
+	});
+	const overdueInvoices = useQuery({
+		...payableInvoicesQueryOptions({ ...COUNT, overdue: true }),
+		enabled: canPaymentView,
 	});
 	const confirmedPos = useQuery({
 		...poListQueryOptions({ ...COUNT, status: "CONFIRMED" }),
@@ -99,6 +115,25 @@ function DashboardPage() {
 			label: "Hoá đơn NCC chờ duyệt",
 			query: pendingVis,
 			link: { to: "/vendor-invoices", search: { status: "PENDING_APPROVAL" } },
+		},
+		canPaymentView &&
+			canPaymentApprove && {
+				icon: WalletIcon,
+				label: "Phiếu chi chờ duyệt",
+				query: pendingPayments,
+				link: {
+					to: "/vendor-payments",
+					search: { status: "PENDING_APPROVAL" },
+				},
+			},
+		canPaymentView && {
+			icon: TimerIcon,
+			label: "Hoá đơn NCC quá hạn",
+			query: overdueInvoices,
+			link: {
+				to: "/payables",
+				search: { view: "invoices", overdue: "true" },
+			},
 		},
 		canReceive && {
 			icon: TruckIcon,

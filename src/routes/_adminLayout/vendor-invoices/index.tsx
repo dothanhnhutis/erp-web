@@ -30,12 +30,20 @@ import {
 	uninvoicedQueryOptions,
 	viListQueryOptions,
 } from "#/features/vendor-invoices/queries";
+import {
+	INVOICE_PAYMENT_STATUSES,
+	invoicePaymentStatusMap,
+	invoicePaymentStatusOptions,
+} from "#/features/vendor-payments/constants";
 import { VendorFilter } from "#/features/vendors/components/vendor-filter";
 import { formatDate, formatMoney, formatNumber, todayVN } from "#/lib/format";
 import {
+	boolFilterSchema,
+	enumSearch,
 	idSearchSchema,
 	listSearchSchema,
 	listSearchSetters,
+	toBoolFilter,
 } from "#/lib/list-search";
 import { cn } from "#/lib/utils";
 
@@ -51,9 +59,16 @@ const searchSchema = listSearchSchema.extend({
 	item_id: idSearchSchema,
 	date_from: dateSchema,
 	date_to: dateSchema,
+	payment_status: enumSearch(INVOICE_PAYMENT_STATUSES),
+	overdue: boolFilterSchema,
 	view: z.enum(["uninvoiced"]).optional().catch(undefined),
 });
 type Search = z.infer<typeof searchSchema>;
+
+const toQuery = ({ overdue, view: _, ...rest }: Search) => ({
+	...rest,
+	overdue: toBoolFilter(overdue),
+});
 
 const uninvoicedQuery = (s: Search) => ({
 	q: s.q,
@@ -72,7 +87,8 @@ export const Route = createFileRoute("/_adminLayout/vendor-invoices/")({
 			void context.queryClient.prefetchQuery(
 				uninvoicedQueryOptions(uninvoicedQuery(deps)),
 			);
-		else void context.queryClient.prefetchQuery(viListQueryOptions(deps));
+		else
+			void context.queryClient.prefetchQuery(viListQueryOptions(toQuery(deps)));
 	},
 	component: VendorInvoicesPage,
 });
@@ -116,7 +132,10 @@ const columns = col.columns([
 		meta: { className: "whitespace-nowrap" },
 		cell: ({ row: { original: vi } }) => {
 			if (!vi.due_date) return <span className="text-muted-foreground">—</span>;
-			const overdue = vi.status !== "CANCELLED" && vi.due_date < todayVN();
+			const overdue =
+				vi.status !== "CANCELLED" &&
+				vi.payment_status !== "PAID" &&
+				vi.due_date < todayVN();
 			return (
 				<span className={cn(overdue && "text-destructive")}>
 					{formatDate(vi.due_date)}
@@ -154,6 +173,30 @@ const columns = col.columns([
 			</div>
 		),
 	}),
+	col.display({
+		id: "payment_status",
+		header: "Thanh toán",
+		meta: {
+			className: "text-right whitespace-nowrap",
+			headerClassName: "text-right",
+		},
+		cell: ({ row: { original: vi } }) =>
+			vi.payment_status ? (
+				<div className="flex flex-col items-end gap-1">
+					<StatusBadge
+						status={vi.payment_status}
+						map={invoicePaymentStatusMap}
+					/>
+					{vi.payment_status === "PARTIAL" && (
+						<span className="text-xs text-muted-foreground">
+							Còn {formatMoney(vi.outstanding_amount, vi.currency)}
+						</span>
+					)}
+				</div>
+			) : (
+				<span className="text-muted-foreground">—</span>
+			),
+	}),
 	col.accessor("status", {
 		header: "Trạng thái",
 		enableSorting: true,
@@ -167,6 +210,11 @@ const columns = col.columns([
 		),
 	}),
 ]);
+
+const overdueOptions = [
+	{ value: "true" as const, label: "Quá hạn trả" },
+	{ value: "false" as const, label: "Không quá hạn" },
+];
 
 function VendorInvoicesPage() {
 	const search = Route.useSearch();
@@ -240,7 +288,7 @@ function InvoicesTab({
 	setFilter: (patch: Partial<Search>) => void;
 }) {
 	const canViewVendors = usePermission("VENDOR_VIEW");
-	const list = useQuery(viListQueryOptions(search));
+	const list = useQuery(viListQueryOptions(toQuery(search)));
 	const filtered =
 		search.q ||
 		search.status ||
@@ -248,6 +296,8 @@ function InvoicesTab({
 		search.vendor_id ||
 		search.gr_id ||
 		search.item_id ||
+		search.payment_status ||
+		search.overdue ||
 		search.date_from ||
 		search.date_to;
 
@@ -272,6 +322,19 @@ function InvoicesTab({
 					options={matchStatusOptions}
 					allLabel="Mọi kết quả đối chiếu"
 					className="w-52"
+				/>
+				<FilterSelect
+					value={search.payment_status}
+					onChange={(payment_status) => setFilter({ payment_status })}
+					options={invoicePaymentStatusOptions}
+					allLabel="Mọi tình trạng trả tiền"
+					className="w-52"
+				/>
+				<FilterSelect
+					value={search.overdue}
+					onChange={(overdue) => setFilter({ overdue })}
+					options={overdueOptions}
+					allLabel="Mọi hạn thanh toán"
 				/>
 				{canViewVendors && (
 					<VendorFilter

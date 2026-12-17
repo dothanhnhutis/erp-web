@@ -8,6 +8,7 @@ import { InventoryPeriodApi } from "./inventory-period-api";
 import { ItemApi } from "./item-api";
 import { LotApi, MarketLotApi, PackageApi, ScanApi } from "./lot-api";
 import { NotificationApi } from "./notification-api";
+import { PayableApi } from "./payable-api";
 import { ProductionOrderApi } from "./production-order-api";
 import { PurchaseOrderApi } from "./purchase-order-api";
 import RoleApi from "./role-api";
@@ -24,6 +25,7 @@ import UserApi from "./user-api";
 import { VendorApi } from "./vendor-api";
 import { CostAdjustmentApi, VendorInvoiceApi } from "./vendor-invoice-api";
 import { VendorLotApi } from "./vendor-lot-api";
+import { VendorPaymentApi } from "./vendor-payment-api";
 import { WarehouseApi } from "./warehouse-api";
 
 export const host = import.meta.env.VITE_SERVER_URL || "";
@@ -80,6 +82,11 @@ class GlobalServices {
 		createHttp("/vendor-invoices"),
 		createHttp("/goods-receipts"),
 	);
+	public vendorPayment = new VendorPaymentApi(
+		createHttp("/vendor-payments"),
+		createHttp("/vendor-invoices"),
+	);
+	public payable = new PayableApi(createHttp("/payables"));
 	public costAdjustment = new CostAdjustmentApi(
 		createHttp("/cost-adjustments"),
 	);

@@ -52,6 +52,15 @@ export function notificationLink(n: Notification) {
 						params: { invoiceId: id },
 					} as const)
 				: null;
+		case "VENDOR_PAYMENT":
+			return id
+				? ({
+						to: "/vendor-payments/$paymentId",
+						params: { paymentId: id },
+					} as const)
+				: null;
+		case "PAYABLE":
+			return { to: "/payables", search: { view: "invoices" } } as const;
 		default:
 			return null;
 	}

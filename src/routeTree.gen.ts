@@ -42,6 +42,7 @@ import { Route as AdminLayoutLotsLotIdRouteImport } from './routes/_adminLayout/
 import { Route as AdminLayoutMarketLotsIndexRouteImport } from './routes/_adminLayout/market-lots/index'
 import { Route as AdminLayoutMarketLotsCodeRouteImport } from './routes/_adminLayout/market-lots/$code'
 import { Route as AdminLayoutPackagesScanRouteImport } from './routes/_adminLayout/packages/scan'
+import { Route as AdminLayoutPayablesIndexRouteImport } from './routes/_adminLayout/payables/index'
 import { Route as AdminLayoutProductionOrdersIndexRouteImport } from './routes/_adminLayout/production-orders/index'
 import { Route as AdminLayoutProductionOrdersOrderIdRouteImport } from './routes/_adminLayout/production-orders/$orderId'
 import { Route as AdminLayoutProductionOrdersNewRouteImport } from './routes/_adminLayout/production-orders/new'
@@ -82,6 +83,9 @@ import { Route as AdminLayoutVendorInvoicesNewRouteImport } from './routes/_admi
 import { Route as AdminLayoutVendorInvoicesUninvoicedRouteImport } from './routes/_adminLayout/vendor-invoices/uninvoiced'
 import { Route as AdminLayoutVendorLotsIndexRouteImport } from './routes/_adminLayout/vendor-lots/index'
 import { Route as AdminLayoutVendorLotsVendorLotIdRouteImport } from './routes/_adminLayout/vendor-lots/$vendorLotId'
+import { Route as AdminLayoutVendorPaymentsIndexRouteImport } from './routes/_adminLayout/vendor-payments/index'
+import { Route as AdminLayoutVendorPaymentsPaymentIdRouteImport } from './routes/_adminLayout/vendor-payments/$paymentId'
+import { Route as AdminLayoutVendorPaymentsNewRouteImport } from './routes/_adminLayout/vendor-payments/new'
 import { Route as AdminLayoutVendorsIndexRouteImport } from './routes/_adminLayout/vendors/index'
 import { Route as AdminLayoutVendorsVendorIdRouteImport } from './routes/_adminLayout/vendors/$vendorId'
 import { Route as AdminLayoutWarehousesIndexRouteImport } from './routes/_adminLayout/warehouses/index'
@@ -274,6 +278,12 @@ const AdminLayoutPackagesScanRoute = AdminLayoutPackagesScanRouteImport.update({
   path: '/packages/scan',
   getParentRoute: () => AdminLayoutRouteRoute,
 } as any)
+const AdminLayoutPayablesIndexRoute =
+  AdminLayoutPayablesIndexRouteImport.update({
+    id: '/payables/',
+    path: '/payables/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutProductionOrdersIndexRoute =
   AdminLayoutProductionOrdersIndexRouteImport.update({
     id: '/production-orders/',
@@ -506,6 +516,24 @@ const AdminLayoutVendorLotsVendorLotIdRoute =
     path: '/vendor-lots/$vendorLotId',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
+const AdminLayoutVendorPaymentsIndexRoute =
+  AdminLayoutVendorPaymentsIndexRouteImport.update({
+    id: '/vendor-payments/',
+    path: '/vendor-payments/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutVendorPaymentsPaymentIdRoute =
+  AdminLayoutVendorPaymentsPaymentIdRouteImport.update({
+    id: '/vendor-payments/$paymentId',
+    path: '/vendor-payments/$paymentId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutVendorPaymentsNewRoute =
+  AdminLayoutVendorPaymentsNewRouteImport.update({
+    id: '/vendor-payments/new',
+    path: '/vendor-payments/new',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutVendorsIndexRoute = AdminLayoutVendorsIndexRouteImport.update({
   id: '/vendors/',
   path: '/vendors/',
@@ -627,6 +655,8 @@ export interface FileRoutesByFullPath {
   '/vendor-invoices/new': typeof AdminLayoutVendorInvoicesNewRoute
   '/vendor-invoices/uninvoiced': typeof AdminLayoutVendorInvoicesUninvoicedRoute
   '/vendor-lots/$vendorLotId': typeof AdminLayoutVendorLotsVendorLotIdRoute
+  '/vendor-payments/$paymentId': typeof AdminLayoutVendorPaymentsPaymentIdRoute
+  '/vendor-payments/new': typeof AdminLayoutVendorPaymentsNewRoute
   '/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
@@ -642,6 +672,7 @@ export interface FileRoutesByFullPath {
   '/items/': typeof AdminLayoutItemsIndexRoute
   '/lots/': typeof AdminLayoutLotsIndexRoute
   '/market-lots/': typeof AdminLayoutMarketLotsIndexRoute
+  '/payables/': typeof AdminLayoutPayablesIndexRoute
   '/production-orders/': typeof AdminLayoutProductionOrdersIndexRoute
   '/purchase-orders/': typeof AdminLayoutPurchaseOrdersIndexRoute
   '/roles/': typeof AdminLayoutRolesIndexRoute
@@ -655,6 +686,7 @@ export interface FileRoutesByFullPath {
   '/users/': typeof AdminLayoutUsersIndexRoute
   '/vendor-invoices/': typeof AdminLayoutVendorInvoicesIndexRoute
   '/vendor-lots/': typeof AdminLayoutVendorLotsIndexRoute
+  '/vendor-payments/': typeof AdminLayoutVendorPaymentsIndexRoute
   '/vendors/': typeof AdminLayoutVendorsIndexRoute
   '/warehouses/': typeof AdminLayoutWarehousesIndexRoute
   '/settings/': typeof UserLayoutSettingsIndexRoute
@@ -710,6 +742,8 @@ export interface FileRoutesByTo {
   '/vendor-invoices/new': typeof AdminLayoutVendorInvoicesNewRoute
   '/vendor-invoices/uninvoiced': typeof AdminLayoutVendorInvoicesUninvoicedRoute
   '/vendor-lots/$vendorLotId': typeof AdminLayoutVendorLotsVendorLotIdRoute
+  '/vendor-payments/$paymentId': typeof AdminLayoutVendorPaymentsPaymentIdRoute
+  '/vendor-payments/new': typeof AdminLayoutVendorPaymentsNewRoute
   '/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
@@ -725,6 +759,7 @@ export interface FileRoutesByTo {
   '/items': typeof AdminLayoutItemsIndexRoute
   '/lots': typeof AdminLayoutLotsIndexRoute
   '/market-lots': typeof AdminLayoutMarketLotsIndexRoute
+  '/payables': typeof AdminLayoutPayablesIndexRoute
   '/production-orders': typeof AdminLayoutProductionOrdersIndexRoute
   '/purchase-orders': typeof AdminLayoutPurchaseOrdersIndexRoute
   '/roles': typeof AdminLayoutRolesIndexRoute
@@ -738,6 +773,7 @@ export interface FileRoutesByTo {
   '/users': typeof AdminLayoutUsersIndexRoute
   '/vendor-invoices': typeof AdminLayoutVendorInvoicesIndexRoute
   '/vendor-lots': typeof AdminLayoutVendorLotsIndexRoute
+  '/vendor-payments': typeof AdminLayoutVendorPaymentsIndexRoute
   '/vendors': typeof AdminLayoutVendorsIndexRoute
   '/warehouses': typeof AdminLayoutWarehousesIndexRoute
   '/settings': typeof UserLayoutSettingsIndexRoute
@@ -798,6 +834,8 @@ export interface FileRoutesById {
   '/_adminLayout/vendor-invoices/new': typeof AdminLayoutVendorInvoicesNewRoute
   '/_adminLayout/vendor-invoices/uninvoiced': typeof AdminLayoutVendorInvoicesUninvoicedRoute
   '/_adminLayout/vendor-lots/$vendorLotId': typeof AdminLayoutVendorLotsVendorLotIdRoute
+  '/_adminLayout/vendor-payments/$paymentId': typeof AdminLayoutVendorPaymentsPaymentIdRoute
+  '/_adminLayout/vendor-payments/new': typeof AdminLayoutVendorPaymentsNewRoute
   '/_adminLayout/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/_adminLayout/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/_adminLayout/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
@@ -813,6 +851,7 @@ export interface FileRoutesById {
   '/_adminLayout/items/': typeof AdminLayoutItemsIndexRoute
   '/_adminLayout/lots/': typeof AdminLayoutLotsIndexRoute
   '/_adminLayout/market-lots/': typeof AdminLayoutMarketLotsIndexRoute
+  '/_adminLayout/payables/': typeof AdminLayoutPayablesIndexRoute
   '/_adminLayout/production-orders/': typeof AdminLayoutProductionOrdersIndexRoute
   '/_adminLayout/purchase-orders/': typeof AdminLayoutPurchaseOrdersIndexRoute
   '/_adminLayout/roles/': typeof AdminLayoutRolesIndexRoute
@@ -826,6 +865,7 @@ export interface FileRoutesById {
   '/_adminLayout/users/': typeof AdminLayoutUsersIndexRoute
   '/_adminLayout/vendor-invoices/': typeof AdminLayoutVendorInvoicesIndexRoute
   '/_adminLayout/vendor-lots/': typeof AdminLayoutVendorLotsIndexRoute
+  '/_adminLayout/vendor-payments/': typeof AdminLayoutVendorPaymentsIndexRoute
   '/_adminLayout/vendors/': typeof AdminLayoutVendorsIndexRoute
   '/_adminLayout/warehouses/': typeof AdminLayoutWarehousesIndexRoute
   '/_userLayout/settings/': typeof UserLayoutSettingsIndexRoute
@@ -885,6 +925,8 @@ export interface FileRouteTypes {
     | '/vendor-invoices/new'
     | '/vendor-invoices/uninvoiced'
     | '/vendor-lots/$vendorLotId'
+    | '/vendor-payments/$paymentId'
+    | '/vendor-payments/new'
     | '/vendors/$vendorId'
     | '/warehouses/bins'
     | '/warehouses/zones'
@@ -900,6 +942,7 @@ export interface FileRouteTypes {
     | '/items/'
     | '/lots/'
     | '/market-lots/'
+    | '/payables/'
     | '/production-orders/'
     | '/purchase-orders/'
     | '/roles/'
@@ -913,6 +956,7 @@ export interface FileRouteTypes {
     | '/users/'
     | '/vendor-invoices/'
     | '/vendor-lots/'
+    | '/vendor-payments/'
     | '/vendors/'
     | '/warehouses/'
     | '/settings/'
@@ -968,6 +1012,8 @@ export interface FileRouteTypes {
     | '/vendor-invoices/new'
     | '/vendor-invoices/uninvoiced'
     | '/vendor-lots/$vendorLotId'
+    | '/vendor-payments/$paymentId'
+    | '/vendor-payments/new'
     | '/vendors/$vendorId'
     | '/warehouses/bins'
     | '/warehouses/zones'
@@ -983,6 +1029,7 @@ export interface FileRouteTypes {
     | '/items'
     | '/lots'
     | '/market-lots'
+    | '/payables'
     | '/production-orders'
     | '/purchase-orders'
     | '/roles'
@@ -996,6 +1043,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/vendor-invoices'
     | '/vendor-lots'
+    | '/vendor-payments'
     | '/vendors'
     | '/warehouses'
     | '/settings'
@@ -1055,6 +1103,8 @@ export interface FileRouteTypes {
     | '/_adminLayout/vendor-invoices/new'
     | '/_adminLayout/vendor-invoices/uninvoiced'
     | '/_adminLayout/vendor-lots/$vendorLotId'
+    | '/_adminLayout/vendor-payments/$paymentId'
+    | '/_adminLayout/vendor-payments/new'
     | '/_adminLayout/vendors/$vendorId'
     | '/_adminLayout/warehouses/bins'
     | '/_adminLayout/warehouses/zones'
@@ -1070,6 +1120,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/items/'
     | '/_adminLayout/lots/'
     | '/_adminLayout/market-lots/'
+    | '/_adminLayout/payables/'
     | '/_adminLayout/production-orders/'
     | '/_adminLayout/purchase-orders/'
     | '/_adminLayout/roles/'
@@ -1083,6 +1134,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/users/'
     | '/_adminLayout/vendor-invoices/'
     | '/_adminLayout/vendor-lots/'
+    | '/_adminLayout/vendor-payments/'
     | '/_adminLayout/vendors/'
     | '/_adminLayout/warehouses/'
     | '/_userLayout/settings/'
@@ -1331,6 +1383,13 @@ declare module '@tanstack/react-router' {
       path: '/packages/scan'
       fullPath: '/packages/scan'
       preLoaderRoute: typeof AdminLayoutPackagesScanRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/payables/': {
+      id: '/_adminLayout/payables/'
+      path: '/payables'
+      fullPath: '/payables/'
+      preLoaderRoute: typeof AdminLayoutPayablesIndexRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/production-orders/': {
@@ -1613,6 +1672,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutVendorLotsVendorLotIdRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
+    '/_adminLayout/vendor-payments/': {
+      id: '/_adminLayout/vendor-payments/'
+      path: '/vendor-payments'
+      fullPath: '/vendor-payments/'
+      preLoaderRoute: typeof AdminLayoutVendorPaymentsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/vendor-payments/$paymentId': {
+      id: '/_adminLayout/vendor-payments/$paymentId'
+      path: '/vendor-payments/$paymentId'
+      fullPath: '/vendor-payments/$paymentId'
+      preLoaderRoute: typeof AdminLayoutVendorPaymentsPaymentIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/vendor-payments/new': {
+      id: '/_adminLayout/vendor-payments/new'
+      path: '/vendor-payments/new'
+      fullPath: '/vendor-payments/new'
+      preLoaderRoute: typeof AdminLayoutVendorPaymentsNewRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
     '/_adminLayout/vendors/': {
       id: '/_adminLayout/vendors/'
       path: '/vendors'
@@ -1763,6 +1843,8 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutVendorInvoicesNewRoute: typeof AdminLayoutVendorInvoicesNewRoute
   AdminLayoutVendorInvoicesUninvoicedRoute: typeof AdminLayoutVendorInvoicesUninvoicedRoute
   AdminLayoutVendorLotsVendorLotIdRoute: typeof AdminLayoutVendorLotsVendorLotIdRoute
+  AdminLayoutVendorPaymentsPaymentIdRoute: typeof AdminLayoutVendorPaymentsPaymentIdRoute
+  AdminLayoutVendorPaymentsNewRoute: typeof AdminLayoutVendorPaymentsNewRoute
   AdminLayoutVendorsVendorIdRoute: typeof AdminLayoutVendorsVendorIdRoute
   AdminLayoutBomsIndexRoute: typeof AdminLayoutBomsIndexRoute
   AdminLayoutCostAdjustmentsIndexRoute: typeof AdminLayoutCostAdjustmentsIndexRoute
@@ -1773,6 +1855,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutItemsIndexRoute: typeof AdminLayoutItemsIndexRoute
   AdminLayoutLotsIndexRoute: typeof AdminLayoutLotsIndexRoute
   AdminLayoutMarketLotsIndexRoute: typeof AdminLayoutMarketLotsIndexRoute
+  AdminLayoutPayablesIndexRoute: typeof AdminLayoutPayablesIndexRoute
   AdminLayoutProductionOrdersIndexRoute: typeof AdminLayoutProductionOrdersIndexRoute
   AdminLayoutPurchaseOrdersIndexRoute: typeof AdminLayoutPurchaseOrdersIndexRoute
   AdminLayoutRolesIndexRoute: typeof AdminLayoutRolesIndexRoute
@@ -1786,6 +1869,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutUsersIndexRoute: typeof AdminLayoutUsersIndexRoute
   AdminLayoutVendorInvoicesIndexRoute: typeof AdminLayoutVendorInvoicesIndexRoute
   AdminLayoutVendorLotsIndexRoute: typeof AdminLayoutVendorLotsIndexRoute
+  AdminLayoutVendorPaymentsIndexRoute: typeof AdminLayoutVendorPaymentsIndexRoute
   AdminLayoutVendorsIndexRoute: typeof AdminLayoutVendorsIndexRoute
   AdminLayoutLotsLotIdRecallRoute: typeof AdminLayoutLotsLotIdRecallRoute
   AdminLayoutMarketLotsCodeRecallRoute: typeof AdminLayoutMarketLotsCodeRecallRoute
@@ -1846,6 +1930,9 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutVendorInvoicesUninvoicedRoute:
     AdminLayoutVendorInvoicesUninvoicedRoute,
   AdminLayoutVendorLotsVendorLotIdRoute: AdminLayoutVendorLotsVendorLotIdRoute,
+  AdminLayoutVendorPaymentsPaymentIdRoute:
+    AdminLayoutVendorPaymentsPaymentIdRoute,
+  AdminLayoutVendorPaymentsNewRoute: AdminLayoutVendorPaymentsNewRoute,
   AdminLayoutVendorsVendorIdRoute: AdminLayoutVendorsVendorIdRoute,
   AdminLayoutBomsIndexRoute: AdminLayoutBomsIndexRoute,
   AdminLayoutCostAdjustmentsIndexRoute: AdminLayoutCostAdjustmentsIndexRoute,
@@ -1856,6 +1943,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutItemsIndexRoute: AdminLayoutItemsIndexRoute,
   AdminLayoutLotsIndexRoute: AdminLayoutLotsIndexRoute,
   AdminLayoutMarketLotsIndexRoute: AdminLayoutMarketLotsIndexRoute,
+  AdminLayoutPayablesIndexRoute: AdminLayoutPayablesIndexRoute,
   AdminLayoutProductionOrdersIndexRoute: AdminLayoutProductionOrdersIndexRoute,
   AdminLayoutPurchaseOrdersIndexRoute: AdminLayoutPurchaseOrdersIndexRoute,
   AdminLayoutRolesIndexRoute: AdminLayoutRolesIndexRoute,
@@ -1869,6 +1957,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutUsersIndexRoute: AdminLayoutUsersIndexRoute,
   AdminLayoutVendorInvoicesIndexRoute: AdminLayoutVendorInvoicesIndexRoute,
   AdminLayoutVendorLotsIndexRoute: AdminLayoutVendorLotsIndexRoute,
+  AdminLayoutVendorPaymentsIndexRoute: AdminLayoutVendorPaymentsIndexRoute,
   AdminLayoutVendorsIndexRoute: AdminLayoutVendorsIndexRoute,
   AdminLayoutLotsLotIdRecallRoute: AdminLayoutLotsLotIdRecallRoute,
   AdminLayoutMarketLotsCodeRecallRoute: AdminLayoutMarketLotsCodeRecallRoute,

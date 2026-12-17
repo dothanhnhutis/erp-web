@@ -19,6 +19,8 @@ export type InvoiceStatus =
 	| "POSTED"
 	| "CANCELLED";
 
+export type InvoicePaymentStatus = "UNPAID" | "PARTIAL" | "PAID";
+
 export type MatchStatus = "MATCHED" | "VARIANCE";
 
 export type InvoiceLineType = "GOODS" | "FREIGHT" | "OTHER";
@@ -38,6 +40,9 @@ export type VendorInvoice = {
 	tax_amount: Decimal;
 	total_amount: Decimal;
 	total_amount_vnd: Decimal;
+	paid_amount: Decimal | null;
+	outstanding_amount: Decimal | null;
+	payment_status: InvoicePaymentStatus | null;
 	invoice_file: FileInfo | null;
 	xml_file: FileInfo | null;
 	status: InvoiceStatus;
@@ -109,6 +114,8 @@ export type VendorInvoiceListQuery = PageQuery & {
 	item_id?: string;
 	date_from?: DateString;
 	date_to?: DateString;
+	payment_status?: InvoicePaymentStatus;
+	overdue?: boolean;
 };
 
 export type InvoiceLineInput = {

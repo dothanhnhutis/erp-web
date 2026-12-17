@@ -13,7 +13,9 @@ export type NotificationType =
 	| "BOM_PENDING_APPROVAL"
 	| "PRODUCTION_ORDER_RELEASED"
 	| "PRODUCTION_SHORTAGE"
-	| "VENDOR_INVOICE_VARIANCE";
+	| "VENDOR_INVOICE_VARIANCE"
+	| "VENDOR_PAYMENT_PENDING_APPROVAL"
+	| "VENDOR_INVOICE_DUE_DIGEST";
 
 export type NotificationSeverity = "INFO" | "WARNING" | "CRITICAL";
 
@@ -27,7 +29,9 @@ export type NotificationEntity =
 	| "STOCK_ALERT"
 	| "BOM"
 	| "PRODUCTION_ORDER"
-	| "VENDOR_INVOICE";
+	| "VENDOR_INVOICE"
+	| "VENDOR_PAYMENT"
+	| "PAYABLE";
 
 export type Notification = {
 	id: string;

@@ -27,6 +27,7 @@ import {
 	viDetailQueryOptions,
 	viMatchQueryOptions,
 } from "#/features/vendor-invoices/queries";
+import { InvoicePaymentsCard } from "#/features/vendor-payments/components/invoice-payments-card";
 import { formatDate, formatMoney } from "#/lib/format";
 
 export const Route = createFileRoute(
@@ -46,6 +47,7 @@ function VendorInvoiceDetailPage() {
 	const match = useQuery(viMatchQueryOptions(invoice.id, invoice.updated_at));
 	const canEdit = usePermission("VENDOR_INVOICE_UPDATE");
 	const canViewCost = usePermission("STOCK_VIEW");
+	const canViewPayments = usePermission("VENDOR_PAYMENT_VIEW");
 	const { uploadInvoiceFile, removeInvoiceFile, uploadXmlFile, removeXmlFile } =
 		useVendorInvoiceMutations(invoice.id);
 	const fileLocked =
@@ -114,6 +116,10 @@ function VendorInvoiceDetailPage() {
 					<ViHeaderForm key={invoice.updated_at} invoice={invoice} />
 				</div>
 				<div className="space-y-6">
+					{canViewPayments &&
+						(invoice.status === "POSTED" || invoice.status === "CANCELLED") && (
+							<InvoicePaymentsCard invoice={invoice} />
+						)}
 					<AttachmentCard
 						title="File hoá đơn (PDF / ảnh)"
 						description="Bản PDF hoặc ảnh hoá đơn (PDF, JPG, PNG, WebP, tối đa 20 MB)."
