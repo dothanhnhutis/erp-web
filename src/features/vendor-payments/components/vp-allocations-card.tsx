@@ -40,6 +40,8 @@ export function VpAllocationsCard({
 						Đã phân bổ {formatMoney(payment.allocated_amount, currency)}
 						{hasAdvance &&
 							` · trả trước ${formatMoney(payment.unallocated_amount, currency)}`}
+						{payment.status === "CANCELLED" &&
+							" · phiếu đã huỷ nên không còn trừ vào công nợ"}
 					</CardDescription>
 				</div>
 				{canUpdate && (isDraft || adding) && (
