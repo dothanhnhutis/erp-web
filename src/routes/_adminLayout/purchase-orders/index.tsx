@@ -105,11 +105,11 @@ const columns = col.columns([
 		cell: ({ row: { original: po } }) => (
 			<div>
 				<div className="font-medium">
-					{formatMoney(po.total_amount, po.currency)}
+					{formatMoney(po.total_amount_vnd, "VND")}
 				</div>
 				{po.currency !== "VND" && (
 					<div className="text-xs text-muted-foreground">
-						{formatMoney(po.total_amount_vnd, "VND")}
+						{formatMoney(po.total_amount, po.currency)}
 					</div>
 				)}
 			</div>

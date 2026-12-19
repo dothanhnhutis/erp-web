@@ -77,6 +77,8 @@ export type GoodsReceiptLine = {
 	unit_cost: Decimal;
 	line_amount: Decimal;
 	allocated_cost: Decimal;
+	exchange_rate: Decimal;
+	line_amount_vnd: Decimal;
 	package_count: number | null;
 	lot: {
 		id: string;

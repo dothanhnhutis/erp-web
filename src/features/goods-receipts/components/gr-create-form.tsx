@@ -97,7 +97,7 @@ const schema = z
 		} else if (!v.vendor && !v.seller_name.trim()) {
 			issue("seller_name", "Nhập tên người bán khi không chọn nhà cung cấp");
 		}
-		if (v.currency === "USD") {
+		if (v.currency === "USD" && v.source_type !== "PURCHASE_ORDER") {
 			const rate = normalizeDecimal(v.exchange_rate);
 			if (!rate || !isValidDecimal(rate, RATE_LIMIT))
 				issue(
@@ -169,7 +169,7 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 						receivingBinIds.length > 0 ? receivingBinIds : undefined,
 					currency,
 					exchange_rate:
-						currency === "USD"
+						currency === "USD" && !byPo
 							? normalizeDecimal(value.exchange_rate)
 							: undefined,
 					invoice_no: text(value.invoice_no),
@@ -377,7 +377,12 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 											</form.Field>
 											<form.Subscribe selector={(s) => s.values.currency}>
 												{(currency) =>
-													currency === "USD" && (
+													(currency === "USD" || currency === PO_CURRENCY) &&
+													(byPo ? (
+														<p className="self-end pb-2 text-sm text-muted-foreground">
+															Tỉ giá lấy theo từng phiếu mua hàng.
+														</p>
+													) : (
 														<form.Field name="exchange_rate">
 															{(field) => (
 																<TextFormField
@@ -389,7 +394,7 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 																/>
 															)}
 														</form.Field>
-													)
+													))
 												}
 											</form.Subscribe>
 										</div>

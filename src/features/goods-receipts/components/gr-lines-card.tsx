@@ -159,7 +159,17 @@ export function GrLinesCard({
 			col.accessor("line_amount", {
 				header: "Thành tiền",
 				meta: right,
-				cell: ({ getValue }) => money(getValue()),
+				cell: ({ row: { original: line } }) => (
+					<>
+						<div>{money(line.line_amount)}</div>
+						{currency !== "VND" && (
+							<div className="text-xs text-muted-foreground">
+								{formatMoney(line.line_amount_vnd, "VND")} · tỉ giá{" "}
+								{formatNumber(line.exchange_rate)}
+							</div>
+						)}
+					</>
+				),
 			}),
 			...(posted
 				? [
@@ -236,6 +246,11 @@ export function GrLinesCard({
 	}, [currency, byPo, posted, canEdit, openEdit, removeLineAsync]);
 
 	const money = (value: string) => formatMoney(value, gr.currency);
+	const rates = new Set(gr.lines.map((l) => dec.str(l.exchange_rate)));
+	const vndLabel =
+		rates.size > 1
+			? "Tổng quy đổi VND (theo tỉ giá từng phiếu mua)"
+			: `Tổng quy đổi VND (tỉ giá ${formatNumber(gr.lines[0]?.exchange_rate ?? gr.exchange_rate)})`;
 
 	return (
 		<Card>
@@ -277,10 +292,7 @@ export function GrLinesCard({
 								hidden: sameDecimal(gr.extra_cost, "0"),
 							},
 							{
-								label:
-									gr.currency === "VND"
-										? "Tổng cộng"
-										: `Tổng quy đổi VND (tỉ giá ${formatNumber(gr.exchange_rate)})`,
+								label: gr.currency === "VND" ? "Tổng cộng" : vndLabel,
 								value: formatMoney(gr.total_amount_vnd, "VND"),
 								strong: true,
 							},

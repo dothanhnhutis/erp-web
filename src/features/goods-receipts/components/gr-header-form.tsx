@@ -69,6 +69,7 @@ const schema = z
 			),
 		currency: z.string(),
 		exchange_rate: z.string(),
+		by_po: z.boolean(),
 		extra_cost: optionalDecimalSchema(
 			MONEY_LIMIT,
 			"Chi phí mua phải từ 0 trở lên, tối đa 13 chữ số phần nguyên và 2 chữ số thập phân",
@@ -77,7 +78,7 @@ const schema = z
 		notes: optionalTextSchema(2000, "Ghi chú"),
 	})
 	.superRefine((v, ctx) => {
-		if (v.currency !== "USD") return;
+		if (v.currency !== "USD" || v.by_po) return;
 		const rate = normalizeDecimal(v.exchange_rate);
 		if (!rate || !isValidDecimal(rate, RATE_LIMIT))
 			ctx.addIssue({
@@ -96,6 +97,7 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 	const editable = canSave && gr.status !== "CANCELLED";
 	const draftOnly = !canSave || !isDraft;
 	const currencyLocked = draftOnly || gr.lines.length > 0;
+	const byPo = gr.source_type === "PURCHASE_ORDER";
 
 	const form = useForm({
 		defaultValues: {
@@ -106,6 +108,7 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 			received_at: toDateTimeLocal(gr.received_at),
 			currency: gr.currency as string,
 			exchange_rate: gr.currency === "USD" ? gr.exchange_rate : "",
+			by_po: gr.source_type === "PURCHASE_ORDER",
 			extra_cost: sameDecimal(gr.extra_cost, "0") ? "" : gr.extra_cost,
 			extra_cost_notes: gr.extra_cost_notes ?? "",
 			notes: gr.notes ?? "",
@@ -134,7 +137,7 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 					patch.received_at = fromDateTimeLocal(value.received_at);
 				const currency = value.currency as Currency;
 				const rate =
-					currency === "USD"
+					currency === "USD" && !byPo
 						? normalizeDecimal(value.exchange_rate)
 						: undefined;
 				if (currency !== gr.currency) patch.currency = currency;
@@ -176,7 +179,9 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 					{ label: "Loại tiền", value: gr.currency },
 					gr.currency !== "VND" && {
 						label: "Tỉ giá",
-						value: formatNumber(gr.exchange_rate),
+						value: byPo
+							? "Theo từng phiếu mua hàng"
+							: formatNumber(gr.exchange_rate),
 					},
 					{
 						label: "Chi phí mua thêm",
@@ -278,7 +283,10 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 							</form.Field>
 							<form.Subscribe selector={(s) => s.values.currency}>
 								{(currency) =>
-									currency === "USD" && (
+									currency === "USD" &&
+									(byPo ? (
+										<RateFromOrders />
+									) : (
 										<form.Field name="exchange_rate">
 											{(field) => (
 												<TextFormField
@@ -291,7 +299,7 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 												/>
 											)}
 										</form.Field>
-									)
+									))
 								}
 							</form.Subscribe>
 						</div>
@@ -357,5 +365,17 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 				)}
 			</CardForm>
 		</Card>
+	);
+}
+
+function RateFromOrders() {
+	return (
+		<div className="space-y-1.5">
+			<div className="text-sm font-medium">Tỉ giá</div>
+			<p className="text-sm text-muted-foreground">
+				Theo từng phiếu mua hàng, xem ở cột Thành tiền của từng dòng. Hoá đơn về
+				có tỉ giá khác thì giá vốn tự điều chỉnh.
+			</p>
+		</div>
 	);
 }
