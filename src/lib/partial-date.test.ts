@@ -7,6 +7,7 @@ import {
 	initialMonthMode,
 	isMonthOnly,
 	isValidPartialDate,
+	maskTypedPartialDate,
 	parseTypedPartialDate,
 	samePrecision,
 	typedPartialDate,
@@ -66,5 +67,28 @@ describe("PartialDate", () => {
 		expect(initialMonthMode("2026-03-01", "2028-03")).toBe(true);
 		expect(initialMonthMode("2026-03", null)).toBe(true);
 		expect(initialMonthMode(null, null)).toBe(false);
+	});
+
+	it("tự chèn dấu / khi gõ số", () => {
+		const month = (raw: string, deleting = false) =>
+			maskTypedPartialDate(raw, true, deleting);
+		const day = (raw: string, deleting = false) =>
+			maskTypedPartialDate(raw, false, deleting);
+		expect(month("0")).toBe("0");
+		expect(month("02")).toBe("02/");
+		expect(month("022026")).toBe("02/2026");
+		expect(month("0220261")).toBe("02/2026");
+		expect(month("02//")).toBe("02/");
+		expect(month("3/")).toBe("03/");
+		expect(month("02", true)).toBe("02");
+		expect(month("02/202", true)).toBe("02/202");
+		expect(month("ab02x")).toBe("02/");
+		expect(day("15")).toBe("15/");
+		expect(day("1503")).toBe("15/03/");
+		expect(day("15032026")).toBe("15/03/2026");
+		expect(day("15/03/2026")).toBe("15/03/2026");
+		expect(day("5/3/2026")).toBe("05/03/2026");
+		expect(day("15/03", true)).toBe("15/03");
+		expect(parseTypedPartialDate(month("022026"), true)).toBe("2026-02");
 	});
 });

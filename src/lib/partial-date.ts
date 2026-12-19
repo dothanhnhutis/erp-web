@@ -76,6 +76,32 @@ export function parseTypedPartialDate(
 	return isValidPartialDate(value) ? value : null;
 }
 
+export function maskTypedPartialDate(
+	raw: string,
+	month: boolean,
+	deleting = false,
+): string {
+	const sizes = month ? [2, 4] : [2, 2, 4];
+	const parts: string[] = [];
+	let current = "";
+	for (const ch of raw) {
+		const last = parts.length === sizes.length - 1;
+		if (/\d/.test(ch)) {
+			if (last && current.length === sizes[parts.length]) break;
+			current += ch;
+			if (!last && current.length === sizes[parts.length]) {
+				parts.push(current);
+				current = "";
+			}
+		} else if ("/-. ".includes(ch) && current && !last) {
+			parts.push(current.padStart(sizes[parts.length], "0"));
+			current = "";
+		}
+	}
+	const text = parts.length ? [...parts, current].join("/") : current;
+	return deleting && text.endsWith("/") ? text.slice(0, -1) : text;
+}
+
 export function typedPartialDate(value: string): string {
 	return value && isValidPartialDate(value) ? formatPartialDate(value) : value;
 }

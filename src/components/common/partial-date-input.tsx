@@ -15,6 +15,7 @@ import {
 } from "#/components/ui/popover";
 import {
 	isMonthOnly,
+	maskTypedPartialDate,
 	parseTypedPartialDate,
 	typedPartialDate,
 } from "#/lib/partial-date";
@@ -108,8 +109,13 @@ export function PartialDateInput({
 				disabled={disabled}
 				aria-invalid={invalid || undefined}
 				onChange={(e) => {
-					setText(e.target.value);
-					onChange(toValue(e.target.value, month));
+					const next = maskTypedPartialDate(
+						e.target.value,
+						month,
+						e.target.value.length < text.length,
+					);
+					setText(next);
+					onChange(toValue(next, month));
 				}}
 				onBlur={() => {
 					const parsed = parseTypedPartialDate(text, month);
