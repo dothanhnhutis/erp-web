@@ -3,8 +3,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import * as z from "zod";
 import { PageHeader } from "#/components/common/page-header";
+import { RichTextView } from "#/components/common/rich-text/rich-text-view";
 import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { StatusBadge } from "#/components/common/status-badge";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
@@ -29,6 +37,7 @@ import { formatDate, formatNumber } from "#/lib/format";
 const TABS = [
 	"info",
 	"materials",
+	"process",
 	"reservations",
 	"issues",
 	"receipt",
@@ -124,6 +133,7 @@ function ProductionOrderDetailPage() {
 					<TabsList className={SCROLL_TABS_LIST}>
 						<TabsTrigger value="info">Thông tin</TabsTrigger>
 						<TabsTrigger value="materials">Vật tư</TabsTrigger>
+						<TabsTrigger value="process">Quy trình</TabsTrigger>
 						<TabsTrigger value="reservations">
 							Giữ hàng
 							{order.reservations.some((r) => r.status === "ACTIVE") &&
@@ -142,6 +152,24 @@ function ProductionOrderDetailPage() {
 					</TabsContent>
 					<TabsContent value="materials" className="mt-4">
 						<MaterialsTab order={order} />
+					</TabsContent>
+					<TabsContent value="process" className="mt-4">
+						<Card>
+							<CardHeader>
+								<CardTitle>Mô tả quy trình sản xuất</CardTitle>
+								<CardDescription>
+									{order.status === "DRAFT"
+										? "Theo công thức hiện tại; khi phát lệnh sẽ giữ lại bản lúc đó."
+										: "Bản mô tả của công thức lúc phát lệnh."}
+								</CardDescription>
+							</CardHeader>
+							<CardContent>
+								<RichTextView
+									value={order.process_doc}
+									empty="Công thức chưa có mô tả quy trình."
+								/>
+							</CardContent>
+						</Card>
 					</TabsContent>
 					<TabsContent value="reservations" className="mt-4">
 						<ReservationsTab

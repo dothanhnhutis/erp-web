@@ -4,6 +4,8 @@ import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { BomDetail } from "#/api/bom-api";
 import type { ProductionType } from "#/api/production-order-api";
+import { useDragSort } from "#/components/common/drag-sort";
+import { RichTextEditor } from "#/components/common/rich-text/rich-text-editor";
 import { Button, buttonVariants } from "#/components/ui/button";
 import {
 	Card,
@@ -154,9 +156,7 @@ export function BomEditor({
 			);
 		} else {
 			const key = newKey();
-			form.setFieldValue("phases", [
-				{ key, code: "A", name: "", instructions: "" },
-			]);
+			form.setFieldValue("phases", [{ key, code: "A" }]);
 			form.setFieldValue(
 				"lines",
 				lines.map((l) => ({ ...l, phase_key: key })),
@@ -169,14 +169,13 @@ export function BomEditor({
 	const addPhase = () => {
 		const { phases } = form.state.values;
 		const key = newKey();
-		form.pushFieldValue("phases", {
-			key,
-			code: nextPhaseCode(phases),
-			name: "",
-			instructions: "",
-		});
+		form.pushFieldValue("phases", { key, code: nextPhaseCode(phases) });
 		form.pushFieldValue("lines", emptyLine(key));
 	};
+
+	const phaseSort = useDragSort((from, to) =>
+		form.moveFieldValues("phases", from, to),
+	);
 
 	const removePhase = (index: number) => {
 		const { phases, lines } = form.state.values;
@@ -286,6 +285,9 @@ export function BomEditor({
 												index={i}
 												count={phases.length}
 												onRemove={() => removePhase(i)}
+												drag={phaseSort.itemProps(i)}
+												handle={phaseSort.handleProps(i)}
+												{...phaseSort.state(i)}
 											/>
 										))}
 										<Button
@@ -300,39 +302,61 @@ export function BomEditor({
 									</>
 								)}
 							</CardContent>
-							<CardFooter className="justify-end gap-2">
-								<form.Subscribe
-									selector={(s) => [s.isDirty, s.isSubmitting] as const}
-								>
-									{([isDirty, isSubmitting]) => (
-										<>
-											{bom && (
-												<Button
-													type="button"
-													variant="outline"
-													disabled={!isDirty || isSubmitting}
-													onClick={() => form.reset()}
-												>
-													Hoàn tác
-												</Button>
-											)}
-											<Button
-												type="submit"
-												disabled={
-													(!!bom && !isDirty) || outdated || isSubmitting
-												}
-											>
-												{isSubmitting && <Spinner />}
-												{bom ? "Lưu công thức" : "Tạo công thức nháp"}
-											</Button>
-										</>
-									)}
-								</form.Subscribe>
-							</CardFooter>
 						</Card>
 					);
 				}}
 			</form.Subscribe>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Mô tả quy trình sản xuất</CardTitle>
+					<CardDescription>
+						Các bước thực hiện, điều kiện nhiệt độ, tốc độ khuấy, thời gian… Lưu
+						cùng công thức; khi phát lệnh sản xuất, lệnh giữ lại bản mô tả lúc
+						đó.
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<form.Field name="process_doc">
+						{(field) => (
+							<RichTextEditor
+								id={field.name}
+								value={field.state.value}
+								onChange={field.handleChange}
+								onBlur={field.handleBlur}
+								placeholder="Nhập mô tả quy trình sản xuất..."
+							/>
+						)}
+					</form.Field>
+				</CardContent>
+				<CardFooter className="justify-end gap-2">
+					<form.Subscribe
+						selector={(s) => [s.isDirty, s.isSubmitting] as const}
+					>
+						{([isDirty, isSubmitting]) => (
+							<>
+								{bom && (
+									<Button
+										type="button"
+										variant="outline"
+										disabled={!isDirty || isSubmitting}
+										onClick={() => form.reset()}
+									>
+										Hoàn tác
+									</Button>
+								)}
+								<Button
+									type="submit"
+									disabled={(!!bom && !isDirty) || outdated || isSubmitting}
+								>
+									{isSubmitting && <Spinner />}
+									{bom ? "Lưu công thức" : "Tạo công thức nháp"}
+								</Button>
+							</>
+						)}
+					</form.Subscribe>
+				</CardFooter>
+			</Card>
 		</form>
 	);
 }

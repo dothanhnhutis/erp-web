@@ -1,3 +1,4 @@
+import type { RichTextDoc } from "#/components/common/rich-text/schema";
 import { getFile } from "#/lib/file-export";
 import type { FetchAPI } from "./api";
 import type { BomStatus } from "./bom-api";
@@ -59,8 +60,6 @@ export type OrderPhase = {
 	id: string;
 	seq: number;
 	code: string;
-	name: string;
-	instructions: string | null;
 };
 
 export type OrderMaterial = {
@@ -153,6 +152,7 @@ export type ProductionReceipt = {
 
 export type ProductionOrderDetail = ProductionOrder & {
 	phases: OrderPhase[];
+	process_doc: RichTextDoc | null;
 	materials: OrderMaterial[];
 	reservations: Reservation[];
 	issues: OrderIssue[];

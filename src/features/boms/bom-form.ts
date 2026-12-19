@@ -1,6 +1,7 @@
 import * as z from "zod";
 import type { BomContentInput, BomDetail, UpdateBomInput } from "#/api/bom-api";
 import type { ProductionType } from "#/api/production-order-api";
+import type { RichTextDoc } from "#/components/common/rich-text/schema";
 import type { ItemOption } from "#/features/items/components/item-combobox";
 import { dec } from "#/lib/decimal";
 import { todayVN } from "#/lib/format";
@@ -25,8 +26,6 @@ import {
 export type PhaseValue = {
 	key: string;
 	code: string;
-	name: string;
-	instructions: string;
 };
 
 export type LineValue = {
@@ -52,6 +51,7 @@ export type BomFormValues = {
 	notes: string;
 	phases: PhaseValue[];
 	lines: LineValue[];
+	process_doc: RichTextDoc | null;
 };
 
 export const newKey = () => crypto.randomUUID();
@@ -87,16 +87,12 @@ export function toFormValues(bom?: BomDetail): BomFormValues {
 			effective_from: todayVN(),
 			effective_to: "",
 			notes: "",
-			phases: [{ key: phaseKey, code: "A", name: "", instructions: "" }],
+			phases: [{ key: phaseKey, code: "A" }],
 			lines: [emptyLine(phaseKey)],
+			process_doc: null,
 		};
 	}
-	const phases = bom.phases.map((p) => ({
-		key: newKey(),
-		code: p.code,
-		name: p.name,
-		instructions: p.instructions ?? "",
-	}));
+	const phases = bom.phases.map((p) => ({ key: newKey(), code: p.code }));
 	const keyOf = new Map(phases.map((p) => [p.code, p.key]));
 	return {
 		production_type: bom.production_type,
@@ -119,6 +115,7 @@ export function toFormValues(bom?: BomDetail): BomFormValues {
 			scrap_pct: rateToPercent(l.scrap_rate),
 			notes: l.notes ?? "",
 		})),
+		process_doc: bom.process_doc ?? null,
 	};
 }
 
@@ -134,13 +131,7 @@ export function toContentInput(v: BomFormValues): BomContentInput {
 			)
 		: v.lines;
 	return {
-		phases: compounding
-			? v.phases.map((p) => ({
-					code: p.code.trim(),
-					name: p.name.trim(),
-					instructions: p.instructions.trim() || null,
-				}))
-			: [],
+		phases: compounding ? v.phases.map((p) => ({ code: p.code.trim() })) : [],
 		lines: lines.map((l) => ({
 			phase_code: compounding ? (codeOf.get(l.phase_key ?? "") ?? null) : null,
 			component_item_id: (l.component as ItemOption).id,
@@ -149,6 +140,7 @@ export function toContentInput(v: BomFormValues): BomContentInput {
 			scrap_rate: percentToRate(l.scrap_pct),
 			notes: l.notes.trim() || null,
 		})),
+		process_doc: v.process_doc,
 	};
 }
 
@@ -214,12 +206,8 @@ export const bomFormSchema = z.custom<BomFormValues>().superRefine((v, ctx) => {
 				);
 			else if (seen.has(code)) issue(["phases", i, "code"], "Mã pha bị trùng");
 			seen.add(code);
-			if (!p.name.trim() || p.name.trim().length > 200)
-				issue(["phases", i, "name"], "Nhập tên pha (tối đa 200 ký tự)");
-			if (p.instructions.trim().length > 5000)
-				issue(["phases", i, "instructions"], "Hướng dẫn tối đa 5000 ký tự");
 			if (!v.lines.some((l) => l.phase_key === p.key))
-				issue(["phases", i, "name"], "Pha chưa có dòng thành phần nào");
+				issue(["phases", i, "code"], "Pha chưa có dòng thành phần nào");
 		});
 	}
 

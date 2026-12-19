@@ -25,10 +25,13 @@ const bom = {
 	effective_from: "2026-12-01",
 	effective_to: null,
 	notes: null,
-	phases: [
-		{ code: "A", name: "Pha dầu", instructions: null },
-		{ code: "B", name: "Pha nước", instructions: "Khuấy 10 phút" },
-	],
+	phases: [{ code: "A" }, { code: "B" }],
+	process_doc: {
+		type: "doc",
+		content: [
+			{ type: "paragraph", content: [{ type: "text", text: "Khuấy" }] },
+		],
+	},
 	lines: [
 		{
 			phase_code: "A",
@@ -67,10 +70,8 @@ describe("tỉ lệ ↔ %", () => {
 describe("bom-form", () => {
 	it("đi vòng BE → form → BE giữ nguyên nội dung", () => {
 		expect(contentOf(bom)).toEqual({
-			phases: [
-				{ code: "A", name: "Pha dầu", instructions: null },
-				{ code: "B", name: "Pha nước", instructions: "Khuấy 10 phút" },
-			],
+			phases: [{ code: "A" }, { code: "B" }],
+			process_doc: bom.process_doc,
 			lines: [
 				{
 					phase_code: "A",
@@ -98,6 +99,19 @@ describe("bom-form", () => {
 		const content = toContentInput(v);
 		expect(content.phases.map((p) => p.code)).toEqual(["B", "A"]);
 		expect(content.lines.map((l) => l.phase_code)).toEqual(["B", "A"]);
+	});
+
+	it("đổi thứ tự dòng trong pha → gửi theo thứ tự mới", () => {
+		const v = toFormValues({
+			...bom,
+			lines: [bom.lines[0], { ...bom.lines[0], qty: "7" }, bom.lines[1]],
+		} as BomDetail);
+		[v.lines[0], v.lines[1]] = [v.lines[1], v.lines[0]];
+		expect(toContentInput(v).lines.map((l) => l.qty)).toEqual([
+			"7",
+			"50",
+			"25.5",
+		]);
 	});
 
 	it("đổi mã pha vẫn giữ dòng của pha", () => {

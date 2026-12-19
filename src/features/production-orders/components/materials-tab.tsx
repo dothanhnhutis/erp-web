@@ -340,14 +340,8 @@ export function MaterialsTab({ order }: { order: ProductionOrderDetail }) {
 					<Card key={phase.id}>
 						<CardHeader>
 							<CardTitle>
-								<span className="font-mono">Pha {phase.code}</span> ·{" "}
-								{phase.name}
+								<span className="font-mono">Pha {phase.code}</span>
 							</CardTitle>
-							{phase.instructions && (
-								<CardDescription className="whitespace-pre-line">
-									{phase.instructions}
-								</CardDescription>
-							)}
 						</CardHeader>
 						<CardContent>
 							{table(

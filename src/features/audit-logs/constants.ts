@@ -90,6 +90,7 @@ const fieldLabels: Record<string, string> = {
 	lot_status: "Trạng thái lô",
 	manufacturer: "Nhà sản xuất",
 	origin: "Xuất xứ",
+	process_doc: "Mô tả quy trình sản xuất",
 	method: "Hình thức",
 	mfg_date: "Ngày sản xuất",
 	min_stock_qty_base: "Tồn tối thiểu (cơ sở)",

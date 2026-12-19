@@ -1,3 +1,4 @@
+import type { RichTextDoc } from "#/components/common/rich-text/schema";
 import type { FetchAPI } from "./api";
 import type { ProductionType } from "./production-order-api";
 import type { DateString, Decimal, ItemRef, UserRef } from "./stock-types";
@@ -40,8 +41,6 @@ export type BomPhase = {
 	id: string;
 	seq: number;
 	code: string;
-	name: string;
-	instructions: string | null;
 };
 
 export type BomLine = {
@@ -63,6 +62,7 @@ export type BomLine = {
 export type BomDetail = Bom & {
 	phases: BomPhase[];
 	lines: BomLine[];
+	process_doc: RichTextDoc | null;
 };
 
 export type BomListQuery = PageQuery & {
@@ -76,8 +76,6 @@ export type BomListQuery = PageQuery & {
 
 export type BomPhaseInput = {
 	code: string;
-	name: string;
-	instructions?: string | null;
 };
 
 export type BomLineInput = {
@@ -92,6 +90,7 @@ export type BomLineInput = {
 export type BomContentInput = {
 	phases: BomPhaseInput[];
 	lines: BomLineInput[];
+	process_doc: RichTextDoc | null;
 };
 
 export type CreateBomInput = BomContentInput & {

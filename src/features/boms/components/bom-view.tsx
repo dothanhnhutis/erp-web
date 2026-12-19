@@ -4,6 +4,7 @@ import {
 	auditEvent,
 } from "#/components/common/audit-timeline";
 import { InfoItem } from "#/components/common/info-item";
+import { RichTextView } from "#/components/common/rich-text/rich-text-view";
 import { Badge } from "#/components/ui/badge";
 import {
 	Card,
@@ -125,16 +126,8 @@ export function BomView({ bom }: { bom: BomDetail }) {
 					) : (
 						bom.phases.map((phase) => (
 							<section key={phase.id} className="space-y-3">
-								<div>
-									<div className="font-medium">
-										<span className="font-mono">Pha {phase.code}</span> ·{" "}
-										{phase.name}
-									</div>
-									{phase.instructions && (
-										<p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">
-											{phase.instructions}
-										</p>
-									)}
+								<div className="font-medium">
+									<span className="font-mono">Pha {phase.code}</span>
 								</div>
 								<LinesTable
 									lines={bom.lines.filter((l) => l.phase_code === phase.code)}
@@ -142,6 +135,18 @@ export function BomView({ bom }: { bom: BomDetail }) {
 							</section>
 						))
 					)}
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Mô tả quy trình sản xuất</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<RichTextView
+						value={bom.process_doc}
+						empty="Chưa có mô tả quy trình."
+					/>
 				</CardContent>
 			</Card>
 		</div>
