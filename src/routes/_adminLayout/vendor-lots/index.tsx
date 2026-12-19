@@ -80,7 +80,7 @@ const columns = col.columns([
 	}),
 	col.display({
 		id: "vendor",
-		header: "NCC / nhà sản xuất",
+		header: "NCC / nhà sản xuất / xuất xứ",
 		cell: ({ row: { original: v } }) => (
 			<div className="min-w-0 text-sm">
 				<div className="truncate">
@@ -90,9 +90,9 @@ const columns = col.columns([
 						<span className="text-muted-foreground">Mua lẻ</span>
 					)}
 				</div>
-				{v.manufacturer && (
+				{(v.manufacturer || v.origin) && (
 					<div className="truncate text-xs text-muted-foreground">
-						{v.manufacturer}
+						{[v.manufacturer, v.origin].filter(Boolean).join(" · ")}
 					</div>
 				)}
 			</div>

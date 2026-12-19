@@ -52,6 +52,53 @@ export const optionalPartialDateSchema = (label: string) =>
 			`${label} phải là ngày (dd/mm/yyyy) hoặc tháng (mm/yyyy)`,
 		);
 
+const TYPED_DAY_RE = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/;
+const TYPED_DAY_DIGITS_RE = /^(\d{2})(\d{2})(\d{4})$/;
+const TYPED_MONTH_RE = /^(\d{1,2})[/.-](\d{4})$/;
+const TYPED_MONTH_DIGITS_RE = /^(\d{2})(\d{4})$/;
+
+const pad2 = (v: string) => v.padStart(2, "0");
+
+export function parseTypedPartialDate(
+	text: string,
+	month: boolean,
+): string | null {
+	const t = text.trim();
+	if (month) {
+		const m = TYPED_MONTH_RE.exec(t) ?? TYPED_MONTH_DIGITS_RE.exec(t);
+		if (!m) return null;
+		const value = `${m[2]}-${pad2(m[1])}`;
+		return isValidPartialDate(value) ? value : null;
+	}
+	const d = TYPED_DAY_RE.exec(t) ?? TYPED_DAY_DIGITS_RE.exec(t);
+	if (!d) return null;
+	const value = `${d[3]}-${pad2(d[2])}-${pad2(d[1])}`;
+	return isValidPartialDate(value) ? value : null;
+}
+
+export function typedPartialDate(value: string): string {
+	return value && isValidPartialDate(value) ? formatPartialDate(value) : value;
+}
+
+export function convertPartialDate(value: string, month: boolean): string {
+	if (!value || !isValidPartialDate(value)) return "";
+	if (isMonthOnly(value) === month) return value;
+	return month ? value.slice(0, 7) : `${value}-01`;
+}
+
+export function initialMonthMode(mfg?: string | null, expiry?: string | null) {
+	return expiry ? isMonthOnly(expiry) : isMonthOnly(mfg);
+}
+
+export const SAME_PRECISION_MESSAGE =
+	"Ngày sản xuất và hạn dùng phải cùng nhập theo ngày hoặc cùng theo tháng";
+
+export function samePrecision(mfg: string, expiry: string): boolean {
+	if (!mfg || !expiry) return true;
+	if (!isValidPartialDate(mfg) || !isValidPartialDate(expiry)) return true;
+	return isMonthOnly(mfg) === isMonthOnly(expiry);
+}
+
 export function expiryAfterMfg(mfg: string, expiry: string): boolean {
 	if (!mfg || !expiry) return true;
 	if (!isValidPartialDate(mfg) || !isValidPartialDate(expiry)) return true;

@@ -317,6 +317,7 @@ function VendorLotSummary({ vendorLot }: { vendorLot: VendorLotRef | null }) {
 			<span className="text-xs text-muted-foreground">
 				{vendorLot.vendor?.code ?? "Mua lẻ"}
 				{vendorLot.manufacturer && ` · ${vendorLot.manufacturer}`}
+				{vendorLot.origin && ` · Xuất xứ ${vendorLot.origin}`}
 			</span>
 			{vendorLot.has_coa ? (
 				<Badge variant="outline">Có COA</Badge>

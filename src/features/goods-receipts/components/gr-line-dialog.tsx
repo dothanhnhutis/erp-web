@@ -1,6 +1,6 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import * as z from "zod";
 import type {
 	GoodsReceiptDetail,
@@ -17,7 +17,10 @@ import {
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
-import { PartialDateInput } from "#/components/common/partial-date-input";
+import {
+	PartialDateInput,
+	PartialDateModeToggle,
+} from "#/components/common/partial-date-input";
 import { Field, FieldDescription, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import {
@@ -67,7 +70,13 @@ import {
 	toOptionalDecimal,
 	toOptionalInt,
 } from "#/lib/master-data";
-import { expiryAfterMfg, optionalPartialDateSchema } from "#/lib/partial-date";
+import {
+	convertPartialDate,
+	expiryAfterMfg,
+	optionalPartialDateSchema,
+	SAME_PRECISION_MESSAGE,
+	samePrecision,
+} from "#/lib/partial-date";
 import { priceGapWarning } from "#/lib/price-gap";
 import { useGrMutations } from "../hooks";
 import { useOpenPurchaseOrders } from "./open-po-checklist";
@@ -94,6 +103,7 @@ const baseSchema = z
 		new_code: z.string().max(100, "Số lô NCC tối đa 100 ký tự"),
 		new_coa_name: optionalTextSchema(255, "Tên trên COA"),
 		new_manufacturer: optionalTextSchema(255, "Nhà sản xuất"),
+		new_origin: optionalTextSchema(100, "Xuất xứ"),
 		new_mfg: optionalPartialDateSchema("Ngày sản xuất"),
 		new_expiry: optionalPartialDateSchema("Hạn dùng"),
 		package_count: optionalIntSchema(
@@ -102,6 +112,7 @@ const baseSchema = z
 			`Số thùng phải từ 1 đến ${MAX_PACKAGES}`,
 		),
 		notes: optionalTextSchema(500, "Ghi chú dòng"),
+		delivery_note_no: optionalTextSchema(50, "Số phiếu giao hàng"),
 	})
 	.superRefine((v, ctx) => {
 		const issue = (path: string, message: string) =>
@@ -110,13 +121,22 @@ const baseSchema = z
 			issue("vendor_lot", "Vui lòng chọn lô NCC");
 		if (v.vl_mode === "new") {
 			if (!v.new_code.trim()) issue("new_code", "Vui lòng nhập số lô NCC");
-			if (!expiryAfterMfg(v.new_mfg, v.new_expiry))
+			if (!samePrecision(v.new_mfg, v.new_expiry))
+				issue("new_expiry", SAME_PRECISION_MESSAGE);
+			else if (!expiryAfterMfg(v.new_mfg, v.new_expiry))
 				issue("new_expiry", "Hạn dùng phải sau ngày sản xuất");
 		}
 	});
 
 const poLineRemaining = (l: PurchaseOrderLine) =>
 	dec.sub(l.ordered_qty_base, l.received_qty);
+
+function lastDeliveryNote(lines: GoodsReceiptLine[], poId?: string) {
+	const match = lines.filter(
+		(l) => !!l.delivery_note_no && (poId ? l.po_line?.po_id === poId : true),
+	);
+	return match.at(-1)?.delivery_note_no ?? "";
+}
 
 export function GrLineDialog({
 	open,
@@ -134,6 +154,7 @@ export function GrLineDialog({
 	const vendorId = gr.vendor?.id;
 	const canPickVendorItems = usePermission("VENDOR_VIEW");
 	const { addLine, updateLine } = useGrMutations(gr.id);
+	const [dateMonth, setDateMonth] = useState(false);
 
 	const form = useForm({
 		defaultValues: {
@@ -150,10 +171,16 @@ export function GrLineDialog({
 			new_code: "",
 			new_coa_name: "",
 			new_manufacturer: "",
+			new_origin: "",
 			new_mfg: "",
 			new_expiry: "",
 			package_count: line?.package_count ? String(line.package_count) : "",
 			notes: line?.notes ?? "",
+			delivery_note_no: line
+				? (line.delivery_note_no ?? "")
+				: byPo
+					? ""
+					: lastDeliveryNote(gr.lines),
 		},
 		validators: {
 			onSubmit: line
@@ -182,6 +209,7 @@ export function GrLineDialog({
 							vendor_lot_code: value.new_code.trim(),
 							coa_name: value.new_coa_name.trim() || null,
 							manufacturer: value.new_manufacturer.trim() || null,
+							origin: value.new_origin.trim() || null,
 							mfg_date: value.new_mfg || null,
 							expiry_date: value.new_expiry || null,
 						}
@@ -191,6 +219,7 @@ export function GrLineDialog({
 			const unitCost = toOptionalDecimal(value.unit_cost);
 			const packages = toOptionalInt(value.package_count);
 			const notes = value.notes.trim();
+			const deliveryNote = value.delivery_note_no.trim();
 			const binId = (value.bin as BinOption).id;
 			try {
 				if (!line) {
@@ -204,6 +233,7 @@ export function GrLineDialog({
 						new_vendor_lot: newVendorLot,
 						package_count: packages,
 						notes: notes || null,
+						delivery_note_no: deliveryNote || null,
 					};
 					if (poMode) input.po_line_id = value.po_line?.id;
 					else {
@@ -233,6 +263,8 @@ export function GrLineDialog({
 					if ((packages ?? null) !== line.package_count)
 						patch.package_count = packages ?? null;
 					if (notes !== (line.notes ?? "")) patch.notes = notes;
+					if (deliveryNote !== (line.delivery_note_no ?? ""))
+						patch.delivery_note_no = deliveryNote;
 					if (Object.keys(patch).length > 0)
 						await updateLine.mutateAsync({ lineId: line.id, input: patch });
 					toast.add({
@@ -254,6 +286,21 @@ export function GrLineDialog({
 		if (!received || sameDecimal(received, lastInvoice.current))
 			form.setFieldValue("received_qty", value);
 		lastInvoice.current = value;
+	};
+
+	const switchDateMode = (month: boolean) => {
+		setDateMonth(month);
+		form.setFieldValue("new_mfg", (v) => convertPartialDate(v, month));
+		form.setFieldValue("new_expiry", (v) => convertPartialDate(v, month));
+	};
+
+	const lastNote = useRef("");
+	const followPo = (id: string) => {
+		const next = lastDeliveryNote(gr.lines, id);
+		const current = form.getFieldValue("delivery_note_no");
+		if (!current.trim() || current === lastNote.current)
+			form.setFieldValue("delivery_note_no", next);
+		lastNote.current = next;
 	};
 
 	const poId = useStore(form.store, (s) => s.values.po_id);
@@ -322,7 +369,12 @@ export function GrLineDialog({
 				<div className="grid gap-4 sm:grid-cols-2">
 					<form.Field
 						name="po_id"
-						listeners={{ onChange: () => form.setFieldValue("po_line", null) }}
+						listeners={{
+							onChange: ({ value }) => {
+								form.setFieldValue("po_line", null);
+								followPo(value);
+							},
+						}}
 					>
 						{(field) => (
 							<FormField field={field} label="Phiếu mua hàng" required>
@@ -647,39 +699,62 @@ export function GrLineDialog({
 									/>
 								)}
 							</form.Field>
+							<form.Field name="new_origin">
+								{(field) => (
+									<TextFormField
+										field={field}
+										label="Xuất xứ"
+										maxLength={100}
+										placeholder="VD: Hàn Quốc"
+									/>
+								)}
+							</form.Field>
 						</div>
 						<form.Field name="new_coa_name">
 							{(field) => (
 								<CoaNameField field={field} suggested={suggestedName} />
 							)}
 						</form.Field>
-						<div className="grid gap-4 sm:grid-cols-2">
-							<form.Field name="new_mfg">
-								{(field) => (
-									<FormField field={field} label="Ngày sản xuất">
-										<PartialDateInput
-											id={field.name}
-											value={field.state.value}
-											onChange={field.handleChange}
-											onBlur={field.handleBlur}
-											invalid={field.state.meta.errors.length > 0}
-										/>
-									</FormField>
-								)}
-							</form.Field>
-							<form.Field name="new_expiry">
-								{(field) => (
-									<FormField field={field} label="Hạn dùng">
-										<PartialDateInput
-											id={field.name}
-											value={field.state.value}
-											onChange={field.handleChange}
-											onBlur={field.handleBlur}
-											invalid={field.state.meta.errors.length > 0}
-										/>
-									</FormField>
-								)}
-							</form.Field>
+						<div className="space-y-2">
+							<div className="flex flex-wrap items-center justify-between gap-2">
+								<span className="text-sm text-muted-foreground">
+									Ngày sản xuất và hạn dùng nhập theo
+								</span>
+								<PartialDateModeToggle
+									month={dateMonth}
+									onChange={switchDateMode}
+								/>
+							</div>
+							<div className="grid gap-4 sm:grid-cols-2">
+								<form.Field name="new_mfg">
+									{(field) => (
+										<FormField field={field} label="Ngày sản xuất">
+											<PartialDateInput
+												id={field.name}
+												value={field.state.value}
+												month={dateMonth}
+												onChange={field.handleChange}
+												onBlur={field.handleBlur}
+												invalid={field.state.meta.errors.length > 0}
+											/>
+										</FormField>
+									)}
+								</form.Field>
+								<form.Field name="new_expiry">
+									{(field) => (
+										<FormField field={field} label="Hạn dùng">
+											<PartialDateInput
+												id={field.name}
+												value={field.state.value}
+												month={dateMonth}
+												onChange={field.handleChange}
+												onBlur={field.handleBlur}
+												invalid={field.state.meta.errors.length > 0}
+											/>
+										</FormField>
+									)}
+								</form.Field>
+							</div>
 						</div>
 						<p className="text-xs text-muted-foreground">
 							Số lô đã khai báo cho hàng + NCC này với cùng thông tin thì được
@@ -698,6 +773,16 @@ export function GrLineDialog({
 							inputMode="numeric"
 							placeholder="Không chia thùng"
 							description="Tạo mã thùng để in nhãn khi ghi sổ."
+						/>
+					)}
+				</form.Field>
+				<form.Field name="delivery_note_no">
+					{(field) => (
+						<TextFormField
+							field={field}
+							label="Số phiếu giao hàng"
+							maxLength={50}
+							description="Số trên phiếu xuất kho / giao hàng của bên bán."
 						/>
 					)}
 				</form.Field>

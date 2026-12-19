@@ -428,6 +428,7 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 										field={field}
 										label="Số phiếu giao hàng"
 										maxLength={50}
+										description="Điền sẵn cho các dòng, sửa riêng từng dòng sau."
 									/>
 								)}
 							</form.Field>

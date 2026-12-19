@@ -32,6 +32,7 @@ export type VendorLotRef = {
 	vendor_lot_code: string;
 	vendor: VendorRef | null;
 	manufacturer: string | null;
+	origin: string | null;
 	mfg_date: PartialDate | null;
 	expiry_date: PartialDate | null;
 	has_coa: boolean;
@@ -180,6 +181,7 @@ export type NewVendorLotInput = {
 	vendor_lot_code: string;
 	coa_name?: string | null;
 	manufacturer?: string | null;
+	origin?: string | null;
 	mfg_date?: PartialDate | null;
 	expiry_date?: PartialDate | null;
 };

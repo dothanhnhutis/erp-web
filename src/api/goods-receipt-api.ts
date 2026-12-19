@@ -86,6 +86,7 @@ export type GoodsReceiptLine = {
 		status: LotStatus;
 		unit_cost_vnd: Decimal;
 	} | null;
+	delivery_note_no: string | null;
 	notes: string | null;
 	created_at: string;
 	updated_at: string;
@@ -115,6 +116,7 @@ export type GrLineInput = {
 	unit_cost?: Decimal;
 	package_count?: number;
 	notes?: string | null;
+	delivery_note_no?: string | null;
 };
 
 export type UpdateGrLineInput = {
@@ -127,6 +129,7 @@ export type UpdateGrLineInput = {
 	unit_cost?: Decimal;
 	package_count?: number | null;
 	notes?: string;
+	delivery_note_no?: string;
 };
 
 export type CreateGoodsReceiptInput = {

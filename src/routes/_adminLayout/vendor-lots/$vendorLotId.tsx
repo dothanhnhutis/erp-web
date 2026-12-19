@@ -152,6 +152,7 @@ function VendorLotDetailPage() {
 								<InfoItem label="Nhà sản xuất">
 									{vendorLot.manufacturer ?? "—"}
 								</InfoItem>
+								<InfoItem label="Xuất xứ">{vendorLot.origin ?? "—"}</InfoItem>
 								<InfoItem label="Ngày sản xuất">
 									{formatPartialDate(vendorLot.mfg_date)}
 								</InfoItem>

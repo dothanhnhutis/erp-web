@@ -1,5 +1,6 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import * as z from "zod";
 import type { ItemRef, VendorRef } from "#/api/vendor-api";
 import type { UpdateVendorLotInput, VendorLot } from "#/api/vendor-lot-api";
@@ -9,7 +10,10 @@ import {
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
-import { PartialDateInput } from "#/components/common/partial-date-input";
+import {
+	PartialDateInput,
+	PartialDateModeToggle,
+} from "#/components/common/partial-date-input";
 import { Field, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
@@ -22,7 +26,14 @@ import { VendorCombobox } from "#/features/vendors/components/vendor-combobox";
 import { VendorItemCombobox } from "#/features/vendors/components/vendor-item-combobox";
 import { applyServerErrors } from "#/lib/form-errors";
 import { optionalTextSchema } from "#/lib/master-data";
-import { expiryAfterMfg, optionalPartialDateSchema } from "#/lib/partial-date";
+import {
+	convertPartialDate,
+	expiryAfterMfg,
+	initialMonthMode,
+	optionalPartialDateSchema,
+	SAME_PRECISION_MESSAGE,
+	samePrecision,
+} from "#/lib/partial-date";
 import { useCreateVendorLot, useVendorLotMutations } from "../hooks";
 import { CoaNameField, useCoaNameSuggestion } from "./coa-name-field";
 
@@ -37,9 +48,14 @@ const schema = z
 			.max(100, "Số lô NCC tối đa 100 ký tự"),
 		coa_name: optionalTextSchema(255, "Tên trên COA"),
 		manufacturer: optionalTextSchema(255, "Nhà sản xuất"),
+		origin: optionalTextSchema(100, "Xuất xứ"),
 		mfg_date: optionalPartialDateSchema("Ngày sản xuất"),
 		expiry_date: optionalPartialDateSchema("Hạn dùng"),
 		notes: optionalTextSchema(2000, "Ghi chú"),
+	})
+	.refine((v) => samePrecision(v.mfg_date, v.expiry_date), {
+		path: ["expiry_date"],
+		message: SAME_PRECISION_MESSAGE,
 	})
 	.refine((v) => expiryAfterMfg(v.mfg_date, v.expiry_date), {
 		path: ["expiry_date"],
@@ -60,6 +76,9 @@ export function VendorLotDialog({
 	const canPickVendor = usePermission("VENDOR_VIEW");
 	const create = useCreateVendorLot();
 	const { update } = useVendorLotMutations(vendorLot?.id ?? "");
+	const [dateMonth, setDateMonth] = useState(() =>
+		initialMonthMode(vendorLot?.mfg_date, vendorLot?.expiry_date),
+	);
 
 	const form = useForm({
 		defaultValues: {
@@ -68,6 +87,7 @@ export function VendorLotDialog({
 			vendor_lot_code: vendorLot?.vendor_lot_code ?? "",
 			coa_name: vendorLot?.coa_name ?? "",
 			manufacturer: vendorLot?.manufacturer ?? "",
+			origin: vendorLot?.origin ?? "",
 			mfg_date: vendorLot?.mfg_date ?? "",
 			expiry_date: vendorLot?.expiry_date ?? "",
 			notes: vendorLot?.notes ?? "",
@@ -84,6 +104,7 @@ export function VendorLotDialog({
 			const code = value.vendor_lot_code.trim();
 			const coaName = value.coa_name.trim();
 			const manufacturer = value.manufacturer.trim();
+			const origin = value.origin.trim();
 			const notes = value.notes.trim();
 			try {
 				if (vendorLot) {
@@ -92,6 +113,7 @@ export function VendorLotDialog({
 					if (coaName !== (vendorLot.coa_name ?? "")) patch.coa_name = coaName;
 					if (manufacturer !== (vendorLot.manufacturer ?? ""))
 						patch.manufacturer = manufacturer;
+					if (origin !== (vendorLot.origin ?? "")) patch.origin = origin;
 					if (value.mfg_date !== (vendorLot.mfg_date ?? ""))
 						patch.mfg_date = value.mfg_date || null;
 					if (value.expiry_date !== (vendorLot.expiry_date ?? ""))
@@ -107,6 +129,7 @@ export function VendorLotDialog({
 						vendor_lot_code: code,
 						coa_name: coaName || null,
 						manufacturer: manufacturer || null,
+						origin: origin || null,
 						mfg_date: value.mfg_date || null,
 						expiry_date: value.expiry_date || null,
 						notes: notes || null,
@@ -124,6 +147,12 @@ export function VendorLotDialog({
 			}
 		},
 	});
+
+	const switchDateMode = (month: boolean) => {
+		setDateMonth(month);
+		form.setFieldValue("mfg_date", (v) => convertPartialDate(v, month));
+		form.setFieldValue("expiry_date", (v) => convertPartialDate(v, month));
+	};
 
 	const itemId = useStore(form.store, (s) => s.values.item?.id);
 	const vendorId = useStore(form.store, (s) => s.values.vendor?.id);
@@ -252,6 +281,17 @@ export function VendorLotDialog({
 						/>
 					)}
 				</form.Field>
+				<form.Field name="origin">
+					{(field) => (
+						<TextFormField
+							field={field}
+							label="Xuất xứ"
+							maxLength={100}
+							placeholder="VD: Hàn Quốc"
+							disabled={!canSave}
+						/>
+					)}
+				</form.Field>
 			</div>
 			<form.Field name="coa_name">
 				{(field) => (
@@ -262,35 +302,49 @@ export function VendorLotDialog({
 					/>
 				)}
 			</form.Field>
-			<div className="grid gap-4 sm:grid-cols-2">
-				<form.Field name="mfg_date">
-					{(field) => (
-						<FormField field={field} label="Ngày sản xuất">
-							<PartialDateInput
-								id={field.name}
-								value={field.state.value}
-								onChange={field.handleChange}
-								onBlur={field.handleBlur}
-								disabled={!canSave}
-								invalid={field.state.meta.errors.length > 0}
-							/>
-						</FormField>
-					)}
-				</form.Field>
-				<form.Field name="expiry_date">
-					{(field) => (
-						<FormField field={field} label="Hạn dùng">
-							<PartialDateInput
-								id={field.name}
-								value={field.state.value}
-								onChange={field.handleChange}
-								onBlur={field.handleBlur}
-								disabled={!canSave}
-								invalid={field.state.meta.errors.length > 0}
-							/>
-						</FormField>
-					)}
-				</form.Field>
+			<div className="space-y-2">
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<span className="text-sm text-muted-foreground">
+						Ngày sản xuất và hạn dùng nhập theo
+					</span>
+					<PartialDateModeToggle
+						month={dateMonth}
+						onChange={switchDateMode}
+						disabled={!canSave}
+					/>
+				</div>
+				<div className="grid gap-4 sm:grid-cols-2">
+					<form.Field name="mfg_date">
+						{(field) => (
+							<FormField field={field} label="Ngày sản xuất">
+								<PartialDateInput
+									id={field.name}
+									value={field.state.value}
+									month={dateMonth}
+									onChange={field.handleChange}
+									onBlur={field.handleBlur}
+									disabled={!canSave}
+									invalid={field.state.meta.errors.length > 0}
+								/>
+							</FormField>
+						)}
+					</form.Field>
+					<form.Field name="expiry_date">
+						{(field) => (
+							<FormField field={field} label="Hạn dùng">
+								<PartialDateInput
+									id={field.name}
+									value={field.state.value}
+									month={dateMonth}
+									onChange={field.handleChange}
+									onBlur={field.handleBlur}
+									disabled={!canSave}
+									invalid={field.state.meta.errors.length > 0}
+								/>
+							</FormField>
+						)}
+					</form.Field>
+				</div>
 			</div>
 			<form.Field name="notes">
 				{(field) => (

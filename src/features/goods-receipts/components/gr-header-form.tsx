@@ -21,7 +21,13 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { FieldGroup } from "#/components/ui/field";
+import {
+	Field,
+	FieldDescription,
+	FieldGroup,
+	FieldLabel,
+} from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
@@ -59,7 +65,6 @@ const schema = z
 				(v) => !v || v <= todayVN(),
 				"Ngày hoá đơn không được sau hôm nay",
 			),
-		delivery_note_no: optionalTextSchema(50, "Số phiếu giao hàng"),
 		received_at: z
 			.string()
 			.min(1, "Vui lòng nhập thời điểm nhận hàng")
@@ -104,7 +109,6 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 			seller_name: gr.seller_name ?? "",
 			invoice_no: gr.invoice_no ?? "",
 			invoice_date: gr.invoice_date ?? "",
-			delivery_note_no: gr.delivery_note_no ?? "",
 			received_at: toDateTimeLocal(gr.received_at),
 			currency: gr.currency as string,
 			exchange_rate: gr.currency === "USD" ? gr.exchange_rate : "",
@@ -123,8 +127,6 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 			if (invoiceNo !== undefined) patch.invoice_no = invoiceNo;
 			if ((value.invoice_date || null) !== gr.invoice_date)
 				patch.invoice_date = value.invoice_date || null;
-			const delivery = text(value.delivery_note_no, gr.delivery_note_no);
-			if (delivery !== undefined) patch.delivery_note_no = delivery;
 			const notes = text(value.notes, gr.notes);
 			if (notes !== undefined) patch.notes = notes;
 
@@ -243,16 +245,11 @@ export function GrHeaderForm({ gr }: { gr: GoodsReceiptDetail }) {
 									/>
 								)}
 							</form.Field>
-							<form.Field name="delivery_note_no">
-								{(field) => (
-									<TextFormField
-										field={field}
-										label="Số phiếu giao hàng"
-										maxLength={50}
-										disabled={!editable}
-									/>
-								)}
-							</form.Field>
+							<Field>
+								<FieldLabel>Số phiếu giao hàng</FieldLabel>
+								<Input value={gr.delivery_note_no ?? ""} disabled />
+								<FieldDescription>Nhập ở từng dòng hàng.</FieldDescription>
+							</Field>
 						</div>
 						<div className="grid gap-4 sm:grid-cols-3">
 							<form.Field name="received_at">

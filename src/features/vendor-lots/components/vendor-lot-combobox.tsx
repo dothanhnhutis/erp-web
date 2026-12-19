@@ -43,6 +43,7 @@ export function VendorLotCombobox({
 						vendor_lot_code: lot.vendor_lot_code,
 						vendor: lot.vendor,
 						manufacturer: lot.manufacturer,
+						origin: lot.origin,
 						mfg_date: lot.mfg_date,
 						expiry_date: lot.expiry_date,
 						has_coa: !!lot.coa,
@@ -60,6 +61,7 @@ export function VendorLotCombobox({
 						<span className="truncate text-xs text-muted-foreground">
 							{x.vendor?.code ?? "Không có NCC"}
 							{x.manufacturer && ` · ${x.manufacturer}`}
+							{x.origin && ` · ${x.origin}`}
 						</span>
 					</span>
 					<span className="shrink-0 text-xs text-muted-foreground">

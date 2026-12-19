@@ -141,6 +141,12 @@ export function GrLinesCard({
 					<VendorLotCell vendorLot={line.vendor_lot} />
 				),
 			}),
+			col.accessor("delivery_note_no", {
+				header: "Phiếu giao hàng",
+				meta: { className: "whitespace-nowrap font-mono text-xs" },
+				cell: ({ getValue }) =>
+					getValue() ?? <span className="text-muted-foreground">—</span>,
+			}),
 			col.accessor("unit_cost", {
 				header: "Đơn giá",
 				meta: right,

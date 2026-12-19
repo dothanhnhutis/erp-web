@@ -15,6 +15,7 @@ export type VendorLot = {
 	vendor_lot_code: string;
 	coa_name: string | null;
 	manufacturer: string | null;
+	origin: string | null;
 	mfg_date: PartialDate | null;
 	expiry_date: PartialDate | null;
 	is_expired: boolean;
@@ -38,6 +39,7 @@ export type CreateVendorLotInput = {
 	vendor_lot_code: string;
 	coa_name?: string | null;
 	manufacturer?: string | null;
+	origin?: string | null;
 	mfg_date?: PartialDate | null;
 	expiry_date?: PartialDate | null;
 	notes?: string | null;
@@ -47,6 +49,7 @@ export type UpdateVendorLotInput = {
 	vendor_lot_code?: string;
 	coa_name?: string;
 	manufacturer?: string;
+	origin?: string;
 	mfg_date?: PartialDate | null;
 	expiry_date?: PartialDate | null;
 	notes?: string;

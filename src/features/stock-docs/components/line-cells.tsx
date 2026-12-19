@@ -93,6 +93,7 @@ export function VendorLotCell({
 			</Link>
 			<div className="text-xs whitespace-nowrap text-muted-foreground">
 				HSD {formatPartialDate(vendorLot.expiry_date)}
+				{vendorLot.origin && ` · ${vendorLot.origin}`}
 				{!vendorLot.has_coa && " · chưa COA"}
 			</div>
 		</div>

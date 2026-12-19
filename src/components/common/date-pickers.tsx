@@ -35,7 +35,7 @@ const showDate = (value: string) => {
 		: "";
 };
 
-const MONTHS = Array.from({ length: 12 }, (_, i) => `Th${i + 1}`);
+export const MONTHS = Array.from({ length: 12 }, (_, i) => `Th${i + 1}`);
 
 type BaseProps = {
 	id?: string;
@@ -243,7 +243,7 @@ export function DateTimePicker({
 	);
 }
 
-function GridPicker({
+export function GridPicker({
 	title,
 	onPrev,
 	onNext,
