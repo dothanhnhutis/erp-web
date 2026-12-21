@@ -70,6 +70,11 @@ export const navMain: NavSideBar[] = [
 				perm: "PURCHASE_ORDER_VIEW",
 			},
 			{
+				title: "Giá hàng hoá",
+				url: "/item-prices",
+				perm: "PURCHASE_ORDER_VIEW",
+			},
+			{
 				title: "Hoá đơn NCC",
 				url: "/vendor-invoices",
 				perm: "VENDOR_INVOICE_VIEW",

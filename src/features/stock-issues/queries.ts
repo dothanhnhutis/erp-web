@@ -21,3 +21,10 @@ export const issueDetailQueryOptions = (id: string) =>
 		queryKey: issueKeys.detail(id),
 		queryFn: async () => (await globalServices.stockIssue.get(id)).data,
 	});
+
+export const deliveryNoteQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: [...issueKeys.detail(id), "delivery-note"] as const,
+		queryFn: async () =>
+			(await globalServices.stockIssue.deliveryNote(id)).data,
+	});

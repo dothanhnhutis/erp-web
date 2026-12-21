@@ -6,9 +6,11 @@ import { CustomerApi } from "./customer-api";
 import { CustomerInvoiceApi } from "./customer-invoice-api";
 import { CustomerReceiptApi } from "./customer-receipt-api";
 import { CustomerReturnApi } from "./customer-return-api";
+import { DeliveryApi } from "./delivery-api";
 import { GoodsReceiptApi } from "./goods-receipt-api";
 import { InventoryPeriodApi } from "./inventory-period-api";
 import { ItemApi } from "./item-api";
+import { ItemPriceApi } from "./item-price-api";
 import { LotApi, MarketLotApi, PackageApi, ScanApi } from "./lot-api";
 import { MaterialReceiptReportApi } from "./material-receipt-report-api";
 import { NotificationApi } from "./notification-api";
@@ -100,6 +102,8 @@ class GlobalServices {
 		createHttp("/vendor-invoices"),
 	);
 	public payable = new PayableApi(createHttp("/payables"));
+	public itemPrice = new ItemPriceApi(createHttp("/item-prices"));
+	public delivery = new DeliveryApi(`${host}/deliveries`);
 	public costAdjustment = new CostAdjustmentApi(
 		createHttp("/cost-adjustments"),
 	);

@@ -5,13 +5,14 @@ import type {
 	IssueType,
 	ItemRef,
 	LotSummary,
+	PartialDate,
 	StockBin,
 	StockDocHeader,
 	StockDocStatus,
 	UserRef,
 	VendorRef,
 } from "./stock-types";
-import type { DateString, Decimal, Page, PageQuery } from "./types";
+import type { Currency, DateString, Decimal, Page, PageQuery } from "./types";
 
 export type ProductionOrderRef = {
 	id: string;
@@ -29,6 +30,75 @@ export type StockIssue = StockDocHeader & {
 	ship_address: string | null;
 	counterparty: string | null;
 	issued_at: string;
+	delivery: DeliveryBrief | null;
+};
+
+export type DeliveryStatus = "PENDING" | "RECEIVED" | "PROBLEM";
+
+export type DeliveryBrief = {
+	status: DeliveryStatus;
+	receiver_name: string | null;
+	confirmed_at: string | null;
+};
+
+export type DeliveryNoteLine = {
+	line_no: number;
+	item_code: string;
+	item_name: string;
+	lot_code: string;
+	market_lot_code: string | null;
+	mfg_date: PartialDate | null;
+	expiry_date: PartialDate | null;
+	uom_code: string;
+	uom_name: string;
+	qty: Decimal;
+	unit_price: Decimal | null;
+	vat_rate_pct: Decimal | null;
+	amount: Decimal | null;
+	vat_amount: Decimal | null;
+};
+
+export type DeliveryNote = {
+	company: { name: string; address: string; tax_code: string; phone: string };
+	issue_id: string;
+	issue_number: string;
+	status: StockDocStatus;
+	issued_at: string;
+	customer: {
+		code: string;
+		name: string;
+		address: string | null;
+		tax_code: string | null;
+		phone: string | null;
+		contact_name: string | null;
+	} | null;
+	counterparty: string | null;
+	ship_address: string | null;
+	notes: string | null;
+	sales_order: {
+		id: string;
+		so_number: string;
+		customer_po_no: string | null;
+		currency: Currency;
+		ship_contact: string | null;
+		ship_phone: string | null;
+	} | null;
+	warehouses: string[];
+	created_by: string;
+	lines: DeliveryNoteLine[];
+	total_qty: Decimal;
+	total_amount: Decimal;
+	total_vat_amount: Decimal;
+	total_with_vat: Decimal;
+	confirmation: {
+		token: string;
+		url: string | null;
+		status: DeliveryStatus;
+		receiver_name: string | null;
+		receiver_phone: string | null;
+		note: string | null;
+		confirmed_at: string | null;
+	} | null;
 };
 
 export type StockIssueLine = {
@@ -67,6 +137,7 @@ export type StockIssueListQuery = PageQuery & {
 	item_id?: string;
 	lot_id?: string;
 	location_id?: string;
+	delivery_status?: DeliveryStatus;
 	date_from?: DateString;
 	date_to?: DateString;
 };
@@ -122,6 +193,10 @@ export class StockIssueApi {
 
 	get(id: string) {
 		return this.http.get<StockIssueDetail>(`/${id}`);
+	}
+
+	deliveryNote(id: string) {
+		return this.http.get<DeliveryNote>(`/${id}/delivery-note`);
 	}
 
 	create(input: CreateStockIssueInput) {

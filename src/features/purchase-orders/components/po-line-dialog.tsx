@@ -15,6 +15,7 @@ import { Field, FieldError, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
+import { LastPriceHint } from "#/features/item-prices/components/last-price-hint";
 import { ItemCombobox } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
 import { VendorItemCombobox } from "#/features/vendors/components/vendor-item-combobox";
@@ -246,6 +247,30 @@ export function PoLineDialog({
 					)}
 				</form.Field>
 			</div>
+
+			{!line && (
+				<form.Subscribe selector={(s) => s.values.item?.id}>
+					{(itemId) => (
+						<LastPriceHint
+							itemId={itemId}
+							vendorId={po.vendor.id}
+							currency={po.currency}
+							onUse={(last) => {
+								form.setFieldValue(
+									"unit_price",
+									normalizeDecimal(last.unit_price),
+								);
+								form.setFieldValue(
+									"vat_rate_pct",
+									sameDecimal(last.vat_rate_pct, "0")
+										? ""
+										: normalizeDecimal(last.vat_rate_pct),
+								);
+							}}
+						/>
+					)}
+				</form.Subscribe>
+			)}
 
 			<form.Subscribe
 				selector={(s) =>

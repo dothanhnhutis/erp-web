@@ -19,6 +19,7 @@ import {
 	issueTypeLabels,
 	stockDocStatusMap,
 } from "#/features/stock-docs/constants";
+import { DeliveryStatusCard } from "#/features/stock-issues/components/delivery-status-card";
 import { IssueHeaderForm } from "#/features/stock-issues/components/issue-header-form";
 import { IssueLinesCard } from "#/features/stock-issues/components/issue-lines-card";
 import { useIssueMutations } from "#/features/stock-issues/hooks";
@@ -190,6 +191,9 @@ function StockIssueDetailPage() {
 					<IssueHeaderForm key={issue.updated_at} issue={issue} />
 				</div>
 				<div className="space-y-6">
+					{issue.issue_type === "SALE" && issue.status === "POSTED" && (
+						<DeliveryStatusCard issueId={issue.id} />
+					)}
 					{issue.issue_type === "SALE" &&
 						issue.status === "POSTED" &&
 						canViewReturns && <IssueReturnsCard issueId={issue.id} />}

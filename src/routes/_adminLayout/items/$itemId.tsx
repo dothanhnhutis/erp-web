@@ -14,6 +14,7 @@ import { buttonVariants } from "#/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
+import { PriceHistoryCard } from "#/features/item-prices/components/price-history-card";
 import { ConversionsCard } from "#/features/items/components/conversions-card";
 import { DocumentsCard } from "#/features/items/components/documents-card";
 import { ImagesCard } from "#/features/items/components/images-card";
@@ -23,7 +24,7 @@ import { useDeleteItem } from "#/features/items/hooks";
 import { itemDetailQueryOptions } from "#/features/items/queries";
 import { formatDateTime } from "#/lib/format";
 
-const TABS = ["info", "units", "images", "documents"] as const;
+const TABS = ["info", "units", "images", "documents", "prices"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/_adminLayout/items/$itemId")({
@@ -47,6 +48,7 @@ function ItemDetailPage() {
 	const canViewStock = usePermission("STOCK_VIEW");
 	const canViewBom = usePermission("BOM_VIEW");
 	const canViewOrders = usePermission("PRODUCTION_ORDER_VIEW");
+	const canViewPrices = usePermission("PURCHASE_ORDER_VIEW");
 	const producible = ["SEMI_FINISHED", "FINISHED_GOOD"].includes(
 		item.item_type,
 	);
@@ -158,6 +160,7 @@ function ItemDetailPage() {
 					<TabsTrigger value="units">Đơn vị ({item.units.length})</TabsTrigger>
 					<TabsTrigger value="images">Ảnh ({item.images.length})</TabsTrigger>
 					<TabsTrigger value="documents">Tài liệu</TabsTrigger>
+					{canViewPrices && <TabsTrigger value="prices">Giá</TabsTrigger>}
 				</TabsList>
 				<TabsContent value="info" className="pt-4">
 					<ItemForm key={item.updated_at} item={item} />
@@ -171,6 +174,11 @@ function ItemDetailPage() {
 				<TabsContent value="documents" className="pt-4">
 					<DocumentsCard itemId={item.id} />
 				</TabsContent>
+				{canViewPrices && (
+					<TabsContent value="prices" className="pt-4">
+						<PriceHistoryCard itemId={item.id} />
+					</TabsContent>
+				)}
 			</Tabs>
 
 			<p className="text-xs text-muted-foreground">

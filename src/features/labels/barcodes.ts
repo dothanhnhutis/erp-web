@@ -20,3 +20,11 @@ export async function renderManyLabelCodes(
 	const rendered = await Promise.all(unique.map(renderLabelCodes));
 	return new Map(unique.map((text, i) => [text, rendered[i]]));
 }
+
+export async function renderQr(text: string): Promise<string> {
+	const { qrcode, drawingSVG } = await import("bwip-js/browser");
+	return qrcode(
+		{ bcid: "qrcode", text, scale: 3, paddingwidth: 0 },
+		drawingSVG(),
+	) as string;
+}

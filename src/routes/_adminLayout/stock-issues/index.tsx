@@ -25,6 +25,11 @@ import {
 	stockDocStatusMap,
 	stockDocStatusOptions,
 } from "#/features/stock-docs/constants";
+import {
+	DELIVERY_STATUSES,
+	deliveryStatusMap,
+	deliveryStatusOptions,
+} from "#/features/stock-issues/delivery";
 import { issueListQueryOptions } from "#/features/stock-issues/queries";
 import { LocationFilter } from "#/features/warehouse/components/warehouse-filters";
 import { formatDate, formatDateTime } from "#/lib/format";
@@ -49,6 +54,7 @@ const searchSchema = listSearchSchema.extend({
 	customer_id: idSearchSchema,
 	sales_order_id: idSearchSchema,
 	location_id: idSearchSchema,
+	delivery_status: enumSearch(DELIVERY_STATUSES),
 	date_from: dateSchema,
 	date_to: dateSchema,
 });
@@ -111,8 +117,13 @@ const columns = col.columns([
 	col.accessor("status", {
 		header: "Trạng thái",
 		enableSorting: true,
-		cell: ({ getValue }) => (
-			<StatusBadge status={getValue()} map={stockDocStatusMap} />
+		cell: ({ row: { original: o } }) => (
+			<div className="flex flex-col items-start gap-1">
+				<StatusBadge status={o.status} map={stockDocStatusMap} />
+				{o.delivery && o.status === "POSTED" && (
+					<StatusBadge status={o.delivery.status} map={deliveryStatusMap} />
+				)}
+			</div>
 		),
 	}),
 	col.accessor("created_at", {
@@ -141,6 +152,7 @@ function StockIssuesPage() {
 		search.customer_id ||
 		search.sales_order_id ||
 		search.location_id ||
+		search.delivery_status ||
 		search.date_from ||
 		search.date_to;
 
@@ -177,6 +189,12 @@ function StockIssuesPage() {
 					onChange={(status) => setFilter({ status })}
 					options={stockDocStatusOptions}
 					allLabel="Tất cả trạng thái"
+				/>
+				<FilterSelect
+					value={search.delivery_status}
+					onChange={(delivery_status) => setFilter({ delivery_status })}
+					options={deliveryStatusOptions}
+					allLabel="Mọi trạng thái giao"
 				/>
 				<ItemFilter
 					value={search.item_id}

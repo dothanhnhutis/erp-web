@@ -19,6 +19,7 @@ import { Route as AdminLayoutDashboardRouteImport } from './routes/_adminLayout/
 import { Route as AdminLayoutNotificationsRouteImport } from './routes/_adminLayout/notifications'
 import { Route as AdminLayoutWarehousesRouteRouteImport } from './routes/_adminLayout/warehouses/route'
 import { Route as UserLayoutSettingsRouteRouteImport } from './routes/_userLayout/settings/route'
+import { Route as GiaoHangTokenRouteImport } from './routes/giao-hang.$token'
 import { Route as AdminLayoutAuditLogsIndexRouteImport } from './routes/_adminLayout/audit-logs/index'
 import { Route as AdminLayoutBomsIndexRouteImport } from './routes/_adminLayout/boms/index'
 import { Route as AdminLayoutBomsBomIdRouteImport } from './routes/_adminLayout/boms/$bomId'
@@ -41,6 +42,7 @@ import { Route as AdminLayoutGoodsReceiptsGrIdRouteImport } from './routes/_admi
 import { Route as AdminLayoutGoodsReceiptsNewRouteImport } from './routes/_adminLayout/goods-receipts/new'
 import { Route as AdminLayoutInventoryPeriodsIndexRouteImport } from './routes/_adminLayout/inventory-periods/index'
 import { Route as AdminLayoutInventoryPeriodsPeriodRouteImport } from './routes/_adminLayout/inventory-periods/$period'
+import { Route as AdminLayoutItemPricesIndexRouteImport } from './routes/_adminLayout/item-prices/index'
 import { Route as AdminLayoutItemsIndexRouteImport } from './routes/_adminLayout/items/index'
 import { Route as AdminLayoutItemsItemIdRouteImport } from './routes/_adminLayout/items/$itemId'
 import { Route as AdminLayoutItemsNewRouteImport } from './routes/_adminLayout/items/new'
@@ -107,6 +109,7 @@ import { Route as UserLayoutSettingsSessionsRouteImport } from './routes/_userLa
 import { Route as AdminLayoutCustomersCustomerIdStatementRouteImport } from './routes/_adminLayout/customers/$customerId_.statement'
 import { Route as AdminLayoutLotsLotIdRecallRouteImport } from './routes/_adminLayout/lots/$lotId_.recall'
 import { Route as AdminLayoutMarketLotsCodeRecallRouteImport } from './routes/_adminLayout/market-lots/$code_.recall'
+import { Route as AdminLayoutStockIssuesIssueIdDeliveryNoteRouteImport } from './routes/_adminLayout/stock-issues/$issueId_.delivery-note'
 import { Route as AdminLayoutUsersUserIdIndexRouteImport } from './routes/_adminLayout/users/$userId/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -158,6 +161,11 @@ const UserLayoutSettingsRouteRoute = UserLayoutSettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => UserLayoutRouteRoute,
+} as any)
+const GiaoHangTokenRoute = GiaoHangTokenRouteImport.update({
+  id: '/giao-hang/$token',
+  path: '/giao-hang/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLayoutAuditLogsIndexRoute =
   AdminLayoutAuditLogsIndexRouteImport.update({
@@ -286,6 +294,12 @@ const AdminLayoutInventoryPeriodsPeriodRoute =
   AdminLayoutInventoryPeriodsPeriodRouteImport.update({
     id: '/inventory-periods/$period',
     path: '/inventory-periods/$period',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutItemPricesIndexRoute =
+  AdminLayoutItemPricesIndexRouteImport.update({
+    id: '/item-prices/',
+    path: '/item-prices/',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
 const AdminLayoutItemsIndexRoute = AdminLayoutItemsIndexRouteImport.update({
@@ -668,6 +682,12 @@ const AdminLayoutMarketLotsCodeRecallRoute =
     path: '/market-lots/$code/recall',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
+const AdminLayoutStockIssuesIssueIdDeliveryNoteRoute =
+  AdminLayoutStockIssuesIssueIdDeliveryNoteRouteImport.update({
+    id: '/stock-issues/$issueId_/delivery-note',
+    path: '/stock-issues/$issueId/delivery-note',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutUsersUserIdIndexRoute =
   AdminLayoutUsersUserIdIndexRouteImport.update({
     id: '/users/$userId/',
@@ -684,6 +704,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof UserLayoutSettingsRouteRouteWithChildren
   '/dashboard': typeof AdminLayoutDashboardRoute
   '/notifications': typeof AdminLayoutNotificationsRoute
+  '/giao-hang/$token': typeof GiaoHangTokenRoute
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
   '/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
@@ -747,6 +768,7 @@ export interface FileRoutesByFullPath {
   '/customers/': typeof AdminLayoutCustomersIndexRoute
   '/goods-receipts/': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/inventory-periods/': typeof AdminLayoutInventoryPeriodsIndexRoute
+  '/item-prices/': typeof AdminLayoutItemPricesIndexRoute
   '/items/': typeof AdminLayoutItemsIndexRoute
   '/lots/': typeof AdminLayoutLotsIndexRoute
   '/market-lots/': typeof AdminLayoutMarketLotsIndexRoute
@@ -772,6 +794,7 @@ export interface FileRoutesByFullPath {
   '/customers/$customerId/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/lots/$lotId/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/market-lots/$code/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
+  '/stock-issues/$issueId/delivery-note': typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRoute
   '/users/$userId/': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -781,6 +804,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AdminLayoutDashboardRoute
   '/notifications': typeof AdminLayoutNotificationsRoute
+  '/giao-hang/$token': typeof GiaoHangTokenRoute
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
   '/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
@@ -844,6 +868,7 @@ export interface FileRoutesByTo {
   '/customers': typeof AdminLayoutCustomersIndexRoute
   '/goods-receipts': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/inventory-periods': typeof AdminLayoutInventoryPeriodsIndexRoute
+  '/item-prices': typeof AdminLayoutItemPricesIndexRoute
   '/items': typeof AdminLayoutItemsIndexRoute
   '/lots': typeof AdminLayoutLotsIndexRoute
   '/market-lots': typeof AdminLayoutMarketLotsIndexRoute
@@ -869,6 +894,7 @@ export interface FileRoutesByTo {
   '/customers/$customerId/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/lots/$lotId/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/market-lots/$code/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
+  '/stock-issues/$issueId/delivery-note': typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRoute
   '/users/$userId': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRoutesById {
@@ -883,6 +909,7 @@ export interface FileRoutesById {
   '/_userLayout/settings': typeof UserLayoutSettingsRouteRouteWithChildren
   '/_adminLayout/dashboard': typeof AdminLayoutDashboardRoute
   '/_adminLayout/notifications': typeof AdminLayoutNotificationsRoute
+  '/giao-hang/$token': typeof GiaoHangTokenRoute
   '/_adminLayout/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/_adminLayout/boms/new': typeof AdminLayoutBomsNewRoute
   '/_adminLayout/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
@@ -946,6 +973,7 @@ export interface FileRoutesById {
   '/_adminLayout/customers/': typeof AdminLayoutCustomersIndexRoute
   '/_adminLayout/goods-receipts/': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/_adminLayout/inventory-periods/': typeof AdminLayoutInventoryPeriodsIndexRoute
+  '/_adminLayout/item-prices/': typeof AdminLayoutItemPricesIndexRoute
   '/_adminLayout/items/': typeof AdminLayoutItemsIndexRoute
   '/_adminLayout/lots/': typeof AdminLayoutLotsIndexRoute
   '/_adminLayout/market-lots/': typeof AdminLayoutMarketLotsIndexRoute
@@ -971,6 +999,7 @@ export interface FileRoutesById {
   '/_adminLayout/customers/$customerId_/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/_adminLayout/lots/$lotId_/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/_adminLayout/market-lots/$code_/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
+  '/_adminLayout/stock-issues/$issueId_/delivery-note': typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRoute
   '/_adminLayout/users/$userId/': typeof AdminLayoutUsersUserIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -984,6 +1013,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/dashboard'
     | '/notifications'
+    | '/giao-hang/$token'
     | '/boms/$bomId'
     | '/boms/new'
     | '/cost-adjustments/$adjustmentId'
@@ -1047,6 +1077,7 @@ export interface FileRouteTypes {
     | '/customers/'
     | '/goods-receipts/'
     | '/inventory-periods/'
+    | '/item-prices/'
     | '/items/'
     | '/lots/'
     | '/market-lots/'
@@ -1072,6 +1103,7 @@ export interface FileRouteTypes {
     | '/customers/$customerId/statement'
     | '/lots/$lotId/recall'
     | '/market-lots/$code/recall'
+    | '/stock-issues/$issueId/delivery-note'
     | '/users/$userId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1081,6 +1113,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/dashboard'
     | '/notifications'
+    | '/giao-hang/$token'
     | '/boms/$bomId'
     | '/boms/new'
     | '/cost-adjustments/$adjustmentId'
@@ -1144,6 +1177,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/goods-receipts'
     | '/inventory-periods'
+    | '/item-prices'
     | '/items'
     | '/lots'
     | '/market-lots'
@@ -1169,6 +1203,7 @@ export interface FileRouteTypes {
     | '/customers/$customerId/statement'
     | '/lots/$lotId/recall'
     | '/market-lots/$code/recall'
+    | '/stock-issues/$issueId/delivery-note'
     | '/users/$userId'
   id:
     | '__root__'
@@ -1182,6 +1217,7 @@ export interface FileRouteTypes {
     | '/_userLayout/settings'
     | '/_adminLayout/dashboard'
     | '/_adminLayout/notifications'
+    | '/giao-hang/$token'
     | '/_adminLayout/boms/$bomId'
     | '/_adminLayout/boms/new'
     | '/_adminLayout/cost-adjustments/$adjustmentId'
@@ -1245,6 +1281,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/customers/'
     | '/_adminLayout/goods-receipts/'
     | '/_adminLayout/inventory-periods/'
+    | '/_adminLayout/item-prices/'
     | '/_adminLayout/items/'
     | '/_adminLayout/lots/'
     | '/_adminLayout/market-lots/'
@@ -1270,6 +1307,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/customers/$customerId_/statement'
     | '/_adminLayout/lots/$lotId_/recall'
     | '/_adminLayout/market-lots/$code_/recall'
+    | '/_adminLayout/stock-issues/$issueId_/delivery-note'
     | '/_adminLayout/users/$userId/'
   fileRoutesById: FileRoutesById
 }
@@ -1280,6 +1318,7 @@ export interface RootRouteChildren {
   ActivateRoute: typeof ActivateRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  GiaoHangTokenRoute: typeof GiaoHangTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1353,6 +1392,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof UserLayoutSettingsRouteRouteImport
       parentRoute: typeof UserLayoutRouteRoute
+    }
+    '/giao-hang/$token': {
+      id: '/giao-hang/$token'
+      path: '/giao-hang/$token'
+      fullPath: '/giao-hang/$token'
+      preLoaderRoute: typeof GiaoHangTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_adminLayout/audit-logs/': {
       id: '/_adminLayout/audit-logs/'
@@ -1506,6 +1552,13 @@ declare module '@tanstack/react-router' {
       path: '/inventory-periods/$period'
       fullPath: '/inventory-periods/$period'
       preLoaderRoute: typeof AdminLayoutInventoryPeriodsPeriodRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/item-prices/': {
+      id: '/_adminLayout/item-prices/'
+      path: '/item-prices'
+      fullPath: '/item-prices/'
+      preLoaderRoute: typeof AdminLayoutItemPricesIndexRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/items/': {
@@ -1970,6 +2023,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutMarketLotsCodeRecallRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
+    '/_adminLayout/stock-issues/$issueId_/delivery-note': {
+      id: '/_adminLayout/stock-issues/$issueId_/delivery-note'
+      path: '/stock-issues/$issueId/delivery-note'
+      fullPath: '/stock-issues/$issueId/delivery-note'
+      preLoaderRoute: typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
     '/_adminLayout/users/$userId/': {
       id: '/_adminLayout/users/$userId/'
       path: '/users/$userId'
@@ -2060,6 +2120,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutCustomersIndexRoute: typeof AdminLayoutCustomersIndexRoute
   AdminLayoutGoodsReceiptsIndexRoute: typeof AdminLayoutGoodsReceiptsIndexRoute
   AdminLayoutInventoryPeriodsIndexRoute: typeof AdminLayoutInventoryPeriodsIndexRoute
+  AdminLayoutItemPricesIndexRoute: typeof AdminLayoutItemPricesIndexRoute
   AdminLayoutItemsIndexRoute: typeof AdminLayoutItemsIndexRoute
   AdminLayoutLotsIndexRoute: typeof AdminLayoutLotsIndexRoute
   AdminLayoutMarketLotsIndexRoute: typeof AdminLayoutMarketLotsIndexRoute
@@ -2083,6 +2144,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutCustomersCustomerIdStatementRoute: typeof AdminLayoutCustomersCustomerIdStatementRoute
   AdminLayoutLotsLotIdRecallRoute: typeof AdminLayoutLotsLotIdRecallRoute
   AdminLayoutMarketLotsCodeRecallRoute: typeof AdminLayoutMarketLotsCodeRecallRoute
+  AdminLayoutStockIssuesIssueIdDeliveryNoteRoute: typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRoute
   AdminLayoutUsersUserIdIndexRoute: typeof AdminLayoutUsersUserIdIndexRoute
 }
 
@@ -2161,6 +2223,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutCustomersIndexRoute: AdminLayoutCustomersIndexRoute,
   AdminLayoutGoodsReceiptsIndexRoute: AdminLayoutGoodsReceiptsIndexRoute,
   AdminLayoutInventoryPeriodsIndexRoute: AdminLayoutInventoryPeriodsIndexRoute,
+  AdminLayoutItemPricesIndexRoute: AdminLayoutItemPricesIndexRoute,
   AdminLayoutItemsIndexRoute: AdminLayoutItemsIndexRoute,
   AdminLayoutLotsIndexRoute: AdminLayoutLotsIndexRoute,
   AdminLayoutMarketLotsIndexRoute: AdminLayoutMarketLotsIndexRoute,
@@ -2185,6 +2248,8 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
     AdminLayoutCustomersCustomerIdStatementRoute,
   AdminLayoutLotsLotIdRecallRoute: AdminLayoutLotsLotIdRecallRoute,
   AdminLayoutMarketLotsCodeRecallRoute: AdminLayoutMarketLotsCodeRecallRoute,
+  AdminLayoutStockIssuesIssueIdDeliveryNoteRoute:
+    AdminLayoutStockIssuesIssueIdDeliveryNoteRoute,
   AdminLayoutUsersUserIdIndexRoute: AdminLayoutUsersUserIdIndexRoute,
 }
 
@@ -2230,6 +2295,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivateRoute: ActivateRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  GiaoHangTokenRoute: GiaoHangTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
