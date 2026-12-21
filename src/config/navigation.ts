@@ -100,6 +100,21 @@ export const navMain: NavSideBar[] = [
 				url: "/customer-returns",
 				perm: "CUSTOMER_RETURN_VIEW",
 			},
+			{
+				title: "Hoá đơn bán",
+				url: "/customer-invoices",
+				perm: "CUSTOMER_INVOICE_VIEW",
+			},
+			{
+				title: "Phiếu thu",
+				url: "/customer-receipts",
+				perm: "CUSTOMER_RECEIPT_VIEW",
+			},
+			{
+				title: "Công nợ khách hàng",
+				url: "/receivables",
+				perm: "CUSTOMER_RECEIPT_VIEW",
+			},
 		],
 	},
 	{

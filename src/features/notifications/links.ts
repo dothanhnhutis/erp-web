@@ -59,6 +59,13 @@ export function notificationLink(n: Notification) {
 						params: { paymentId: id },
 					} as const)
 				: null;
+		case "CUSTOMER_RECEIPT":
+			return id
+				? ({
+						to: "/customer-receipts/$receiptId",
+						params: { receiptId: id },
+					} as const)
+				: null;
 		case "PAYABLE":
 			return { to: "/payables", search: { view: "invoices" } } as const;
 		default:

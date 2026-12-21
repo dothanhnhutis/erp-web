@@ -57,6 +57,12 @@ describe("notificationLink", () => {
 			params: { paymentId: "v1" },
 		});
 		expect(
+			notificationLink(n({ entity_type: "CUSTOMER_RECEIPT", entity_id: "r1" })),
+		).toEqual({
+			to: "/customer-receipts/$receiptId",
+			params: { receiptId: "r1" },
+		});
+		expect(
 			notificationLink(n({ entity_type: "PAYABLE", entity_id: "x" })),
 		).toEqual({ to: "/payables", search: { view: "invoices" } });
 		expect(notificationLink(n({}))).toBeNull();

@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ReceiptTextIcon } from "lucide-react";
+import { FileTextIcon, ReceiptTextIcon } from "lucide-react";
+import * as z from "zod";
 import type { Customer } from "#/api/customer-api";
 import { CardForm } from "#/components/common/card-form";
 import { DeleteAction } from "#/components/common/delete-action";
@@ -16,6 +17,7 @@ import {
 } from "#/components/ui/card";
 import { FieldGroup } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
 import { AddressesCard } from "#/features/customers/components/addresses-card";
@@ -25,9 +27,16 @@ import {
 } from "#/features/customers/components/customer-form";
 import { useDeleteCustomer } from "#/features/customers/hooks";
 import { customerQueryOptions } from "#/features/customers/queries";
+import { CustomerReceivableTab } from "#/features/receivables/components/customer-receivable-tab";
 import { formatDateTime } from "#/lib/format";
 
+const TABS = ["info", "receivables"] as const;
+type Tab = (typeof TABS)[number];
+
 export const Route = createFileRoute("/_adminLayout/customers/$customerId")({
+	validateSearch: z.object({
+		tab: z.enum(TABS).optional().catch(undefined),
+	}),
 	beforeLoad: ({ context, location }) =>
 		requirePermission(context.queryClient, location, "CUSTOMER_VIEW"),
 	loader: ({ context, params }) =>
@@ -39,10 +48,13 @@ export const Route = createFileRoute("/_adminLayout/customers/$customerId")({
 
 function CustomerDetailPage() {
 	const { customerId } = Route.useParams();
+	const { tab = "info" } = Route.useSearch();
 	const navigate = useNavigate();
+	const routeNavigate = Route.useNavigate();
 	const { data: customer } = useSuspenseQuery(customerQueryOptions(customerId));
 	const canDelete = usePermission("CUSTOMER_DELETE");
 	const canViewOrders = usePermission("SALES_ORDER_VIEW");
+	const canViewReceivables = usePermission("CUSTOMER_RECEIPT_VIEW");
 	const remove = useDeleteCustomer();
 
 	return (
@@ -74,6 +86,16 @@ function CustomerDetailPage() {
 								Đơn bán
 							</Link>
 						)}
+						{canViewReceivables && (
+							<Link
+								to="/customers/$customerId/statement"
+								params={{ customerId: customer.id }}
+								className={buttonVariants({ variant: "outline" })}
+							>
+								<FileTextIcon />
+								Đối chiếu công nợ
+							</Link>
+						)}
 						{canDelete && (
 							<DeleteAction
 								variant="outline"
@@ -89,13 +111,44 @@ function CustomerDetailPage() {
 				}
 			/>
 
+			{canViewReceivables ? (
+				<Tabs
+					value={tab}
+					onValueChange={(next) =>
+						routeNavigate({
+							search: { tab: next === "info" ? undefined : (next as Tab) },
+							replace: true,
+						})
+					}
+				>
+					<TabsList>
+						<TabsTrigger value="info">Thông tin</TabsTrigger>
+						<TabsTrigger value="receivables">Công nợ</TabsTrigger>
+					</TabsList>
+					<TabsContent value="info" className="space-y-6 pt-4">
+						<CustomerInfo customer={customer} />
+					</TabsContent>
+					<TabsContent value="receivables" className="pt-4">
+						<CustomerReceivableTab customerId={customer.id} />
+					</TabsContent>
+				</Tabs>
+			) : (
+				<CustomerInfo customer={customer} />
+			)}
+		</div>
+	);
+}
+
+function CustomerInfo({ customer }: { customer: Customer }) {
+	return (
+		<>
 			<CustomerInfoCard key={customer.updated_at} customer={customer} />
 			<AddressesCard customerId={customer.id} />
 			<p className="text-xs text-muted-foreground">
 				Tạo lúc {formatDateTime(customer.created_at)} · Cập nhật lúc{" "}
 				{formatDateTime(customer.updated_at)}
 			</p>
-		</div>
+		</>
 	);
 }
 

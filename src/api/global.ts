@@ -3,6 +3,8 @@ import { AuditLogApi } from "./audit-log-api";
 import AuthApi from "./auth-api";
 import { BomApi } from "./bom-api";
 import { CustomerApi } from "./customer-api";
+import { CustomerInvoiceApi } from "./customer-invoice-api";
+import { CustomerReceiptApi } from "./customer-receipt-api";
 import { CustomerReturnApi } from "./customer-return-api";
 import { GoodsReceiptApi } from "./goods-receipt-api";
 import { InventoryPeriodApi } from "./inventory-period-api";
@@ -13,6 +15,7 @@ import { NotificationApi } from "./notification-api";
 import { PayableApi } from "./payable-api";
 import { ProductionOrderApi } from "./production-order-api";
 import { PurchaseOrderApi } from "./purchase-order-api";
+import { ReceivableApi } from "./receivable-api";
 import RoleApi from "./role-api";
 import { SalesOrderApi } from "./sales-order-api";
 import { createAuthRefreshInterceptor } from "./session-refresh";
@@ -71,6 +74,13 @@ class GlobalServices {
 	public customerReturn = new CustomerReturnApi(
 		createHttp("/customer-returns"),
 	);
+	public customerInvoice = new CustomerInvoiceApi(
+		createHttp("/customer-invoices"),
+	);
+	public customerReceipt = new CustomerReceiptApi(
+		createHttp("/customer-receipts"),
+	);
+	public receivable = new ReceivableApi(createHttp("/receivables"));
 	public stockOpening = new StockOpeningApi(createHttp("/stock-openings"));
 	public goodsReceipt = new GoodsReceiptApi(createHttp("/goods-receipts"));
 	public lot = new LotApi(createHttp("/lots"));

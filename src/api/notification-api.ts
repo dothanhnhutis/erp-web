@@ -15,7 +15,8 @@ export type NotificationType =
 	| "PRODUCTION_SHORTAGE"
 	| "VENDOR_INVOICE_VARIANCE"
 	| "VENDOR_PAYMENT_PENDING_APPROVAL"
-	| "VENDOR_INVOICE_DUE_DIGEST";
+	| "VENDOR_INVOICE_DUE_DIGEST"
+	| "CUSTOMER_RECEIPT_PENDING_APPROVAL";
 
 export type NotificationSeverity = "INFO" | "WARNING" | "CRITICAL";
 
@@ -31,6 +32,7 @@ export type NotificationEntity =
 	| "PRODUCTION_ORDER"
 	| "VENDOR_INVOICE"
 	| "VENDOR_PAYMENT"
+	| "CUSTOMER_RECEIPT"
 	| "PAYABLE";
 
 export type Notification = {

@@ -1,5 +1,6 @@
+import { getFile } from "#/lib/file-export";
 import type { FetchAPI } from "./api";
-import type { Page, PageQuery } from "./types";
+import type { Currency, DateString, Decimal, Page, PageQuery } from "./types";
 
 export type CustomerRef = {
 	id: string;
@@ -61,6 +62,57 @@ export type CustomerAddressInput = {
 
 export type UpdateCustomerAddressInput = Partial<CustomerAddressInput>;
 
+export type StatementDocKind =
+	| "OPENING"
+	| "INVOICE"
+	| "CREDIT_NOTE"
+	| "RECEIPT";
+
+export type StatementEntry = {
+	date: DateString;
+	doc_kind: StatementDocKind;
+	doc_id: string;
+	doc_number: string;
+	reference: string | null;
+	description: string;
+	debit: Decimal;
+	credit: Decimal;
+	balance: Decimal;
+};
+
+export type CustomerStatement = {
+	company: {
+		name: string;
+		address: string;
+		tax_code: string;
+		phone: string;
+	};
+	customer: {
+		id: string;
+		code: string;
+		name: string;
+		address: string | null;
+		tax_code: string | null;
+		phone: string | null;
+		contact_name: string | null;
+	};
+	currency: Currency;
+	currencies: Currency[];
+	from: DateString;
+	to: DateString;
+	opening_balance: Decimal;
+	entries: StatementEntry[];
+	total_debit: Decimal;
+	total_credit: Decimal;
+	closing_balance: Decimal;
+};
+
+export type StatementQuery = {
+	from?: DateString;
+	to?: DateString;
+	currency?: Currency;
+};
+
 export class CustomerApi {
 	constructor(private readonly http: FetchAPI) {}
 
@@ -105,5 +157,15 @@ export class CustomerApi {
 
 	removeAddress(id: string, addressId: string) {
 		return this.http.delete<void>(`/${id}/addresses/${addressId}`);
+	}
+
+	statement(id: string, query: StatementQuery) {
+		return this.http.get<CustomerStatement>(`/${id}/statement`, {
+			params: query,
+		});
+	}
+
+	exportStatement(id: string, query: StatementQuery) {
+		return getFile(this.http, `/${id}/statement/export`, query);
 	}
 }
