@@ -188,6 +188,11 @@ export const navMain: NavSideBar[] = [
 		items: [
 			{ title: "Công thức (BOM)", url: "/boms", perm: "BOM_VIEW" },
 			{
+				title: "Kế hoạch sản xuất",
+				url: "/production-plans",
+				perm: "PRODUCTION_ORDER_VIEW",
+			},
+			{
 				title: "Lệnh sản xuất",
 				url: "/production-orders",
 				perm: "PRODUCTION_ORDER_VIEW",

@@ -16,6 +16,7 @@ import { MaterialReceiptReportApi } from "./material-receipt-report-api";
 import { NotificationApi } from "./notification-api";
 import { PayableApi } from "./payable-api";
 import { ProductionOrderApi } from "./production-order-api";
+import { ProductionPlanApi } from "./production-plan-api";
 import { PurchaseOrderApi } from "./purchase-order-api";
 import { ReceivableApi } from "./receivable-api";
 import RoleApi from "./role-api";
@@ -124,6 +125,9 @@ class GlobalServices {
 	);
 	public productionOrder = new ProductionOrderApi(
 		createHttp("/production-orders"),
+	);
+	public productionPlan = new ProductionPlanApi(
+		createHttp("/production-plans"),
 	);
 }
 

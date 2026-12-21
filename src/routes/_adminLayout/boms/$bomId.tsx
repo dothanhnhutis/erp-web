@@ -9,6 +9,7 @@ import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
 import { BomActions } from "#/features/boms/components/bom-actions";
 import { BomEditor } from "#/features/boms/components/bom-editor";
+import { BomVersionsCard } from "#/features/boms/components/bom-versions-card";
 import { BomAuditCard, BomView } from "#/features/boms/components/bom-view";
 import {
 	bomDisplayMap,
@@ -67,6 +68,7 @@ function BomDetailPage() {
 				</div>
 				<div className="space-y-6">
 					<BomAuditCard bom={bom} />
+					<BomVersionsCard bom={bom} />
 					{canViewOrders && (
 						<Link
 							to="/production-orders"

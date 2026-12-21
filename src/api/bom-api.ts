@@ -59,10 +59,19 @@ export type BomLine = {
 	notes: string | null;
 };
 
+export type BomPeriod = {
+	id: string;
+	version: number;
+	effective_from: DateString;
+	effective_to: DateString | null;
+	ends_before: DateString;
+};
+
 export type BomDetail = Bom & {
 	phases: BomPhase[];
 	lines: BomLine[];
 	process_doc: RichTextDoc | null;
+	supersedes: BomPeriod[];
 };
 
 export type BomListQuery = PageQuery & {

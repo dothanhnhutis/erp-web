@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import * as z from "zod";
-import type { BomDetail } from "#/api/bom-api";
+import type { Bom, BomDetail } from "#/api/bom-api";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { DeleteAction } from "#/components/common/delete-action";
 import { FormDialog } from "#/components/common/form-dialog";
@@ -24,6 +24,8 @@ import { applyServerErrors } from "#/lib/form-errors";
 import { formatDate, todayVN } from "#/lib/format";
 import { runAction } from "#/lib/run-action";
 import { useBomMutations, useCreateBom } from "../hooks";
+import { bomListQueryOptions } from "../queries";
+import { bomPeriodLabel } from "./bom-versions-card";
 
 type Dialog = "submit" | "approve" | "reject" | "obsolete" | "copy" | null;
 
@@ -124,7 +126,13 @@ export function BomActions({
 				open={dialog === "submit"}
 				onOpenChange={openChange("submit")}
 				title={`Gửi duyệt công thức ${label}?`}
-				description="Sau khi gửi, công thức không sửa được cho tới khi được duyệt hoặc bị trả lại."
+				description={
+					<>
+						Sau khi gửi, công thức không sửa được cho tới khi được duyệt hoặc bị
+						trả lại.
+						<SupersedeNote bom={bom} />
+					</>
+				}
 				confirmLabel="Gửi duyệt"
 				onConfirm={() => runAction(() => submit.mutateAsync(), "Đã gửi duyệt")}
 			/>
@@ -132,7 +140,14 @@ export function BomActions({
 				open={dialog === "approve"}
 				onOpenChange={openChange("approve")}
 				title={`Duyệt công thức ${label}?`}
-				description={`Công thức chuyển sang đang dùng, hiệu lực từ ${formatDate(bom.effective_from)}${bom.effective_to ? ` đến trước ${formatDate(bom.effective_to)}` : ""}. Lệnh sản xuất mới của hàng sẽ dùng công thức này trong khoảng hiệu lực.`}
+				description={
+					<>
+						Công thức chuyển sang đang dùng, hiệu lực {bomPeriodLabel(bom)}.
+						Lệnh sản xuất mới của hàng sẽ dùng công thức này trong khoảng hiệu
+						lực.
+						<SupersedeNote bom={bom} />
+					</>
+				}
 				confirmLabel="Duyệt"
 				onConfirm={() =>
 					runAction(() => approve.mutateAsync(reviewed), "Đã duyệt công thức")
@@ -172,6 +187,38 @@ export function BomActions({
 	);
 }
 
+function SupersedeNote({ bom }: { bom: BomDetail }) {
+	if (bom.supersedes.length === 0) return null;
+	return (
+		<span className="mt-2 block font-medium text-amber-700 dark:text-amber-300">
+			{bom.supersedes
+				.map(
+					(p) =>
+						`Bản v${p.version} (${bomPeriodLabel(p)}) sẽ kết thúc trước ngày ${formatDate(p.ends_before)}.`,
+				)
+				.join(" ")}
+		</span>
+	);
+}
+
+function nextDay(date: string) {
+	const d = new Date(`${date}T00:00:00Z`);
+	d.setUTCDate(d.getUTCDate() + 1);
+	return d.toISOString().slice(0, 10);
+}
+
+export function defaultCopyDate(
+	versions: readonly Pick<Bom, "status" | "effective_from">[],
+	today: string,
+) {
+	const latest = versions
+		.filter((b) => b.status === "ACTIVE")
+		.map((b) => b.effective_from)
+		.sort()
+		.at(-1);
+	return latest && latest >= today ? nextDay(latest) : today;
+}
+
 const copySchema = z.object({
 	effective_from: z.iso.date("Vui lòng chọn ngày bắt đầu hiệu lực"),
 });
@@ -187,8 +234,17 @@ function CopyBomDialog({
 }) {
 	const navigate = useNavigate();
 	const { copy } = useCreateBom();
+	const versions = useQuery({
+		...bomListQueryOptions({
+			item_id: bom.item.id,
+			status: "ACTIVE",
+			page_size: 100,
+		}),
+		enabled: open,
+	});
+	const suggested = defaultCopyDate(versions.data?.items ?? [], todayVN());
 	const form = useForm({
-		defaultValues: { effective_from: todayVN() },
+		defaultValues: { effective_from: suggested },
 		validators: { onSubmit: copySchema },
 		onSubmit: async ({ value }) => {
 			try {
@@ -213,7 +269,7 @@ function CopyBomDialog({
 			onOpenChange={onOpenChange}
 			form={form}
 			title={`Tạo phiên bản mới từ ${bom.item.code} v${bom.version}`}
-			description="Chép đầu công thức, pha và dòng sang một bản nháp mới để sửa rồi gửi duyệt."
+			description="Chép đầu công thức, pha và dòng sang một bản nháp mới để sửa rồi gửi duyệt. Ngày bắt đầu phải sau ngày bắt đầu của bản đang dùng; khi bản mới được duyệt, bản đang dùng tự kết thúc trước ngày đó."
 			submitLabel="Tạo bản nháp"
 		>
 			<form.Field name="effective_from">
