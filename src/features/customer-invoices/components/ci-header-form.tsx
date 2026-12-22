@@ -127,6 +127,7 @@ export function CiHeaderForm({
 									<TextFormField
 										field={field}
 										label={opening ? "Ký hiệu hoá đơn gốc" : "Ký hiệu"}
+										required={!opening}
 										maxLength={20}
 										placeholder="VD: 1C26TAA"
 									/>
@@ -137,9 +138,12 @@ export function CiHeaderForm({
 									<TextFormField
 										field={field}
 										label={opening ? "Số hoá đơn gốc" : "Số hoá đơn"}
+										required={!opening}
 										maxLength={50}
 										description={
-											opening ? "Tuỳ chọn." : "Bắt buộc trước khi ghi sổ."
+											opening
+												? "Tuỳ chọn."
+												: "Ký hiệu và số hoá đơn bắt buộc trước khi ghi sổ."
 										}
 									/>
 								)}

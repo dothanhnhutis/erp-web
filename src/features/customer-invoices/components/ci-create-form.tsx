@@ -136,8 +136,8 @@ export function CiCreateForm({
 					description: opening
 						? "Kiểm tra lại rồi ghi sổ."
 						: data.lines.length > 0
-							? `${data.lines.length} dòng được điền sẵn. Sửa số lượng / đơn giá, thêm dòng khác nếu có, nhập số hoá đơn rồi ghi sổ.`
-							: "Thêm dòng hàng / dòng khác, nhập số hoá đơn rồi ghi sổ.",
+							? `${data.lines.length} dòng được điền sẵn. Sửa số lượng / đơn giá, thêm dòng khác nếu có, nhập ký hiệu, số hoá đơn rồi ghi sổ.`
+							: "Thêm dòng hàng / dòng khác, nhập ký hiệu, số hoá đơn rồi ghi sổ.",
 				});
 				await navigate({
 					to: "/customer-invoices/$invoiceId",
@@ -243,6 +243,7 @@ export function CiCreateForm({
 									<TextFormField
 										field={field}
 										label={opening ? "Ký hiệu hoá đơn gốc" : "Ký hiệu"}
+										required={!opening}
 										maxLength={20}
 										placeholder="VD: 1C26TAA"
 									/>
@@ -253,12 +254,13 @@ export function CiCreateForm({
 									<TextFormField
 										field={field}
 										label={opening ? "Số hoá đơn gốc" : "Số hoá đơn"}
+										required={!opening}
 										maxLength={50}
 										placeholder="VD: 00001234"
 										description={
 											opening
 												? "Tuỳ chọn."
-												: "Nhập khi đã phát hành hoá đơn điện tử; bắt buộc trước khi ghi sổ."
+												: "Nhập khi đã phát hành hoá đơn điện tử; ký hiệu và số hoá đơn bắt buộc trước khi ghi sổ."
 										}
 									/>
 								)}

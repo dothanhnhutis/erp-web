@@ -87,8 +87,8 @@ export function CiCreditForm({
 					title: `Đã tạo hoá đơn điều chỉnh giảm ${data.invoice_number}`,
 					description:
 						data.lines.length > 0
-							? "Kiểm tra số lượng / đơn giá, nhập số hoá đơn rồi ghi sổ."
-							: "Thêm dòng hàng trả hoặc dòng giảm giá, nhập số hoá đơn rồi ghi sổ.",
+							? "Kiểm tra số lượng / đơn giá, nhập ký hiệu, số hoá đơn rồi ghi sổ."
+							: "Thêm dòng hàng trả hoặc dòng giảm giá, nhập ký hiệu, số hoá đơn rồi ghi sổ.",
 				});
 				await navigate({
 					to: "/customer-invoices/$invoiceId",
@@ -158,7 +158,12 @@ export function CiCreditForm({
 						<div className="grid gap-4 sm:grid-cols-3">
 							<form.Field name="series">
 								{(field) => (
-									<TextFormField field={field} label="Ký hiệu" maxLength={20} />
+									<TextFormField
+										field={field}
+										label="Ký hiệu"
+										required
+										maxLength={20}
+									/>
 								)}
 							</form.Field>
 							<form.Field name="number">
@@ -166,8 +171,9 @@ export function CiCreditForm({
 									<TextFormField
 										field={field}
 										label="Số hoá đơn"
+										required
 										maxLength={50}
-										description="Bắt buộc trước khi ghi sổ."
+										description="Ký hiệu và số hoá đơn bắt buộc trước khi ghi sổ."
 									/>
 								)}
 							</form.Field>
