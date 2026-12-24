@@ -51,7 +51,11 @@ export function VendorLotCombobox({
 				)
 			}
 			getId={(x) => x.id}
-			getLabel={(x) => x.vendor_lot_code}
+			getLabel={(x) =>
+				x.expiry_date
+					? `${x.vendor_lot_code} · HSD ${formatPartialDate(x.expiry_date)}`
+					: x.vendor_lot_code
+			}
 			renderItem={(x) => (
 				<span className="flex w-full items-baseline justify-between gap-3">
 					<span className="flex min-w-0 flex-col">
