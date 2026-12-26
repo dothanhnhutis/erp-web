@@ -20,7 +20,10 @@ import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
 import { Can } from "#/features/auth/permissions";
 import { ItemFilter } from "#/features/items/components/item-filter";
-import { PrintLotStatusButton } from "#/features/labels/components/print-buttons";
+import {
+	PrintLotPackagesButton,
+	PrintLotStatusButton,
+} from "#/features/labels/components/print-buttons";
 import { lotsListQueryOptions } from "#/features/lots/queries";
 import { DocLink } from "#/features/stock-docs/components/doc-link";
 import {
@@ -201,6 +204,14 @@ function LotsPage() {
 								selectedIds.length > 0
 									? `In nhãn lô (${selectedIds.length})`
 									: "In nhãn lô"
+							}
+						/>
+						<PrintLotPackagesButton
+							lotIds={selectedIds}
+							label={
+								selectedIds.length > 0
+									? `In nhãn thùng (${selectedIds.length} lô)`
+									: "In nhãn thùng"
 							}
 						/>
 						{selectedIds.length > 0 && (

@@ -123,11 +123,28 @@ export function PrintLotPackagesButton({
 				const lists = await Promise.all(
 					lotIds.map((id) => globalServices.lot.packages(id)),
 				);
-				return lists.flatMap(({ data }) =>
+				const active = lists.map(({ data }) =>
 					data.filter((p) => p.status === "ACTIVE").map((p) => p.id),
 				);
+				const ids = active.flat();
+				const missing = lotIds.filter((_, i) => active[i].length === 0);
+				if (ids.length > 0 && missing.length > 0) {
+					const lots = await Promise.all(
+						missing.map((id) => globalServices.lot.get(id)),
+					);
+					toast.add({
+						type: "info",
+						title: `${missing.length} lô chưa chia thùng nên không có nhãn để in`,
+						description: lots.map(({ data }) => data.lot_code).join(", "),
+					});
+				}
+				return ids;
 			}}
-			emptyMessage="Lô chưa có thùng nào"
+			emptyMessage={
+				lotIds.length > 1
+					? "Các lô đã chọn chưa chia thùng nào"
+					: "Lô chưa có thùng nào"
+			}
 		/>
 	);
 }
