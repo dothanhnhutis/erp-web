@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
 	AuditTimelineCard,
 	auditEvent,
+	documentEvents,
 } from "#/components/common/audit-timeline";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -71,30 +72,12 @@ function VendorPaymentDetailPage() {
 					updatedAt={payment.updated_at}
 					events={[
 						auditEvent("Lập phiếu", payment.created_by, payment.created_at),
-						auditEvent(
-							"Gửi duyệt",
-							payment.submitted_by,
-							payment.submitted_at,
-							{
-								tone: "warning",
-							},
-						),
-						auditEvent("Trả lại", payment.rejected_by, payment.rejected_at, {
-							note: payment.reject_reason,
-							tone: "danger",
+						...documentEvents(payment.events, {
+							SUBMIT: "Gửi duyệt",
+							REJECT: "Trả lại",
+							APPROVE: "Duyệt chi",
+							CANCEL: "Huỷ phiếu",
 						}),
-						auditEvent("Duyệt chi", payment.approved_by, payment.approved_at, {
-							tone: "success",
-						}),
-						auditEvent(
-							"Huỷ phiếu",
-							payment.cancelled_by,
-							payment.cancelled_at,
-							{
-								note: payment.cancel_reason,
-								tone: "danger",
-							},
-						),
 					]}
 				/>
 			</div>

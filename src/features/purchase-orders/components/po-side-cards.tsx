@@ -3,6 +3,7 @@ import type { PurchaseOrderDetail } from "#/api/purchase-order-api";
 import {
 	AuditTimelineCard,
 	auditEvent,
+	documentEvents,
 } from "#/components/common/audit-timeline";
 import { StatusBadge } from "#/components/common/status-badge";
 import {
@@ -70,15 +71,11 @@ export function PoHistoryCard({ po }: { po: PurchaseOrderDetail }) {
 			updatedAt={po.updated_at}
 			events={[
 				auditEvent("Tạo phiếu", po.created_by, po.created_at),
-				auditEvent("Xác nhận", po.confirmed_by, po.confirmed_at, {
-					tone: "success",
-				}),
-				auditEvent("Đóng phiếu", po.closed_by, po.closed_at, {
-					note: po.close_reason,
-				}),
-				auditEvent("Huỷ phiếu", po.cancelled_by, po.cancelled_at, {
-					note: po.cancel_reason,
-					tone: "danger",
+				...documentEvents(po.events, {
+					CONFIRM: "Xác nhận",
+					CLOSE: "Đóng phiếu",
+					REOPEN: "Mở lại phiếu",
+					CANCEL: "Huỷ phiếu",
 				}),
 			]}
 		/>

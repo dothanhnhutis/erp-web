@@ -11,7 +11,14 @@ import type {
 	UserRef,
 	VendorRef,
 } from "./stock-types";
-import type { Currency, DateString, Decimal, Page, PageQuery } from "./types";
+import type {
+	Currency,
+	DateString,
+	Decimal,
+	DocumentEvent,
+	Page,
+	PageQuery,
+} from "./types";
 
 export type InvoiceStatus =
 	| "DRAFT"
@@ -104,6 +111,7 @@ export type VendorInvoiceLine = {
 
 export type VendorInvoiceDetail = VendorInvoice & {
 	lines: VendorInvoiceLine[];
+	events: DocumentEvent[];
 };
 
 export type VendorInvoiceListQuery = PageQuery & {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { DocumentAction, DocumentEvent } from "#/api/types";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import { formatDateTime, userName } from "#/lib/format";
 import { cn } from "#/lib/utils";
@@ -21,6 +22,41 @@ export function auditEvent(
 	options: { note?: string | null; tone?: StatusTone } = {},
 ): AuditEvent | null {
 	return by && at ? { label, by, at, ...options } : null;
+}
+
+const ACTION_TONES: Partial<Record<DocumentAction, StatusTone>> = {
+	SUBMIT: "warning",
+	REJECT: "danger",
+	APPROVE: "success",
+	POST: "success",
+	CONFIRM: "success",
+	REOPEN: "warning",
+	CANCEL: "danger",
+};
+
+export function documentEvents(
+	events: DocumentEvent[],
+	labels: Partial<Record<DocumentAction, string>>,
+): AuditEvent[] {
+	const totals = new Map<DocumentAction, number>();
+	for (const e of events) totals.set(e.action, (totals.get(e.action) ?? 0) + 1);
+	const seen = new Map<DocumentAction, number>();
+	return events.map((e) => {
+		const nth = (seen.get(e.action) ?? 0) + 1;
+		seen.set(e.action, nth);
+		const label = labels[e.action] ?? e.action;
+		return {
+			label: (totals.get(e.action) ?? 0) > 1 ? `${label} (lần ${nth})` : label,
+			by: e.created_by,
+			at: e.created_at,
+			note: e.reason,
+			tone: ACTION_TONES[e.action],
+		};
+	});
+}
+
+export function lastRejectReason(events: DocumentEvent[]): string | null {
+	return events.filter((e) => e.action === "REJECT").at(-1)?.reason ?? null;
 }
 
 export function EventBadge({

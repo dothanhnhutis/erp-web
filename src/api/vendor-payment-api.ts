@@ -1,6 +1,13 @@
 import type { FetchAPI } from "./api";
 import type { UserRef, VendorRef } from "./stock-types";
-import type { Currency, DateString, Decimal, Page, PageQuery } from "./types";
+import type {
+	Currency,
+	DateString,
+	Decimal,
+	DocumentEvent,
+	Page,
+	PageQuery,
+} from "./types";
 
 export type PaymentStatus =
 	| "DRAFT"
@@ -57,6 +64,7 @@ export type PaymentAllocation = {
 
 export type VendorPaymentDetail = VendorPayment & {
 	allocations: PaymentAllocation[];
+	events: DocumentEvent[];
 };
 
 export type VendorPaymentListQuery = PageQuery & {

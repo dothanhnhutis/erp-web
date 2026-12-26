@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
 	AuditTimelineCard,
 	auditEvent,
+	documentEvents,
 } from "#/components/common/audit-timeline";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -72,25 +73,12 @@ function CustomerReceiptDetailPage() {
 					updatedAt={receipt.updated_at}
 					events={[
 						auditEvent("Lập phiếu", receipt.created_by, receipt.created_at),
-						auditEvent(
-							"Gửi duyệt",
-							receipt.submitted_by,
-							receipt.submitted_at,
-							{ tone: "warning" },
-						),
-						auditEvent("Trả lại", receipt.rejected_by, receipt.rejected_at, {
-							note: receipt.reject_reason,
-							tone: "danger",
+						...documentEvents(receipt.events, {
+							SUBMIT: "Gửi duyệt",
+							REJECT: "Trả lại",
+							APPROVE: "Duyệt thu",
+							CANCEL: "Huỷ phiếu",
 						}),
-						auditEvent("Duyệt thu", receipt.approved_by, receipt.approved_at, {
-							tone: "success",
-						}),
-						auditEvent(
-							"Huỷ phiếu",
-							receipt.cancelled_by,
-							receipt.cancelled_at,
-							{ note: receipt.cancel_reason, tone: "danger" },
-						),
 					]}
 				/>
 			</div>

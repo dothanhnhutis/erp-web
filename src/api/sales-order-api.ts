@@ -6,6 +6,7 @@ import type {
 	Currency,
 	DateString,
 	Decimal,
+	DocumentEvent,
 	Page,
 	PageQuery,
 	UserRef,
@@ -90,6 +91,7 @@ export type SoIssue = {
 export type SalesOrderDetail = SalesOrder & {
 	lines: SalesOrderLine[];
 	issues: SoIssue[];
+	events: DocumentEvent[];
 };
 
 export type SoAvailability = {

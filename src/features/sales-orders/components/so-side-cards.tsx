@@ -3,6 +3,7 @@ import type { SalesOrderDetail } from "#/api/sales-order-api";
 import {
 	AuditTimelineCard,
 	auditEvent,
+	documentEvents,
 } from "#/components/common/audit-timeline";
 import { StatusBadge } from "#/components/common/status-badge";
 import {
@@ -83,15 +84,11 @@ export function SoHistoryCard({ so }: { so: SalesOrderDetail }) {
 			updatedAt={so.updated_at}
 			events={[
 				auditEvent("Tạo đơn", so.created_by, so.created_at),
-				auditEvent("Xác nhận", so.confirmed_by, so.confirmed_at, {
-					tone: "success",
-				}),
-				auditEvent("Đóng đơn", so.closed_by, so.closed_at, {
-					note: so.close_reason,
-				}),
-				auditEvent("Huỷ đơn", so.cancelled_by, so.cancelled_at, {
-					note: so.cancel_reason,
-					tone: "danger",
+				...documentEvents(so.events, {
+					CONFIRM: "Xác nhận",
+					CLOSE: "Đóng đơn",
+					REOPEN: "Mở lại đơn",
+					CANCEL: "Huỷ đơn",
 				}),
 			]}
 		/>

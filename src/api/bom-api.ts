@@ -2,7 +2,7 @@ import type { RichTextDoc } from "#/components/common/rich-text/schema";
 import type { FetchAPI } from "./api";
 import type { ProductionType } from "./production-order-api";
 import type { DateString, Decimal, ItemRef, UserRef } from "./stock-types";
-import type { Page, PageQuery } from "./types";
+import type { DocumentEvent, Page, PageQuery } from "./types";
 
 export type BomStatus = "DRAFT" | "ACTIVE" | "OBSOLETE";
 
@@ -72,6 +72,7 @@ export type BomDetail = Bom & {
 	lines: BomLine[];
 	process_doc: RichTextDoc | null;
 	supersedes: BomPeriod[];
+	events: DocumentEvent[];
 };
 
 export type BomListQuery = PageQuery & {

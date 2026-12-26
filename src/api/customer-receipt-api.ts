@@ -2,7 +2,14 @@ import type { FetchAPI } from "./api";
 import type { CustomerRef } from "./customer-api";
 import type { CustomerDocRef } from "./customer-invoice-api";
 import type { UserRef } from "./stock-types";
-import type { Currency, DateString, Decimal, Page, PageQuery } from "./types";
+import type {
+	Currency,
+	DateString,
+	Decimal,
+	DocumentEvent,
+	Page,
+	PageQuery,
+} from "./types";
 import type { PaymentMethod, PaymentStatus } from "./vendor-payment-api";
 
 export type ReceiptStatus = PaymentStatus;
@@ -50,6 +57,7 @@ export type ReceiptAllocation = {
 
 export type CustomerReceiptDetail = CustomerReceipt & {
 	allocations: ReceiptAllocation[];
+	events: DocumentEvent[];
 };
 
 export type CustomerReceiptListQuery = PageQuery & {

@@ -2,6 +2,8 @@ import type { BomDetail, BomLine } from "#/api/bom-api";
 import {
 	AuditTimelineCard,
 	auditEvent,
+	documentEvents,
+	lastRejectReason,
 } from "#/components/common/audit-timeline";
 import { InfoItem } from "#/components/common/info-item";
 import { RichTextView } from "#/components/common/rich-text/rich-text-view";
@@ -154,24 +156,27 @@ export function BomView({ bom }: { bom: BomDetail }) {
 }
 
 export function BomAuditCard({ bom }: { bom: BomDetail }) {
+	const rejectReason =
+		bom.status === "DRAFT"
+			? (lastRejectReason(bom.events) ?? bom.review_notes)
+			: null;
 	return (
 		<AuditTimelineCard
 			updatedAt={bom.updated_at}
 			events={[
 				auditEvent("Lập công thức", bom.created_by, bom.created_at),
-				auditEvent("Gửi duyệt", bom.submitted_by, bom.submitted_at, {
-					tone: "warning",
+				...documentEvents(bom.events, {
+					SUBMIT: "Gửi duyệt",
+					REJECT: "Trả lại",
+					APPROVE: "Duyệt",
+					OBSOLETE: "Ngưng dùng",
 				}),
-				auditEvent("Duyệt", bom.approved_by, bom.approved_at, {
-					tone: "success",
-				}),
-				auditEvent("Ngưng dùng", bom.obsoleted_by, bom.obsoleted_at),
 			]}
 		>
-			{bom.review_notes && (
+			{rejectReason && (
 				<div className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
 					<div className="font-medium">Lý do trả lại gần nhất</div>
-					<div className="whitespace-pre-line">{bom.review_notes}</div>
+					<div className="whitespace-pre-line">{rejectReason}</div>
 				</div>
 			)}
 		</AuditTimelineCard>

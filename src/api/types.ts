@@ -27,6 +27,25 @@ export type UserRef = {
 	email: string;
 };
 
+export type DocumentAction =
+	| "SUBMIT"
+	| "REJECT"
+	| "APPROVE"
+	| "POST"
+	| "CONFIRM"
+	| "CLOSE"
+	| "REOPEN"
+	| "OBSOLETE"
+	| "CANCEL";
+
+export type DocumentEvent = {
+	id: string;
+	action: DocumentAction;
+	reason: string | null;
+	created_by: UserRef;
+	created_at: string;
+};
+
 export type Decimal = string;
 
 export type DateString = string;

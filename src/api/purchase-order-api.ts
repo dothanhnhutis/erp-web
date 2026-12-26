@@ -4,6 +4,7 @@ import type {
 	Currency,
 	DateString,
 	Decimal,
+	DocumentEvent,
 	Page,
 	PageQuery,
 	UserRef,
@@ -84,6 +85,7 @@ export type PoReceipt = {
 export type PurchaseOrderDetail = PurchaseOrder & {
 	lines: PurchaseOrderLine[];
 	receipts: PoReceipt[];
+	events: DocumentEvent[];
 };
 
 export type PurchaseOrderListQuery = PageQuery & {
