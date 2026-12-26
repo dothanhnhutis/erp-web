@@ -11,7 +11,7 @@ import { LabelSheet } from "./components/label-sheet";
 import type { LabelLayout } from "./layouts";
 
 type Request = { kind: LabelKind; ids: string[]; copies?: number };
-type Placement = { layout: LabelLayout; startAt: number };
+type Placement = { layout: LabelLayout; startAt: number; separators: boolean };
 type Sheet = PrintLabelsResult & Placement & { codes: Map<string, LabelCodes> };
 
 function isReprintReasonError(error: unknown) {
@@ -97,6 +97,7 @@ export function usePrintLabels() {
 				<LabelSheet
 					layout={sheet.layout}
 					startAt={sheet.startAt}
+					separators={sheet.separators}
 					labels={sheet.labels}
 					copies={sheet.copies}
 					codes={sheet.codes}

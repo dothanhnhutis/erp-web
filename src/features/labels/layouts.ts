@@ -17,7 +17,7 @@ export type LabelLayout = {
 export const LABEL_LAYOUTS: LabelLayout[] = [
 	{
 		id: "a4-3x8",
-		label: "Decal A4 · 24 nhãn",
+		label: "A4 · 24 nhãn",
 		description: "3 cột × 8 hàng, nhãn 70 × 37 mm",
 		page: { width: 210, height: 297 },
 		cols: 3,
@@ -27,8 +27,19 @@ export const LABEL_LAYOUTS: LabelLayout[] = [
 		density: "md",
 	},
 	{
+		id: "a4-2x4",
+		label: "A4 · 8 nhãn lớn",
+		description: "2 cột × 4 hàng, nhãn 105 × 74 mm",
+		page: { width: 210, height: 297 },
+		cols: 2,
+		rows: 4,
+		cell: { width: 105, height: 74 },
+		offset: { top: 0.5, left: 0 },
+		density: "lg",
+	},
+	{
 		id: "a5-2x4",
-		label: "Decal A5 · 8 nhãn",
+		label: "A5 · 8 nhãn",
 		description: "2 cột × 4 hàng, nhãn 74 × 52,5 mm",
 		page: { width: 148, height: 210 },
 		cols: 2,
@@ -62,7 +73,7 @@ export const LABEL_LAYOUTS: LabelLayout[] = [
 	{
 		id: "roll-50x30",
 		label: "Máy in nhãn 50 × 30 mm",
-		description: "Cuộn nhãn nhỏ, chỉ QR + mã + tên hàng",
+		description: "Cuộn nhãn nhỏ, chỉ in thông tin chính",
 		page: { width: 50, height: 30 },
 		cols: 1,
 		rows: 1,
@@ -73,8 +84,8 @@ export const LABEL_LAYOUTS: LabelLayout[] = [
 ];
 
 const DEFAULT_LAYOUT: Record<LabelKind, string> = {
-	PACKAGE: "roll-100x70",
-	LOT_STATUS: "roll-100x70",
+	PACKAGE: "a4-3x8",
+	LOT_STATUS: "a4-3x8",
 	BIN: "roll-100x50",
 };
 

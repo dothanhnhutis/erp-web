@@ -57,7 +57,13 @@ function lotLabel(lot: LotDetail): Label {
 			status_by: null,
 			vendor_lot_code: lot.vendor_lot?.vendor_lot_code ?? null,
 			market_lot_code: lot.market_lot_code,
+			qty_base: lot.qty_base,
+			base_uom_code: lot.item.base_uom_code,
+			manufacturer: lot.vendor_lot?.manufacturer ?? null,
+			mfg_date: lot.mfg_date ?? lot.vendor_lot?.mfg_date ?? null,
 			expiry_date: lot.expiry_date ?? lot.vendor_lot?.expiry_date ?? null,
+			source_number: lot.source?.number ?? null,
+			received_at: lot.received_at,
 		},
 	};
 }

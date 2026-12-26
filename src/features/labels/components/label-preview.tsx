@@ -42,12 +42,14 @@ export function LabelPreview({
 	layout,
 	startAt,
 	copies,
+	separators,
 	totalPages,
 }: {
 	request: PreviewRequest;
 	layout: LabelLayout;
 	startAt: number;
 	copies: number;
+	separators: boolean;
 	totalPages: number;
 }) {
 	const queryClient = useQueryClient();
@@ -166,18 +168,19 @@ export function LabelPreview({
 									layout={layout}
 									cells={pages[current]}
 									codes={preview.data.codes}
-									outline
+									separators={separators}
 								/>
 							</div>
 						</div>
 					)}
 				</div>
 			</div>
-			<p className="text-xs text-muted-foreground">
-				Khung đứt chỉ để xem ranh giới ô, không in ra.
-				{partial &&
-					` Chỉ xem trước ${PREVIEW_LIMIT} nhãn đầu; khi in sẽ đủ ${request.ids.length} nhãn.`}
-			</p>
+			{partial && (
+				<p className="text-xs text-muted-foreground">
+					Chỉ xem trước {PREVIEW_LIMIT} nhãn đầu; khi in sẽ đủ{" "}
+					{request.ids.length} nhãn.
+				</p>
+			)}
 		</div>
 	);
 }

@@ -298,7 +298,13 @@ export type LotStatusLabel = {
 	status_by: UserRef | null;
 	vendor_lot_code: string | null;
 	market_lot_code: string | null;
+	qty_base: Decimal;
+	base_uom_code: string;
+	manufacturer: string | null;
+	mfg_date: PartialDate | null;
 	expiry_date: PartialDate | null;
+	source_number: string | null;
+	received_at: string;
 };
 
 export type Label = {

@@ -1,12 +1,19 @@
 import type React from "react";
 import { createPortal } from "react-dom";
-import type { Label, LotStatusLabel, PackageLabel } from "#/api/lot-api";
+import type { Label } from "#/api/lot-api";
 import type { StockBin } from "#/api/stock-types";
-import { formatDate, formatNumber } from "#/lib/format";
-import { formatPartialDate } from "#/lib/partial-date";
 import { getPrintRoot } from "#/lib/print-root";
 import type { LabelCodes } from "../barcodes";
 import type { LabelLayout } from "../layouts";
+import {
+	type StockLabelSpec,
+	type StockLabelView,
+	separatorLines,
+	stockLabelSpec,
+	stockLabelView,
+} from "../stock-label";
+
+const SEPARATOR = "0.25mm dashed #777";
 
 function metrics(layout: LabelLayout) {
 	const { width, height } = layout.cell;
@@ -69,24 +76,17 @@ export function LabelPage({
 	layout,
 	cells,
 	codes,
-	outline,
+	separators,
 }: {
 	layout: LabelLayout;
 	cells: (Label | null)[];
 	codes: Map<string, LabelCodes>;
-	outline?: boolean;
+	separators: boolean;
 }) {
-	const m = metrics(layout);
-	const perPage = layout.cols * layout.rows;
-	const all = outline
-		? [...cells, ...Array.from({ length: perPage - cells.length }, () => null)]
-		: cells;
-	const cellOutline: React.CSSProperties | undefined = outline
-		? { outline: "1px dashed #c4c4c4", outlineOffset: "-0.5px" }
-		: undefined;
 	return (
 		<div
 			style={{
+				position: "relative",
 				width: `${layout.page.width}mm`,
 				height: `${layout.page.height}mm`,
 				boxSizing: "border-box",
@@ -101,68 +101,245 @@ export function LabelPage({
 				background: "#fff",
 			}}
 		>
-			{all.map((label, i) =>
+			{cells.map((label, i) =>
 				label ? (
 					<LabelCell
 						// biome-ignore lint/suspicious/noArrayIndexKey: ô trong trang in tĩnh
 						key={i}
 						label={label}
 						code={codes.get(label.barcode)}
-						m={m}
-						style={cellOutline}
+						layout={layout}
 					/>
 				) : (
 					// biome-ignore lint/suspicious/noArrayIndexKey: ô trống tĩnh
-					<div key={i} style={cellOutline} />
+					<div key={i} />
 				),
 			)}
+			{separators &&
+				separatorLines(layout, cells).map((line) => (
+					<div
+						key={line.key}
+						style={{
+							position: "absolute",
+							top: `${line.top}mm`,
+							left: `${line.left}mm`,
+							...(line.direction === "vertical"
+								? { height: `${line.length}mm`, borderLeft: SEPARATOR }
+								: { width: `${line.length}mm`, borderTop: SEPARATOR }),
+						}}
+					/>
+				))}
 		</div>
 	);
 }
 
 export function LabelSheet({
 	codes,
+	separators,
 	...placement
-}: Placement & { codes: Map<string, LabelCodes> }) {
+}: Placement & { codes: Map<string, LabelCodes>; separators: boolean }) {
 	const { layout } = placement;
 	return createPortal(
 		<>
 			<style>{`@page { size: ${layout.page.width}mm ${layout.page.height}mm; margin: 0; }`}</style>
 			{paginateLabels(placement).map((cells, p) => (
-				// biome-ignore lint/suspicious/noArrayIndexKey: trang in tĩnh
-				<LabelPage key={p} layout={layout} cells={cells} codes={codes} />
+				<LabelPage
+					// biome-ignore lint/suspicious/noArrayIndexKey: trang in tĩnh
+					key={p}
+					layout={layout}
+					cells={cells}
+					codes={codes}
+					separators={separators}
+				/>
 			))}
 		</>,
 		getPrintRoot(),
 	);
 }
 
+const cellBase: React.CSSProperties = {
+	boxSizing: "border-box",
+	overflow: "hidden",
+	fontFamily: "Arial, Helvetica, sans-serif",
+	color: "#000",
+	background: "#fff",
+	display: "flex",
+	flexDirection: "column",
+};
+
+const oneLine: React.CSSProperties = {
+	whiteSpace: "nowrap",
+	overflow: "hidden",
+	textOverflow: "ellipsis",
+};
+
+const spread: React.CSSProperties = {
+	display: "flex",
+	justifyContent: "space-between",
+	alignItems: "center",
+	gap: "1mm",
+	whiteSpace: "nowrap",
+};
+
 function LabelCell({
 	label,
 	code,
-	m,
-	style,
+	layout,
 }: {
 	label: Label;
 	code?: LabelCodes;
+	layout: LabelLayout;
+}) {
+	const view = stockLabelView(label);
+	if (view)
+		return (
+			<StockLabelCell view={view} code={code} spec={stockLabelSpec(layout)} />
+		);
+	if (label.bin)
+		return (
+			<BinCell
+				data={label.bin}
+				barcode={label.barcode}
+				code={code}
+				m={metrics(layout)}
+			/>
+		);
+	return <div />;
+}
+
+function StockLabelCell({
+	view,
+	code,
+	spec,
+}: {
+	view: StockLabelView;
+	code?: LabelCodes;
+	spec: StockLabelSpec;
+}) {
+	const { font, detail } = spec;
+	const lots = [
+		view.marketLotCode && { name: "Lô TT", value: view.marketLotCode },
+		view.vendorLotCode && { name: "Lô NCC", value: view.vendorLotCode },
+	].filter((x) => !!x);
+	return (
+		<div
+			style={{
+				...cellBase,
+				padding: `${spec.padY}mm ${spec.padX}mm`,
+				gap: `${spec.gap}mm`,
+				fontSize: `${font.body}pt`,
+				lineHeight: 1.2,
+			}}
+		>
+			<div
+				style={{
+					flexShrink: 0,
+					fontSize: `${font.title}pt`,
+					fontWeight: 700,
+					lineHeight: 1.15,
+					display: "-webkit-box",
+					WebkitLineClamp: 2,
+					WebkitBoxOrient: "vertical",
+					overflow: "hidden",
+				}}
+			>
+				{view.itemName}
+			</div>
+			<div style={{ display: "flex", flexShrink: 0, gap: "2mm" }}>
+				<Svg
+					svg={code?.qr}
+					style={{
+						width: `${spec.qr}mm`,
+						height: `${spec.qr}mm`,
+						flexShrink: 0,
+					}}
+				/>
+				<div
+					style={{
+						flex: 1,
+						minWidth: 0,
+						height: `${spec.qr}mm`,
+						display: "flex",
+						flexDirection: "column",
+						justifyContent: "space-between",
+					}}
+				>
+					<div style={spread}>
+						<span style={{ ...oneLine, minWidth: 0 }}>{view.itemCode}</span>
+						<b
+							style={{
+								flexShrink: 0,
+								outline: "0.25mm solid #000",
+								outlineOffset: "-0.25mm",
+								padding: "0.4mm 0.8mm 0",
+							}}
+						>
+							{view.tag}
+						</b>
+					</div>
+					<div
+						style={{ ...oneLine, fontSize: `${font.lot}pt`, fontWeight: 700 }}
+					>
+						{view.lotCode}
+					</div>
+					{detail !== "short" && lots.length > 0 && (
+						<div style={oneLine}>
+							{lots.map((x, i) => (
+								<span key={x.name}>
+									{i > 0 && " · "}
+									{x.name}: <b>{x.value}</b>
+								</span>
+							))}
+						</div>
+					)}
+					<div style={spread}>
+						{detail !== "short" && <span>NSX {view.mfg}</span>}
+						<span>
+							HSD <b>{view.expiry}</b>
+						</span>
+					</div>
+					{detail === "full" && view.manufacturer && (
+						<div style={oneLine}>Nhà SX: {view.manufacturer}</div>
+					)}
+					<div style={oneLine}>
+						SL <b>{view.qty}</b>
+					</div>
+					{detail === "full" && <div style={oneLine}>{view.source}</div>}
+				</div>
+			</div>
+			<Svg
+				svg={code?.code128}
+				style={{
+					height: `${spec.barcode}mm`,
+					width: "96%",
+					alignSelf: "center",
+					flexShrink: 0,
+					marginTop: "auto",
+				}}
+			/>
+		</div>
+	);
+}
+
+function BinCell({
+	data,
+	barcode,
+	code,
+	m,
+}: {
+	data: StockBin;
+	barcode: string;
+	code?: LabelCodes;
 	m: Metrics;
-	style?: React.CSSProperties;
 }) {
 	return (
 		<div
 			style={{
-				...style,
+				...cellBase,
 				padding: `${m.pad}mm`,
-				boxSizing: "border-box",
-				overflow: "hidden",
-				fontFamily: "Arial, Helvetica, sans-serif",
+				gap: `${m.gap}mm`,
 				fontSize: `${m.font.body}pt`,
 				lineHeight: 1.25,
-				color: "#000",
-				background: "#fff",
-				display: "flex",
-				flexDirection: "column",
-				gap: `${m.gap}mm`,
 			}}
 		>
 			<Svg
@@ -191,11 +368,7 @@ function LabelCell({
 					}}
 				/>
 				<div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
-					{label.package && <PackageText data={label.package} m={m} />}
-					{label.lot_status && <LotText data={label.lot_status} m={m} />}
-					{label.bin && (
-						<BinText data={label.bin} barcode={label.barcode} m={m} />
-					)}
+					<BinText data={data} barcode={barcode} m={m} />
 				</div>
 			</div>
 		</div>
@@ -211,102 +384,6 @@ function Svg({ svg, style }: { svg?: string; style: React.CSSProperties }) {
 			// biome-ignore lint/security/noDangerouslySetInnerHtml: SVG do bwip-js sinh cục bộ
 			dangerouslySetInnerHTML={{ __html: svg }}
 		/>
-	);
-}
-
-function Title({ children, m }: { children: React.ReactNode; m: Metrics }) {
-	return (
-		<div
-			style={{
-				fontSize: `${m.font.title}pt`,
-				fontWeight: 700,
-				lineHeight: 1.15,
-				display: "-webkit-box",
-				WebkitLineClamp: 2,
-				WebkitBoxOrient: "vertical",
-				overflow: "hidden",
-			}}
-		>
-			{children}
-		</div>
-	);
-}
-
-const mono: React.CSSProperties = {
-	fontFamily: "ui-monospace, Consolas, monospace",
-};
-
-function PackageText({ data, m }: { data: PackageLabel; m: Metrics }) {
-	const qty = `${formatNumber(data.qty_base)} ${data.base_uom_code}`;
-	const pkg = `${data.package_index}/${data.package_total}`;
-	if (m.density === "sm")
-		return (
-			<>
-				<Title m={m}>{data.item_name}</Title>
-				<div>
-					Lô <b>{data.lot_code}</b> · {data.package_index}/{data.package_total}
-				</div>
-				<div>HSD {formatPartialDate(data.expiry_date)}</div>
-			</>
-		);
-	return (
-		<>
-			<Title m={m}>{data.item_name}</Title>
-			<div>
-				{data.item_code} · Lô <b>{data.lot_code}</b>
-			</div>
-			{data.market_lot_code && (
-				<div>
-					Lô TT: <b>{data.market_lot_code}</b>
-				</div>
-			)}
-			{data.vendor_lot_code && <div>Lô NCC: {data.vendor_lot_code}</div>}
-			{m.density === "lg" && data.manufacturer && (
-				<div>Nhà SX: {data.manufacturer}</div>
-			)}
-			<div>
-				{m.density === "lg" && `NSX ${formatPartialDate(data.mfg_date)} · `}
-				HSD <b>{formatPartialDate(data.expiry_date)}</b>
-			</div>
-			<div>
-				<b>{qty}</b> · Thùng <b>{pkg}</b>
-			</div>
-			{m.density === "lg" && (
-				<div>
-					{data.source_number && `${data.source_number} · `}
-					{formatDate(data.received_at)}
-				</div>
-			)}
-		</>
-	);
-}
-
-function LotText({ data, m }: { data: LotStatusLabel; m: Metrics }) {
-	return (
-		<>
-			<div
-				style={{
-					...mono,
-					fontSize: `${m.font.title + (m.density === "sm" ? 0 : 2)}pt`,
-					fontWeight: 800,
-				}}
-			>
-				{data.lot_code}
-			</div>
-			<Title m={m}>{data.item_name}</Title>
-			{m.density !== "sm" && <div>{data.item_code}</div>}
-			{m.density !== "sm" && data.market_lot_code && (
-				<div>
-					Lô TT: <b>{data.market_lot_code}</b>
-				</div>
-			)}
-			{m.density !== "sm" && data.vendor_lot_code && (
-				<div>Lô NCC: {data.vendor_lot_code}</div>
-			)}
-			<div>
-				HSD <b>{formatPartialDate(data.expiry_date)}</b>
-			</div>
-		</>
 	);
 }
 

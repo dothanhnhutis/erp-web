@@ -78,8 +78,8 @@ function PrintButton({
 					kind={kind}
 					preview={{ kind, ids, lotIds }}
 					pending={isPending}
-					onConfirm={async ({ layout, startAt, copies }) => {
-						await print({ kind, ids, copies }, { layout, startAt });
+					onConfirm={async ({ copies, ...placement }) => {
+						await print({ kind, ids, copies }, placement);
 						setIds(null);
 					}}
 				/>

@@ -13,6 +13,7 @@ import {
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Spinner } from "#/components/ui/spinner";
+import { Switch } from "#/components/ui/switch";
 import { cn } from "#/lib/utils";
 import {
 	isSheet,
@@ -28,6 +29,7 @@ export type PrintOptions = {
 	layout: LabelLayout;
 	startAt: number;
 	copies: number;
+	separators: boolean;
 };
 
 export function PrintOptionsDialog({
@@ -48,6 +50,7 @@ export function PrintOptionsDialog({
 	const [layout, setLayout] = useState(() => lastLayout(kind));
 	const [startAt, setStartAt] = useState(1);
 	const [copies, setCopies] = useState("1");
+	const [separators, setSeparators] = useState(true);
 	const count = preview.ids.length;
 	const copiesNum = Math.min(100, Math.max(1, Number(copies) || 1));
 	const perPage = layout.cols * layout.rows;
@@ -138,6 +141,23 @@ export function PrintOptionsDialog({
 							</div>
 						)}
 
+						{isSheet(layout) && (
+							<div className="space-y-1">
+								<div className="flex items-center gap-2">
+									<Switch
+										id="label-separators"
+										checked={separators}
+										onCheckedChange={setSeparators}
+									/>
+									<Label htmlFor="label-separators">In đường phân cách</Label>
+								</div>
+								<p className="text-xs text-muted-foreground">
+									Nét đứt giữa các nhãn để cắt. Tắt khi dùng giấy decal đã cắt
+									sẵn.
+								</p>
+							</div>
+						)}
+
 						<div className="flex items-center gap-3">
 							<Label htmlFor="label-copies">Số bản mỗi nhãn</Label>
 							<Input
@@ -158,6 +178,7 @@ export function PrintOptionsDialog({
 						layout={layout}
 						startAt={isSheet(layout) ? startAt : 1}
 						copies={copiesNum}
+						separators={separators}
 						totalPages={pages}
 					/>
 				</div>
@@ -170,7 +191,7 @@ export function PrintOptionsDialog({
 						disabled={pending}
 						onClick={() => {
 							rememberLayout(kind, layout.id);
-							onConfirm({ layout, startAt, copies: copiesNum });
+							onConfirm({ layout, startAt, copies: copiesNum, separators });
 						}}
 					>
 						{pending ? <Spinner /> : <PrinterIcon />}
