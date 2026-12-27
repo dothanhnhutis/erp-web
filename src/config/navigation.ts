@@ -153,6 +153,16 @@ export const navMain: NavSideBar[] = [
 			{ title: "Lô hàng", url: "/lots", perm: "STOCK_VIEW" },
 			{ title: "Lô nhà cung cấp", url: "/vendor-lots", perm: "STOCK_VIEW" },
 			{ title: "Quét mã thùng", url: "/packages/scan", perm: "STOCK_VIEW" },
+			{
+				title: "Tiêu chuẩn chất lượng",
+				url: "/item-specs",
+				perm: "ITEM_VIEW",
+			},
+			{
+				title: "Phiếu kiểm nghiệm",
+				url: "/test-reports",
+				perm: "STOCK_VIEW",
+			},
 		],
 	},
 	{

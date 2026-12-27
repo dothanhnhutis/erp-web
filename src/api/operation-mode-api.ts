@@ -10,6 +10,7 @@ export type GmpReadiness = {
 	untested: number;
 	sale_blocked: number;
 	warehouse_accepted: number;
+	items_without_spec: number;
 };
 
 export type OperationModeChange = {

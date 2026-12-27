@@ -43,6 +43,9 @@ import { Route as AdminLayoutGoodsReceiptsNewRouteImport } from './routes/_admin
 import { Route as AdminLayoutInventoryPeriodsIndexRouteImport } from './routes/_adminLayout/inventory-periods/index'
 import { Route as AdminLayoutInventoryPeriodsPeriodRouteImport } from './routes/_adminLayout/inventory-periods/$period'
 import { Route as AdminLayoutItemPricesIndexRouteImport } from './routes/_adminLayout/item-prices/index'
+import { Route as AdminLayoutItemSpecsIndexRouteImport } from './routes/_adminLayout/item-specs/index'
+import { Route as AdminLayoutItemSpecsSpecIdRouteImport } from './routes/_adminLayout/item-specs/$specId'
+import { Route as AdminLayoutItemSpecsNewRouteImport } from './routes/_adminLayout/item-specs/new'
 import { Route as AdminLayoutItemsIndexRouteImport } from './routes/_adminLayout/items/index'
 import { Route as AdminLayoutItemsItemIdRouteImport } from './routes/_adminLayout/items/$itemId'
 import { Route as AdminLayoutItemsNewRouteImport } from './routes/_adminLayout/items/new'
@@ -90,6 +93,8 @@ import { Route as AdminLayoutStockBalancesRouteImport } from './routes/_adminLay
 import { Route as AdminLayoutStockCardRouteImport } from './routes/_adminLayout/stock/card'
 import { Route as AdminLayoutStockMovementsRouteImport } from './routes/_adminLayout/stock/movements'
 import { Route as AdminLayoutStockSummaryRouteImport } from './routes/_adminLayout/stock/summary'
+import { Route as AdminLayoutTestReportsIndexRouteImport } from './routes/_adminLayout/test-reports/index'
+import { Route as AdminLayoutTestReportsReportIdRouteImport } from './routes/_adminLayout/test-reports/$reportId'
 import { Route as AdminLayoutUomsIndexRouteImport } from './routes/_adminLayout/uoms/index'
 import { Route as AdminLayoutUsersIndexRouteImport } from './routes/_adminLayout/users/index'
 import { Route as AdminLayoutVendorInvoicesIndexRouteImport } from './routes/_adminLayout/vendor-invoices/index'
@@ -306,6 +311,23 @@ const AdminLayoutItemPricesIndexRoute =
     path: '/item-prices/',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
+const AdminLayoutItemSpecsIndexRoute =
+  AdminLayoutItemSpecsIndexRouteImport.update({
+    id: '/item-specs/',
+    path: '/item-specs/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutItemSpecsSpecIdRoute =
+  AdminLayoutItemSpecsSpecIdRouteImport.update({
+    id: '/item-specs/$specId',
+    path: '/item-specs/$specId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutItemSpecsNewRoute = AdminLayoutItemSpecsNewRouteImport.update({
+  id: '/item-specs/new',
+  path: '/item-specs/new',
+  getParentRoute: () => AdminLayoutRouteRoute,
+} as any)
 const AdminLayoutItemsIndexRoute = AdminLayoutItemsIndexRouteImport.update({
   id: '/items/',
   path: '/items/',
@@ -576,6 +598,18 @@ const AdminLayoutStockSummaryRoute = AdminLayoutStockSummaryRouteImport.update({
   path: '/stock/summary',
   getParentRoute: () => AdminLayoutRouteRoute,
 } as any)
+const AdminLayoutTestReportsIndexRoute =
+  AdminLayoutTestReportsIndexRouteImport.update({
+    id: '/test-reports/',
+    path: '/test-reports/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutTestReportsReportIdRoute =
+  AdminLayoutTestReportsReportIdRouteImport.update({
+    id: '/test-reports/$reportId',
+    path: '/test-reports/$reportId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutUomsIndexRoute = AdminLayoutUomsIndexRouteImport.update({
   id: '/uoms/',
   path: '/uoms/',
@@ -746,6 +780,8 @@ export interface FileRoutesByFullPath {
   '/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
+  '/item-specs/$specId': typeof AdminLayoutItemSpecsSpecIdRoute
+  '/item-specs/new': typeof AdminLayoutItemSpecsNewRoute
   '/items/$itemId': typeof AdminLayoutItemsItemIdRoute
   '/items/new': typeof AdminLayoutItemsNewRoute
   '/lots/$lotId': typeof AdminLayoutLotsLotIdRoute
@@ -777,6 +813,7 @@ export interface FileRoutesByFullPath {
   '/stock/card': typeof AdminLayoutStockCardRoute
   '/stock/movements': typeof AdminLayoutStockMovementsRoute
   '/stock/summary': typeof AdminLayoutStockSummaryRoute
+  '/test-reports/$reportId': typeof AdminLayoutTestReportsReportIdRoute
   '/vendor-invoices/$invoiceId': typeof AdminLayoutVendorInvoicesInvoiceIdRoute
   '/vendor-invoices/new': typeof AdminLayoutVendorInvoicesNewRoute
   '/vendor-invoices/uninvoiced': typeof AdminLayoutVendorInvoicesUninvoicedRoute
@@ -799,6 +836,7 @@ export interface FileRoutesByFullPath {
   '/goods-receipts/': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/inventory-periods/': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/item-prices/': typeof AdminLayoutItemPricesIndexRoute
+  '/item-specs/': typeof AdminLayoutItemSpecsIndexRoute
   '/items/': typeof AdminLayoutItemsIndexRoute
   '/lots/': typeof AdminLayoutLotsIndexRoute
   '/market-lots/': typeof AdminLayoutMarketLotsIndexRoute
@@ -815,6 +853,7 @@ export interface FileRoutesByFullPath {
   '/stock-issues/': typeof AdminLayoutStockIssuesIndexRoute
   '/stock-openings/': typeof AdminLayoutStockOpeningsIndexRoute
   '/stock-transfers/': typeof AdminLayoutStockTransfersIndexRoute
+  '/test-reports/': typeof AdminLayoutTestReportsIndexRoute
   '/uoms/': typeof AdminLayoutUomsIndexRoute
   '/users/': typeof AdminLayoutUsersIndexRoute
   '/vendor-invoices/': typeof AdminLayoutVendorInvoicesIndexRoute
@@ -850,6 +889,8 @@ export interface FileRoutesByTo {
   '/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
+  '/item-specs/$specId': typeof AdminLayoutItemSpecsSpecIdRoute
+  '/item-specs/new': typeof AdminLayoutItemSpecsNewRoute
   '/items/$itemId': typeof AdminLayoutItemsItemIdRoute
   '/items/new': typeof AdminLayoutItemsNewRoute
   '/lots/$lotId': typeof AdminLayoutLotsLotIdRoute
@@ -881,6 +922,7 @@ export interface FileRoutesByTo {
   '/stock/card': typeof AdminLayoutStockCardRoute
   '/stock/movements': typeof AdminLayoutStockMovementsRoute
   '/stock/summary': typeof AdminLayoutStockSummaryRoute
+  '/test-reports/$reportId': typeof AdminLayoutTestReportsReportIdRoute
   '/vendor-invoices/$invoiceId': typeof AdminLayoutVendorInvoicesInvoiceIdRoute
   '/vendor-invoices/new': typeof AdminLayoutVendorInvoicesNewRoute
   '/vendor-invoices/uninvoiced': typeof AdminLayoutVendorInvoicesUninvoicedRoute
@@ -903,6 +945,7 @@ export interface FileRoutesByTo {
   '/goods-receipts': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/inventory-periods': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/item-prices': typeof AdminLayoutItemPricesIndexRoute
+  '/item-specs': typeof AdminLayoutItemSpecsIndexRoute
   '/items': typeof AdminLayoutItemsIndexRoute
   '/lots': typeof AdminLayoutLotsIndexRoute
   '/market-lots': typeof AdminLayoutMarketLotsIndexRoute
@@ -919,6 +962,7 @@ export interface FileRoutesByTo {
   '/stock-issues': typeof AdminLayoutStockIssuesIndexRoute
   '/stock-openings': typeof AdminLayoutStockOpeningsIndexRoute
   '/stock-transfers': typeof AdminLayoutStockTransfersIndexRoute
+  '/test-reports': typeof AdminLayoutTestReportsIndexRoute
   '/uoms': typeof AdminLayoutUomsIndexRoute
   '/users': typeof AdminLayoutUsersIndexRoute
   '/vendor-invoices': typeof AdminLayoutVendorInvoicesIndexRoute
@@ -959,6 +1003,8 @@ export interface FileRoutesById {
   '/_adminLayout/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/_adminLayout/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/_adminLayout/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
+  '/_adminLayout/item-specs/$specId': typeof AdminLayoutItemSpecsSpecIdRoute
+  '/_adminLayout/item-specs/new': typeof AdminLayoutItemSpecsNewRoute
   '/_adminLayout/items/$itemId': typeof AdminLayoutItemsItemIdRoute
   '/_adminLayout/items/new': typeof AdminLayoutItemsNewRoute
   '/_adminLayout/lots/$lotId': typeof AdminLayoutLotsLotIdRoute
@@ -990,6 +1036,7 @@ export interface FileRoutesById {
   '/_adminLayout/stock/card': typeof AdminLayoutStockCardRoute
   '/_adminLayout/stock/movements': typeof AdminLayoutStockMovementsRoute
   '/_adminLayout/stock/summary': typeof AdminLayoutStockSummaryRoute
+  '/_adminLayout/test-reports/$reportId': typeof AdminLayoutTestReportsReportIdRoute
   '/_adminLayout/vendor-invoices/$invoiceId': typeof AdminLayoutVendorInvoicesInvoiceIdRoute
   '/_adminLayout/vendor-invoices/new': typeof AdminLayoutVendorInvoicesNewRoute
   '/_adminLayout/vendor-invoices/uninvoiced': typeof AdminLayoutVendorInvoicesUninvoicedRoute
@@ -1012,6 +1059,7 @@ export interface FileRoutesById {
   '/_adminLayout/goods-receipts/': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/_adminLayout/inventory-periods/': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/_adminLayout/item-prices/': typeof AdminLayoutItemPricesIndexRoute
+  '/_adminLayout/item-specs/': typeof AdminLayoutItemSpecsIndexRoute
   '/_adminLayout/items/': typeof AdminLayoutItemsIndexRoute
   '/_adminLayout/lots/': typeof AdminLayoutLotsIndexRoute
   '/_adminLayout/market-lots/': typeof AdminLayoutMarketLotsIndexRoute
@@ -1028,6 +1076,7 @@ export interface FileRoutesById {
   '/_adminLayout/stock-issues/': typeof AdminLayoutStockIssuesIndexRoute
   '/_adminLayout/stock-openings/': typeof AdminLayoutStockOpeningsIndexRoute
   '/_adminLayout/stock-transfers/': typeof AdminLayoutStockTransfersIndexRoute
+  '/_adminLayout/test-reports/': typeof AdminLayoutTestReportsIndexRoute
   '/_adminLayout/uoms/': typeof AdminLayoutUomsIndexRoute
   '/_adminLayout/users/': typeof AdminLayoutUsersIndexRoute
   '/_adminLayout/vendor-invoices/': typeof AdminLayoutVendorInvoicesIndexRoute
@@ -1067,6 +1116,8 @@ export interface FileRouteTypes {
     | '/goods-receipts/$grId'
     | '/goods-receipts/new'
     | '/inventory-periods/$period'
+    | '/item-specs/$specId'
+    | '/item-specs/new'
     | '/items/$itemId'
     | '/items/new'
     | '/lots/$lotId'
@@ -1098,6 +1149,7 @@ export interface FileRouteTypes {
     | '/stock/card'
     | '/stock/movements'
     | '/stock/summary'
+    | '/test-reports/$reportId'
     | '/vendor-invoices/$invoiceId'
     | '/vendor-invoices/new'
     | '/vendor-invoices/uninvoiced'
@@ -1120,6 +1172,7 @@ export interface FileRouteTypes {
     | '/goods-receipts/'
     | '/inventory-periods/'
     | '/item-prices/'
+    | '/item-specs/'
     | '/items/'
     | '/lots/'
     | '/market-lots/'
@@ -1136,6 +1189,7 @@ export interface FileRouteTypes {
     | '/stock-issues/'
     | '/stock-openings/'
     | '/stock-transfers/'
+    | '/test-reports/'
     | '/uoms/'
     | '/users/'
     | '/vendor-invoices/'
@@ -1171,6 +1225,8 @@ export interface FileRouteTypes {
     | '/goods-receipts/$grId'
     | '/goods-receipts/new'
     | '/inventory-periods/$period'
+    | '/item-specs/$specId'
+    | '/item-specs/new'
     | '/items/$itemId'
     | '/items/new'
     | '/lots/$lotId'
@@ -1202,6 +1258,7 @@ export interface FileRouteTypes {
     | '/stock/card'
     | '/stock/movements'
     | '/stock/summary'
+    | '/test-reports/$reportId'
     | '/vendor-invoices/$invoiceId'
     | '/vendor-invoices/new'
     | '/vendor-invoices/uninvoiced'
@@ -1224,6 +1281,7 @@ export interface FileRouteTypes {
     | '/goods-receipts'
     | '/inventory-periods'
     | '/item-prices'
+    | '/item-specs'
     | '/items'
     | '/lots'
     | '/market-lots'
@@ -1240,6 +1298,7 @@ export interface FileRouteTypes {
     | '/stock-issues'
     | '/stock-openings'
     | '/stock-transfers'
+    | '/test-reports'
     | '/uoms'
     | '/users'
     | '/vendor-invoices'
@@ -1279,6 +1338,8 @@ export interface FileRouteTypes {
     | '/_adminLayout/goods-receipts/$grId'
     | '/_adminLayout/goods-receipts/new'
     | '/_adminLayout/inventory-periods/$period'
+    | '/_adminLayout/item-specs/$specId'
+    | '/_adminLayout/item-specs/new'
     | '/_adminLayout/items/$itemId'
     | '/_adminLayout/items/new'
     | '/_adminLayout/lots/$lotId'
@@ -1310,6 +1371,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/stock/card'
     | '/_adminLayout/stock/movements'
     | '/_adminLayout/stock/summary'
+    | '/_adminLayout/test-reports/$reportId'
     | '/_adminLayout/vendor-invoices/$invoiceId'
     | '/_adminLayout/vendor-invoices/new'
     | '/_adminLayout/vendor-invoices/uninvoiced'
@@ -1332,6 +1394,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/goods-receipts/'
     | '/_adminLayout/inventory-periods/'
     | '/_adminLayout/item-prices/'
+    | '/_adminLayout/item-specs/'
     | '/_adminLayout/items/'
     | '/_adminLayout/lots/'
     | '/_adminLayout/market-lots/'
@@ -1348,6 +1411,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/stock-issues/'
     | '/_adminLayout/stock-openings/'
     | '/_adminLayout/stock-transfers/'
+    | '/_adminLayout/test-reports/'
     | '/_adminLayout/uoms/'
     | '/_adminLayout/users/'
     | '/_adminLayout/vendor-invoices/'
@@ -1611,6 +1675,27 @@ declare module '@tanstack/react-router' {
       path: '/item-prices'
       fullPath: '/item-prices/'
       preLoaderRoute: typeof AdminLayoutItemPricesIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/item-specs/': {
+      id: '/_adminLayout/item-specs/'
+      path: '/item-specs'
+      fullPath: '/item-specs/'
+      preLoaderRoute: typeof AdminLayoutItemSpecsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/item-specs/$specId': {
+      id: '/_adminLayout/item-specs/$specId'
+      path: '/item-specs/$specId'
+      fullPath: '/item-specs/$specId'
+      preLoaderRoute: typeof AdminLayoutItemSpecsSpecIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/item-specs/new': {
+      id: '/_adminLayout/item-specs/new'
+      path: '/item-specs/new'
+      fullPath: '/item-specs/new'
+      preLoaderRoute: typeof AdminLayoutItemSpecsNewRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/items/': {
@@ -1942,6 +2027,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutStockSummaryRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
+    '/_adminLayout/test-reports/': {
+      id: '/_adminLayout/test-reports/'
+      path: '/test-reports'
+      fullPath: '/test-reports/'
+      preLoaderRoute: typeof AdminLayoutTestReportsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/test-reports/$reportId': {
+      id: '/_adminLayout/test-reports/$reportId'
+      path: '/test-reports/$reportId'
+      fullPath: '/test-reports/$reportId'
+      preLoaderRoute: typeof AdminLayoutTestReportsReportIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
     '/_adminLayout/uoms/': {
       id: '/_adminLayout/uoms/'
       path: '/uoms'
@@ -2155,6 +2254,8 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutGoodsReceiptsGrIdRoute: typeof AdminLayoutGoodsReceiptsGrIdRoute
   AdminLayoutGoodsReceiptsNewRoute: typeof AdminLayoutGoodsReceiptsNewRoute
   AdminLayoutInventoryPeriodsPeriodRoute: typeof AdminLayoutInventoryPeriodsPeriodRoute
+  AdminLayoutItemSpecsSpecIdRoute: typeof AdminLayoutItemSpecsSpecIdRoute
+  AdminLayoutItemSpecsNewRoute: typeof AdminLayoutItemSpecsNewRoute
   AdminLayoutItemsItemIdRoute: typeof AdminLayoutItemsItemIdRoute
   AdminLayoutItemsNewRoute: typeof AdminLayoutItemsNewRoute
   AdminLayoutLotsLotIdRoute: typeof AdminLayoutLotsLotIdRoute
@@ -2186,6 +2287,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutStockCardRoute: typeof AdminLayoutStockCardRoute
   AdminLayoutStockMovementsRoute: typeof AdminLayoutStockMovementsRoute
   AdminLayoutStockSummaryRoute: typeof AdminLayoutStockSummaryRoute
+  AdminLayoutTestReportsReportIdRoute: typeof AdminLayoutTestReportsReportIdRoute
   AdminLayoutVendorInvoicesInvoiceIdRoute: typeof AdminLayoutVendorInvoicesInvoiceIdRoute
   AdminLayoutVendorInvoicesNewRoute: typeof AdminLayoutVendorInvoicesNewRoute
   AdminLayoutVendorInvoicesUninvoicedRoute: typeof AdminLayoutVendorInvoicesUninvoicedRoute
@@ -2203,6 +2305,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutGoodsReceiptsIndexRoute: typeof AdminLayoutGoodsReceiptsIndexRoute
   AdminLayoutInventoryPeriodsIndexRoute: typeof AdminLayoutInventoryPeriodsIndexRoute
   AdminLayoutItemPricesIndexRoute: typeof AdminLayoutItemPricesIndexRoute
+  AdminLayoutItemSpecsIndexRoute: typeof AdminLayoutItemSpecsIndexRoute
   AdminLayoutItemsIndexRoute: typeof AdminLayoutItemsIndexRoute
   AdminLayoutLotsIndexRoute: typeof AdminLayoutLotsIndexRoute
   AdminLayoutMarketLotsIndexRoute: typeof AdminLayoutMarketLotsIndexRoute
@@ -2219,6 +2322,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutStockIssuesIndexRoute: typeof AdminLayoutStockIssuesIndexRoute
   AdminLayoutStockOpeningsIndexRoute: typeof AdminLayoutStockOpeningsIndexRoute
   AdminLayoutStockTransfersIndexRoute: typeof AdminLayoutStockTransfersIndexRoute
+  AdminLayoutTestReportsIndexRoute: typeof AdminLayoutTestReportsIndexRoute
   AdminLayoutUomsIndexRoute: typeof AdminLayoutUomsIndexRoute
   AdminLayoutUsersIndexRoute: typeof AdminLayoutUsersIndexRoute
   AdminLayoutVendorInvoicesIndexRoute: typeof AdminLayoutVendorInvoicesIndexRoute
@@ -2254,6 +2358,8 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutGoodsReceiptsNewRoute: AdminLayoutGoodsReceiptsNewRoute,
   AdminLayoutInventoryPeriodsPeriodRoute:
     AdminLayoutInventoryPeriodsPeriodRoute,
+  AdminLayoutItemSpecsSpecIdRoute: AdminLayoutItemSpecsSpecIdRoute,
+  AdminLayoutItemSpecsNewRoute: AdminLayoutItemSpecsNewRoute,
   AdminLayoutItemsItemIdRoute: AdminLayoutItemsItemIdRoute,
   AdminLayoutItemsNewRoute: AdminLayoutItemsNewRoute,
   AdminLayoutLotsLotIdRoute: AdminLayoutLotsLotIdRoute,
@@ -2290,6 +2396,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutStockCardRoute: AdminLayoutStockCardRoute,
   AdminLayoutStockMovementsRoute: AdminLayoutStockMovementsRoute,
   AdminLayoutStockSummaryRoute: AdminLayoutStockSummaryRoute,
+  AdminLayoutTestReportsReportIdRoute: AdminLayoutTestReportsReportIdRoute,
   AdminLayoutVendorInvoicesInvoiceIdRoute:
     AdminLayoutVendorInvoicesInvoiceIdRoute,
   AdminLayoutVendorInvoicesNewRoute: AdminLayoutVendorInvoicesNewRoute,
@@ -2310,6 +2417,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutGoodsReceiptsIndexRoute: AdminLayoutGoodsReceiptsIndexRoute,
   AdminLayoutInventoryPeriodsIndexRoute: AdminLayoutInventoryPeriodsIndexRoute,
   AdminLayoutItemPricesIndexRoute: AdminLayoutItemPricesIndexRoute,
+  AdminLayoutItemSpecsIndexRoute: AdminLayoutItemSpecsIndexRoute,
   AdminLayoutItemsIndexRoute: AdminLayoutItemsIndexRoute,
   AdminLayoutLotsIndexRoute: AdminLayoutLotsIndexRoute,
   AdminLayoutMarketLotsIndexRoute: AdminLayoutMarketLotsIndexRoute,
@@ -2326,6 +2434,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutStockIssuesIndexRoute: AdminLayoutStockIssuesIndexRoute,
   AdminLayoutStockOpeningsIndexRoute: AdminLayoutStockOpeningsIndexRoute,
   AdminLayoutStockTransfersIndexRoute: AdminLayoutStockTransfersIndexRoute,
+  AdminLayoutTestReportsIndexRoute: AdminLayoutTestReportsIndexRoute,
   AdminLayoutUomsIndexRoute: AdminLayoutUomsIndexRoute,
   AdminLayoutUsersIndexRoute: AdminLayoutUsersIndexRoute,
   AdminLayoutVendorInvoicesIndexRoute: AdminLayoutVendorInvoicesIndexRoute,

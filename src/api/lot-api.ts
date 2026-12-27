@@ -1,6 +1,7 @@
 import type { FetchAPI } from "./api";
 import type { CustomerRef } from "./customer-api";
 import type { ProductionOrder } from "./production-order-api";
+import type { ReleaseCheck } from "./quality-api";
 import type { SalesOrderRef } from "./sales-order-api";
 import type {
 	BinType,
@@ -391,6 +392,10 @@ export class LotApi {
 
 	hold(id: string, notes: string) {
 		return this.http.post<LotDetail>(`/${id}/hold`, { notes });
+	}
+
+	releaseCheck(id: string) {
+		return this.http.get<ReleaseCheck>(`/${id}/release-check`);
 	}
 
 	retest(id: string, notes: string | null) {

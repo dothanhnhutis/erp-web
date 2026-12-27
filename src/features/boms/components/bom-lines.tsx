@@ -1,12 +1,7 @@
-import {
-	ArrowDownIcon,
-	ArrowUpIcon,
-	GripVerticalIcon,
-	PlusIcon,
-	Trash2Icon,
-} from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import type React from "react";
 import type { ProductionType } from "#/api/production-order-api";
+import { DragHandle } from "#/components/common/drag-handle";
 import { useDragSort } from "#/components/common/drag-sort";
 import { CellField, CellInput } from "#/components/common/form-fields";
 import { Button } from "#/components/ui/button";
@@ -20,23 +15,8 @@ import type { BomForm } from "./bom-editor";
 const LINE_GRID =
 	"@2xl:grid-cols-[2.75rem_minmax(10rem,2fr)_6rem_8rem_5rem_minmax(4rem,1fr)_5.5rem]";
 
-type DragProps = ReturnType<ReturnType<typeof useDragSort>["itemProps"]>;
 type HandleProps = ReturnType<ReturnType<typeof useDragSort>["handleProps"]>;
-
-function DragHandle({ label, ...props }: HandleProps & { label: string }) {
-	return (
-		<span
-			{...props}
-			role="img"
-			aria-label={label}
-			title="Giữ để kéo lên / xuống"
-			className="flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing [&_svg]:size-4"
-		>
-			<GripVerticalIcon />
-		</span>
-	);
-}
-
+type DragProps = ReturnType<ReturnType<typeof useDragSort>["itemProps"]>;
 export function LinesHeader() {
 	return (
 		<div

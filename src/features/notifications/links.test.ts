@@ -71,6 +71,12 @@ describe("notificationLink", () => {
 		expect(
 			notificationLink(n({ entity_type: "PAYABLE", entity_id: "x" })),
 		).toEqual({ to: "/payables", search: { view: "invoices" } });
+		expect(
+			notificationLink(n({ entity_type: "ITEM_SPEC", entity_id: "s1" })),
+		).toEqual({ to: "/item-specs/$specId", params: { specId: "s1" } });
+		expect(
+			notificationLink(n({ entity_type: "LOT_TEST_REPORT", entity_id: "t1" })),
+		).toEqual({ to: "/test-reports/$reportId", params: { reportId: "t1" } });
 		expect(notificationLink(n({}))).toBeNull();
 	});
 });

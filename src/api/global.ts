@@ -2,6 +2,7 @@ import { FetchAPI, type FetchAPIRequestConfig } from "./api";
 import { AuditLogApi } from "./audit-log-api";
 import AuthApi from "./auth-api";
 import { BomApi } from "./bom-api";
+import { CompanyApi } from "./company-api";
 import { CustomerApi } from "./customer-api";
 import { CustomerInvoiceApi } from "./customer-invoice-api";
 import { CustomerReceiptApi } from "./customer-receipt-api";
@@ -19,6 +20,7 @@ import { PayableApi } from "./payable-api";
 import { ProductionOrderApi } from "./production-order-api";
 import { ProductionPlanApi } from "./production-plan-api";
 import { PurchaseOrderApi } from "./purchase-order-api";
+import { ItemSpecApi, QualityFileApi, TestReportApi } from "./quality-api";
 import { ReceivableApi } from "./receivable-api";
 import RoleApi from "./role-api";
 import { SalesOrderApi } from "./sales-order-api";
@@ -125,6 +127,10 @@ class GlobalServices {
 		createHttp("/inventory-periods"),
 	);
 	public operationMode = new OperationModeApi(createHttp("/operation-mode"));
+	public company = new CompanyApi(createHttp("/company"));
+	public itemSpec = new ItemSpecApi(createHttp("/item-specs"));
+	public testReport = new TestReportApi(createHttp("/test-reports"));
+	public qualityFile = new QualityFileApi(createHttp("/quality-files"));
 	public productionOrder = new ProductionOrderApi(
 		createHttp("/production-orders"),
 	);

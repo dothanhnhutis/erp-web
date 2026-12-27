@@ -20,6 +20,7 @@ export const NOTIFICATION_TYPES = [
 	"VENDOR_INVOICE_DUE_DIGEST",
 	"CUSTOMER_RECEIPT_PENDING_APPROVAL",
 	"DELIVERY_PROBLEM",
+	"QUALITY_PENDING_REVIEW",
 ] as const satisfies readonly NotificationType[];
 
 export const severityDot: Record<NotificationSeverity, string> = {

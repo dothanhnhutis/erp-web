@@ -1,3 +1,4 @@
+import type { LinkProps } from "@tanstack/react-router";
 import type { LotPending } from "#/api/lot-api";
 import type { GmpReadiness, OperationMode } from "#/api/operation-mode-api";
 import type { StatusMap } from "#/components/common/status-badge";
@@ -19,49 +20,61 @@ export const operationModeRules: Record<OperationMode, readonly string[]> = {
 		"Lô mua phải có COA mới được duyệt.",
 		"Lô hết hạn không xuất cho sản xuất, phải đánh giá lại trước.",
 		"Thành phẩm chờ QC duyệt mới bán được.",
+		"Hàng đã có tiêu chuẩn chất lượng: lô phải có phiếu kiểm nghiệm đạt, được người khác duyệt, mới được dùng.",
 	],
 };
+
+const lotsWith = (search: { pending?: LotPending; preset?: "expired" }) => ({
+	to: "/lots" as const,
+	search,
+});
 
 export const readinessItems: {
 	key: keyof GmpReadiness;
 	label: string;
 	hint: string;
-	search: { pending?: LotPending; preset?: "expired" };
+	link: Pick<LinkProps, "to" | "search">;
 }[] = [
 	{
 		key: "missing_coa",
 		label: "Lô nợ COA",
 		hint: "Xin NCC gửi file rồi tải lên lô NCC.",
-		search: { pending: "MISSING_COA" },
+		link: lotsWith({ pending: "MISSING_COA" }),
 	},
 	{
 		key: "expired_in_stock",
 		label: "Lô hết hạn còn tồn",
 		hint: "Đánh giá lại hoặc loại lô.",
-		search: { preset: "expired" },
+		link: lotsWith({ preset: "expired" }),
 	},
 	{
 		key: "expired_in_use",
 		label: "Lô hết hạn đã đưa vào sản xuất",
 		hint: "Đánh giá lại để bỏ dấu trên mẻ đã dùng.",
-		search: { pending: "EXPIRED_IN_USE" },
+		link: lotsWith({ pending: "EXPIRED_IN_USE" }),
 	},
 	{
 		key: "untested",
 		label: "Lô chờ kiểm nghiệm",
 		hint: "Nhập kết quả kiểm nghiệm kèm phiếu.",
-		search: { pending: "UNTESTED" },
+		link: lotsWith({ pending: "UNTESTED" }),
 	},
 	{
 		key: "sale_blocked",
 		label: "Lô chưa được bán",
 		hint: "Mẻ dùng lô hết hạn: cần kết quả kiểm nghiệm đạt.",
-		search: { pending: "SALE_BLOCKED" },
+		link: lotsWith({ pending: "SALE_BLOCKED" }),
 	},
 	{
 		key: "warehouse_accepted",
 		label: "Lô do kho tiếp nhận",
 		hint: "Chưa qua QC, chỉ mới kho đối chiếu khi nhập.",
-		search: { pending: "WAREHOUSE_ACCEPTED" },
+		link: lotsWith({ pending: "WAREHOUSE_ACCEPTED" }),
+	},
+	{
+		key: "items_without_spec",
+		label: "Hàng chưa có tiêu chuẩn chất lượng",
+		hint: "Lập tiêu chuẩn và gửi duyệt cho từng mặt hàng quản lý theo lô.",
+		link: { to: "/item-specs" },
 	},
 ];

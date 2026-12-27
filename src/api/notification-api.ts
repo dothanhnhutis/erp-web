@@ -17,7 +17,8 @@ export type NotificationType =
 	| "VENDOR_PAYMENT_PENDING_APPROVAL"
 	| "VENDOR_INVOICE_DUE_DIGEST"
 	| "CUSTOMER_RECEIPT_PENDING_APPROVAL"
-	| "DELIVERY_PROBLEM";
+	| "DELIVERY_PROBLEM"
+	| "QUALITY_PENDING_REVIEW";
 
 export type NotificationSeverity = "INFO" | "WARNING" | "CRITICAL";
 
@@ -35,7 +36,9 @@ export type NotificationEntity =
 	| "VENDOR_PAYMENT"
 	| "CUSTOMER_RECEIPT"
 	| "STOCK_ISSUE"
-	| "PAYABLE";
+	| "PAYABLE"
+	| "ITEM_SPEC"
+	| "LOT_TEST_REPORT";
 
 export type Notification = {
 	id: string;

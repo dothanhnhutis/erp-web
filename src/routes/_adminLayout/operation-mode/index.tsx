@@ -97,7 +97,7 @@ function OperationModePage() {
 						<CardHeader>
 							<CardTitle>Việc còn lại trước khi lên GMP</CardTitle>
 							<CardDescription>
-								Bấm vào từng dòng để mở danh sách lô cần xử lý.
+								Bấm vào từng dòng để mở danh sách cần xử lý.
 							</CardDescription>
 						</CardHeader>
 						<CardContent>
@@ -107,8 +107,7 @@ function OperationModePage() {
 									return (
 										<li key={item.key}>
 											<Link
-												to="/lots"
-												search={item.search}
+												{...item.link}
 												className="flex items-center justify-between gap-4 py-3 text-sm hover:underline"
 											>
 												<span>
