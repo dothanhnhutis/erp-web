@@ -92,8 +92,7 @@ export const issueTypeOptions: SelectOption<IssueType>[] = [
 	{
 		value: "SALE",
 		label: issueTypeLabels.SALE,
-		description:
-			"Chỉ lô đã duyệt, còn hạn, ở vị trí lưu trữ",
+		description: "Chỉ lô đã duyệt, còn hạn, ở vị trí lưu trữ",
 	},
 	{
 		value: "QC_SAMPLE",
