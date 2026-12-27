@@ -14,6 +14,7 @@ import { ItemPriceApi } from "./item-price-api";
 import { LotApi, MarketLotApi, PackageApi, ScanApi } from "./lot-api";
 import { MaterialReceiptReportApi } from "./material-receipt-report-api";
 import { NotificationApi } from "./notification-api";
+import { OperationModeApi } from "./operation-mode-api";
 import { PayableApi } from "./payable-api";
 import { ProductionOrderApi } from "./production-order-api";
 import { ProductionPlanApi } from "./production-plan-api";
@@ -123,6 +124,7 @@ class GlobalServices {
 	public inventoryPeriod = new InventoryPeriodApi(
 		createHttp("/inventory-periods"),
 	);
+	public operationMode = new OperationModeApi(createHttp("/operation-mode"));
 	public productionOrder = new ProductionOrderApi(
 		createHttp("/production-orders"),
 	);

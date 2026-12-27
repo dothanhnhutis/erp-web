@@ -20,6 +20,7 @@ import {
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { WarningBox } from "#/components/common/warning-box";
 import { Button } from "#/components/ui/button";
 import { Field, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
@@ -43,6 +44,7 @@ import {
 	LotCombobox,
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
+import { useOperationMode } from "#/features/operation-mode/queries";
 import { issueQtyOf } from "#/features/production-orders/material-picks";
 import {
 	deliveryUnit,
@@ -54,7 +56,7 @@ import type { ScanPrefill } from "#/features/scan/prefill";
 import { ScanFieldButton } from "#/features/scan/scan-button";
 import { binPath } from "#/features/stock-docs/components/line-cells";
 import {
-	issueLotStatuses,
+	issueLotRules,
 	issueStrict,
 	QTY_LIMIT,
 	QTY_MESSAGE,
@@ -168,7 +170,9 @@ export function IssueLineDialog({
 	const queryClient = useQueryClient();
 	const { addLine, updateLine } = useIssueMutations(issue.id);
 	const type = issue.issue_type;
+	const { mode } = useOperationMode();
 	const strict = issueStrict(type);
+	const lotRules = issueLotRules(type, mode);
 	const materials = (order?.materials ?? []).filter((m) => m.is_stock_tracked);
 	const scanLot = prefill?.lot;
 	const forOrder = !!issue.sales_order;
@@ -257,8 +261,7 @@ export function IssueLineDialog({
 			currentLotId: values.lot?.id,
 			currentBinId: values.from?.bin.id,
 			allowedBinTypes: strict ? ["PRESERVATION"] : undefined,
-			allowedStatuses: issueLotStatuses[type],
-			rejectExpired: strict,
+			...lotRules,
 		});
 		if (scan.kind === "error") return scan.feedback;
 		if (scan.kind === "bin") {
@@ -595,8 +598,7 @@ export function IssueLineDialog({
 													value={field.state.value}
 													onChange={field.handleChange}
 													filter={{ item_id: item?.id, has_stock: true }}
-													allowedStatuses={issueLotStatuses[type]}
-													rejectExpired={strict}
+													{...lotRules}
 													disabled={!item}
 													clearable
 													placeholder={
@@ -613,6 +615,15 @@ export function IssueLineDialog({
 										</FormField>
 									)}
 								</form.Field>
+								{type === "PRODUCTION" &&
+									lot &&
+									(lot.is_expired || lot.status === "RETEST") && (
+										<WarningBox className="sm:col-span-2">
+											Lô {lot.lot_code} đã hết hạn hoặc đang chờ đánh giá lại.
+											Thêm dòng được, nhưng phải có người được phép bấm “Cho
+											dùng lô hết hạn” kèm lý do thì phiếu mới ghi sổ được.
+										</WarningBox>
+									)}
 								{lot ? (
 									<form.Field name="from">
 										{(field) => (

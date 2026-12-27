@@ -20,6 +20,17 @@ import type {
 } from "./stock-types";
 import type { Page, PageQuery } from "./types";
 
+export type ReleaseBasis = "QC" | "WAREHOUSE";
+
+export type LotTestStatus = "PENDING" | "PASS" | "FAIL";
+
+export type LotPending =
+	| "MISSING_COA"
+	| "UNTESTED"
+	| "EXPIRED_IN_USE"
+	| "SALE_BLOCKED"
+	| "WAREHOUSE_ACCEPTED";
+
 export type Lot = {
 	id: string;
 	lot_code: string;
@@ -42,6 +53,11 @@ export type Lot = {
 	source: StockDocRef | null;
 	production_order_id: string | null;
 	market_lot_code: string | null;
+	release_basis: ReleaseBasis | null;
+	missing_coa: boolean;
+	test_status: LotTestStatus | null;
+	open_expired_input: boolean;
+	sale_blocked: boolean;
 	created_at: string;
 	updated_at: string;
 };
@@ -66,6 +82,7 @@ export type LotDetail = Lot & {
 	balances: LotBalance[];
 	qc_events: LotStatusEvent[];
 	reevaluations: LotReevaluation[];
+	tests: LotTest[];
 };
 
 export type ReevaluationMethod = "VENDOR_COA" | "IN_HOUSE" | "EXTERNAL_LAB";
@@ -81,17 +98,40 @@ export type LotReevaluation = {
 	old_expiry_date: DateString | null;
 	new_expiry_date: DateString | null;
 	new_retest_date: DateString | null;
-	file: {
-		file_id: string;
-		original_name: string;
-		mime_type: string;
-		size: number;
-		uploaded_by: UserRef;
-		uploaded_at: string;
-	};
+	file: EvidenceFile;
 	notes: string | null;
 	created_by: UserRef;
 	created_at: string;
+};
+
+export type EvidenceFile = {
+	file_id: string;
+	original_name: string;
+	mime_type: string;
+	size: number;
+	uploaded_by: UserRef;
+	uploaded_at: string;
+};
+
+export type LotTest = {
+	id: string;
+	result: ReevaluationResult;
+	lab_name: string | null;
+	report_no: string | null;
+	tested_on: DateString;
+	file: EvidenceFile;
+	notes: string | null;
+	created_by: UserRef;
+	created_at: string;
+};
+
+export type RecordLotTestInput = {
+	result: ReevaluationResult;
+	lab_name?: string | null;
+	report_no?: string | null;
+	tested_on: DateString;
+	notes?: string | null;
+	file: File;
 };
 
 export type ReevaluateLotInput = {
@@ -114,6 +154,7 @@ export type LotListQuery = PageQuery & {
 	has_stock?: boolean;
 	bin_type?: BinType;
 	expired?: boolean;
+	pending?: LotPending;
 };
 
 export type LotQcInput = {
@@ -378,6 +419,24 @@ export class LotApi {
 		return this.http.get<DownloadUrl>(
 			`/${id}/reevaluations/${reevaluationId}/file`,
 		);
+	}
+
+	recordTest(id: string, input: RecordLotTestInput) {
+		const form = new FormData();
+		const text = (name: string, value: string | null | undefined) => {
+			if (value) form.append(name, value);
+		};
+		text("result", input.result);
+		text("lab_name", input.lab_name);
+		text("report_no", input.report_no);
+		text("tested_on", input.tested_on);
+		text("notes", input.notes);
+		form.append("file", input.file);
+		return this.http.post<LotDetail>(`/${id}/tests`, form);
+	}
+
+	downloadTestFile(id: string, testId: string) {
+		return this.http.get<DownloadUrl>(`/${id}/tests/${testId}/file`);
 	}
 
 	setRetestDate(id: string, retestDate: DateString | null) {

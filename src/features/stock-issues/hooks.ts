@@ -47,6 +47,17 @@ export function useIssueMutations(id: string) {
 			queryClient.setQueryData(issueKeys.detail(id), data);
 		},
 	});
+	const allowExpiredLine = useMutation({
+		mutationFn: (input: { lineId: string; reason: string }) =>
+			globalServices.stockIssue.allowExpiredLine(
+				id,
+				input.lineId,
+				input.reason,
+			),
+		onSuccess: ({ data }) => {
+			queryClient.setQueryData(issueKeys.detail(id), data);
+		},
+	});
 	const addLines = useMutation({
 		mutationFn: (lines: IssueLineInput[]) =>
 			globalServices.stockIssue.addLines(id, lines),
@@ -55,5 +66,5 @@ export function useIssueMutations(id: string) {
 			return queryClient.invalidateQueries({ queryKey: issueKeys.lists() });
 		},
 	});
-	return { ...base, verifyLine, weighLine, addLines };
+	return { ...base, verifyLine, weighLine, allowExpiredLine, addLines };
 }

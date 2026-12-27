@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	binTypesForLotStatus,
+	issueLotRules,
 	issueLotStatuses,
 	lotCodeError,
 } from "./constants";
@@ -39,6 +40,34 @@ describe("trạng thái lô được xuất theo loại phiếu", () => {
 				"RELEASED",
 				"RETEST",
 			]);
+	});
+});
+
+describe("lô chọn được theo chế độ vận hành", () => {
+	it("Cơ bản: sản xuất chọn được lô hết hạn / chờ đánh giá lại", () => {
+		expect(issueLotRules("PRODUCTION", "BASIC")).toEqual({
+			allowedStatuses: ["RELEASED", "RETEST"],
+			rejectExpired: false,
+			rejectSaleBlocked: false,
+		});
+	});
+
+	it("GMP hoặc chưa biết chế độ: giữ luật chặt", () => {
+		for (const mode of ["GMP", undefined] as const)
+			expect(issueLotRules("PRODUCTION", mode)).toEqual({
+				allowedStatuses: ["RELEASED"],
+				rejectExpired: true,
+				rejectSaleBlocked: false,
+			});
+	});
+
+	it("bán hàng luôn chặn lô hết hạn và lô chưa được bán", () => {
+		for (const mode of ["BASIC", "GMP"] as const)
+			expect(issueLotRules("SALE", mode)).toEqual({
+				allowedStatuses: ["RELEASED"],
+				rejectExpired: true,
+				rejectSaleBlocked: true,
+			});
 	});
 });
 

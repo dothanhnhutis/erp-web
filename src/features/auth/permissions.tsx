@@ -35,6 +35,7 @@ export const PERMISSIONS = [
 	"STOCK_VIEW",
 	"LOT_UPDATE",
 	"LOT_QC",
+	"LOT_EXPIRED_USE",
 	"STOCK_OPENING_VIEW",
 	"STOCK_OPENING_CREATE",
 	"STOCK_OPENING_UPDATE",
@@ -116,6 +117,7 @@ export const PERMISSIONS = [
 	"CUSTOMER_RECEIPT_APPROVE",
 	"AUDIT_LOG_VIEW",
 	"LABEL_PRINT",
+	"OPERATION_MODE_CHANGE",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

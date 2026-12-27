@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	CheckIcon,
+	ClockAlertIcon,
 	ListChecksIcon,
 	PencilIcon,
 	PlusIcon,
@@ -10,6 +11,7 @@ import { useMemo, useState } from "react";
 import type { ProductionOrderDetail } from "#/api/production-order-api";
 import type { SalesOrderDetail } from "#/api/sales-order-api";
 import type { StockIssueDetail, StockIssueLine } from "#/api/stock-issue-api";
+import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import {
 	createDataTableColumns,
 	DataTable,
@@ -27,6 +29,7 @@ import {
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { authQueryOptions } from "#/features/auth/queries";
+import { useOperationMode } from "#/features/operation-mode/queries";
 import { deliveryRows, soLineForItem } from "#/features/sales-orders/delivery";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
 import type { ScanPrefill } from "#/features/scan/prefill";
@@ -46,11 +49,12 @@ import {
 	LotCell,
 	QtyCell,
 } from "#/features/stock-docs/components/line-cells";
-import { issueLotStatuses, issueStrict } from "#/features/stock-docs/constants";
+import { issueLotRules, issueStrict } from "#/features/stock-docs/constants";
 import { useInitialLot } from "#/features/stock-docs/use-initial-lot";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime, formatNumber, userName } from "#/lib/format";
+import { runAction } from "#/lib/run-action";
 import { cn } from "#/lib/utils";
 import { useIssueMutations } from "../hooks";
 import { IssueLineDialog } from "./issue-line-dialog";
@@ -83,11 +87,15 @@ export function IssueLinesCard({
 	const canUpdate = usePermission("STOCK_ISSUE_UPDATE");
 	const canEdit = canUpdate && isDraft;
 	const canWeigh = usePermission("STOCK_ISSUE_WEIGH");
+	const canAllowExpired = usePermission("LOT_EXPIRED_USE") && isDraft;
+	const { mode, isBasic } = useOperationMode();
+	const askExpired = isDraft && isBasic && issue.issue_type === "PRODUCTION";
 	const { data: me } = useQuery(authQueryOptions);
 	const weighing =
 		issue.issue_type === "PRODUCTION" && order?.production_type !== "PACKAGING";
 	const dialog = useDialogState<StockIssueLine>();
 	const weighDialog = useDialogState<StockIssueLine>();
+	const expiredDialog = useDialogState<StockIssueLine>();
 	const [materialsOpen, setMaterialsOpen] = useState(false);
 	const [orderLinesOpen, setOrderLinesOpen] = useState(false);
 	const waitingOrder = !!issue.sales_order && !salesOrder;
@@ -95,7 +103,9 @@ export function IssueLinesCard({
 		!!salesOrder &&
 		deliveryRows(salesOrder.lines, {}, issue.lines).length === 0;
 	const { openEdit, openCreate } = dialog;
-	const { removeLine, verifyLine } = useIssueMutations(issue.id);
+	const { removeLine, verifyLine, allowExpiredLine } = useIssueMutations(
+		issue.id,
+	);
 	const { mutateAsync: removeLineAsync } = removeLine;
 	const { mutateAsync: verifyAsync, isPending: verifying } = verifyLine;
 	const [initialLot, clearInitialLot] = useInitialLot({
@@ -146,8 +156,7 @@ export function IssueLinesCard({
 			allowedBinTypes: issueStrict(issue.issue_type)
 				? ["PRESERVATION"]
 				: undefined,
-			allowedStatuses: issueLotStatuses[issue.issue_type],
-			rejectExpired: issueStrict(issue.issue_type),
+			...issueLotRules(issue.issue_type, mode),
 		});
 		if (scan.kind !== "lot") return scan.feedback;
 		const item = scan.prefill.lot.item;
@@ -210,7 +219,38 @@ export function IssueLinesCard({
 				col.display({
 					id: "lot",
 					header: "Lô",
-					cell: ({ row: { original: line } }) => <LotCell lot={line.lot} />,
+					cell: ({ row: { original: line } }) => (
+						<div className="space-y-1">
+							<LotCell lot={line.lot} />
+							{line.expired_use ? (
+								<div className="max-w-56 text-xs text-amber-700 dark:text-amber-400">
+									<div className="font-medium">Đã cho dùng lô hết hạn</div>
+									<div>{line.expired_use.reason}</div>
+									<div className="text-muted-foreground">
+										{userName(line.expired_use.allowed_by)} ·{" "}
+										{formatDateTime(line.expired_use.allowed_at)}
+									</div>
+								</div>
+							) : (
+								askExpired &&
+								line.needs_expired_use &&
+								(canAllowExpired ? (
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => expiredDialog.openEdit(line)}
+									>
+										<ClockAlertIcon />
+										Cho dùng lô hết hạn
+									</Button>
+								) : (
+									<div className="text-xs text-destructive">
+										Chờ người được phép cho dùng
+									</div>
+								))
+							)}
+						</div>
+					),
 				}),
 				col.display({
 					id: "bin",
@@ -391,6 +431,9 @@ export function IssueLinesCard({
 					: []),
 			]),
 		[
+			askExpired,
+			canAllowExpired,
+			expiredDialog.openEdit,
 			canEdit,
 			canWeigh,
 			isDraft,
@@ -529,6 +572,26 @@ export function IssueLinesCard({
 					onOpenChange={setOrderLinesOpen}
 					issue={issue}
 					order={salesOrder}
+				/>
+			)}
+			{expiredDialog.target && (
+				<ConfirmDialog
+					key={`x-${expiredDialog.key}`}
+					open={expiredDialog.open}
+					onOpenChange={expiredDialog.onOpenChange}
+					title={`Cho dùng lô ${expiredDialog.target.lot.lot_code}?`}
+					description="Lô vẫn mang nhãn hết hạn. Mẻ dùng lô này được đánh dấu và chưa bán được cho tới khi có kết quả kiểm nghiệm đạt, hoặc lô được đánh giá lại đạt."
+					confirmLabel="Cho dùng"
+					reason="required"
+					reasonLabel="Lý do cho dùng"
+					onConfirm={(reason) => {
+						const lineId = expiredDialog.target?.id;
+						if (!lineId) return;
+						return runAction(
+							() => allowExpiredLine.mutateAsync({ lineId, reason }),
+							"Đã cho dùng lô hết hạn",
+						);
+					}}
 				/>
 			)}
 			{weighDialog.target && (

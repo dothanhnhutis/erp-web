@@ -151,6 +151,11 @@ function BatchCard({
 							</Badge>
 						)
 					)}
+					{order.used_expired_lots.length > 0 && (
+						<Badge variant="destructive">
+							Dùng lô hết hạn: {order.used_expired_lots.join(", ")}
+						</Badge>
+					)}
 				</CardTitle>
 				<CardDescription className="break-words">
 					{order.item.code} — {order.item.name} ·{" "}

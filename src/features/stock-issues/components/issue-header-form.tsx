@@ -328,8 +328,8 @@ export function IssueHeaderForm({
 				<CardTitle>Thông tin phiếu</CardTitle>
 				<CardDescription>
 					Dòng xuất có thể bỏ trống lô / vị trí để hệ thống chọn theo FEFO (hết
-					hạn trước xuất trước). Xuất sản xuất / bán chỉ lấy lô đã duyệt, còn
-					hạn, ở vị trí lưu trữ.
+					hạn trước xuất trước). Khi xuất sản xuất / bán, hệ thống chỉ tự chọn
+					lô đã duyệt, còn hạn, ở vị trí lưu trữ.
 				</CardDescription>
 			</CardHeader>
 			<CardForm onSubmit={() => form.handleSubmit()}>

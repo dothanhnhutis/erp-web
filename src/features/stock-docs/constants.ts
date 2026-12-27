@@ -1,3 +1,4 @@
+import type { OperationMode } from "#/api/operation-mode-api";
 import type {
 	AdjustmentReason,
 	BinType,
@@ -91,7 +92,8 @@ export const issueTypeOptions: SelectOption<IssueType>[] = [
 	{
 		value: "SALE",
 		label: issueTypeLabels.SALE,
-		description: "Chỉ lô đã duyệt, còn hạn, ở vị trí lưu trữ",
+		description:
+			"Chỉ lô đã duyệt, còn hạn, ở vị trí lưu trữ",
 	},
 	{
 		value: "QC_SAMPLE",
@@ -120,6 +122,22 @@ export const issueLotStatuses: Record<IssueType, readonly LotStatus[]> = {
 
 export const issueStrict = (type: IssueType) =>
 	type === "PRODUCTION" || type === "SALE";
+
+export function issueLotRules(
+	type: IssueType,
+	mode: OperationMode | undefined,
+): {
+	allowedStatuses: readonly LotStatus[];
+	rejectExpired: boolean;
+	rejectSaleBlocked: boolean;
+} {
+	const relaxed = type === "PRODUCTION" && mode === "BASIC";
+	return {
+		allowedStatuses: relaxed ? ["RELEASED", "RETEST"] : issueLotStatuses[type],
+		rejectExpired: issueStrict(type) && !relaxed,
+		rejectSaleBlocked: type === "SALE",
+	};
+}
 
 export type AdjustmentDirection = "increase" | "decrease";
 

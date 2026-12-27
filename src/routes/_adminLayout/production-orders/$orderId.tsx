@@ -6,6 +6,8 @@ import { PageHeader } from "#/components/common/page-header";
 import { RichTextView } from "#/components/common/rich-text/rich-text-view";
 import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { StatusBadge } from "#/components/common/status-badge";
+import { WarningBox } from "#/components/common/warning-box";
+import { Badge } from "#/components/ui/badge";
 import {
 	Card,
 	CardContent,
@@ -87,6 +89,9 @@ function ProductionOrderDetailPage() {
 					<span className="flex flex-wrap items-center gap-3">
 						<span className="font-mono">{order.order_number}</span>
 						<StatusBadge status={order.status} map={orderStatusMap} />
+						{order.used_expired_lots.length > 0 && (
+							<Badge variant="destructive">Có dùng lô hết hạn</Badge>
+						)}
 					</span>
 				}
 				description={
@@ -121,6 +126,17 @@ function ProductionOrderDetailPage() {
 					/>
 				}
 			/>
+
+			{order.used_expired_lots.length > 0 && (
+				<WarningBox>
+					Mẻ này đã dùng lô hết hạn:{" "}
+					<span className="font-mono">
+						{order.used_expired_lots.join(", ")}
+					</span>
+					. Lô ra chỉ bán được khi có kết quả kiểm nghiệm đạt, hoặc khi các lô
+					trên đã được đánh giá lại đạt.
+				</WarningBox>
+			)}
 
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<Tabs

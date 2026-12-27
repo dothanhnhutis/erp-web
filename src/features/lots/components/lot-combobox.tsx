@@ -28,12 +28,14 @@ export type LotOption = Pick<
 > & {
 	item: ItemRef;
 	qty_base?: string;
+	sale_blocked?: boolean;
 };
 
 export function LotCombobox({
 	filter,
 	allowedStatuses,
 	rejectExpired,
+	rejectSaleBlocked,
 	placeholder = "Tìm mã lô, hàng hoá...",
 	...props
 }: Pick<
@@ -50,6 +52,7 @@ export function LotCombobox({
 	filter?: Pick<LotListQuery, "item_id" | "has_stock" | "status">;
 	allowedStatuses?: readonly LotStatus[];
 	rejectExpired?: boolean;
+	rejectSaleBlocked?: boolean;
 }) {
 	return (
 		<EntityCombobox<LotOption>
@@ -69,7 +72,8 @@ export function LotCombobox({
 			getLabel={(x) => `${x.lot_code} — ${x.item.code}`}
 			isItemDisabled={(x) =>
 				(!!allowedStatuses && !allowedStatuses.includes(x.status)) ||
-				(!!rejectExpired && x.is_expired)
+				(!!rejectExpired && x.is_expired) ||
+				(!!rejectSaleBlocked && !!x.sale_blocked)
 			}
 			contentClassName="min-w-96"
 			renderItem={(x) => (
@@ -88,6 +92,9 @@ export function LotCombobox({
 							HSD {formatPartialDate(x.expiry_date)}
 							{x.is_expired && " (hết hạn)"}
 						</span>
+						{x.sale_blocked && (
+							<span className="text-destructive">chưa được bán</span>
+						)}
 						{x.qty_base !== undefined && (
 							<span className="ml-auto font-medium text-foreground tabular-nums">
 								{formatNumber(x.qty_base)} {x.item.base_uom_code}

@@ -34,6 +34,7 @@ export const PERMISSION_GROUPS: { label: string; prefixes: string[] }[] = [
 	{ label: "Công thức (BOM)", prefixes: ["BOM_"] },
 	{ label: "Lệnh sản xuất", prefixes: ["PRODUCTION_ORDER_"] },
 	{ label: "In nhãn", prefixes: ["LABEL_"] },
+	{ label: "Chế độ vận hành", prefixes: ["OPERATION_MODE_"] },
 ];
 
 export const OTHER_PERMISSION_GROUP = "Khác";

@@ -3,6 +3,7 @@ import globalServices from "#/api/global";
 import type {
 	LotDetail,
 	LotQcInput,
+	RecordLotTestInput,
 	ReevaluateLotInput,
 	ReplacePackagesInput,
 } from "#/api/lot-api";
@@ -44,6 +45,13 @@ export function useLotMutations(id: string) {
 					queryKey: lotKeys.all,
 					predicate: (q) => q.queryKey[2] !== id,
 				});
+				void queryClient.invalidateQueries({ queryKey: ["stock"] });
+			},
+		}),
+		recordTest: useMutation({
+			mutationFn: (input: RecordLotTestInput) => api.recordTest(id, input),
+			onSuccess: async ({ data }) => {
+				await apply(data);
 				void queryClient.invalidateQueries({ queryKey: ["stock"] });
 			},
 		}),

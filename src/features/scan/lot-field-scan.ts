@@ -31,6 +31,7 @@ export async function lotFieldScan(
 		allowedBinTypes?: readonly BinType[];
 		allowedStatuses?: readonly LotStatus[];
 		rejectExpired?: boolean;
+		rejectSaleBlocked?: boolean;
 		requireStock?: boolean;
 	},
 ): Promise<LotFieldScan> {

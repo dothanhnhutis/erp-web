@@ -44,6 +44,7 @@ export type ProductionOrder = {
 	status: ProductionOrderStatus;
 	notes: string | null;
 	produced_qty_base: Decimal | null;
+	used_expired_lots: string[];
 	created_by: UserRef;
 	released_by: UserRef | null;
 	released_at: string | null;
@@ -265,6 +266,7 @@ export type DossierOrder = {
 	status: ProductionOrderStatus;
 	item: ItemRef;
 	market_lot_code: string | null;
+	used_expired_lots: string[];
 };
 
 export type DossierFile = { original_name: string; size_bytes: number };

@@ -48,6 +48,7 @@ export function prefillFromScan(
 			status: lot.status,
 			expiry_date: lot.expiry_date,
 			is_expired: lot.is_expired,
+			sale_blocked: lot.sale_blocked,
 			item: lot.item,
 			qty_base: lot.qty_base,
 		},
@@ -85,12 +86,18 @@ export function describeScan(result: ScanResult) {
 }
 
 export function lotProblem(
-	lot: Pick<LotOption, "lot_code" | "status" | "is_expired">,
-	options: { allowedStatuses?: readonly LotStatus[]; rejectExpired?: boolean },
+	lot: Pick<LotOption, "lot_code" | "status" | "is_expired" | "sale_blocked">,
+	options: {
+		allowedStatuses?: readonly LotStatus[];
+		rejectExpired?: boolean;
+		rejectSaleBlocked?: boolean;
+	},
 ) {
 	if (options.allowedStatuses && !options.allowedStatuses.includes(lot.status))
 		return `Lô ${lot.lot_code} đang "${lotStatusMap[lot.status].label}", không dùng được cho phiếu này`;
 	if (options.rejectExpired && lot.is_expired)
 		return `Lô ${lot.lot_code} đã hết hạn`;
+	if (options.rejectSaleBlocked && lot.sale_blocked)
+		return `Lô ${lot.lot_code} có dùng lô nguyên liệu hết hạn, chưa có kết quả kiểm nghiệm đạt nên chưa bán được`;
 	return null;
 }

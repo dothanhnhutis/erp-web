@@ -16,8 +16,10 @@ import type {
 	LotDetail,
 	LotReevaluation,
 	LotStatusEvent,
+	LotTest,
+	ReevaluationResult,
 } from "#/api/lot-api";
-import type { VendorLotRef } from "#/api/stock-types";
+import type { UserRef, VendorLotRef } from "#/api/stock-types";
 import {
 	HistoryCard,
 	Timeline,
@@ -77,6 +79,7 @@ export function LotInfoTab({ lot }: { lot: LotDetail }) {
 				<LotBalancesCard lot={lot} />
 			</div>
 			<div className="space-y-6">
+				{lot.tests.length > 0 && <TestsCard lot={lot} />}
 				{lot.reevaluations.length > 0 && <ReevaluationsCard lot={lot} />}
 				<QcHistoryCard events={lot.qc_events} />
 				<LotCostCard lotId={lot.id} baseUomCode={lot.item.base_uom_code} />
@@ -250,7 +253,13 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 						</InfoItem>
 					)}
 					{lot.released_at && (
-						<InfoItem label="Duyệt QC gần nhất">
+						<InfoItem
+							label={
+								lot.release_basis === "QC"
+									? "Duyệt QC gần nhất"
+									: "Kho tiếp nhận"
+							}
+						>
 							{userName(lot.released_by)} · {formatDateTime(lot.released_at)}
 						</InfoItem>
 					)}
@@ -627,6 +636,36 @@ function QcHistoryCard({ events }: { events: LotStatusEvent[] }) {
 	);
 }
 
+function TestsCard({ lot }: { lot: LotDetail }) {
+	return (
+		<HistoryCard title="Kết quả kiểm nghiệm">
+			<Timeline>
+				{lot.tests.map((t) => (
+					<TestItem key={t.id} lotId={lot.id} test={t} />
+				))}
+			</Timeline>
+		</HistoryCard>
+	);
+}
+
+function TestItem({ lotId, test: t }: { lotId: string; test: LotTest }) {
+	return (
+		<EvidenceItem
+			result={t.result}
+			by={t.created_by}
+			at={t.created_at}
+			details={[
+				t.lab_name,
+				t.report_no && `Số ${t.report_no}`,
+				`Ngày kiểm ${formatDate(t.tested_on)}`,
+			]}
+			notes={t.notes}
+			fileName={t.file.original_name}
+			onDownload={() => globalServices.lot.downloadTestFile(lotId, t.id)}
+		/>
+	);
+}
+
 function ReevaluationsCard({ lot }: { lot: LotDetail }) {
 	return (
 		<HistoryCard title="Đánh giá lại">
@@ -646,43 +685,71 @@ function ReevaluationItem({
 	lotId: string;
 	reevaluation: LotReevaluation;
 }) {
-	const details = [
-		r.lab_name,
-		r.report_no && `Số ${r.report_no}`,
-		`Ngày kiểm ${formatDate(r.tested_on)}`,
-		r.new_expiry_date &&
-			`HSD ${r.old_expiry_date ? formatDate(r.old_expiry_date) : "—"} → ${formatDate(r.new_expiry_date)}`,
-		r.new_retest_date && `Kiểm lại ${formatDate(r.new_retest_date)}`,
-	].filter(Boolean);
+	return (
+		<EvidenceItem
+			result={r.result}
+			label={reevaluationMethodLabels[r.method]}
+			by={r.created_by}
+			at={r.created_at}
+			details={[
+				r.lab_name,
+				r.report_no && `Số ${r.report_no}`,
+				`Ngày kiểm ${formatDate(r.tested_on)}`,
+				r.new_expiry_date &&
+					`HSD ${r.old_expiry_date ? formatDate(r.old_expiry_date) : "—"} → ${formatDate(r.new_expiry_date)}`,
+				r.new_retest_date && `Kiểm lại ${formatDate(r.new_retest_date)}`,
+			]}
+			notes={r.notes}
+			fileName={r.file.original_name}
+			onDownload={() =>
+				globalServices.lot.downloadReevaluationFile(lotId, r.id)
+			}
+		/>
+	);
+}
+
+function EvidenceItem({
+	result,
+	label,
+	by,
+	at,
+	details,
+	notes,
+	fileName,
+	onDownload,
+}: {
+	result: ReevaluationResult;
+	label?: string;
+	by: UserRef;
+	at: string;
+	details: (string | null)[];
+	notes: string | null;
+	fileName: string;
+	onDownload: Parameters<typeof openSignedUrl>[0];
+}) {
 	return (
 		<li className="text-sm">
 			<span className="absolute -left-1.5 mt-1.5 size-3 rounded-full border-2 border-background bg-muted-foreground/40" />
 			<div className="flex flex-wrap items-center gap-1.5">
-				<Badge variant={r.result === "PASS" ? "outline" : "destructive"}>
-					{reevaluationResultLabels[r.result]}
+				<Badge variant={result === "PASS" ? "outline" : "destructive"}>
+					{reevaluationResultLabels[result]}
 				</Badge>
-				<span className="text-muted-foreground">
-					{reevaluationMethodLabels[r.method]}
-				</span>
+				{label && <span className="text-muted-foreground">{label}</span>}
 			</div>
 			<div className="mt-1 text-xs text-muted-foreground">
-				{userName(r.created_by)} · {formatDateTime(r.created_at)}
+				{userName(by)} · {formatDateTime(at)}
 			</div>
 			<div className="mt-1 space-y-1 rounded-xl bg-muted/50 px-3 py-2 text-xs">
-				<div>{details.join(" · ")}</div>
-				{r.notes && <div className="whitespace-pre-line">{r.notes}</div>}
+				<div>{details.filter(Boolean).join(" · ")}</div>
+				{notes && <div className="whitespace-pre-line">{notes}</div>}
 				<Button
 					variant="link"
 					size="sm"
 					className="h-auto p-0 text-xs"
-					onClick={() =>
-						openSignedUrl(() =>
-							globalServices.lot.downloadReevaluationFile(lotId, r.id),
-						)
-					}
+					onClick={() => openSignedUrl(onDownload)}
 				>
 					<DownloadIcon />
-					{r.file.original_name}
+					{fileName}
 				</Button>
 			</div>
 		</li>

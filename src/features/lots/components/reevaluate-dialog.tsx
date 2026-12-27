@@ -1,6 +1,5 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { FileUpIcon } from "lucide-react";
 import * as z from "zod";
 import type {
 	Lot,
@@ -16,22 +15,14 @@ import {
 	TextFormField,
 } from "#/components/common/form-fields";
 import { Checkbox } from "#/components/ui/checkbox";
-import {
-	Field,
-	FieldDescription,
-	FieldError,
-	FieldLabel,
-} from "#/components/ui/field";
+import { Field, FieldDescription, FieldLabel } from "#/components/ui/field";
 import { toast } from "#/components/ui/toast";
-import { applyServerErrors, toFieldErrors } from "#/lib/form-errors";
-import { formatFileSize, todayVN } from "#/lib/format";
+import { applyServerErrors } from "#/lib/form-errors";
+import { todayVN } from "#/lib/format";
 import { formatPartialDate } from "#/lib/partial-date";
 import { useLotMutations } from "../hooks";
 import { lotsListQueryOptions } from "../queries";
-
-const MAX_BYTES = 20 * 1024 * 1024;
-const ACCEPT = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-const ACCEPT_EXT = /\.(pdf|jpe?g|png|webp)$/i;
+import { EvidenceFileField } from "./evidence-file-field";
 
 export const reevaluationMethodLabels: Record<ReevaluationMethod, string> = {
 	VENDOR_COA: "COA / thư gia hạn của NCC",
@@ -313,73 +304,17 @@ export function ReevaluateDialog({
 			</div>
 
 			<form.Field name="file">
-				{(field) => {
-					const file = field.state.value;
-					return (
-						<Field data-invalid={field.state.meta.errors.length > 0}>
-							<FieldLabel htmlFor={field.name}>
-								File bằng chứng<span className="text-destructive">*</span>
-							</FieldLabel>
-							<label
-								htmlFor={field.name}
-								className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed p-4 text-sm transition-colors hover:bg-muted/50"
-							>
-								<FileUpIcon className="size-5 shrink-0 text-muted-foreground" />
-								{file ? (
-									<span className="min-w-0">
-										<span className="block truncate font-medium">
-											{file.name}
-										</span>
-										<span className="text-xs text-muted-foreground">
-											{formatFileSize(file.size)}
-										</span>
-									</span>
-								) : (
-									<span className="text-muted-foreground">
-										{method === "VENDOR_COA"
-											? "COA mới / thư gia hạn của NCC"
-											: "Phiếu kết quả kiểm nghiệm"}{" "}
-										— PDF hoặc ảnh, tối đa 20 MB
-									</span>
-								)}
-							</label>
-							<input
-								id={field.name}
-								type="file"
-								accept={[
-									...ACCEPT,
-									".pdf",
-									".jpg",
-									".jpeg",
-									".png",
-									".webp",
-								].join(",")}
-								className="sr-only"
-								onChange={(e) => {
-									const picked = e.target.files?.[0] ?? null;
-									e.target.value = "";
-									if (!picked) return;
-									if (
-										!ACCEPT.includes(picked.type) &&
-										!ACCEPT_EXT.test(picked.name)
-									) {
-										toast.add({
-											type: "error",
-											title: "Chỉ nhận PDF hoặc ảnh",
-										});
-										return;
-									}
-									if (picked.size > MAX_BYTES) {
-										toast.add({ type: "error", title: "File tối đa 20 MB" });
-										return;
-									}
-									field.handleChange(picked);
-								}}
-							/>
-							<FieldError errors={toFieldErrors(field.state.meta.errors)} />
-						</Field>
-					);
-				}}
+				{(field) => (
+					<EvidenceFileField
+						field={field}
+						label="File bằng chứng"
+						hint={
+							method === "VENDOR_COA"
+								? "COA mới / thư gia hạn của NCC"
+								: "Phiếu kết quả kiểm nghiệm"
+						}
+					/>
+				)}
 			</form.Field>
 
 			{method === "VENDOR_COA" && lot.vendor_lot && (

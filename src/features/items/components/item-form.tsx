@@ -319,7 +319,7 @@ export function ItemForm({ item }: { item?: Item }) {
 												<CheckboxFormField
 													field={field}
 													label="Kiểm nhập (QC)"
-													description="Hàng mới nhập ở trạng thái chờ QC, chỉ xuất được sau khi duyệt."
+													description="Chế độ GMP: hàng mới nhập chờ QC duyệt mới xuất được. Chế độ Cơ bản: kho đối chiếu khớp là dùng được."
 													disabled={readOnly || !tracked}
 												/>
 											)}

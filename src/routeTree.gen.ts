@@ -50,6 +50,7 @@ import { Route as AdminLayoutLotsIndexRouteImport } from './routes/_adminLayout/
 import { Route as AdminLayoutLotsLotIdRouteImport } from './routes/_adminLayout/lots/$lotId'
 import { Route as AdminLayoutMarketLotsIndexRouteImport } from './routes/_adminLayout/market-lots/index'
 import { Route as AdminLayoutMarketLotsCodeRouteImport } from './routes/_adminLayout/market-lots/$code'
+import { Route as AdminLayoutOperationModeIndexRouteImport } from './routes/_adminLayout/operation-mode/index'
 import { Route as AdminLayoutPackagesScanRouteImport } from './routes/_adminLayout/packages/scan'
 import { Route as AdminLayoutPayablesIndexRouteImport } from './routes/_adminLayout/payables/index'
 import { Route as AdminLayoutProductionOrdersIndexRouteImport } from './routes/_adminLayout/production-orders/index'
@@ -340,6 +341,12 @@ const AdminLayoutMarketLotsCodeRoute =
   AdminLayoutMarketLotsCodeRouteImport.update({
     id: '/market-lots/$code',
     path: '/market-lots/$code',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutOperationModeIndexRoute =
+  AdminLayoutOperationModeIndexRouteImport.update({
+    id: '/operation-mode/',
+    path: '/operation-mode/',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
 const AdminLayoutPackagesScanRoute = AdminLayoutPackagesScanRouteImport.update({
@@ -795,6 +802,7 @@ export interface FileRoutesByFullPath {
   '/items/': typeof AdminLayoutItemsIndexRoute
   '/lots/': typeof AdminLayoutLotsIndexRoute
   '/market-lots/': typeof AdminLayoutMarketLotsIndexRoute
+  '/operation-mode/': typeof AdminLayoutOperationModeIndexRoute
   '/payables/': typeof AdminLayoutPayablesIndexRoute
   '/production-orders/': typeof AdminLayoutProductionOrdersIndexRoute
   '/production-plans/': typeof AdminLayoutProductionPlansIndexRoute
@@ -898,6 +906,7 @@ export interface FileRoutesByTo {
   '/items': typeof AdminLayoutItemsIndexRoute
   '/lots': typeof AdminLayoutLotsIndexRoute
   '/market-lots': typeof AdminLayoutMarketLotsIndexRoute
+  '/operation-mode': typeof AdminLayoutOperationModeIndexRoute
   '/payables': typeof AdminLayoutPayablesIndexRoute
   '/production-orders': typeof AdminLayoutProductionOrdersIndexRoute
   '/production-plans': typeof AdminLayoutProductionPlansIndexRoute
@@ -1006,6 +1015,7 @@ export interface FileRoutesById {
   '/_adminLayout/items/': typeof AdminLayoutItemsIndexRoute
   '/_adminLayout/lots/': typeof AdminLayoutLotsIndexRoute
   '/_adminLayout/market-lots/': typeof AdminLayoutMarketLotsIndexRoute
+  '/_adminLayout/operation-mode/': typeof AdminLayoutOperationModeIndexRoute
   '/_adminLayout/payables/': typeof AdminLayoutPayablesIndexRoute
   '/_adminLayout/production-orders/': typeof AdminLayoutProductionOrdersIndexRoute
   '/_adminLayout/production-plans/': typeof AdminLayoutProductionPlansIndexRoute
@@ -1113,6 +1123,7 @@ export interface FileRouteTypes {
     | '/items/'
     | '/lots/'
     | '/market-lots/'
+    | '/operation-mode/'
     | '/payables/'
     | '/production-orders/'
     | '/production-plans/'
@@ -1216,6 +1227,7 @@ export interface FileRouteTypes {
     | '/items'
     | '/lots'
     | '/market-lots'
+    | '/operation-mode'
     | '/payables'
     | '/production-orders'
     | '/production-plans'
@@ -1323,6 +1335,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/items/'
     | '/_adminLayout/lots/'
     | '/_adminLayout/market-lots/'
+    | '/_adminLayout/operation-mode/'
     | '/_adminLayout/payables/'
     | '/_adminLayout/production-orders/'
     | '/_adminLayout/production-plans/'
@@ -1647,6 +1660,13 @@ declare module '@tanstack/react-router' {
       path: '/market-lots/$code'
       fullPath: '/market-lots/$code'
       preLoaderRoute: typeof AdminLayoutMarketLotsCodeRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/operation-mode/': {
+      id: '/_adminLayout/operation-mode/'
+      path: '/operation-mode'
+      fullPath: '/operation-mode/'
+      preLoaderRoute: typeof AdminLayoutOperationModeIndexRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/packages/scan': {
@@ -2186,6 +2206,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutItemsIndexRoute: typeof AdminLayoutItemsIndexRoute
   AdminLayoutLotsIndexRoute: typeof AdminLayoutLotsIndexRoute
   AdminLayoutMarketLotsIndexRoute: typeof AdminLayoutMarketLotsIndexRoute
+  AdminLayoutOperationModeIndexRoute: typeof AdminLayoutOperationModeIndexRoute
   AdminLayoutPayablesIndexRoute: typeof AdminLayoutPayablesIndexRoute
   AdminLayoutProductionOrdersIndexRoute: typeof AdminLayoutProductionOrdersIndexRoute
   AdminLayoutProductionPlansIndexRoute: typeof AdminLayoutProductionPlansIndexRoute
@@ -2292,6 +2313,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutItemsIndexRoute: AdminLayoutItemsIndexRoute,
   AdminLayoutLotsIndexRoute: AdminLayoutLotsIndexRoute,
   AdminLayoutMarketLotsIndexRoute: AdminLayoutMarketLotsIndexRoute,
+  AdminLayoutOperationModeIndexRoute: AdminLayoutOperationModeIndexRoute,
   AdminLayoutPayablesIndexRoute: AdminLayoutPayablesIndexRoute,
   AdminLayoutProductionOrdersIndexRoute: AdminLayoutProductionOrdersIndexRoute,
   AdminLayoutProductionPlansIndexRoute: AdminLayoutProductionPlansIndexRoute,

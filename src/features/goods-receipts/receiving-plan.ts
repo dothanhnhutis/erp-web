@@ -1,7 +1,13 @@
 import type { PurchaseOrderDetail } from "#/api/purchase-order-api";
+import type { BinType } from "#/api/stock-types";
 import type { Bin, Zone, ZoneType } from "#/api/warehouse-api";
 import { itemTypeLabels } from "#/features/items/constants";
 import { dec } from "#/lib/decimal";
+
+export const receivingBinNames: Partial<Record<BinType, string>> = {
+	TEMPORARY: "vị trí tạm trữ",
+	PRESERVATION: "vị trí lưu trữ",
+};
 
 export type PendingPoLine = {
 	poNumber: string;
@@ -41,11 +47,12 @@ export function receivingPlan(
 	pending: Map<ZoneType, PendingPoLine[]>,
 	locationCode: string,
 	zones: readonly Zone[],
-	temporaryBins: readonly Bin[],
+	bins: readonly Bin[],
+	binType: BinType = "TEMPORARY",
 ): ReceivingNeed[] {
 	const zoneById = new Map(zones.map((z) => [z.id, z]));
-	const sortedBins = [...temporaryBins]
-		.filter((b) => b.is_usable && b.bin_type === "TEMPORARY")
+	const sortedBins = [...bins]
+		.filter((b) => b.is_usable && b.bin_type === binType)
 		.sort(
 			(a, b) =>
 				a.zone.code.localeCompare(b.zone.code) || a.code.localeCompare(b.code),
@@ -59,7 +66,7 @@ export function receivingPlan(
 		const problem = !hasZone
 			? `Kho ${locationCode} chưa có khu vực "${label}" đang dùng`
 			: !defaultBin
-				? `Khu "${label}" của kho ${locationCode} chưa có vị trí tạm trữ đang dùng`
+				? `Khu "${label}" của kho ${locationCode} chưa có ${receivingBinNames[binType]} đang dùng`
 				: null;
 		return { zoneType, label, lines, defaultBin, problem };
 	});

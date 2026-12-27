@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MegaphoneIcon } from "lucide-react";
 import * as z from "zod";
 import { PageHeader } from "#/components/common/page-header";
-import { StatusBadge } from "#/components/common/status-badge";
+import { WarningBox } from "#/components/common/warning-box";
 import { Badge } from "#/components/ui/badge";
 import { buttonVariants } from "#/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
@@ -11,13 +11,13 @@ import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
 import { itemDetailQueryOptions } from "#/features/items/queries";
 import { PrintLotStatusButton } from "#/features/labels/components/print-buttons";
+import { LotFlags, LotStatusBadge } from "#/features/lots/components/lot-flags";
 import { LotInfoTab } from "#/features/lots/components/lot-info-tab";
 import { LotMovementsTab } from "#/features/lots/components/lot-movements-tab";
 import { LotPackagesTab } from "#/features/lots/components/lot-packages-tab";
 import { LotQcActions } from "#/features/lots/components/lot-qc-actions";
 import { LotTraceTab } from "#/features/lots/components/lot-trace-tab";
 import { lotDetailQueryOptions } from "#/features/lots/queries";
-import { lotStatusMap } from "#/features/stock-docs/constants";
 import { formatNumber } from "#/lib/format";
 
 const TABS = ["info", "packages", "movements", "trace"] as const;
@@ -54,11 +54,12 @@ function LotDetailPage() {
 				title={
 					<span className="flex flex-wrap items-center gap-3">
 						<span className="font-mono">{lot.lot_code}</span>
-						<StatusBadge status={lot.status} map={lotStatusMap} />
+						<LotStatusBadge lot={lot} />
 						{lot.is_expired && <Badge variant="destructive">Hết hạn</Badge>}
 						{lot.expiry_extended && (
 							<Badge variant="outline">Đã gia hạn HSD</Badge>
 						)}
+						<LotFlags lot={lot} />
 					</span>
 				}
 				description={`${lot.item.code} — ${lot.item.name} · Tồn ${formatNumber(lot.qty_base)} ${lot.item.base_uom_code}`}
@@ -77,6 +78,14 @@ function LotDetailPage() {
 					</>
 				}
 			/>
+
+			{lot.sale_blocked && lot.status !== "REJECTED" && (
+				<WarningBox>
+					Mẻ này có dùng lô hết hạn chưa đánh giá lại nên chưa bán được. Nhập
+					kết quả kiểm nghiệm đạt cho lô này, hoặc đánh giá lại lô nguyên liệu
+					hết hạn, thì mới xuất bán được.
+				</WarningBox>
+			)}
 
 			<Tabs
 				value={tab}

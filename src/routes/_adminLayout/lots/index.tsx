@@ -14,7 +14,6 @@ import {
 import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
-import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { requirePermission } from "#/features/auth/guards";
@@ -24,11 +23,12 @@ import {
 	PrintLotPackagesButton,
 	PrintLotStatusButton,
 } from "#/features/labels/components/print-buttons";
+import { LotFlags, LotStatusBadge } from "#/features/lots/components/lot-flags";
+import { LOT_PENDINGS, lotPendingOptions } from "#/features/lots/constants";
 import { lotsListQueryOptions } from "#/features/lots/queries";
 import { DocLink } from "#/features/stock-docs/components/doc-link";
 import {
 	LOT_STATUSES,
-	lotStatusMap,
 	lotStatusOptions,
 	MAX_PREFILL_LOTS,
 } from "#/features/stock-docs/constants";
@@ -53,6 +53,7 @@ const searchSchema = listSearchSchema.extend({
 	item_id: idSearchSchema,
 	vendor_lot_id: idSearchSchema,
 	status: enumSearch(LOT_STATUSES),
+	pending: enumSearch(LOT_PENDINGS),
 	bin_type: z
 		.enum(["TEMPORARY", "PRESERVATION", "DISPOSAL", "RETURNS"])
 		.optional()
@@ -119,18 +120,18 @@ const columns = [
 				lot.vendor_lot ? (
 					<div className="text-xs">
 						<div className="font-mono">{lot.vendor_lot.vendor_lot_code}</div>
-						{!lot.vendor_lot.has_coa && (
-							<div className="text-amber-700 dark:text-amber-400">Chưa COA</div>
-						)}
 					</div>
 				) : (
 					<span className="text-muted-foreground">—</span>
 				),
 		}),
 		col.accessor("status", {
-			header: "QC",
-			cell: ({ getValue }) => (
-				<StatusBadge status={getValue()} map={lotStatusMap} />
+			header: "Trạng thái",
+			cell: ({ row: { original: lot } }) => (
+				<div className="flex max-w-56 flex-wrap gap-1">
+					<LotStatusBadge lot={lot} />
+					<LotFlags lot={lot} />
+				</div>
 			),
 		}),
 		col.accessor("expiry_date", {
@@ -275,6 +276,12 @@ function LotsPage() {
 						/>
 					</>
 				)}
+				<FilterSelect
+					value={search.pending}
+					onChange={(pending) => setFilter({ pending })}
+					options={lotPendingOptions}
+					allLabel="Việc còn thiếu: tất cả"
+				/>
 				{preset !== "expired" && (
 					<FilterSelect
 						value={search.has_stock}

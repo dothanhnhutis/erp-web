@@ -6,6 +6,8 @@ import type {
 	GoodsReceiptDetail,
 	GoodsReceiptLine,
 	GrLineInput,
+	ReceiptCheck,
+	ReceiptCheckMethod,
 	UpdateGrLineInput,
 } from "#/api/goods-receipt-api";
 import type { PurchaseOrderLine } from "#/api/purchase-order-api";
@@ -13,7 +15,9 @@ import type { NewVendorLotInput, VendorLotRef } from "#/api/stock-types";
 import type { ItemRef } from "#/api/vendor-api";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
+	CheckboxFormField,
 	FormField,
+	SelectFormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
@@ -39,6 +43,7 @@ import {
 } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
 import { itemDetailQueryOptions } from "#/features/items/queries";
+import { useOperationMode } from "#/features/operation-mode/queries";
 import { PRICE_LIMIT } from "#/features/purchase-orders/constants";
 import { poDetailQueryOptions } from "#/features/purchase-orders/queries";
 import {
@@ -78,6 +83,11 @@ import {
 	samePrecision,
 } from "#/lib/partial-date";
 import { priceGapWarning } from "#/lib/price-gap";
+import {
+	receiptCheckOptions,
+	receivingBinTypes,
+	sameCheck,
+} from "../constants";
 import { useGrMutations } from "../hooks";
 import { useOpenPurchaseOrders } from "./open-po-checklist";
 
@@ -113,6 +123,9 @@ const baseSchema = z
 		),
 		notes: optionalTextSchema(500, "Ghi chú dòng"),
 		delivery_note_no: optionalTextSchema(50, "Số phiếu giao hàng"),
+		check_method: z.string(),
+		check_matched: z.boolean(),
+		check_notes: optionalTextSchema(500, "Ghi chú đối chiếu"),
 	})
 	.superRefine((v, ctx) => {
 		const issue = (path: string, message: string) =>
@@ -125,6 +138,14 @@ const baseSchema = z
 				issue("new_expiry", SAME_PRECISION_MESSAGE);
 			else if (!expiryAfterMfg(v.new_mfg, v.new_expiry))
 				issue("new_expiry", "Hạn dùng phải sau ngày sản xuất");
+		}
+		if (!v.check_matched) {
+			if (!v.check_method)
+				issue("check_method", "Vui lòng chọn cách đối chiếu");
+			if (!v.check_notes.trim())
+				issue("check_notes", "Vui lòng ghi chỗ không khớp");
+			if (v.bin && v.bin.bin_type !== "TEMPORARY")
+				issue("bin", "Hàng không khớp phải để ở vị trí tạm trữ");
 		}
 	});
 
@@ -181,6 +202,9 @@ export function GrLineDialog({
 				: byPo
 					? ""
 					: lastDeliveryNote(gr.lines),
+			check_method: (line?.check.method ?? "") as string,
+			check_matched: line?.check.matched ?? true,
+			check_notes: line?.check.notes ?? "",
 		},
 		validators: {
 			onSubmit: line
@@ -221,6 +245,11 @@ export function GrLineDialog({
 			const notes = value.notes.trim();
 			const deliveryNote = value.delivery_note_no.trim();
 			const binId = (value.bin as BinOption).id;
+			const check: ReceiptCheck = {
+				method: (value.check_method || null) as ReceiptCheckMethod | null,
+				matched: value.check_matched,
+				notes: value.check_notes.trim() || null,
+			};
 			try {
 				if (!line) {
 					const input: GrLineInput = {
@@ -234,6 +263,7 @@ export function GrLineDialog({
 						package_count: packages,
 						notes: notes || null,
 						delivery_note_no: deliveryNote || null,
+						check,
 					};
 					if (poMode) input.po_line_id = value.po_line?.id;
 					else {
@@ -265,6 +295,7 @@ export function GrLineDialog({
 					if (notes !== (line.notes ?? "")) patch.notes = notes;
 					if (deliveryNote !== (line.delivery_note_no ?? ""))
 						patch.delivery_note_no = deliveryNote;
+					if (!sameCheck(check, line.check)) patch.check = check;
 					if (Object.keys(patch).length > 0)
 						await updateLine.mutateAsync({ lineId: line.id, input: patch });
 					toast.add({
@@ -328,12 +359,9 @@ export function GrLineDialog({
 	const requiresQc = line?.requires_qc ?? item.data?.requires_qc;
 	const itemType =
 		line?.item.item_type ?? poLine?.item.item_type ?? item.data?.item_type;
-	const allowedBins =
-		requiresQc === undefined
-			? undefined
-			: requiresQc
-				? (["TEMPORARY"] as const)
-				: (["PRESERVATION", "TEMPORARY"] as const);
+	const matched = useStore(form.store, (s) => s.values.check_matched);
+	const { mode, isBasic } = useOperationMode();
+	const allowedBins = receivingBinTypes(mode, requiresQc, matched);
 
 	const poLines = po.data?.lines ?? [];
 
@@ -624,11 +652,13 @@ export function GrLineDialog({
 						label="Vị trí nhận"
 						required
 						description={
-							requiresQc
-								? "Hàng cần kiểm nhập (QC): chỉ nhận vào vị trí tạm trữ."
-								: requiresQc === false
-									? "Vị trí lưu trữ hoặc tạm trữ."
-									: undefined
+							!matched
+								? "Hàng không khớp: để ở vị trí tạm trữ, lô bị giữ lại."
+								: allowedBins?.length === 1
+									? "Hàng cần kiểm nhập (QC): chỉ nhận vào vị trí tạm trữ."
+									: allowedBins
+										? "Vị trí lưu trữ hoặc tạm trữ."
+										: undefined
 						}
 					>
 						<BinCombobox
@@ -642,6 +672,49 @@ export function GrLineDialog({
 					</FormField>
 				)}
 			</form.Field>
+
+			<div className="space-y-4 rounded-2xl border p-4">
+				<div>
+					<div className="text-sm font-medium">Kho đối chiếu</div>
+					<p className="text-xs text-muted-foreground">
+						{isBasic
+							? "Hàng quản lý theo lô: phải chọn cách đối chiếu và có lô NCC thì mới ghi sổ được. Khớp thì lô dùng được ngay."
+							: "Ghi lại kho đã xem gì khi nhận hàng. QC vẫn duyệt lô sau khi ghi sổ."}
+					</p>
+				</div>
+				<div className="grid gap-4 sm:grid-cols-2">
+					<form.Field name="check_method">
+						{(field) => (
+							<SelectFormField
+								field={field}
+								label="Đối chiếu bằng"
+								options={receiptCheckOptions}
+								placeholder="Chưa đối chiếu"
+							/>
+						)}
+					</form.Field>
+					<form.Field name="check_matched">
+						{(field) => (
+							<CheckboxFormField
+								field={field}
+								label="Khớp thông tin"
+								description="Bỏ chọn nếu sai tên, số lô, hạn dùng hoặc bao bì hư."
+							/>
+						)}
+					</form.Field>
+				</div>
+				<form.Field name="check_notes">
+					{(field) => (
+						<TextareaFormField
+							field={field}
+							label={matched ? "Ghi chú đối chiếu" : "Chỗ không khớp"}
+							required={!matched}
+							rows={2}
+							maxLength={500}
+						/>
+					)}
+				</form.Field>
+			</div>
 
 			<div className="space-y-3 rounded-2xl border p-4">
 				<div className="flex flex-wrap items-center justify-between gap-2">

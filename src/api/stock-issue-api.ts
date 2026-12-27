@@ -101,6 +101,13 @@ export type DeliveryNote = {
 	} | null;
 };
 
+export type ExpiredUse = {
+	reason: string;
+	expiry_date: PartialDate | null;
+	allowed_by: UserRef;
+	allowed_at: string;
+};
+
 export type StockIssueLine = {
 	id: string;
 	line_no: number;
@@ -120,6 +127,8 @@ export type StockIssueLine = {
 	weighed_at: string | null;
 	verified_by: UserRef | null;
 	verified_at: string | null;
+	expired_use: ExpiredUse | null;
+	needs_expired_use: boolean;
 	notes: string | null;
 	created_at: string;
 	updated_at: string;
@@ -235,6 +244,13 @@ export class StockIssueApi {
 
 	verifyLine(id: string, lineId: string) {
 		return this.http.post<StockIssueDetail>(`/${id}/lines/${lineId}/verify`);
+	}
+
+	allowExpiredLine(id: string, lineId: string, reason: string) {
+		return this.http.post<StockIssueDetail>(
+			`/${id}/lines/${lineId}/allow-expired`,
+			{ reason },
+		);
 	}
 
 	post(id: string) {

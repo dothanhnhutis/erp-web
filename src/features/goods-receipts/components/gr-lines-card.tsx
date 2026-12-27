@@ -19,6 +19,7 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { usePermission } from "#/features/auth/permissions";
+import { useOperationMode } from "#/features/operation-mode/queries";
 import {
 	BinCell,
 	ItemCell,
@@ -30,6 +31,7 @@ import { useDialogState } from "#/hooks/use-dialog-state";
 import { dec } from "#/lib/decimal";
 import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { sameDecimal } from "#/lib/master-data";
+import { receiptCheckLabels } from "../constants";
 import { useGrMutations } from "../hooks";
 import { GrLineDialog } from "./gr-line-dialog";
 
@@ -55,6 +57,7 @@ export function GrLinesCard({
 	const { mutateAsync: removeLineAsync } = removeLine;
 	const currency = gr.currency;
 	const byPo = gr.source_type === "PURCHASE_ORDER";
+	const { isBasic } = useOperationMode();
 
 	const columns = useMemo(() => {
 		const money = (value: string) => formatMoney(value, currency);
@@ -141,6 +144,13 @@ export function GrLinesCard({
 					<VendorLotCell vendorLot={line.vendor_lot} />
 				),
 			}),
+			col.display({
+				id: "check",
+				header: "Đối chiếu",
+				cell: ({ row: { original: line } }) => (
+					<CheckCell line={line} pending={isBasic && !posted} />
+				),
+			}),
 			col.accessor("delivery_note_no", {
 				header: "Phiếu giao hàng",
 				meta: { className: "whitespace-nowrap font-mono text-xs" },
@@ -204,20 +214,22 @@ export function GrLinesCard({
 								),
 						}),
 					]
-				: [
-						col.display({
-							id: "qc",
-							header: "QC",
-							cell: ({ row: { original: line } }) =>
-								line.requires_qc ? (
-									<span className="text-xs text-amber-700 dark:text-amber-400">
-										Cần QC
-									</span>
-								) : (
-									<span className="text-xs text-muted-foreground">Không</span>
-								),
-						}),
-					]),
+				: isBasic
+					? []
+					: [
+							col.display({
+								id: "qc",
+								header: "QC",
+								cell: ({ row: { original: line } }) =>
+									line.requires_qc ? (
+										<span className="text-xs text-amber-700 dark:text-amber-400">
+											Cần QC
+										</span>
+									) : (
+										<span className="text-xs text-muted-foreground">Không</span>
+									),
+							}),
+						]),
 			...(canEdit
 				? [
 						col.display({
@@ -249,7 +261,7 @@ export function GrLinesCard({
 					]
 				: []),
 		]);
-	}, [currency, byPo, posted, canEdit, openEdit, removeLineAsync]);
+	}, [currency, byPo, posted, isBasic, canEdit, openEdit, removeLineAsync]);
 
 	const money = (value: string) => formatMoney(value, gr.currency);
 	const rates = new Set(gr.lines.map((l) => dec.str(l.exchange_rate)));
@@ -266,7 +278,9 @@ export function GrLinesCard({
 					<CardDescription>
 						{gr.lines.length} dòng · Đơn giá và tiền theo {gr.currency}
 						{gr.status === "DRAFT" &&
-							". Ghi sổ sau khi kiểm đủ số lượng, vị trí và lô NCC."}
+							(isBasic
+								? ". Bấm sửa từng dòng để ghi lô NCC và cách đối chiếu, rồi ghi sổ."
+								: ". Ghi sổ sau khi kiểm đủ số lượng, vị trí và lô NCC.")}
 					</CardDescription>
 				</div>
 				<div className="flex flex-wrap gap-2">
@@ -315,6 +329,47 @@ export function GrLinesCard({
 				line={dialog.target ?? undefined}
 			/>
 		</Card>
+	);
+}
+
+function CheckCell({
+	line,
+	pending,
+}: {
+	line: GoodsReceiptLine;
+	pending: boolean;
+}) {
+	const { method, matched, notes } = line.check;
+	if (!method)
+		return (
+			<span
+				className={
+					pending
+						? "text-xs text-amber-700 dark:text-amber-400"
+						: "text-xs text-muted-foreground"
+				}
+			>
+				{pending ? "Chưa đối chiếu" : "—"}
+			</span>
+		);
+	return (
+		<div className="max-w-48 text-xs">
+			<div className="whitespace-nowrap">{receiptCheckLabels[method]}</div>
+			<div
+				className={
+					matched
+						? "text-emerald-700 dark:text-emerald-400"
+						: "text-destructive"
+				}
+			>
+				{matched ? "Khớp" : "Không khớp"}
+			</div>
+			{notes && (
+				<div className="truncate text-muted-foreground" title={notes}>
+					{notes}
+				</div>
+			)}
+		</div>
 	);
 }
 

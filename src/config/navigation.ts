@@ -207,6 +207,11 @@ export const navMain: NavSideBar[] = [
 			{ title: "Tài khoản", url: "/settings" },
 			{ title: "Phiên đăng nhập", url: "/settings/sessions" },
 			{ title: "Thông báo", url: "/settings/notification" },
+			{
+				title: "Chế độ vận hành",
+				url: "/operation-mode",
+				perm: "OPERATION_MODE_CHANGE",
+			},
 		],
 	},
 ];

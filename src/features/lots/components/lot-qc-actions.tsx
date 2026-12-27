@@ -1,6 +1,8 @@
 import { useForm } from "@tanstack/react-form";
+import { useNavigate } from "@tanstack/react-router";
 import {
 	CheckCircle2Icon,
+	FileCheckIcon,
 	FlaskConicalIcon,
 	PauseCircleIcon,
 	RotateCcwIcon,
@@ -18,25 +20,15 @@ import {
 import { Button } from "#/components/ui/button";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
+import { useOperationMode } from "#/features/operation-mode/queries";
 import { applyServerErrors } from "#/lib/form-errors";
 import { todayVN } from "#/lib/format";
 import { optionalTextSchema } from "#/lib/master-data";
 import { runAction } from "#/lib/run-action";
+import { needsTestResult, releaseWarning } from "../constants";
 import { useLotMutations } from "../hooks";
+import { LotTestDialog } from "./lot-test-dialog";
 import { canReevaluate, ReevaluateDialog } from "./reevaluate-dialog";
-
-export function releaseWarning(
-	lot: LotDetail,
-	lotManaged: boolean | undefined,
-) {
-	if (lot.is_expired)
-		return "Lô đã hết hạn — dùng “Đánh giá lại” để gia hạn hoặc loại lô.";
-	if (!lotManaged || lot.source?.kind === "PRODUCTION_RECEIPT") return;
-	if (!lot.vendor_lot)
-		return "Hàng quản lý theo lô: cần gắn lô NCC (kèm COA) trước khi duyệt.";
-	if (!lot.vendor_lot.has_coa)
-		return "Lô NCC chưa có COA: tải COA lên trước khi duyệt.";
-}
 
 export function LotQcActions({
 	lot,
@@ -46,17 +38,30 @@ export function LotQcActions({
 	lotManaged?: boolean;
 }) {
 	const canQc = usePermission("LOT_QC");
+	const { mode, isBasic } = useOperationMode();
+	const navigate = useNavigate();
 	const { reject, hold, retest } = useLotMutations(lot.id);
 	const [dialog, setDialog] = useState<
-		"release" | "reject" | "hold" | "retest" | "reevaluate" | null
+		"release" | "reject" | "hold" | "retest" | "reevaluate" | "test" | null
 	>(null);
 	if (!canQc) return null;
 
-	const warning = releaseWarning(lot, lotManaged);
+	const warning = releaseWarning(lot, lotManaged, mode);
 	const releasable = lot.status === "QUARANTINE" || lot.status === "RETEST";
+
+	const testable = needsTestResult(lot);
 
 	return (
 		<>
+			{testable && (
+				<Button
+					variant={lot.test_status === "PENDING" ? "default" : "outline"}
+					onClick={() => setDialog("test")}
+				>
+					<FileCheckIcon />
+					Nhập kết quả kiểm nghiệm
+				</Button>
+			)}
 			{lot.status === "RELEASED" && (
 				<Button variant="outline" onClick={() => setDialog("retest")}>
 					<RotateCcwIcon />
@@ -91,6 +96,16 @@ export function LotQcActions({
 				</Button>
 			)}
 
+			{testable && (
+				<LotTestDialog
+					open={dialog === "test"}
+					onOpenChange={(open) => setDialog(open ? "test" : null)}
+					lot={lot}
+					onFailed={() =>
+						navigate({ to: "/lots/$lotId/recall", params: { lotId: lot.id } })
+					}
+				/>
+			)}
 			<ReleaseDialog
 				open={dialog === "release"}
 				onOpenChange={(open) => setDialog(open ? "release" : null)}
@@ -138,7 +153,11 @@ export function LotQcActions({
 				open={dialog === "hold"}
 				onOpenChange={(open) => setDialog(open ? "hold" : null)}
 				title={`Tạm giữ lô ${lot.lot_code}?`}
-				description="Lô quay về trạng thái chờ QC để kiểm lại."
+				description={
+					isBasic
+						? "Lô bị giữ lại, không xuất được cho tới khi có người duyệt lại."
+						: "Lô quay về trạng thái chờ QC để kiểm lại."
+				}
 				confirmLabel="Tạm giữ"
 				reason="required"
 				reasonLabel="Lý do tạm giữ"

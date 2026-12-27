@@ -2,6 +2,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { TriangleAlertIcon } from "lucide-react";
 import { useMemo } from "react";
 import globalServices from "#/api/global";
+import type { BinType } from "#/api/stock-types";
 import type { Location, ZoneType } from "#/api/warehouse-api";
 import { Field, FieldDescription, FieldLabel } from "#/components/ui/field";
 import { Skeleton } from "#/components/ui/skeleton";
@@ -15,6 +16,7 @@ import { getErrorMessage } from "#/lib/form-errors";
 import {
 	pendingLinesByZone,
 	type ReceivingNeed,
+	receivingBinNames,
 	receivingPlan,
 } from "../receiving-plan";
 
@@ -26,7 +28,11 @@ const binPath = (b: {
 	code: string;
 }) => `${b.location.code}/${b.zone.code}/${b.code}`;
 
-export function useReceivingPlan(poIds: string[], location: Location | null) {
+export function useReceivingPlan(
+	poIds: string[],
+	location: Location | null,
+	binType: BinType,
+) {
 	const orders = useQueries({
 		queries: poIds.map((id) => poDetailQueryOptions(id)),
 	});
@@ -44,12 +50,12 @@ export function useReceivingPlan(poIds: string[], location: Location | null) {
 		enabled: !!locationId,
 	});
 	const bins = useQuery({
-		queryKey: [...warehouseKeys.bins(), "receiving", locationId],
+		queryKey: [...warehouseKeys.bins(), "receiving", locationId, binType],
 		queryFn: async () =>
 			(
 				await globalServices.warehouse.listBins({
 					location_id: locationId,
-					bin_type: "TEMPORARY",
+					bin_type: binType,
 					usable: true,
 					page_size: 100,
 				})
@@ -67,17 +73,25 @@ export function useReceivingPlan(poIds: string[], location: Location | null) {
 		const pending = pendingLinesByZone(
 			orderData.filter((o) => o !== undefined),
 		);
-		return receivingPlan(pending, location.code, zones.data, bins.data);
+		return receivingPlan(
+			pending,
+			location.code,
+			zones.data,
+			bins.data,
+			binType,
+		);
 	}, [
 		location,
 		ordersReady,
 		zones.data,
 		bins.data,
+		binType,
 		orders.map((o) => o.dataUpdatedAt).join(),
 	]);
 
 	return {
 		needs,
+		binType,
 		loading: !!location && !needs && !error,
 		error,
 		problems: needs?.filter((n) => n.problem) ?? [],
@@ -115,8 +129,8 @@ export function ReceivingBinsField({
 					<div className="space-y-2">
 						<p className="font-medium">
 							Có hàng chưa có chỗ nhận trong kho {location.code}. Chọn kho khác
-							hoặc tạo khu vực / vị trí tạm trữ trong Kho bãi trước khi tạo
-							phiếu.
+							hoặc tạo khu vực / {receivingBinNames[plan.binType]} trong Kho bãi
+							trước khi tạo phiếu.
 						</p>
 						<ul className="list-disc space-y-1 pl-4">
 							{plan.problems.map((n) => (
@@ -146,13 +160,13 @@ export function ReceivingBinsField({
 								value={value[n.zoneType] ?? null}
 								onChange={(bin) => onChange({ ...value, [n.zoneType]: bin })}
 								locationId={location.id}
-								allowedTypes={["TEMPORARY"]}
+								allowedTypes={[plan.binType]}
 								itemType={n.zoneType}
 								clearable
 								placeholder={
 									n.defaultBin
 										? `Mặc định: ${binPath(n.defaultBin)}`
-										: "Chọn vị trí tạm trữ..."
+										: `Chọn ${receivingBinNames[plan.binType]}...`
 								}
 							/>
 							<FieldDescription>

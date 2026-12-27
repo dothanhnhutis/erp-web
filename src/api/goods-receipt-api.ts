@@ -57,6 +57,14 @@ export type GrPoLineRef = {
 	unit_price: Decimal;
 };
 
+export type ReceiptCheckMethod = "LABEL" | "COA_PAPER" | "COA_EMAIL";
+
+export type ReceiptCheck = {
+	method: ReceiptCheckMethod | null;
+	matched: boolean;
+	notes: string | null;
+};
+
 export type GoodsReceiptLine = {
 	id: string;
 	line_no: number;
@@ -87,6 +95,7 @@ export type GoodsReceiptLine = {
 		unit_cost_vnd: Decimal;
 	} | null;
 	delivery_note_no: string | null;
+	check: ReceiptCheck;
 	notes: string | null;
 	created_at: string;
 	updated_at: string;
@@ -117,6 +126,7 @@ export type GrLineInput = {
 	package_count?: number;
 	notes?: string | null;
 	delivery_note_no?: string | null;
+	check?: ReceiptCheck;
 };
 
 export type UpdateGrLineInput = {
@@ -130,6 +140,7 @@ export type UpdateGrLineInput = {
 	package_count?: number | null;
 	notes?: string;
 	delivery_note_no?: string;
+	check?: ReceiptCheck;
 };
 
 export type CreateGoodsReceiptInput = {

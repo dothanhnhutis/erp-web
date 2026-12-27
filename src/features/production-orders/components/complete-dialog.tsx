@@ -28,6 +28,7 @@ import {
 import { toast } from "#/components/ui/toast";
 import { UnitSelect } from "#/features/items/components/unit-select";
 import { itemDetailQueryOptions } from "#/features/items/queries";
+import { useOperationMode } from "#/features/operation-mode/queries";
 import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import {
 	MAX_PACKAGES,
@@ -95,11 +96,14 @@ export function CompleteDialog({
 		...itemDetailQueryOptions(order.item.id),
 		enabled: open,
 	});
-	const binTypes = item.data
-		? item.data.requires_qc
-			? (["TEMPORARY"] as const)
-			: (["PRESERVATION"] as const)
-		: undefined;
+	const { mode, isBasic } = useOperationMode();
+	const waitsQc = !!item.data?.requires_qc && !isBasic;
+	const binTypes =
+		item.data && mode
+			? waitsQc
+				? (["TEMPORARY"] as const)
+				: (["PRESERVATION"] as const)
+			: undefined;
 	const materials = order.materials.filter((m) => m.is_stock_tracked);
 	const mustDeclare = (m: OrderMaterial) =>
 		order.production_type === "PACKAGING" && m.item.item_type === "PACKAGING";
@@ -214,7 +218,7 @@ export function CompleteDialog({
 					type: "success",
 					title: `Đã hoàn thành lệnh ${data.order_number}`,
 					description: data.receipt
-						? `Nhập lô ${data.receipt.lot.lot_code}${item.data?.requires_qc ? " (chờ QC)" : ""}.`
+						? `Nhập lô ${data.receipt.lot.lot_code}${waitsQc ? " (chờ QC)" : ""}.`
 						: undefined,
 				});
 				onOpenChange(false);
@@ -284,9 +288,9 @@ export function CompleteDialog({
 							label="Vị trí nhập"
 							required
 							description={
-								item.data?.requires_qc
+								waitsQc
 									? "Hàng cần QC: vị trí tạm trữ."
-									: "Vị trí bảo quản."
+									: "Vị trí lưu trữ, hàng dùng / bán được ngay."
 							}
 						>
 							<BinCombobox

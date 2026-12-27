@@ -26,6 +26,7 @@ import {
 import { FieldGroup } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { toast } from "#/components/ui/toast";
+import { useOperationMode } from "#/features/operation-mode/queries";
 import {
 	currencyOptions,
 	MONEY_LIMIT,
@@ -42,9 +43,9 @@ import {
 	optionalTextSchema,
 	toOptionalDecimal,
 } from "#/lib/master-data";
-import { grSourceOptions } from "../constants";
+import { defaultReceivingBinType, grSourceOptions } from "../constants";
 import { useCreateGr } from "../hooks";
-import type { ReceivingNeed } from "../receiving-plan";
+import { type ReceivingNeed, receivingBinNames } from "../receiving-plan";
 import { OpenPoChecklist } from "./open-po-checklist";
 import {
 	type ReceivingBins,
@@ -202,7 +203,13 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 		s.values.source_type === "PURCHASE_ORDER" ? s.values.po_ids : NO_IDS,
 	);
 	const location = useStore(form.store, (s) => s.values.location);
-	const plan = useReceivingPlan(poIds, poIds.length > 0 ? location : null);
+	const { mode } = useOperationMode();
+	const binType = defaultReceivingBinType(mode);
+	const plan = useReceivingPlan(
+		poIds,
+		poIds.length > 0 ? location : null,
+		binType,
+	);
 	planRef.needs = plan.needs;
 	planRef.problems = plan.problems;
 
@@ -311,7 +318,7 @@ export function GrCreateForm({ initialPo }: { initialPo?: PurchaseOrder }) {
 																			field={field}
 																			label="Kho nhận"
 																			required
-																			description="Mỗi loại hàng vào vị trí tạm trữ chọn bên dưới (bỏ trống = vị trí tạm trữ đầu tiên của khu); sửa từng dòng được sau."
+																			description={`Mỗi loại hàng vào ${receivingBinNames[binType]} chọn bên dưới (bỏ trống = vị trí đầu tiên của khu); sửa từng dòng được sau.`}
 																		>
 																			<LocationCombobox
 																				id={field.name}
