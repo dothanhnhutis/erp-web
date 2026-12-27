@@ -2,6 +2,7 @@ import { FetchAPI, type FetchAPIRequestConfig } from "./api";
 import { AuditLogApi } from "./audit-log-api";
 import AuthApi from "./auth-api";
 import { BomApi } from "./bom-api";
+import { CaseApi } from "./case-api";
 import { CompanyApi } from "./company-api";
 import { CustomerApi } from "./customer-api";
 import { CustomerInvoiceApi } from "./customer-invoice-api";
@@ -136,6 +137,8 @@ class GlobalServices {
 	public itemSpec = new ItemSpecApi(createHttp("/item-specs"));
 	public testReport = new TestReportApi(createHttp("/test-reports"));
 	public batchRecord = new BatchRecordApi(createHttp("/batch-records"));
+	public deviation = new CaseApi(createHttp("/deviations"));
+	public complaint = new CaseApi(createHttp("/complaints"));
 	public qualityFile = new QualityFileApi(createHttp("/quality-files"));
 	public productionOrder = new ProductionOrderApi(
 		createHttp("/production-orders"),

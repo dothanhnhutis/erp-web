@@ -39,7 +39,9 @@ export type NotificationEntity =
 	| "PAYABLE"
 	| "ITEM_SPEC"
 	| "LOT_TEST_REPORT"
-	| "BATCH_RECORD";
+	| "BATCH_RECORD"
+	| "DEVIATION"
+	| "COMPLAINT";
 
 export type Notification = {
 	id: string;

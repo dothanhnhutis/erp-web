@@ -46,6 +46,10 @@ import { toast } from "#/components/ui/toast";
 import { Can, usePermission } from "#/features/auth/permissions";
 import { MarketLotCodeDialog } from "#/features/market-lots/components/market-lot-code-dialog";
 import {
+	DeviationsCard,
+	LotComplaintsCard,
+} from "#/features/quality/cases/case-cards";
+import {
 	LotReportsCard,
 	ReleaseCheckCard,
 } from "#/features/quality/components/lot-quality-cards";
@@ -85,6 +89,8 @@ export function LotInfoTab({ lot }: { lot: LotDetail }) {
 			<div className="space-y-6">
 				<ReleaseCheckCard lot={lot} />
 				<LotReportsCard lot={lot} />
+				<DeviationsCard lot_id={lot.id} />
+				<LotComplaintsCard lotId={lot.id} />
 				{lot.tests.length > 0 && <TestsCard lot={lot} />}
 				{lot.reevaluations.length > 0 && <ReevaluationsCard lot={lot} />}
 				<QcHistoryCard events={lot.qc_events} />

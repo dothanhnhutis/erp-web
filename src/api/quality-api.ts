@@ -33,7 +33,11 @@ export type QualityFile = {
 	file: FileInfo;
 };
 
-export type ReleaseCheckKind = "COA" | "TEST_REPORT" | "BATCH_RECORD";
+export type ReleaseCheckKind =
+	| "COA"
+	| "TEST_REPORT"
+	| "BATCH_RECORD"
+	| "DEVIATION";
 
 export type ReleaseCheckState = "OK" | "MISSING" | "FAILED" | "NOT_NEEDED";
 

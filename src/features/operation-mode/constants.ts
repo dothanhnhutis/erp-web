@@ -22,6 +22,7 @@ export const operationModeRules: Record<OperationMode, readonly string[]> = {
 		"Thành phẩm chờ QC duyệt mới bán được.",
 		"Hàng đã có tiêu chuẩn chất lượng: lô phải có phiếu kiểm nghiệm đạt, được người khác duyệt, mới được dùng.",
 		"Thành phẩm, bán thành phẩm: hồ sơ lô sản xuất phải ghi đủ, có người kiểm từng bước và được duyệt rồi mới duyệt lô.",
+		"Bước sản xuất không đạt phải có phiếu sai lệch; lô còn phiếu sai lệch chưa đóng thì chưa duyệt được.",
 	],
 };
 

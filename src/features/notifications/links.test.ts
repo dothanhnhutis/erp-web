@@ -80,6 +80,12 @@ describe("notificationLink", () => {
 		expect(
 			notificationLink(n({ entity_type: "BATCH_RECORD", entity_id: "b1" })),
 		).toEqual({ to: "/batch-records/$recordId", params: { recordId: "b1" } });
+		expect(
+			notificationLink(n({ entity_type: "DEVIATION", entity_id: "d1" })),
+		).toEqual({ to: "/deviations/$caseId", params: { caseId: "d1" } });
+		expect(
+			notificationLink(n({ entity_type: "COMPLAINT", entity_id: "c1" })),
+		).toEqual({ to: "/complaints/$caseId", params: { caseId: "c1" } });
 		expect(notificationLink(n({}))).toBeNull();
 	});
 });

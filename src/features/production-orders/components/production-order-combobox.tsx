@@ -1,5 +1,8 @@
 import globalServices from "#/api/global";
-import type { ProductionOrder } from "#/api/production-order-api";
+import type {
+	ProductionOrder,
+	ProductionOrderStatus,
+} from "#/api/production-order-api";
 import {
 	EntityCombobox,
 	type EntityComboboxProps,
@@ -13,7 +16,13 @@ export type ProductionOrderOption = Pick<
 > &
 	Partial<ProductionOrder>;
 
+const USABLE = [
+	"RELEASED",
+	"IN_PROGRESS",
+] as const satisfies readonly ProductionOrderStatus[];
+
 export function ProductionOrderCombobox({
+	statuses = USABLE,
 	placeholder = "Chọn lệnh sản xuất...",
 	...props
 }: Pick<
@@ -26,24 +35,23 @@ export function ProductionOrderCombobox({
 	| "id"
 	| "invalid"
 	| "className"
->) {
+> & { statuses?: readonly ProductionOrderStatus[] }) {
 	return (
 		<EntityCombobox<ProductionOrderOption>
 			{...props}
 			placeholder={placeholder}
-			queryKey={[...productionOrderKeys.all, "picker"]}
+			queryKey={[...productionOrderKeys.all, "picker", statuses]}
 			queryFn={async (q) => {
-				const list = (status: "RELEASED" | "IN_PROGRESS") =>
-					globalServices.productionOrder.list({
-						q: q || undefined,
-						status,
-						page_size: 20,
-					});
-				const [released, inProgress] = await Promise.all([
-					list("RELEASED"),
-					list("IN_PROGRESS"),
-				]);
-				return [...released.data.items, ...inProgress.data.items];
+				const lists = await Promise.all(
+					statuses.map((status) =>
+						globalServices.productionOrder.list({
+							q: q || undefined,
+							status,
+							page_size: 20,
+						}),
+					),
+				);
+				return lists.flatMap((l) => l.data.items);
 			}}
 			getId={(x) => x.id}
 			getLabel={(x) => `${x.order_number} — mẻ ${x.batch_no}`}

@@ -90,6 +90,14 @@ export function notificationLink(n: Notification) {
 						params: { recordId: id },
 					} as const)
 				: null;
+		case "DEVIATION":
+			return id
+				? ({ to: "/deviations/$caseId", params: { caseId: id } } as const)
+				: null;
+		case "COMPLAINT":
+			return id
+				? ({ to: "/complaints/$caseId", params: { caseId: id } } as const)
+				: null;
 		default:
 			return null;
 	}

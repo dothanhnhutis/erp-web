@@ -5,6 +5,7 @@ import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
+import { DeviationsCard } from "#/features/quality/cases/case-cards";
 import { BatchRecordActions } from "#/features/quality/components/batch-record-actions";
 import {
 	BatchMaterialsCard,
@@ -64,6 +65,7 @@ function BatchRecordPage() {
 					/>
 				</div>
 				<div className="space-y-6">
+					<DeviationsCard order_id={record.order.id} />
 					<QualityAuditCard doc={record} returned={draft} />
 					<QualityFilesCard
 						doc="BATCH_RECORD"

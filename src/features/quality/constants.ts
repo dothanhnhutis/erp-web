@@ -90,6 +90,7 @@ export const releaseCheckLabels: Record<ReleaseCheckKind, string> = {
 	COA: "COA của nhà cung cấp",
 	TEST_REPORT: "Phiếu kiểm nghiệm đạt",
 	BATCH_RECORD: "Hồ sơ lô đã duyệt",
+	DEVIATION: "Phiếu sai lệch đã đóng",
 };
 
 export const releaseCheckStateMap: StatusMap<ReleaseCheckState> = {

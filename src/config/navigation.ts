@@ -163,6 +163,8 @@ export const navMain: NavSideBar[] = [
 				url: "/test-reports",
 				perm: "STOCK_VIEW",
 			},
+			{ title: "Phiếu sai lệch", url: "/deviations", perm: "STOCK_VIEW" },
+			{ title: "Khiếu nại", url: "/complaints", perm: "STOCK_VIEW" },
 		],
 	},
 	{

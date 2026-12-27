@@ -26,6 +26,9 @@ import { Route as AdminLayoutBatchRecordsRecordIdRouteImport } from './routes/_a
 import { Route as AdminLayoutBomsIndexRouteImport } from './routes/_adminLayout/boms/index'
 import { Route as AdminLayoutBomsBomIdRouteImport } from './routes/_adminLayout/boms/$bomId'
 import { Route as AdminLayoutBomsNewRouteImport } from './routes/_adminLayout/boms/new'
+import { Route as AdminLayoutComplaintsIndexRouteImport } from './routes/_adminLayout/complaints/index'
+import { Route as AdminLayoutComplaintsCaseIdRouteImport } from './routes/_adminLayout/complaints/$caseId'
+import { Route as AdminLayoutComplaintsNewRouteImport } from './routes/_adminLayout/complaints/new'
 import { Route as AdminLayoutCostAdjustmentsIndexRouteImport } from './routes/_adminLayout/cost-adjustments/index'
 import { Route as AdminLayoutCostAdjustmentsAdjustmentIdRouteImport } from './routes/_adminLayout/cost-adjustments/$adjustmentId'
 import { Route as AdminLayoutCustomerInvoicesIndexRouteImport } from './routes/_adminLayout/customer-invoices/index'
@@ -39,6 +42,9 @@ import { Route as AdminLayoutCustomerReturnsReturnIdRouteImport } from './routes
 import { Route as AdminLayoutCustomerReturnsNewRouteImport } from './routes/_adminLayout/customer-returns/new'
 import { Route as AdminLayoutCustomersIndexRouteImport } from './routes/_adminLayout/customers/index'
 import { Route as AdminLayoutCustomersCustomerIdRouteImport } from './routes/_adminLayout/customers/$customerId'
+import { Route as AdminLayoutDeviationsIndexRouteImport } from './routes/_adminLayout/deviations/index'
+import { Route as AdminLayoutDeviationsCaseIdRouteImport } from './routes/_adminLayout/deviations/$caseId'
+import { Route as AdminLayoutDeviationsNewRouteImport } from './routes/_adminLayout/deviations/new'
 import { Route as AdminLayoutGoodsReceiptsIndexRouteImport } from './routes/_adminLayout/goods-receipts/index'
 import { Route as AdminLayoutGoodsReceiptsGrIdRouteImport } from './routes/_adminLayout/goods-receipts/$grId'
 import { Route as AdminLayoutGoodsReceiptsNewRouteImport } from './routes/_adminLayout/goods-receipts/new'
@@ -212,6 +218,24 @@ const AdminLayoutBomsNewRoute = AdminLayoutBomsNewRouteImport.update({
   path: '/boms/new',
   getParentRoute: () => AdminLayoutRouteRoute,
 } as any)
+const AdminLayoutComplaintsIndexRoute =
+  AdminLayoutComplaintsIndexRouteImport.update({
+    id: '/complaints/',
+    path: '/complaints/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutComplaintsCaseIdRoute =
+  AdminLayoutComplaintsCaseIdRouteImport.update({
+    id: '/complaints/$caseId',
+    path: '/complaints/$caseId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutComplaintsNewRoute =
+  AdminLayoutComplaintsNewRouteImport.update({
+    id: '/complaints/new',
+    path: '/complaints/new',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutCostAdjustmentsIndexRoute =
   AdminLayoutCostAdjustmentsIndexRouteImport.update({
     id: '/cost-adjustments/',
@@ -288,6 +312,24 @@ const AdminLayoutCustomersCustomerIdRoute =
   AdminLayoutCustomersCustomerIdRouteImport.update({
     id: '/customers/$customerId',
     path: '/customers/$customerId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutDeviationsIndexRoute =
+  AdminLayoutDeviationsIndexRouteImport.update({
+    id: '/deviations/',
+    path: '/deviations/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutDeviationsCaseIdRoute =
+  AdminLayoutDeviationsCaseIdRouteImport.update({
+    id: '/deviations/$caseId',
+    path: '/deviations/$caseId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutDeviationsNewRoute =
+  AdminLayoutDeviationsNewRouteImport.update({
+    id: '/deviations/new',
+    path: '/deviations/new',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
 const AdminLayoutGoodsReceiptsIndexRoute =
@@ -791,6 +833,8 @@ export interface FileRoutesByFullPath {
   '/batch-records/$recordId': typeof AdminLayoutBatchRecordsRecordIdRoute
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
+  '/complaints/$caseId': typeof AdminLayoutComplaintsCaseIdRoute
+  '/complaints/new': typeof AdminLayoutComplaintsNewRoute
   '/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
   '/customer-invoices/$invoiceId': typeof AdminLayoutCustomerInvoicesInvoiceIdRoute
   '/customer-invoices/new': typeof AdminLayoutCustomerInvoicesNewRoute
@@ -799,6 +843,8 @@ export interface FileRoutesByFullPath {
   '/customer-returns/$returnId': typeof AdminLayoutCustomerReturnsReturnIdRoute
   '/customer-returns/new': typeof AdminLayoutCustomerReturnsNewRoute
   '/customers/$customerId': typeof AdminLayoutCustomersCustomerIdRoute
+  '/deviations/$caseId': typeof AdminLayoutDeviationsCaseIdRoute
+  '/deviations/new': typeof AdminLayoutDeviationsNewRoute
   '/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
@@ -851,11 +897,13 @@ export interface FileRoutesByFullPath {
   '/audit-logs/': typeof AdminLayoutAuditLogsIndexRoute
   '/batch-records/': typeof AdminLayoutBatchRecordsIndexRoute
   '/boms/': typeof AdminLayoutBomsIndexRoute
+  '/complaints/': typeof AdminLayoutComplaintsIndexRoute
   '/cost-adjustments/': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/customer-invoices/': typeof AdminLayoutCustomerInvoicesIndexRoute
   '/customer-receipts/': typeof AdminLayoutCustomerReceiptsIndexRoute
   '/customer-returns/': typeof AdminLayoutCustomerReturnsIndexRoute
   '/customers/': typeof AdminLayoutCustomersIndexRoute
+  '/deviations/': typeof AdminLayoutDeviationsIndexRoute
   '/goods-receipts/': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/inventory-periods/': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/item-prices/': typeof AdminLayoutItemPricesIndexRoute
@@ -903,6 +951,8 @@ export interface FileRoutesByTo {
   '/batch-records/$recordId': typeof AdminLayoutBatchRecordsRecordIdRoute
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
+  '/complaints/$caseId': typeof AdminLayoutComplaintsCaseIdRoute
+  '/complaints/new': typeof AdminLayoutComplaintsNewRoute
   '/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
   '/customer-invoices/$invoiceId': typeof AdminLayoutCustomerInvoicesInvoiceIdRoute
   '/customer-invoices/new': typeof AdminLayoutCustomerInvoicesNewRoute
@@ -911,6 +961,8 @@ export interface FileRoutesByTo {
   '/customer-returns/$returnId': typeof AdminLayoutCustomerReturnsReturnIdRoute
   '/customer-returns/new': typeof AdminLayoutCustomerReturnsNewRoute
   '/customers/$customerId': typeof AdminLayoutCustomersCustomerIdRoute
+  '/deviations/$caseId': typeof AdminLayoutDeviationsCaseIdRoute
+  '/deviations/new': typeof AdminLayoutDeviationsNewRoute
   '/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
@@ -963,11 +1015,13 @@ export interface FileRoutesByTo {
   '/audit-logs': typeof AdminLayoutAuditLogsIndexRoute
   '/batch-records': typeof AdminLayoutBatchRecordsIndexRoute
   '/boms': typeof AdminLayoutBomsIndexRoute
+  '/complaints': typeof AdminLayoutComplaintsIndexRoute
   '/cost-adjustments': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/customer-invoices': typeof AdminLayoutCustomerInvoicesIndexRoute
   '/customer-receipts': typeof AdminLayoutCustomerReceiptsIndexRoute
   '/customer-returns': typeof AdminLayoutCustomerReturnsIndexRoute
   '/customers': typeof AdminLayoutCustomersIndexRoute
+  '/deviations': typeof AdminLayoutDeviationsIndexRoute
   '/goods-receipts': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/inventory-periods': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/item-prices': typeof AdminLayoutItemPricesIndexRoute
@@ -1020,6 +1074,8 @@ export interface FileRoutesById {
   '/_adminLayout/batch-records/$recordId': typeof AdminLayoutBatchRecordsRecordIdRoute
   '/_adminLayout/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/_adminLayout/boms/new': typeof AdminLayoutBomsNewRoute
+  '/_adminLayout/complaints/$caseId': typeof AdminLayoutComplaintsCaseIdRoute
+  '/_adminLayout/complaints/new': typeof AdminLayoutComplaintsNewRoute
   '/_adminLayout/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
   '/_adminLayout/customer-invoices/$invoiceId': typeof AdminLayoutCustomerInvoicesInvoiceIdRoute
   '/_adminLayout/customer-invoices/new': typeof AdminLayoutCustomerInvoicesNewRoute
@@ -1028,6 +1084,8 @@ export interface FileRoutesById {
   '/_adminLayout/customer-returns/$returnId': typeof AdminLayoutCustomerReturnsReturnIdRoute
   '/_adminLayout/customer-returns/new': typeof AdminLayoutCustomerReturnsNewRoute
   '/_adminLayout/customers/$customerId': typeof AdminLayoutCustomersCustomerIdRoute
+  '/_adminLayout/deviations/$caseId': typeof AdminLayoutDeviationsCaseIdRoute
+  '/_adminLayout/deviations/new': typeof AdminLayoutDeviationsNewRoute
   '/_adminLayout/goods-receipts/$grId': typeof AdminLayoutGoodsReceiptsGrIdRoute
   '/_adminLayout/goods-receipts/new': typeof AdminLayoutGoodsReceiptsNewRoute
   '/_adminLayout/inventory-periods/$period': typeof AdminLayoutInventoryPeriodsPeriodRoute
@@ -1080,11 +1138,13 @@ export interface FileRoutesById {
   '/_adminLayout/audit-logs/': typeof AdminLayoutAuditLogsIndexRoute
   '/_adminLayout/batch-records/': typeof AdminLayoutBatchRecordsIndexRoute
   '/_adminLayout/boms/': typeof AdminLayoutBomsIndexRoute
+  '/_adminLayout/complaints/': typeof AdminLayoutComplaintsIndexRoute
   '/_adminLayout/cost-adjustments/': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/_adminLayout/customer-invoices/': typeof AdminLayoutCustomerInvoicesIndexRoute
   '/_adminLayout/customer-receipts/': typeof AdminLayoutCustomerReceiptsIndexRoute
   '/_adminLayout/customer-returns/': typeof AdminLayoutCustomerReturnsIndexRoute
   '/_adminLayout/customers/': typeof AdminLayoutCustomersIndexRoute
+  '/_adminLayout/deviations/': typeof AdminLayoutDeviationsIndexRoute
   '/_adminLayout/goods-receipts/': typeof AdminLayoutGoodsReceiptsIndexRoute
   '/_adminLayout/inventory-periods/': typeof AdminLayoutInventoryPeriodsIndexRoute
   '/_adminLayout/item-prices/': typeof AdminLayoutItemPricesIndexRoute
@@ -1136,6 +1196,8 @@ export interface FileRouteTypes {
     | '/batch-records/$recordId'
     | '/boms/$bomId'
     | '/boms/new'
+    | '/complaints/$caseId'
+    | '/complaints/new'
     | '/cost-adjustments/$adjustmentId'
     | '/customer-invoices/$invoiceId'
     | '/customer-invoices/new'
@@ -1144,6 +1206,8 @@ export interface FileRouteTypes {
     | '/customer-returns/$returnId'
     | '/customer-returns/new'
     | '/customers/$customerId'
+    | '/deviations/$caseId'
+    | '/deviations/new'
     | '/goods-receipts/$grId'
     | '/goods-receipts/new'
     | '/inventory-periods/$period'
@@ -1196,11 +1260,13 @@ export interface FileRouteTypes {
     | '/audit-logs/'
     | '/batch-records/'
     | '/boms/'
+    | '/complaints/'
     | '/cost-adjustments/'
     | '/customer-invoices/'
     | '/customer-receipts/'
     | '/customer-returns/'
     | '/customers/'
+    | '/deviations/'
     | '/goods-receipts/'
     | '/inventory-periods/'
     | '/item-prices/'
@@ -1248,6 +1314,8 @@ export interface FileRouteTypes {
     | '/batch-records/$recordId'
     | '/boms/$bomId'
     | '/boms/new'
+    | '/complaints/$caseId'
+    | '/complaints/new'
     | '/cost-adjustments/$adjustmentId'
     | '/customer-invoices/$invoiceId'
     | '/customer-invoices/new'
@@ -1256,6 +1324,8 @@ export interface FileRouteTypes {
     | '/customer-returns/$returnId'
     | '/customer-returns/new'
     | '/customers/$customerId'
+    | '/deviations/$caseId'
+    | '/deviations/new'
     | '/goods-receipts/$grId'
     | '/goods-receipts/new'
     | '/inventory-periods/$period'
@@ -1308,11 +1378,13 @@ export interface FileRouteTypes {
     | '/audit-logs'
     | '/batch-records'
     | '/boms'
+    | '/complaints'
     | '/cost-adjustments'
     | '/customer-invoices'
     | '/customer-receipts'
     | '/customer-returns'
     | '/customers'
+    | '/deviations'
     | '/goods-receipts'
     | '/inventory-periods'
     | '/item-prices'
@@ -1364,6 +1436,8 @@ export interface FileRouteTypes {
     | '/_adminLayout/batch-records/$recordId'
     | '/_adminLayout/boms/$bomId'
     | '/_adminLayout/boms/new'
+    | '/_adminLayout/complaints/$caseId'
+    | '/_adminLayout/complaints/new'
     | '/_adminLayout/cost-adjustments/$adjustmentId'
     | '/_adminLayout/customer-invoices/$invoiceId'
     | '/_adminLayout/customer-invoices/new'
@@ -1372,6 +1446,8 @@ export interface FileRouteTypes {
     | '/_adminLayout/customer-returns/$returnId'
     | '/_adminLayout/customer-returns/new'
     | '/_adminLayout/customers/$customerId'
+    | '/_adminLayout/deviations/$caseId'
+    | '/_adminLayout/deviations/new'
     | '/_adminLayout/goods-receipts/$grId'
     | '/_adminLayout/goods-receipts/new'
     | '/_adminLayout/inventory-periods/$period'
@@ -1424,11 +1500,13 @@ export interface FileRouteTypes {
     | '/_adminLayout/audit-logs/'
     | '/_adminLayout/batch-records/'
     | '/_adminLayout/boms/'
+    | '/_adminLayout/complaints/'
     | '/_adminLayout/cost-adjustments/'
     | '/_adminLayout/customer-invoices/'
     | '/_adminLayout/customer-receipts/'
     | '/_adminLayout/customer-returns/'
     | '/_adminLayout/customers/'
+    | '/_adminLayout/deviations/'
     | '/_adminLayout/goods-receipts/'
     | '/_adminLayout/inventory-periods/'
     | '/_adminLayout/item-prices/'
@@ -1597,6 +1675,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutBomsNewRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
+    '/_adminLayout/complaints/': {
+      id: '/_adminLayout/complaints/'
+      path: '/complaints'
+      fullPath: '/complaints/'
+      preLoaderRoute: typeof AdminLayoutComplaintsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/complaints/$caseId': {
+      id: '/_adminLayout/complaints/$caseId'
+      path: '/complaints/$caseId'
+      fullPath: '/complaints/$caseId'
+      preLoaderRoute: typeof AdminLayoutComplaintsCaseIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/complaints/new': {
+      id: '/_adminLayout/complaints/new'
+      path: '/complaints/new'
+      fullPath: '/complaints/new'
+      preLoaderRoute: typeof AdminLayoutComplaintsNewRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
     '/_adminLayout/cost-adjustments/': {
       id: '/_adminLayout/cost-adjustments/'
       path: '/cost-adjustments'
@@ -1686,6 +1785,27 @@ declare module '@tanstack/react-router' {
       path: '/customers/$customerId'
       fullPath: '/customers/$customerId'
       preLoaderRoute: typeof AdminLayoutCustomersCustomerIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/deviations/': {
+      id: '/_adminLayout/deviations/'
+      path: '/deviations'
+      fullPath: '/deviations/'
+      preLoaderRoute: typeof AdminLayoutDeviationsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/deviations/$caseId': {
+      id: '/_adminLayout/deviations/$caseId'
+      path: '/deviations/$caseId'
+      fullPath: '/deviations/$caseId'
+      preLoaderRoute: typeof AdminLayoutDeviationsCaseIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/deviations/new': {
+      id: '/_adminLayout/deviations/new'
+      path: '/deviations/new'
+      fullPath: '/deviations/new'
+      preLoaderRoute: typeof AdminLayoutDeviationsNewRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/goods-receipts/': {
@@ -2304,6 +2424,8 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutBatchRecordsRecordIdRoute: typeof AdminLayoutBatchRecordsRecordIdRoute
   AdminLayoutBomsBomIdRoute: typeof AdminLayoutBomsBomIdRoute
   AdminLayoutBomsNewRoute: typeof AdminLayoutBomsNewRoute
+  AdminLayoutComplaintsCaseIdRoute: typeof AdminLayoutComplaintsCaseIdRoute
+  AdminLayoutComplaintsNewRoute: typeof AdminLayoutComplaintsNewRoute
   AdminLayoutCostAdjustmentsAdjustmentIdRoute: typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
   AdminLayoutCustomerInvoicesInvoiceIdRoute: typeof AdminLayoutCustomerInvoicesInvoiceIdRoute
   AdminLayoutCustomerInvoicesNewRoute: typeof AdminLayoutCustomerInvoicesNewRoute
@@ -2312,6 +2434,8 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutCustomerReturnsReturnIdRoute: typeof AdminLayoutCustomerReturnsReturnIdRoute
   AdminLayoutCustomerReturnsNewRoute: typeof AdminLayoutCustomerReturnsNewRoute
   AdminLayoutCustomersCustomerIdRoute: typeof AdminLayoutCustomersCustomerIdRoute
+  AdminLayoutDeviationsCaseIdRoute: typeof AdminLayoutDeviationsCaseIdRoute
+  AdminLayoutDeviationsNewRoute: typeof AdminLayoutDeviationsNewRoute
   AdminLayoutGoodsReceiptsGrIdRoute: typeof AdminLayoutGoodsReceiptsGrIdRoute
   AdminLayoutGoodsReceiptsNewRoute: typeof AdminLayoutGoodsReceiptsNewRoute
   AdminLayoutInventoryPeriodsPeriodRoute: typeof AdminLayoutInventoryPeriodsPeriodRoute
@@ -2359,11 +2483,13 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutAuditLogsIndexRoute: typeof AdminLayoutAuditLogsIndexRoute
   AdminLayoutBatchRecordsIndexRoute: typeof AdminLayoutBatchRecordsIndexRoute
   AdminLayoutBomsIndexRoute: typeof AdminLayoutBomsIndexRoute
+  AdminLayoutComplaintsIndexRoute: typeof AdminLayoutComplaintsIndexRoute
   AdminLayoutCostAdjustmentsIndexRoute: typeof AdminLayoutCostAdjustmentsIndexRoute
   AdminLayoutCustomerInvoicesIndexRoute: typeof AdminLayoutCustomerInvoicesIndexRoute
   AdminLayoutCustomerReceiptsIndexRoute: typeof AdminLayoutCustomerReceiptsIndexRoute
   AdminLayoutCustomerReturnsIndexRoute: typeof AdminLayoutCustomerReturnsIndexRoute
   AdminLayoutCustomersIndexRoute: typeof AdminLayoutCustomersIndexRoute
+  AdminLayoutDeviationsIndexRoute: typeof AdminLayoutDeviationsIndexRoute
   AdminLayoutGoodsReceiptsIndexRoute: typeof AdminLayoutGoodsReceiptsIndexRoute
   AdminLayoutInventoryPeriodsIndexRoute: typeof AdminLayoutInventoryPeriodsIndexRoute
   AdminLayoutItemPricesIndexRoute: typeof AdminLayoutItemPricesIndexRoute
@@ -2406,6 +2532,8 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutBatchRecordsRecordIdRoute: AdminLayoutBatchRecordsRecordIdRoute,
   AdminLayoutBomsBomIdRoute: AdminLayoutBomsBomIdRoute,
   AdminLayoutBomsNewRoute: AdminLayoutBomsNewRoute,
+  AdminLayoutComplaintsCaseIdRoute: AdminLayoutComplaintsCaseIdRoute,
+  AdminLayoutComplaintsNewRoute: AdminLayoutComplaintsNewRoute,
   AdminLayoutCostAdjustmentsAdjustmentIdRoute:
     AdminLayoutCostAdjustmentsAdjustmentIdRoute,
   AdminLayoutCustomerInvoicesInvoiceIdRoute:
@@ -2418,6 +2546,8 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
     AdminLayoutCustomerReturnsReturnIdRoute,
   AdminLayoutCustomerReturnsNewRoute: AdminLayoutCustomerReturnsNewRoute,
   AdminLayoutCustomersCustomerIdRoute: AdminLayoutCustomersCustomerIdRoute,
+  AdminLayoutDeviationsCaseIdRoute: AdminLayoutDeviationsCaseIdRoute,
+  AdminLayoutDeviationsNewRoute: AdminLayoutDeviationsNewRoute,
   AdminLayoutGoodsReceiptsGrIdRoute: AdminLayoutGoodsReceiptsGrIdRoute,
   AdminLayoutGoodsReceiptsNewRoute: AdminLayoutGoodsReceiptsNewRoute,
   AdminLayoutInventoryPeriodsPeriodRoute:
@@ -2474,11 +2604,13 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutAuditLogsIndexRoute: AdminLayoutAuditLogsIndexRoute,
   AdminLayoutBatchRecordsIndexRoute: AdminLayoutBatchRecordsIndexRoute,
   AdminLayoutBomsIndexRoute: AdminLayoutBomsIndexRoute,
+  AdminLayoutComplaintsIndexRoute: AdminLayoutComplaintsIndexRoute,
   AdminLayoutCostAdjustmentsIndexRoute: AdminLayoutCostAdjustmentsIndexRoute,
   AdminLayoutCustomerInvoicesIndexRoute: AdminLayoutCustomerInvoicesIndexRoute,
   AdminLayoutCustomerReceiptsIndexRoute: AdminLayoutCustomerReceiptsIndexRoute,
   AdminLayoutCustomerReturnsIndexRoute: AdminLayoutCustomerReturnsIndexRoute,
   AdminLayoutCustomersIndexRoute: AdminLayoutCustomersIndexRoute,
+  AdminLayoutDeviationsIndexRoute: AdminLayoutDeviationsIndexRoute,
   AdminLayoutGoodsReceiptsIndexRoute: AdminLayoutGoodsReceiptsIndexRoute,
   AdminLayoutInventoryPeriodsIndexRoute: AdminLayoutInventoryPeriodsIndexRoute,
   AdminLayoutItemPricesIndexRoute: AdminLayoutItemPricesIndexRoute,
