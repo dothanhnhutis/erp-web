@@ -1,4 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+	type QueryKey,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import globalServices from "#/api/global";
 import type {
 	BatchRecordNotes,
@@ -19,13 +23,21 @@ import {
 	specKeys,
 } from "./queries";
 
-export function useAttachQualityFile(doc: QualityDoc, id: string) {
+export function useAttachQualityFile(
+	doc: QualityDoc,
+	id: string,
+	refreshes?: QueryKey,
+) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: ({ file, notes }: { file: File; notes: string | null }) =>
 			globalServices.qualityFile.attach(doc, id, file, notes),
-		onSuccess: ({ data }) =>
-			queryClient.setQueryData(qualityFileKeys.doc(doc, id), data),
+		onSuccess: ({ data }) => {
+			queryClient.setQueryData(qualityFileKeys.doc(doc, id), data);
+			return refreshes
+				? queryClient.invalidateQueries({ queryKey: refreshes })
+				: undefined;
+		},
 	});
 }
 

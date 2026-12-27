@@ -25,6 +25,20 @@ export type CaseContent = Record<string, unknown>;
 
 export type CaseSeverity = "MINOR" | "MAJOR" | "CRITICAL";
 
+export type DocumentCategory =
+	| "SOP"
+	| "INSTRUCTION"
+	| "FORM"
+	| "POLICY"
+	| "OTHER";
+
+export type DocumentRef = {
+	id: string;
+	code: string;
+	version: number;
+	title: string;
+};
+
 export type CaseListQuery = Omit<PageQuery, "sort"> & {
 	status?: DocStatus;
 	severity?: CaseSeverity;
@@ -32,6 +46,9 @@ export type CaseListQuery = Omit<PageQuery, "sort"> & {
 	order_id?: string;
 	item_id?: string;
 	customer_id?: string;
+	document_id?: string;
+	category?: DocumentCategory;
+	current?: "true";
 };
 
 export class CaseApi {

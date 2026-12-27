@@ -41,7 +41,10 @@ export type NotificationEntity =
 	| "LOT_TEST_REPORT"
 	| "BATCH_RECORD"
 	| "DEVIATION"
-	| "COMPLAINT";
+	| "COMPLAINT"
+	| "CONTROLLED_DOCUMENT"
+	| "INTERNAL_AUDIT"
+	| "TRAINING";
 
 export type Notification = {
 	id: string;

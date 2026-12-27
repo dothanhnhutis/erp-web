@@ -1,5 +1,6 @@
 import type { AnyFieldApi, AnyFormApi } from "@tanstack/react-form";
 import { XIcon } from "lucide-react";
+import type { DocumentRef } from "#/api/case-api";
 import type { CustomerRef } from "#/api/customer-api";
 import {
 	FormField,
@@ -22,6 +23,8 @@ import {
 	type ProductionOrderOption,
 } from "#/features/production-orders/components/production-order-combobox";
 import { todayVN } from "#/lib/format";
+import { CaseRows } from "./case-rows";
+import { DocumentCombobox } from "./document-combobox";
 import { type CaseField, fieldLimit, mapOptions, yesNoOptions } from "./fields";
 
 type PickedLot = Pick<LotOption, "id" | "lot_code">;
@@ -42,7 +45,8 @@ export function CaseFieldInput({
 		label: def.label,
 		description: def.description,
 		required: def.required,
-		className: def.kind === "textarea" ? "sm:col-span-2" : undefined,
+		className:
+			def.kind === "textarea" || def.wide ? "sm:col-span-2" : undefined,
 	};
 	const picker = {
 		id: field.name,
@@ -67,7 +71,34 @@ export function CaseFieldInput({
 				/>
 			);
 		case "date":
-			return <TextFormField {...base} type="date" max={todayVN()} />;
+			return (
+				<TextFormField
+					{...base}
+					type="date"
+					max={def.future ? undefined : todayVN()}
+				/>
+			);
+		case "int":
+			return (
+				<TextFormField
+					{...base}
+					inputMode="numeric"
+					maxLength={9}
+					placeholder={def.placeholder}
+				/>
+			);
+		case "rows":
+			return <CaseRows def={def} form={form} />;
+		case "document":
+			return (
+				<FormField {...base}>
+					<DocumentCombobox
+						{...picker}
+						value={field.state.value as DocumentRef | null}
+						onChange={field.handleChange}
+					/>
+				</FormField>
+			);
 		case "select":
 		case "yesno":
 			return (

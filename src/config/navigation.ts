@@ -7,6 +7,7 @@ import {
 	PackageIcon,
 	ReceiptTextIcon,
 	SettingsIcon,
+	ShieldCheckIcon,
 	ShoppingCartIcon,
 	UserKeyIcon,
 	WarehouseIcon,
@@ -163,8 +164,26 @@ export const navMain: NavSideBar[] = [
 				url: "/test-reports",
 				perm: "STOCK_VIEW",
 			},
+		],
+	},
+	{
+		title: "Hệ thống chất lượng",
+		icon: ShieldCheckIcon,
+		items: [
 			{ title: "Phiếu sai lệch", url: "/deviations", perm: "STOCK_VIEW" },
 			{ title: "Khiếu nại", url: "/complaints", perm: "STOCK_VIEW" },
+			{
+				title: "Thiết bị, phòng",
+				url: "/equipment",
+				perm: ["STOCK_VIEW", "PRODUCTION_ORDER_VIEW"],
+			},
+			{ title: "Tài liệu", url: "/documents", perm: "STOCK_VIEW" },
+			{ title: "Đào tạo", url: "/trainings", perm: "STOCK_VIEW" },
+			{
+				title: "Tự kiểm tra",
+				url: "/internal-audits",
+				perm: "STOCK_VIEW",
+			},
 		],
 	},
 	{

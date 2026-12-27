@@ -24,7 +24,6 @@ function DeviationsPage() {
 	return (
 		<CaseListPage
 			kind={deviationKind}
-			newTo="/deviations/new"
 			search={Route.useSearch()}
 			navigate={Route.useNavigate()}
 		/>

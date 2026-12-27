@@ -86,6 +86,17 @@ describe("notificationLink", () => {
 		expect(
 			notificationLink(n({ entity_type: "COMPLAINT", entity_id: "c1" })),
 		).toEqual({ to: "/complaints/$caseId", params: { caseId: "c1" } });
+		expect(
+			notificationLink(
+				n({ entity_type: "CONTROLLED_DOCUMENT", entity_id: "q1" }),
+			),
+		).toEqual({ to: "/documents/$caseId", params: { caseId: "q1" } });
+		expect(
+			notificationLink(n({ entity_type: "INTERNAL_AUDIT", entity_id: "q1" })),
+		).toEqual({ to: "/internal-audits/$caseId", params: { caseId: "q1" } });
+		expect(
+			notificationLink(n({ entity_type: "TRAINING", entity_id: "q1" })),
+		).toEqual({ to: "/trainings/$caseId", params: { caseId: "q1" } });
 		expect(notificationLink(n({}))).toBeNull();
 	});
 });

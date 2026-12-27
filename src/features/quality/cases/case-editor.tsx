@@ -19,12 +19,11 @@ import { CaseFieldInput } from "./case-field-input";
 import {
 	type CaseValues,
 	caseSchema,
-	fieldsOf,
-	missingFields,
+	inputsOf,
 	toContent,
 	toValues,
 } from "./fields";
-import type { CaseKind } from "./kinds";
+import { type CaseKind, missingIn } from "./kinds";
 import { useCaseMutations, useCreateCase } from "./queries";
 
 export function NewCaseForm({
@@ -39,7 +38,7 @@ export function NewCaseForm({
 	return (
 		<CaseForm
 			kind={kind}
-			values={toValues(fieldsOf(kind.sections), initial)}
+			values={toValues(inputsOf(kind.sections), initial)}
 			submitLabel={kind.createLabel}
 			saved={`Đã lập ${kind.noun}`}
 			onSave={async (content) => {
@@ -60,9 +59,9 @@ export function CaseEditor({
 	onDirtyChange: (dirty: boolean) => void;
 }) {
 	const { update } = useCaseMutations(kind, doc.id);
-	const fields = fieldsOf(kind.sections);
+	const fields = inputsOf(kind.sections);
 	const [base, setBase] = useState(doc);
-	const missing = missingFields(fields, doc);
+	const missing = missingIn(kind, doc);
 	return (
 		<CaseForm
 			kind={kind}
@@ -113,7 +112,7 @@ function CaseForm({
 	onDirtyChange?: (dirty: boolean) => void;
 	onSave: (content: CaseContent) => Promise<CaseValues | (() => unknown)>;
 }) {
-	const fields = fieldsOf(kind.sections);
+	const fields = inputsOf(kind.sections);
 	const form = useForm({
 		defaultValues: values,
 		validators: { onSubmit: caseSchema(fields) },
@@ -154,7 +153,7 @@ function CaseForm({
 						)}
 					</CardHeader>
 					<CardContent className="grid gap-4 sm:grid-cols-2">
-						{section.fields.map((def) => (
+						{inputsOf([section]).map((def) => (
 							<form.Field key={def.name} name={def.name}>
 								{(field) => (
 									<CaseFieldInput def={def} field={field} form={form} />

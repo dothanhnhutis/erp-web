@@ -9,6 +9,7 @@ import {
 import { StatusBadge } from "#/components/common/status-badge";
 import { Button } from "#/components/ui/button";
 import { toast } from "#/components/ui/toast";
+import { EquipmentCombobox } from "#/features/equipment/components/equipment-combobox";
 import { applyServerErrors } from "#/lib/form-errors";
 import { toDateTimeLocal } from "#/lib/format";
 import { criterionLimit, testResultMap } from "../constants";
@@ -130,12 +131,23 @@ export function RecordStepDialog({
 				</form.Field>
 				<form.Field name="equipment">
 					{(field) => (
-						<TextFormField
-							field={field}
-							label="Thiết bị sử dụng"
-							maxLength={255}
-							placeholder="Vd: Nồi nhũ hoá 200 L, cân số 3"
-						/>
+						<div className="space-y-2">
+							<TextFormField
+								field={field}
+								label="Thiết bị sử dụng"
+								maxLength={255}
+								placeholder="Vd: Nồi nhũ hoá 200 L, cân số 3"
+							/>
+							<EquipmentCombobox
+								id="equipment-picker"
+								onPick={(e) => {
+									const used = field.state.value.trim();
+									const name = `${e.code} ${e.name}`;
+									if (!used.includes(name))
+										field.handleChange(used ? `${used}, ${name}` : name);
+								}}
+							/>
+						</div>
 					)}
 				</form.Field>
 				<div className="grid gap-4 sm:grid-cols-2">

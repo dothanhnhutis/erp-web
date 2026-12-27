@@ -1,9 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { XCircleIcon } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { CaseDetail } from "#/api/case-api";
 import { PageHeader } from "#/components/common/page-header";
-import { StatusBadge } from "#/components/common/status-badge";
 import { WarningBox } from "#/components/common/warning-box";
 import { usePermission } from "#/features/auth/permissions";
 import { QualityAuditCard } from "#/features/quality/components/quality-audit-card";
@@ -15,12 +14,22 @@ import {
 	ReviewActions,
 } from "#/features/quality/components/review-actions";
 import { CaseEditor, NewCaseForm } from "./case-editor";
-import { CaseSheet, CaseView } from "./case-view";
-import { type CaseValues, fieldsOf, missingFields } from "./fields";
-import type { CaseKind } from "./kinds";
+import { CaseSheet, CaseStatusBadge, CaseView } from "./case-view";
+import type { CaseValues } from "./fields";
+import { type CaseKind, missingIn } from "./kinds";
 import { caseDetailQueryOptions, useCaseMutations } from "./queries";
 
-export function CasePage({ kind, id }: { kind: CaseKind; id: string }) {
+export function CasePage({
+	kind,
+	id,
+	actions,
+	aside,
+}: {
+	kind: CaseKind;
+	id: string;
+	actions?: ReactNode;
+	aside?: ReactNode;
+}) {
 	const { data: doc } = useSuspenseQuery(caseDetailQueryOptions(kind, id));
 	const canWrite = usePermission(kind.write);
 	const [dirty, setDirty] = useState(false);
@@ -34,11 +43,16 @@ export function CasePage({ kind, id }: { kind: CaseKind; id: string }) {
 				title={
 					<span className="flex flex-wrap items-center gap-3">
 						<span className="font-mono">{doc.doc_number}</span>
-						<StatusBadge status={doc.status} map={kind.statusMap} />
+						<CaseStatusBadge kind={kind} doc={doc} />
 					</span>
 				}
 				description={doc.title}
-				actions={<CaseActions kind={kind} doc={doc} dirty={dirty} />}
+				actions={
+					<>
+						{actions}
+						<CaseActions kind={kind} doc={doc} dirty={dirty} />
+					</>
+				}
 			/>
 			{notice && <WarningBox>{notice}</WarningBox>}
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -58,15 +72,20 @@ export function CasePage({ kind, id }: { kind: CaseKind; id: string }) {
 					<QualityAuditCard
 						doc={doc}
 						returned={draft}
-						created="Lập phiếu"
-						actions={{ APPROVE: "Duyệt đóng", CANCEL: "Huỷ phiếu" }}
+						created={`Lập ${kind.paper}`}
+						actions={{
+							APPROVE: kind.approveLabel,
+							CANCEL: `Huỷ ${kind.paper}`,
+						}}
 					/>
 					<QualityFilesCard
 						doc={kind.doc}
 						id={doc.id}
-						canAttach={canWrite}
+						canAttach={canWrite && (draft || !kind.filesInDraftOnly)}
 						description={kind.filesHint}
+						refreshes={kind.keys.detail(doc.id)}
 					/>
+					{aside}
 				</div>
 			</div>
 		</div>
@@ -85,7 +104,7 @@ function CaseActions({
 	const canWrite = usePermission(kind.write);
 	const canApprove = usePermission("LOT_QC");
 	const { submit, approve, reject, cancel } = useCaseMutations(kind, doc.id);
-	const missing = missingFields(fieldsOf(kind.sections), doc);
+	const missing = missingIn(kind, doc);
 	return (
 		<>
 			<PrintSheetButton>
@@ -94,10 +113,10 @@ function CaseActions({
 			{canApprove && doc.status === "DRAFT" && (
 				<ReasonAction
 					icon={XCircleIcon}
-					label="Huỷ phiếu"
+					label={`Huỷ ${kind.paper}`}
 					title={`Huỷ ${kind.noun} ${doc.doc_number}?`}
-					description="Dùng khi ghi nhầm hoặc ghi trùng. Phiếu huỷ vẫn được giữ lại."
-					success="Đã huỷ phiếu"
+					description="Dùng khi ghi nhầm hoặc ghi trùng. Bản đã huỷ vẫn được giữ lại."
+					success={`Đã huỷ ${kind.paper}`}
 					reasonLabel="Lý do huỷ"
 					onConfirm={(reason) => cancel.mutateAsync(reason)}
 				/>
@@ -133,7 +152,7 @@ export function NewCasePage({
 			<PageHeader
 				back={{ to: kind.listTo, label: kind.title }}
 				title={kind.createLabel}
-				description="Ghi sự việc trước, phần điều tra có thể bổ sung sau. Số phiếu do hệ thống cấp."
+				description={kind.newHint}
 			/>
 			<NewCaseForm kind={kind} initial={initial} />
 		</div>

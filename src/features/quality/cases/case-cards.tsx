@@ -2,24 +2,22 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import type { CaseListQuery } from "#/api/case-api";
-import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import { usePermission } from "#/features/auth/permissions";
 import { useOperationMode } from "#/features/operation-mode/queries";
+import { CaseStatusBadge } from "./case-view";
 import { type CaseKind, complaintKind, deviationKind } from "./kinds";
 import { caseListQueryOptions } from "./queries";
 
-type Scope = Pick<CaseListQuery, "lot_id" | "order_id">;
+type Scope = Pick<CaseListQuery, "lot_id" | "order_id" | "document_id">;
 
-function CasesCard({
+export function CasesCard({
 	kind,
-	newTo,
 	scope,
 	offer,
 }: {
 	kind: CaseKind;
-	newTo: "/deviations/new" | "/complaints/new";
 	scope: Scope;
 	offer: boolean;
 }) {
@@ -50,12 +48,12 @@ function CasesCard({
 								{c.title}
 							</span>
 						</span>
-						<StatusBadge status={c.status} map={kind.statusMap} />
+						<CaseStatusBadge kind={kind} doc={c} />
 					</Link>
 				))}
 				{canCreate && (
 					<Link
-						to={newTo}
+						to={kind.newTo}
 						search={scope}
 						className={buttonVariants({ variant: "outline", size: "sm" })}
 					>
@@ -71,22 +69,12 @@ function CasesCard({
 export function DeviationsCard(scope: Scope) {
 	const { mode } = useOperationMode();
 	return (
-		<CasesCard
-			kind={deviationKind}
-			newTo="/deviations/new"
-			scope={scope}
-			offer={mode === "GMP"}
-		/>
+		<CasesCard kind={deviationKind} scope={scope} offer={mode === "GMP"} />
 	);
 }
 
 export function LotComplaintsCard({ lotId }: { lotId: string }) {
 	return (
-		<CasesCard
-			kind={complaintKind}
-			newTo="/complaints/new"
-			scope={{ lot_id: lotId }}
-			offer={false}
-		/>
+		<CasesCard kind={complaintKind} scope={{ lot_id: lotId }} offer={false} />
 	);
 }

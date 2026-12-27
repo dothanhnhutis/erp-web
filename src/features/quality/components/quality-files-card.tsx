@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
+import { type QueryKey, useQuery } from "@tanstack/react-query";
 import { ExternalLinkIcon, FileIcon, UploadIcon } from "lucide-react";
 import * as z from "zod";
 import globalServices from "#/api/global";
@@ -28,11 +28,13 @@ export function QualityFilesCard({
 	doc,
 	id,
 	canAttach,
+	refreshes,
 	description = "File đã đính kèm được giữ lại, không xoá được.",
 }: {
 	doc: QualityDoc;
 	id: string;
 	canAttach: boolean;
+	refreshes?: QueryKey;
 	description?: string;
 }) {
 	const files = useQuery(qualityFilesQueryOptions(doc, id));
@@ -97,6 +99,7 @@ export function QualityFilesCard({
 				key={dialog.key}
 				doc={doc}
 				id={id}
+				refreshes={refreshes}
 				open={dialog.open}
 				onOpenChange={dialog.onOpenChange}
 			/>
@@ -112,15 +115,17 @@ const schema = z.object({
 function AttachDialog({
 	doc,
 	id,
+	refreshes,
 	open,
 	onOpenChange,
 }: {
 	doc: QualityDoc;
 	id: string;
+	refreshes?: QueryKey;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
-	const attach = useAttachQualityFile(doc, id);
+	const attach = useAttachQualityFile(doc, id, refreshes);
 	const form = useForm({
 		defaultValues: { notes: "", file: null as File | null },
 		validators: { onSubmit: schema },

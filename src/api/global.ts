@@ -9,6 +9,7 @@ import { CustomerInvoiceApi } from "./customer-invoice-api";
 import { CustomerReceiptApi } from "./customer-receipt-api";
 import { CustomerReturnApi } from "./customer-return-api";
 import { DeliveryApi } from "./delivery-api";
+import { EquipmentApi } from "./equipment-api";
 import { GoodsReceiptApi } from "./goods-receipt-api";
 import { InventoryPeriodApi } from "./inventory-period-api";
 import { ItemApi } from "./item-api";
@@ -139,6 +140,10 @@ class GlobalServices {
 	public batchRecord = new BatchRecordApi(createHttp("/batch-records"));
 	public deviation = new CaseApi(createHttp("/deviations"));
 	public complaint = new CaseApi(createHttp("/complaints"));
+	public controlledDocument = new CaseApi(createHttp("/documents"));
+	public training = new CaseApi(createHttp("/trainings"));
+	public internalAudit = new CaseApi(createHttp("/internal-audits"));
+	public equipment = new EquipmentApi(createHttp("/equipment"));
 	public qualityFile = new QualityFileApi(createHttp("/quality-files"));
 	public productionOrder = new ProductionOrderApi(
 		createHttp("/production-orders"),

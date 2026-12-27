@@ -98,6 +98,18 @@ export function notificationLink(n: Notification) {
 			return id
 				? ({ to: "/complaints/$caseId", params: { caseId: id } } as const)
 				: null;
+		case "CONTROLLED_DOCUMENT":
+			return id
+				? ({ to: "/documents/$caseId", params: { caseId: id } } as const)
+				: null;
+		case "INTERNAL_AUDIT":
+			return id
+				? ({ to: "/internal-audits/$caseId", params: { caseId: id } } as const)
+				: null;
+		case "TRAINING":
+			return id
+				? ({ to: "/trainings/$caseId", params: { caseId: id } } as const)
+				: null;
 		default:
 			return null;
 	}

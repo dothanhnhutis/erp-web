@@ -23,7 +23,8 @@ export type QualityDoc =
 	| "COMPLAINT"
 	| "EQUIPMENT"
 	| "CONTROLLED_DOCUMENT"
-	| "INTERNAL_AUDIT";
+	| "INTERNAL_AUDIT"
+	| "TRAINING";
 
 export type Signature = { by: UserRef; at: string };
 

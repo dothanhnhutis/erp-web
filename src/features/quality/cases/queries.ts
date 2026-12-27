@@ -16,8 +16,12 @@ export const caseDetailQueryOptions = (kind: CaseKind, id: string) =>
 		queryFn: async () => (await kind.api.get(id)).data,
 	});
 
-export function useCreateCase({ keys, api }: CaseKind) {
-	return useDocMutation(keys, (content: CaseContent) => api.create(content));
+export function useCreateCase({ keys, api, also }: CaseKind) {
+	return useDocMutation(
+		keys,
+		(content: CaseContent) => api.create(content),
+		also,
+	);
 }
 
 export function useCaseMutations({ keys, api, also }: CaseKind, id: string) {

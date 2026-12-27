@@ -24,7 +24,6 @@ function ComplaintsPage() {
 	return (
 		<CaseListPage
 			kind={complaintKind}
-			newTo="/complaints/new"
 			search={Route.useSearch()}
 			navigate={Route.useNavigate()}
 		/>

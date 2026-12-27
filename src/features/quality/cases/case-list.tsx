@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import { useMemo } from "react";
-import type * as z from "zod";
+import * as z from "zod";
 import type { CaseRecord } from "#/api/case-api";
 import {
 	createDataTableColumns,
@@ -12,7 +12,6 @@ import { FilterSelect } from "#/components/common/filter-select";
 import { PageHeader } from "#/components/common/page-header";
 import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { SearchInput } from "#/components/common/search-input";
-import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { usePermission } from "#/features/auth/permissions";
@@ -22,19 +21,21 @@ import {
 	listSearchSchema,
 	listSearchSetters,
 } from "#/lib/list-search";
-import { CaseValue } from "./case-view";
-import { fieldsOf, mapOptions } from "./fields";
+import { CaseStatusBadge, CaseValue } from "./case-view";
+import { fieldsOf } from "./fields";
 import {
 	CASE_SEVERITIES,
 	CASE_STATUSES,
 	type CaseKind,
-	severityMap,
+	DOCUMENT_CATEGORIES,
 } from "./kinds";
 import { caseListQueryOptions } from "./queries";
 
 export const caseSearchSchema = listSearchSchema.omit({ sort: true }).extend({
 	status: enumSearch(CASE_STATUSES),
 	severity: enumSearch(CASE_SEVERITIES),
+	category: enumSearch(DOCUMENT_CATEGORIES),
+	current: z.literal("true").optional().catch(undefined),
 });
 export type CaseSearch = z.infer<typeof caseSearchSchema>;
 
@@ -63,8 +64,8 @@ const kindColumns = (kind: CaseKind) =>
 		}),
 		col.accessor("status", {
 			header: "Trạng thái",
-			cell: ({ getValue }) => (
-				<StatusBadge status={getValue()} map={kind.statusMap} />
+			cell: ({ row: { original } }) => (
+				<CaseStatusBadge kind={kind} doc={original} />
 			),
 		}),
 		col.display({
@@ -76,12 +77,10 @@ const kindColumns = (kind: CaseKind) =>
 
 export function CaseListPage({
 	kind,
-	newTo,
 	search,
 	navigate,
 }: {
 	kind: CaseKind;
-	newTo: "/deviations/new" | "/complaints/new";
 	search: CaseSearch;
 	navigate: Parameters<typeof listSearchSetters<CaseSearch>>[0];
 }) {
@@ -89,6 +88,7 @@ export function CaseListPage({
 	const canWrite = usePermission(kind.write);
 	const columns = useMemo(() => kindColumns(kind), [kind]);
 	const { setSearch, setFilter } = listSearchSetters<CaseSearch>(navigate);
+	const versioned = kind.filters.some((f) => f.name === "current");
 	return (
 		<div className="space-y-6 p-4 md:p-6">
 			<PageHeader
@@ -96,7 +96,7 @@ export function CaseListPage({
 				description={kind.description}
 				actions={
 					canWrite && (
-						<Link to={newTo} className={buttonVariants()}>
+						<Link to={kind.newTo} className={buttonVariants()}>
 							<PlusIcon />
 							{kind.createLabel}
 						</Link>
@@ -108,6 +108,7 @@ export function CaseListPage({
 				onValueChange={(next) =>
 					setFilter({
 						status: next === "all" ? undefined : (next as CaseSearch["status"]),
+						current: next === "APPROVED" && versioned ? "true" : undefined,
 					})
 				}
 			>
@@ -127,14 +128,15 @@ export function CaseListPage({
 					onChange={(q) => setFilter({ q })}
 					placeholder={kind.searchHint}
 				/>
-				<FilterSelect
-					value={search.severity}
-					onChange={(severity) =>
-						setFilter({ severity: severity as CaseSearch["severity"] })
-					}
-					options={mapOptions(severityMap)}
-					allLabel="Mọi mức độ"
-				/>
+				{kind.filters.map((f) => (
+					<FilterSelect
+						key={f.name}
+						value={search[f.name]}
+						onChange={(value) => setFilter({ [f.name]: value })}
+						options={f.options}
+						allLabel={f.allLabel}
+					/>
+				))}
 			</div>
 			<DataTable
 				mobileCards

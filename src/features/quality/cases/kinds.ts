@@ -1,16 +1,33 @@
 import type { QueryKey } from "@tanstack/react-query";
 import type { LinkProps } from "@tanstack/react-router";
-import type { CaseApi, CaseDetail, CaseSeverity } from "#/api/case-api";
+import type {
+	CaseApi,
+	CaseDetail,
+	CaseSeverity,
+	DocumentCategory,
+} from "#/api/case-api";
 import globalServices from "#/api/global";
 import type { DocStatus, QualityDoc } from "#/api/quality-api";
+import type { SelectOption } from "#/components/common/form-fields";
 import type { StatusMap } from "#/components/common/status-badge";
 import type { PermissionRequirement } from "#/features/auth/permissions";
 import { lotKeys } from "#/features/lots/queries";
 import { reportStatusMap } from "../constants";
 import { type DocKeys, docKeys } from "../queries";
-import type { CaseSection } from "./fields";
+import {
+	type CaseSection,
+	fieldsOf,
+	mapOptions,
+	missingFields,
+} from "./fields";
 
 export type CaseLink = Pick<LinkProps, "to" | "params">;
+
+export type CaseFilter = {
+	name: "severity" | "category" | "current";
+	allLabel: string;
+	options: readonly SelectOption[];
+};
 
 export type CaseKind = {
 	doc: QualityDoc;
@@ -18,16 +35,28 @@ export type CaseKind = {
 	noun: string;
 	description: string;
 	createLabel: string;
+	paper: string;
+	approveLabel: string;
+	newHint: string;
 	keys: DocKeys;
 	api: CaseApi;
 	write: PermissionRequirement;
 	statusMap: StatusMap<DocStatus>;
 	sections: readonly CaseSection[];
 	columns: readonly string[];
+	filters: readonly CaseFilter[];
 	listTo: LinkProps["to"];
+	newTo:
+		| "/deviations/new"
+		| "/complaints/new"
+		| "/documents/new"
+		| "/trainings/new"
+		| "/internal-audits/new";
 	detail: (id: string) => CaseLink;
 	searchHint: string;
 	filesHint: string;
+	filesInDraftOnly?: boolean;
+	missing?: (doc: CaseDetail) => string[];
 	approveNote: (doc: CaseDetail) => string;
 	notice?: (doc: CaseDetail) => string | null;
 	also: QueryKey[];
@@ -46,13 +75,35 @@ export const CASE_SEVERITIES = [
 	"CRITICAL",
 ] as const satisfies readonly CaseSeverity[];
 
+export const DOCUMENT_CATEGORIES = [
+	"SOP",
+	"INSTRUCTION",
+	"FORM",
+	"POLICY",
+	"OTHER",
+] as const satisfies readonly DocumentCategory[];
+
 export const severityMap: StatusMap<CaseSeverity> = {
 	MINOR: { label: "Nhẹ", tone: "neutral" },
 	MAJOR: { label: "Nặng", tone: "warning" },
 	CRITICAL: { label: "Nghiêm trọng", tone: "danger" },
 };
 
-const caseStatusMap: StatusMap<DocStatus> = {
+export const missingIn = (kind: CaseKind, doc: CaseDetail) => [
+	...missingFields(fieldsOf(kind.sections), doc),
+	...(kind.missing?.(doc) ?? []),
+];
+
+const severityFilter: CaseFilter = {
+	name: "severity",
+	allLabel: "Mọi mức độ",
+	options: mapOptions(severityMap),
+};
+
+const CASE_HINT =
+	"Ghi sự việc trước, phần điều tra có thể bổ sung sau. Số phiếu do hệ thống cấp.";
+
+export const caseStatusMap: StatusMap<DocStatus> = {
 	...reportStatusMap,
 	DRAFT: { label: "Đang xử lý", tone: "info" },
 	SUBMITTED: { label: "Chờ duyệt đóng", tone: "warning" },
@@ -66,6 +117,11 @@ export const deviationKind: CaseKind = {
 	description:
 		"Ghi lại việc xảy ra khác quy định, tìm nguyên nhân, khắc phục rồi kết luận lô bị ảnh hưởng.",
 	createLabel: "Báo sai lệch",
+	paper: "phiếu",
+	approveLabel: "Duyệt đóng",
+	newHint: CASE_HINT,
+	filters: [severityFilter],
+	newTo: "/deviations/new",
 	keys: docKeys("deviations"),
 	api: globalServices.deviation,
 	write: ["LOT_QC", "PRODUCTION_ORDER_UPDATE"],
@@ -192,6 +248,11 @@ export const complaintKind: CaseKind = {
 	description:
 		"Ghi phản ánh của khách về hàng đã bán, điều tra, trả lời khách rồi đóng.",
 	createLabel: "Ghi khiếu nại",
+	paper: "phiếu",
+	approveLabel: "Duyệt đóng",
+	newHint: CASE_HINT,
+	filters: [severityFilter],
+	newTo: "/complaints/new",
 	keys: docKeys("complaints"),
 	api: globalServices.complaint,
 	write: "LOT_QC",
