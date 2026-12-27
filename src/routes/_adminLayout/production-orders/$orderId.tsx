@@ -34,6 +34,7 @@ import { ReserveDialog } from "#/features/production-orders/components/reserve-d
 import { ReturnDialog } from "#/features/production-orders/components/return-dialog";
 import { orderStatusMap } from "#/features/production-orders/constants";
 import { productionOrderDetailQueryOptions } from "#/features/production-orders/queries";
+import { OrderBatchRecordCard } from "#/features/quality/components/order-batch-record-card";
 import { formatDate, formatNumber } from "#/lib/format";
 
 const TABS = [
@@ -209,6 +210,7 @@ function ProductionOrderDetailPage() {
 					)}
 				</Tabs>
 				<div className="space-y-6">
+					<OrderBatchRecordCard order={order} />
 					<OrderAuditCard order={order} />
 				</div>
 			</div>

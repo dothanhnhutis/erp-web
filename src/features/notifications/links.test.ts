@@ -77,6 +77,9 @@ describe("notificationLink", () => {
 		expect(
 			notificationLink(n({ entity_type: "LOT_TEST_REPORT", entity_id: "t1" })),
 		).toEqual({ to: "/test-reports/$reportId", params: { reportId: "t1" } });
+		expect(
+			notificationLink(n({ entity_type: "BATCH_RECORD", entity_id: "b1" })),
+		).toEqual({ to: "/batch-records/$recordId", params: { recordId: "b1" } });
 		expect(notificationLink(n({}))).toBeNull();
 	});
 });

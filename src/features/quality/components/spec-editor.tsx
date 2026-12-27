@@ -1,17 +1,8 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import type { ItemSpecDetail } from "#/api/quality-api";
-import { DragHandle } from "#/components/common/drag-handle";
-import { useDragSort } from "#/components/common/drag-sort";
-import {
-	CellInput,
-	FormField,
-	SelectFormField,
-	TextareaFormField,
-	TextFormField,
-} from "#/components/common/form-fields";
+import { FormField, TextareaFormField } from "#/components/common/form-fields";
 import { OutdatedNotice } from "#/components/common/outdated-notice";
 import { Button } from "#/components/ui/button";
 import {
@@ -21,13 +12,10 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { FieldLabel } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { toast } from "#/components/ui/toast";
 import { ItemCombobox } from "#/features/items/components/item-combobox";
 import { applyServerErrors } from "#/lib/form-errors";
-import { cn } from "#/lib/utils";
-import { criterionKindOptions } from "../constants";
 import { useCreateSpec, useSpecMutations } from "../hooks";
 import {
 	emptyCriterion,
@@ -37,6 +25,7 @@ import {
 	toSpecInput,
 	toSpecValues,
 } from "../spec-form";
+import { CriteriaFields } from "./criteria-fields";
 import { useDirtyGuard } from "./use-doc-form";
 
 function useSpecForm(spec: ItemSpecDetail | undefined) {
@@ -93,8 +82,6 @@ function useSpecForm(spec: ItemSpecDetail | undefined) {
 	return { form, revision: base.revision, loadLatest };
 }
 
-type SpecForm = ReturnType<typeof useSpecForm>["form"];
-
 export function SpecEditor({
 	spec,
 	onDirtyChange,
@@ -106,9 +93,6 @@ export function SpecEditor({
 	const isDirty = useDirtyGuard(form, onDirtyChange);
 	const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
 	const outdated = !!spec && !isSubmitting && spec.revision > revision;
-	const sort = useDragSort((from, to) =>
-		form.moveFieldValues("criteria", from, to),
-	);
 
 	return (
 		<form
@@ -176,61 +160,13 @@ export function SpecEditor({
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
-					<form.Field name="criteria" mode="array">
-						{(list) => (
-							<>
-								{list.state.value.length === 0 && (
-									<p className="text-sm text-muted-foreground">
-										Chưa có chỉ tiêu. Phải có ít nhất một chỉ tiêu mới gửi duyệt
-										được.
-									</p>
-								)}
-								{list.state.value.map((c, i) => (
-									<div
-										key={c.key}
-										{...sort.itemProps(i)}
-										className={cn(
-											"space-y-3 rounded-2xl border p-3",
-											sort.state(i).target && "border-primary",
-										)}
-									>
-										<div className="flex items-center justify-between gap-2">
-											<div className="flex items-center gap-1 text-sm font-medium">
-												<DragHandle
-													label={`Kéo để đổi thứ tự chỉ tiêu ${i + 1}`}
-													{...sort.handleProps(i)}
-												/>
-												Chỉ tiêu {i + 1}
-											</div>
-											<Button
-												type="button"
-												variant="ghost"
-												size="icon-sm"
-												aria-label={`Xoá chỉ tiêu ${i + 1}`}
-												onClick={() => list.removeValue(i)}
-											>
-												<Trash2Icon />
-											</Button>
-										</div>
-										<CriterionFields form={form} index={i} />
-									</div>
-								))}
-								<Button
-									type="button"
-									variant="outline"
-									disabled={list.state.value.length >= MAX_CRITERIA}
-									onClick={() =>
-										list.pushValue(
-											emptyCriterion(list.state.value.at(-1)?.kind),
-										)
-									}
-								>
-									<PlusIcon />
-									Thêm chỉ tiêu
-								</Button>
-							</>
-						)}
-					</form.Field>
+					<CriteriaFields
+						form={form}
+						noun="chỉ tiêu"
+						max={MAX_CRITERIA}
+						empty="Chưa có chỉ tiêu. Phải có ít nhất một chỉ tiêu mới gửi duyệt được."
+						newRow={(last) => emptyCriterion(last?.kind)}
+					/>
 				</CardContent>
 			</Card>
 
@@ -241,103 +177,5 @@ export function SpecEditor({
 				</Button>
 			</div>
 		</form>
-	);
-}
-
-function CriterionFields({ form, index }: { form: SpecForm; index: number }) {
-	const kind = useStore(form.store, (s) => s.values.criteria[index]?.kind);
-	return (
-		<div className="grid gap-3 sm:grid-cols-6">
-			<form.Field name={`criteria[${index}].name`}>
-				{(field) => (
-					<TextFormField
-						className="sm:col-span-3"
-						field={field}
-						label="Tên chỉ tiêu"
-						required
-						maxLength={255}
-						placeholder="Vd: pH, Độ nhớt, Màu sắc"
-					/>
-				)}
-			</form.Field>
-			<form.Field name={`criteria[${index}].method`}>
-				{(field) => (
-					<TextFormField
-						className="sm:col-span-3"
-						field={field}
-						label="Phương pháp thử"
-						maxLength={255}
-						placeholder="Vd: Máy đo pH, 25 °C"
-					/>
-				)}
-			</form.Field>
-			<form.Field name={`criteria[${index}].kind`}>
-				{(field) => (
-					<SelectFormField
-						className="sm:col-span-2"
-						field={field}
-						label="Kiểu"
-						options={criterionKindOptions}
-					/>
-				)}
-			</form.Field>
-			{kind === "NUMERIC" ? (
-				<>
-					<div className="space-y-2 sm:col-span-3">
-						<FieldLabel htmlFor={`criteria[${index}].min_value`}>
-							Giới hạn (từ – đến)
-						</FieldLabel>
-						<div className="flex items-start gap-2">
-							<form.Field name={`criteria[${index}].min_value`}>
-								{(field) => (
-									<CellInput
-										field={field}
-										className="min-w-0 flex-1 space-y-1"
-										inputMode="decimal"
-										placeholder="Từ"
-										aria-label={`Giới hạn dưới chỉ tiêu ${index + 1}`}
-									/>
-								)}
-							</form.Field>
-							<form.Field name={`criteria[${index}].max_value`}>
-								{(field) => (
-									<CellInput
-										field={field}
-										className="min-w-0 flex-1 space-y-1"
-										inputMode="decimal"
-										placeholder="Đến"
-										aria-label={`Giới hạn trên chỉ tiêu ${index + 1}`}
-									/>
-								)}
-							</form.Field>
-						</div>
-					</div>
-					<form.Field name={`criteria[${index}].unit`}>
-						{(field) => (
-							<TextFormField
-								className="sm:col-span-1"
-								field={field}
-								label="Đơn vị"
-								maxLength={50}
-								placeholder="%, cP"
-							/>
-						)}
-					</form.Field>
-				</>
-			) : (
-				<form.Field name={`criteria[${index}].expected`}>
-					{(field) => (
-						<TextFormField
-							className="sm:col-span-4"
-							field={field}
-							label="Yêu cầu"
-							required
-							maxLength={500}
-							placeholder="Vd: Chất lỏng trong, không màu"
-						/>
-					)}
-				</form.Field>
-			)}
-		</div>
 	);
 }

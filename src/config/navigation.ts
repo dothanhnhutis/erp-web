@@ -207,6 +207,11 @@ export const navMain: NavSideBar[] = [
 				url: "/production-orders",
 				perm: "PRODUCTION_ORDER_VIEW",
 			},
+			{
+				title: "Hồ sơ lô sản xuất",
+				url: "/batch-records",
+				perm: "PRODUCTION_ORDER_VIEW",
+			},
 			{ title: "Lô thị trường", url: "/market-lots", perm: "STOCK_VIEW" },
 		],
 	},

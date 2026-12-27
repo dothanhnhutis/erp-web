@@ -17,6 +17,7 @@ import {
 	productionTypeLabels,
 } from "#/features/boms/constants";
 import { bomDetailQueryOptions } from "#/features/boms/queries";
+import { BomStepsCard } from "#/features/quality/components/bom-steps-card";
 
 export const Route = createFileRoute("/_adminLayout/boms/$bomId")({
 	beforeLoad: ({ context, location }) =>
@@ -59,12 +60,13 @@ function BomDetailPage() {
 			/>
 
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-				<div className="min-w-0">
+				<div className="min-w-0 space-y-6">
 					{editable ? (
 						<BomEditor key={bom.id} bom={bom} onDirtyChange={setDirty} />
 					) : (
 						<BomView bom={bom} />
 					)}
+					<BomStepsCard bom={bom} editable={editable} />
 				</div>
 				<div className="space-y-6">
 					<BomAuditCard bom={bom} />

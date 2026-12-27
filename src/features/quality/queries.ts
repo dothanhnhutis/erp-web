@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import globalServices from "#/api/global";
 import type {
+	BatchRecordListQuery,
 	ItemSpecListQuery,
 	QualityDoc,
 	TestReportListQuery,
@@ -26,6 +27,10 @@ export const qualityFileKeys = {
 
 export const specKeys = docKeys("item-specs");
 export const reportKeys = docKeys("test-reports");
+export const batchRecordKeys = docKeys("batch-records");
+export const bomStepKeys = {
+	bom: (id: string) => ["bom-steps", id] as const,
+};
 
 export const companyQueryOptions = queryOptions({
 	queryKey: ["company"],
@@ -69,4 +74,23 @@ export const reportDetailQueryOptions = (id: string) =>
 	queryOptions({
 		queryKey: reportKeys.detail(id),
 		queryFn: async () => (await globalServices.testReport.get(id)).data,
+	});
+
+export const batchRecordListQueryOptions = (query: BatchRecordListQuery) =>
+	queryOptions({
+		queryKey: batchRecordKeys.list(query),
+		queryFn: async () => (await globalServices.batchRecord.list(query)).data,
+		placeholderData: keepPreviousData,
+	});
+
+export const batchRecordDetailQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: batchRecordKeys.detail(id),
+		queryFn: async () => (await globalServices.batchRecord.get(id)).data,
+	});
+
+export const bomStepsQueryOptions = (bomId: string) =>
+	queryOptions({
+		queryKey: bomStepKeys.bom(bomId),
+		queryFn: async () => (await globalServices.bom.steps(bomId)).data,
 	});

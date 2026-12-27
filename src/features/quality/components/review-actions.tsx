@@ -2,13 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, type LucideIcon, SendIcon, Undo2Icon } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
-import type { Signature } from "#/api/quality-api";
+import type { DocStatus, Signature } from "#/api/quality-api";
 import type { UserRef } from "#/api/types";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { Button } from "#/components/ui/button";
 import { authQueryOptions } from "#/features/auth/queries";
 import { runAction } from "#/lib/run-action";
 import { isInvolved } from "../constants";
+
+export const docStage = (status: DocStatus) =>
+	status === "DRAFT" ? "draft" : status === "SUBMITTED" ? "submitted" : "done";
 
 export function ReviewActions({
 	doc,
@@ -18,6 +21,7 @@ export function ReviewActions({
 	canApprove,
 	dirty,
 	submitBlocked,
+	approveBlocked,
 	submitNote = "Sau khi gửi, hồ sơ không sửa được cho tới khi được duyệt hoặc bị trả lại.",
 	approveNote,
 	onSubmit,
@@ -31,6 +35,7 @@ export function ReviewActions({
 	canApprove: boolean;
 	dirty?: boolean;
 	submitBlocked?: string;
+	approveBlocked?: string;
 	submitNote?: React.ReactNode;
 	approveNote: React.ReactNode;
 	onSubmit: () => Promise<unknown>;
@@ -42,7 +47,9 @@ export function ReviewActions({
 		null,
 	);
 	const [reviewed, setReviewed] = useState(doc.revision);
-	const involved = isInvolved(me, doc);
+	const notApprover = isInvolved(me, doc)
+		? "Người duyệt phải khác người lập và người gửi duyệt"
+		: approveBlocked;
 	const openChange = (name: typeof dialog) => (open: boolean) =>
 		setDialog(open ? name : null);
 	const blocked = dirty ? "Lưu thay đổi trước khi gửi duyệt" : submitBlocked;
@@ -66,12 +73,8 @@ export function ReviewActions({
 						Trả lại
 					</Button>
 					<Button
-						disabled={involved}
-						title={
-							involved
-								? "Người duyệt phải khác người lập và người gửi duyệt"
-								: undefined
-						}
+						disabled={!!notApprover}
+						title={notApprover}
 						onClick={() => {
 							setReviewed(doc.revision);
 							setDialog("approve");

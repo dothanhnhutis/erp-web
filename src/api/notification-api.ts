@@ -38,7 +38,8 @@ export type NotificationEntity =
 	| "STOCK_ISSUE"
 	| "PAYABLE"
 	| "ITEM_SPEC"
-	| "LOT_TEST_REPORT";
+	| "LOT_TEST_REPORT"
+	| "BATCH_RECORD";
 
 export type Notification = {
 	id: string;

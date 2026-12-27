@@ -21,6 +21,8 @@ import { Route as AdminLayoutWarehousesRouteRouteImport } from './routes/_adminL
 import { Route as UserLayoutSettingsRouteRouteImport } from './routes/_userLayout/settings/route'
 import { Route as GiaoHangTokenRouteImport } from './routes/giao-hang.$token'
 import { Route as AdminLayoutAuditLogsIndexRouteImport } from './routes/_adminLayout/audit-logs/index'
+import { Route as AdminLayoutBatchRecordsIndexRouteImport } from './routes/_adminLayout/batch-records/index'
+import { Route as AdminLayoutBatchRecordsRecordIdRouteImport } from './routes/_adminLayout/batch-records/$recordId'
 import { Route as AdminLayoutBomsIndexRouteImport } from './routes/_adminLayout/boms/index'
 import { Route as AdminLayoutBomsBomIdRouteImport } from './routes/_adminLayout/boms/$bomId'
 import { Route as AdminLayoutBomsNewRouteImport } from './routes/_adminLayout/boms/new'
@@ -115,6 +117,7 @@ import { Route as UserLayoutSettingsIndexRouteImport } from './routes/_userLayou
 import { Route as UserLayoutSettingsAppearanceRouteImport } from './routes/_userLayout/settings/appearance'
 import { Route as UserLayoutSettingsNotificationRouteImport } from './routes/_userLayout/settings/notification'
 import { Route as UserLayoutSettingsSessionsRouteImport } from './routes/_userLayout/settings/sessions'
+import { Route as AdminLayoutBomsBomIdStepsRouteImport } from './routes/_adminLayout/boms/$bomId_.steps'
 import { Route as AdminLayoutCustomersCustomerIdStatementRouteImport } from './routes/_adminLayout/customers/$customerId_.statement'
 import { Route as AdminLayoutLotsLotIdRecallRouteImport } from './routes/_adminLayout/lots/$lotId_.recall'
 import { Route as AdminLayoutMarketLotsCodeRecallRouteImport } from './routes/_adminLayout/market-lots/$code_.recall'
@@ -180,6 +183,18 @@ const AdminLayoutAuditLogsIndexRoute =
   AdminLayoutAuditLogsIndexRouteImport.update({
     id: '/audit-logs/',
     path: '/audit-logs/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutBatchRecordsIndexRoute =
+  AdminLayoutBatchRecordsIndexRouteImport.update({
+    id: '/batch-records/',
+    path: '/batch-records/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutBatchRecordsRecordIdRoute =
+  AdminLayoutBatchRecordsRecordIdRouteImport.update({
+    id: '/batch-records/$recordId',
+    path: '/batch-records/$recordId',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
 const AdminLayoutBomsIndexRoute = AdminLayoutBomsIndexRouteImport.update({
@@ -726,6 +741,12 @@ const UserLayoutSettingsSessionsRoute =
     path: '/sessions',
     getParentRoute: () => UserLayoutSettingsRouteRoute,
   } as any)
+const AdminLayoutBomsBomIdStepsRoute =
+  AdminLayoutBomsBomIdStepsRouteImport.update({
+    id: '/boms/$bomId_/steps',
+    path: '/boms/$bomId/steps',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const AdminLayoutCustomersCustomerIdStatementRoute =
   AdminLayoutCustomersCustomerIdStatementRouteImport.update({
     id: '/customers/$customerId_/statement',
@@ -767,6 +788,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AdminLayoutDashboardRoute
   '/notifications': typeof AdminLayoutNotificationsRoute
   '/giao-hang/$token': typeof GiaoHangTokenRoute
+  '/batch-records/$recordId': typeof AdminLayoutBatchRecordsRecordIdRoute
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
   '/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
@@ -827,6 +849,7 @@ export interface FileRoutesByFullPath {
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/audit-logs/': typeof AdminLayoutAuditLogsIndexRoute
+  '/batch-records/': typeof AdminLayoutBatchRecordsIndexRoute
   '/boms/': typeof AdminLayoutBomsIndexRoute
   '/cost-adjustments/': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/customer-invoices/': typeof AdminLayoutCustomerInvoicesIndexRoute
@@ -862,6 +885,7 @@ export interface FileRoutesByFullPath {
   '/vendors/': typeof AdminLayoutVendorsIndexRoute
   '/warehouses/': typeof AdminLayoutWarehousesIndexRoute
   '/settings/': typeof UserLayoutSettingsIndexRoute
+  '/boms/$bomId/steps': typeof AdminLayoutBomsBomIdStepsRoute
   '/customers/$customerId/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/lots/$lotId/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/market-lots/$code/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
@@ -876,6 +900,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AdminLayoutDashboardRoute
   '/notifications': typeof AdminLayoutNotificationsRoute
   '/giao-hang/$token': typeof GiaoHangTokenRoute
+  '/batch-records/$recordId': typeof AdminLayoutBatchRecordsRecordIdRoute
   '/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/boms/new': typeof AdminLayoutBomsNewRoute
   '/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
@@ -936,6 +961,7 @@ export interface FileRoutesByTo {
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/audit-logs': typeof AdminLayoutAuditLogsIndexRoute
+  '/batch-records': typeof AdminLayoutBatchRecordsIndexRoute
   '/boms': typeof AdminLayoutBomsIndexRoute
   '/cost-adjustments': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/customer-invoices': typeof AdminLayoutCustomerInvoicesIndexRoute
@@ -971,6 +997,7 @@ export interface FileRoutesByTo {
   '/vendors': typeof AdminLayoutVendorsIndexRoute
   '/warehouses': typeof AdminLayoutWarehousesIndexRoute
   '/settings': typeof UserLayoutSettingsIndexRoute
+  '/boms/$bomId/steps': typeof AdminLayoutBomsBomIdStepsRoute
   '/customers/$customerId/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/lots/$lotId/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/market-lots/$code/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
@@ -990,6 +1017,7 @@ export interface FileRoutesById {
   '/_adminLayout/dashboard': typeof AdminLayoutDashboardRoute
   '/_adminLayout/notifications': typeof AdminLayoutNotificationsRoute
   '/giao-hang/$token': typeof GiaoHangTokenRoute
+  '/_adminLayout/batch-records/$recordId': typeof AdminLayoutBatchRecordsRecordIdRoute
   '/_adminLayout/boms/$bomId': typeof AdminLayoutBomsBomIdRoute
   '/_adminLayout/boms/new': typeof AdminLayoutBomsNewRoute
   '/_adminLayout/cost-adjustments/$adjustmentId': typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
@@ -1050,6 +1078,7 @@ export interface FileRoutesById {
   '/_userLayout/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/_userLayout/settings/sessions': typeof UserLayoutSettingsSessionsRoute
   '/_adminLayout/audit-logs/': typeof AdminLayoutAuditLogsIndexRoute
+  '/_adminLayout/batch-records/': typeof AdminLayoutBatchRecordsIndexRoute
   '/_adminLayout/boms/': typeof AdminLayoutBomsIndexRoute
   '/_adminLayout/cost-adjustments/': typeof AdminLayoutCostAdjustmentsIndexRoute
   '/_adminLayout/customer-invoices/': typeof AdminLayoutCustomerInvoicesIndexRoute
@@ -1085,6 +1114,7 @@ export interface FileRoutesById {
   '/_adminLayout/vendors/': typeof AdminLayoutVendorsIndexRoute
   '/_adminLayout/warehouses/': typeof AdminLayoutWarehousesIndexRoute
   '/_userLayout/settings/': typeof UserLayoutSettingsIndexRoute
+  '/_adminLayout/boms/$bomId_/steps': typeof AdminLayoutBomsBomIdStepsRoute
   '/_adminLayout/customers/$customerId_/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/_adminLayout/lots/$lotId_/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/_adminLayout/market-lots/$code_/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
@@ -1103,6 +1133,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/notifications'
     | '/giao-hang/$token'
+    | '/batch-records/$recordId'
     | '/boms/$bomId'
     | '/boms/new'
     | '/cost-adjustments/$adjustmentId'
@@ -1163,6 +1194,7 @@ export interface FileRouteTypes {
     | '/settings/notification'
     | '/settings/sessions'
     | '/audit-logs/'
+    | '/batch-records/'
     | '/boms/'
     | '/cost-adjustments/'
     | '/customer-invoices/'
@@ -1198,6 +1230,7 @@ export interface FileRouteTypes {
     | '/vendors/'
     | '/warehouses/'
     | '/settings/'
+    | '/boms/$bomId/steps'
     | '/customers/$customerId/statement'
     | '/lots/$lotId/recall'
     | '/market-lots/$code/recall'
@@ -1212,6 +1245,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/notifications'
     | '/giao-hang/$token'
+    | '/batch-records/$recordId'
     | '/boms/$bomId'
     | '/boms/new'
     | '/cost-adjustments/$adjustmentId'
@@ -1272,6 +1306,7 @@ export interface FileRouteTypes {
     | '/settings/notification'
     | '/settings/sessions'
     | '/audit-logs'
+    | '/batch-records'
     | '/boms'
     | '/cost-adjustments'
     | '/customer-invoices'
@@ -1307,6 +1342,7 @@ export interface FileRouteTypes {
     | '/vendors'
     | '/warehouses'
     | '/settings'
+    | '/boms/$bomId/steps'
     | '/customers/$customerId/statement'
     | '/lots/$lotId/recall'
     | '/market-lots/$code/recall'
@@ -1325,6 +1361,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/dashboard'
     | '/_adminLayout/notifications'
     | '/giao-hang/$token'
+    | '/_adminLayout/batch-records/$recordId'
     | '/_adminLayout/boms/$bomId'
     | '/_adminLayout/boms/new'
     | '/_adminLayout/cost-adjustments/$adjustmentId'
@@ -1385,6 +1422,7 @@ export interface FileRouteTypes {
     | '/_userLayout/settings/notification'
     | '/_userLayout/settings/sessions'
     | '/_adminLayout/audit-logs/'
+    | '/_adminLayout/batch-records/'
     | '/_adminLayout/boms/'
     | '/_adminLayout/cost-adjustments/'
     | '/_adminLayout/customer-invoices/'
@@ -1420,6 +1458,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/vendors/'
     | '/_adminLayout/warehouses/'
     | '/_userLayout/settings/'
+    | '/_adminLayout/boms/$bomId_/steps'
     | '/_adminLayout/customers/$customerId_/statement'
     | '/_adminLayout/lots/$lotId_/recall'
     | '/_adminLayout/market-lots/$code_/recall'
@@ -1521,6 +1560,20 @@ declare module '@tanstack/react-router' {
       path: '/audit-logs'
       fullPath: '/audit-logs/'
       preLoaderRoute: typeof AdminLayoutAuditLogsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/batch-records/': {
+      id: '/_adminLayout/batch-records/'
+      path: '/batch-records'
+      fullPath: '/batch-records/'
+      preLoaderRoute: typeof AdminLayoutBatchRecordsIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/batch-records/$recordId': {
+      id: '/_adminLayout/batch-records/$recordId'
+      path: '/batch-records/$recordId'
+      fullPath: '/batch-records/$recordId'
+      preLoaderRoute: typeof AdminLayoutBatchRecordsRecordIdRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/boms/': {
@@ -2181,6 +2234,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserLayoutSettingsSessionsRouteImport
       parentRoute: typeof UserLayoutSettingsRouteRoute
     }
+    '/_adminLayout/boms/$bomId_/steps': {
+      id: '/_adminLayout/boms/$bomId_/steps'
+      path: '/boms/$bomId/steps'
+      fullPath: '/boms/$bomId/steps'
+      preLoaderRoute: typeof AdminLayoutBomsBomIdStepsRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
     '/_adminLayout/customers/$customerId_/statement': {
       id: '/_adminLayout/customers/$customerId_/statement'
       path: '/customers/$customerId/statement'
@@ -2241,6 +2301,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutWarehousesRouteRoute: typeof AdminLayoutWarehousesRouteRouteWithChildren
   AdminLayoutDashboardRoute: typeof AdminLayoutDashboardRoute
   AdminLayoutNotificationsRoute: typeof AdminLayoutNotificationsRoute
+  AdminLayoutBatchRecordsRecordIdRoute: typeof AdminLayoutBatchRecordsRecordIdRoute
   AdminLayoutBomsBomIdRoute: typeof AdminLayoutBomsBomIdRoute
   AdminLayoutBomsNewRoute: typeof AdminLayoutBomsNewRoute
   AdminLayoutCostAdjustmentsAdjustmentIdRoute: typeof AdminLayoutCostAdjustmentsAdjustmentIdRoute
@@ -2296,6 +2357,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutVendorPaymentsNewRoute: typeof AdminLayoutVendorPaymentsNewRoute
   AdminLayoutVendorsVendorIdRoute: typeof AdminLayoutVendorsVendorIdRoute
   AdminLayoutAuditLogsIndexRoute: typeof AdminLayoutAuditLogsIndexRoute
+  AdminLayoutBatchRecordsIndexRoute: typeof AdminLayoutBatchRecordsIndexRoute
   AdminLayoutBomsIndexRoute: typeof AdminLayoutBomsIndexRoute
   AdminLayoutCostAdjustmentsIndexRoute: typeof AdminLayoutCostAdjustmentsIndexRoute
   AdminLayoutCustomerInvoicesIndexRoute: typeof AdminLayoutCustomerInvoicesIndexRoute
@@ -2329,6 +2391,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutVendorLotsIndexRoute: typeof AdminLayoutVendorLotsIndexRoute
   AdminLayoutVendorPaymentsIndexRoute: typeof AdminLayoutVendorPaymentsIndexRoute
   AdminLayoutVendorsIndexRoute: typeof AdminLayoutVendorsIndexRoute
+  AdminLayoutBomsBomIdStepsRoute: typeof AdminLayoutBomsBomIdStepsRoute
   AdminLayoutCustomersCustomerIdStatementRoute: typeof AdminLayoutCustomersCustomerIdStatementRoute
   AdminLayoutLotsLotIdRecallRoute: typeof AdminLayoutLotsLotIdRecallRoute
   AdminLayoutMarketLotsCodeRecallRoute: typeof AdminLayoutMarketLotsCodeRecallRoute
@@ -2340,6 +2403,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutWarehousesRouteRoute: AdminLayoutWarehousesRouteRouteWithChildren,
   AdminLayoutDashboardRoute: AdminLayoutDashboardRoute,
   AdminLayoutNotificationsRoute: AdminLayoutNotificationsRoute,
+  AdminLayoutBatchRecordsRecordIdRoute: AdminLayoutBatchRecordsRecordIdRoute,
   AdminLayoutBomsBomIdRoute: AdminLayoutBomsBomIdRoute,
   AdminLayoutBomsNewRoute: AdminLayoutBomsNewRoute,
   AdminLayoutCostAdjustmentsAdjustmentIdRoute:
@@ -2408,6 +2472,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutVendorPaymentsNewRoute: AdminLayoutVendorPaymentsNewRoute,
   AdminLayoutVendorsVendorIdRoute: AdminLayoutVendorsVendorIdRoute,
   AdminLayoutAuditLogsIndexRoute: AdminLayoutAuditLogsIndexRoute,
+  AdminLayoutBatchRecordsIndexRoute: AdminLayoutBatchRecordsIndexRoute,
   AdminLayoutBomsIndexRoute: AdminLayoutBomsIndexRoute,
   AdminLayoutCostAdjustmentsIndexRoute: AdminLayoutCostAdjustmentsIndexRoute,
   AdminLayoutCustomerInvoicesIndexRoute: AdminLayoutCustomerInvoicesIndexRoute,
@@ -2441,6 +2506,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutVendorLotsIndexRoute: AdminLayoutVendorLotsIndexRoute,
   AdminLayoutVendorPaymentsIndexRoute: AdminLayoutVendorPaymentsIndexRoute,
   AdminLayoutVendorsIndexRoute: AdminLayoutVendorsIndexRoute,
+  AdminLayoutBomsBomIdStepsRoute: AdminLayoutBomsBomIdStepsRoute,
   AdminLayoutCustomersCustomerIdStatementRoute:
     AdminLayoutCustomersCustomerIdStatementRoute,
   AdminLayoutLotsLotIdRecallRoute: AdminLayoutLotsLotIdRecallRoute,

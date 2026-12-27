@@ -4,7 +4,7 @@ import { usePermission } from "#/features/auth/permissions";
 import { useReportMutations } from "../hooks";
 import { PrintSheetButton } from "./quality-sheet";
 import { ReportSheet } from "./report-view";
-import { ReasonAction, ReviewActions } from "./review-actions";
+import { docStage, ReasonAction, ReviewActions } from "./review-actions";
 
 export function ReportActions({
 	report,
@@ -40,19 +40,13 @@ export function ReportActions({
 			<ReviewActions
 				doc={report}
 				label={label}
-				stage={
-					report.status === "DRAFT"
-						? "draft"
-						: report.status === "SUBMITTED"
-							? "submitted"
-							: "done"
-				}
+				stage={docStage(report.status)}
 				canWrite={canQc}
 				canApprove={canQc}
 				dirty={dirty}
 				submitBlocked={
-					!report.tested_on
-						? "Nhập ngày kiểm trước khi gửi duyệt"
+					!report.sampled_on || !report.sampled_by || !report.tested_on
+						? "Nhập ngày lấy mẫu, người lấy mẫu và ngày kiểm trước khi gửi duyệt"
 						: report.results.some((r) => r.passed === null)
 							? "Nhập đủ kết quả các chỉ tiêu trước khi gửi duyệt"
 							: undefined

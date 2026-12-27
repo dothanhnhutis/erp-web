@@ -83,6 +83,13 @@ export function notificationLink(n: Notification) {
 			return id
 				? ({ to: "/test-reports/$reportId", params: { reportId: id } } as const)
 				: null;
+		case "BATCH_RECORD":
+			return id
+				? ({
+						to: "/batch-records/$recordId",
+						params: { recordId: id },
+					} as const)
+				: null;
 		default:
 			return null;
 	}

@@ -1,11 +1,15 @@
 import type {
+	BatchOrder,
+	BatchStep,
 	Criterion,
 	CriterionKind,
+	DocStatus,
 	ItemSpec,
 	ReleaseCheckKind,
 	ReleaseCheckState,
 	Signature,
 	SpecStatus,
+	StepSection,
 	TestReportStatus,
 	TestResultLine,
 } from "#/api/quality-api";
@@ -48,6 +52,35 @@ export const testResultMap: StatusMap<"PASS" | "FAIL"> = {
 	FAIL: { label: "Không đạt", tone: "danger" },
 };
 
+export const BATCH_RECORD_STATUSES = [
+	"DRAFT",
+	"SUBMITTED",
+	"APPROVED",
+] as const satisfies readonly DocStatus[];
+
+export const batchRecordStatusMap: StatusMap<DocStatus> = {
+	...reportStatusMap,
+	DRAFT: { label: "Đang ghi", tone: "neutral" },
+};
+
+export const STEP_SECTIONS = [
+	"CLEARANCE",
+	"STEP",
+	"IN_PROCESS",
+] as const satisfies readonly StepSection[];
+
+export const stepSectionLabels: Record<StepSection, string> = {
+	CLEARANCE: "Kiểm tra trước khi sản xuất",
+	STEP: "Các bước sản xuất",
+	IN_PROCESS: "Kiểm tra trong quá trình",
+};
+
+export const stepSectionOptions: SelectOption<StepSection>[] = [
+	{ value: "CLEARANCE", label: "Kiểm tra trước" },
+	{ value: "STEP", label: "Bước sản xuất" },
+	{ value: "IN_PROCESS", label: "Kiểm tra trong quá trình" },
+];
+
 export const criterionKindOptions: SelectOption<CriterionKind>[] = [
 	{ value: "NUMERIC", label: "Đo được" },
 	{ value: "QUALITATIVE", label: "Quan sát" },
@@ -56,6 +89,7 @@ export const criterionKindOptions: SelectOption<CriterionKind>[] = [
 export const releaseCheckLabels: Record<ReleaseCheckKind, string> = {
 	COA: "COA của nhà cung cấp",
 	TEST_REPORT: "Phiếu kiểm nghiệm đạt",
+	BATCH_RECORD: "Hồ sơ lô đã duyệt",
 };
 
 export const releaseCheckStateMap: StatusMap<ReleaseCheckState> = {
@@ -85,12 +119,33 @@ export function judgeValue(
 	return true;
 }
 
-export const observedText = (r: TestResultLine) =>
+export const observedText = (
+	r: Pick<TestResultLine, "kind" | "value" | "unit" | "observed">,
+) =>
 	r.kind === "NUMERIC"
 		? r.value === null
 			? ""
 			: `${formatNumber(r.value)}${r.unit ? ` ${r.unit}` : ""}`
 		: (r.observed ?? "");
+
+export const stepResultText = (s: BatchStep) => {
+	const value = observedText(s);
+	return s.kind === "NUMERIC" && s.observed
+		? `${value} (${s.observed})`
+		: value;
+};
+
+export const batchYield = (
+	o: Pick<BatchOrder, "planned_qty_base" | "produced_qty_base">,
+) =>
+	o.produced_qty_base === null
+		? null
+		: formatNumber(
+				(
+					(Number(o.produced_qty_base) / Number(o.planned_qty_base)) *
+					100
+				).toFixed(1),
+			);
 
 export const isInvolved = (
 	me: { id: string } | null | undefined,

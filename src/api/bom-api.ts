@@ -1,6 +1,7 @@
 import type { RichTextDoc } from "#/components/common/rich-text/schema";
 import type { FetchAPI } from "./api";
 import type { ProductionType } from "./production-order-api";
+import type { StepPlan, StepPlanInput } from "./quality-api";
 import type { DateString, Decimal, ItemRef, UserRef } from "./stock-types";
 import type { DocumentEvent, Page, PageQuery } from "./types";
 
@@ -132,6 +133,14 @@ export class BomApi {
 
 	get(id: string) {
 		return this.http.get<BomDetail>(`/${id}`);
+	}
+
+	steps(id: string) {
+		return this.http.get<StepPlan[]>(`/${id}/steps`);
+	}
+
+	replaceSteps(id: string, revision: number, steps: StepPlanInput[]) {
+		return this.http.put<StepPlan[]>(`/${id}/steps`, { revision, steps });
 	}
 
 	create(input: CreateBomInput) {

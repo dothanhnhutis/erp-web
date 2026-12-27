@@ -20,7 +20,12 @@ import { PayableApi } from "./payable-api";
 import { ProductionOrderApi } from "./production-order-api";
 import { ProductionPlanApi } from "./production-plan-api";
 import { PurchaseOrderApi } from "./purchase-order-api";
-import { ItemSpecApi, QualityFileApi, TestReportApi } from "./quality-api";
+import {
+	BatchRecordApi,
+	ItemSpecApi,
+	QualityFileApi,
+	TestReportApi,
+} from "./quality-api";
 import { ReceivableApi } from "./receivable-api";
 import RoleApi from "./role-api";
 import { SalesOrderApi } from "./sales-order-api";
@@ -130,6 +135,7 @@ class GlobalServices {
 	public company = new CompanyApi(createHttp("/company"));
 	public itemSpec = new ItemSpecApi(createHttp("/item-specs"));
 	public testReport = new TestReportApi(createHttp("/test-reports"));
+	public batchRecord = new BatchRecordApi(createHttp("/batch-records"));
 	public qualityFile = new QualityFileApi(createHttp("/quality-files"));
 	public productionOrder = new ProductionOrderApi(
 		createHttp("/production-orders"),

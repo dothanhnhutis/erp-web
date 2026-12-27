@@ -1,13 +1,23 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import globalServices from "#/api/global";
 import type {
+	BatchRecordNotes,
 	ItemSpecContent,
 	QualityDoc,
+	StepPlanInput,
+	StepResultInput,
 	TestReportContent,
 } from "#/api/quality-api";
+import { bomKeys } from "#/features/boms/queries";
 import { lotKeys } from "#/features/lots/queries";
 import { useDocMutation, useDocRemoval } from "./doc-hooks";
-import { qualityFileKeys, reportKeys, specKeys } from "./queries";
+import {
+	batchRecordKeys,
+	bomStepKeys,
+	qualityFileKeys,
+	reportKeys,
+	specKeys,
+} from "./queries";
 
 export function useAttachQualityFile(doc: QualityDoc, id: string) {
 	const queryClient = useQueryClient();
@@ -77,6 +87,65 @@ export function useReportMutations(id: string) {
 			reportKeys,
 			(reason: string) => api.cancel(id, reason),
 			[lotKeys.all],
+		),
+	};
+}
+
+export function useReplaceBomSteps(bomId: string) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: ({
+			revision,
+			steps,
+		}: {
+			revision: number;
+			steps: StepPlanInput[];
+		}) => globalServices.bom.replaceSteps(bomId, revision, steps),
+		onSuccess: ({ data }) => {
+			queryClient.setQueryData(bomStepKeys.bom(bomId), data);
+			return queryClient.invalidateQueries({
+				queryKey: bomKeys.detail(bomId),
+			});
+		},
+	});
+}
+
+export function useCreateBatchRecord() {
+	return useDocMutation(batchRecordKeys, (orderId: string) =>
+		globalServices.batchRecord.create(orderId),
+	);
+}
+
+export function useBatchRecordMutations(id: string) {
+	const api = globalServices.batchRecord;
+	return {
+		update: useDocMutation(
+			batchRecordKeys,
+			({ revision, input }: { revision: number; input: BatchRecordNotes }) =>
+				api.update(id, revision, input),
+		),
+		addStep: useDocMutation(batchRecordKeys, (step: StepPlanInput) =>
+			api.addStep(id, step),
+		),
+		removeStep: useDocMutation(batchRecordKeys, (stepId: string) =>
+			api.removeStep(id, stepId),
+		),
+		recordStep: useDocMutation(
+			batchRecordKeys,
+			({ stepId, input }: { stepId: string; input: StepResultInput }) =>
+				api.recordStep(id, stepId, input),
+		),
+		checkStep: useDocMutation(
+			batchRecordKeys,
+			({ stepId, doneAt }: { stepId: string; doneAt: string }) =>
+				api.checkStep(id, stepId, doneAt),
+		),
+		submit: useDocMutation(batchRecordKeys, () => api.submit(id)),
+		approve: useDocMutation(batchRecordKeys, (revision: number) =>
+			api.approve(id, revision),
+		),
+		reject: useDocMutation(batchRecordKeys, (reason: string) =>
+			api.reject(id, reason),
 		),
 	};
 }

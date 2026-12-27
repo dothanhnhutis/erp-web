@@ -2,6 +2,10 @@ import type { FetchAPI } from "./api";
 import type { ReevaluationResult } from "./lot-api";
 import type { OperationMode } from "./operation-mode-api";
 import type {
+	ProductionOrderStatus,
+	ProductionType,
+} from "./production-order-api";
+import type {
 	DateString,
 	DownloadUrl,
 	FileInfo,
@@ -29,7 +33,7 @@ export type QualityFile = {
 	file: FileInfo;
 };
 
-export type ReleaseCheckKind = "COA" | "TEST_REPORT";
+export type ReleaseCheckKind = "COA" | "TEST_REPORT" | "BATCH_RECORD";
 
 export type ReleaseCheckState = "OK" | "MISSING" | "FAILED" | "NOT_NEEDED";
 
@@ -134,7 +138,9 @@ export class ItemSpecApi {
 	}
 }
 
-export type TestReportStatus = "DRAFT" | "SUBMITTED" | "APPROVED" | "CANCELLED";
+export type DocStatus = "DRAFT" | "SUBMITTED" | "APPROVED" | "CANCELLED";
+
+export type TestReportStatus = DocStatus;
 
 export type LotRef = { id: string; lot_code: string; status: LotStatus };
 
@@ -234,6 +240,145 @@ export class TestReportApi {
 
 	cancel(id: string, reason: string) {
 		return this.http.post<TestReportDetail>(`/${id}/cancel`, { reason });
+	}
+}
+
+export type StepSection = "CLEARANCE" | "STEP" | "IN_PROCESS";
+
+export type StepPlan = Criterion & { section: StepSection };
+
+export type StepPlanInput = { section: StepSection; criterion: Criterion };
+
+export type BatchOrder = {
+	id: string;
+	order_number: string;
+	batch_no: string;
+	production_type: ProductionType;
+	status: ProductionOrderStatus;
+	bom_id: string;
+	bom_version: number;
+	planned_qty_base: Decimal;
+	produced_qty_base: Decimal | null;
+};
+
+export type BatchRecord = {
+	id: string;
+	record_number: string;
+	order: BatchOrder;
+	item: ItemRef;
+	revision: number;
+	status: DocStatus;
+	steps_total: number;
+	steps_checked: number;
+	steps_failed: number;
+	notes: string | null;
+	yield_notes: string | null;
+	review_notes: string | null;
+	created_by: UserRef;
+	submitted: Signature | null;
+	approved: Signature | null;
+	created_at: string;
+	updated_at: string;
+};
+
+export type BatchStep = StepPlan & {
+	id: string;
+	line_no: number;
+	from_bom: boolean;
+	value: Decimal | null;
+	observed: string | null;
+	passed: boolean | null;
+	equipment: string | null;
+	started_at: string | null;
+	ended_at: string | null;
+	done: Signature | null;
+	checked: Signature | null;
+	correction_reason: string | null;
+};
+
+export type BatchMaterial = {
+	item: ItemRef;
+	lot_id: string;
+	lot_code: string;
+	vendor_lot_code: string | null;
+	qty_base: Decimal;
+};
+
+export type BatchRecordDetail = BatchRecord & {
+	lots: { id: string; lot_code: string }[];
+	steps: BatchStep[];
+	materials: BatchMaterial[];
+	events: DocumentEvent[];
+};
+
+export type BatchRecordListQuery = QualityPageQuery & {
+	order_id?: string;
+	item_id?: string;
+	status?: DocStatus;
+};
+
+export type StepResultInput = {
+	value: Decimal | null;
+	observed: string | null;
+	passed: boolean | null;
+	equipment: string | null;
+	started_at: string | null;
+	ended_at: string | null;
+	reason: string | null;
+};
+
+export type BatchRecordNotes = {
+	notes: string | null;
+	yield_notes: string | null;
+};
+
+export class BatchRecordApi {
+	constructor(private readonly http: FetchAPI) {}
+
+	list(query: BatchRecordListQuery) {
+		return this.http.get<Page<BatchRecord>>("", { params: query });
+	}
+
+	get(id: string) {
+		return this.http.get<BatchRecordDetail>(`/${id}`);
+	}
+
+	create(orderId: string) {
+		return this.http.post<BatchRecordDetail>("", { order_id: orderId });
+	}
+
+	update(id: string, revision: number, input: BatchRecordNotes) {
+		return this.http.put<BatchRecordDetail>(`/${id}`, { revision, ...input });
+	}
+
+	addStep(id: string, step: StepPlanInput) {
+		return this.http.post<BatchRecordDetail>(`/${id}/steps`, step);
+	}
+
+	removeStep(id: string, stepId: string) {
+		return this.http.delete<BatchRecordDetail>(`/${id}/steps/${stepId}`);
+	}
+
+	recordStep(id: string, stepId: string, input: StepResultInput) {
+		return this.http.put<BatchRecordDetail>(`/${id}/steps/${stepId}`, input);
+	}
+
+	checkStep(id: string, stepId: string, doneAt: string) {
+		return this.http.post<BatchRecordDetail>(`/${id}/steps/${stepId}/check`, {
+			done_at: doneAt,
+		});
+	}
+
+	submit(id: string) {
+		return this.http.post<BatchRecordDetail>(`/${id}/submit`);
+	}
+
+	approve(id: string, revision: number) {
+		return this.http.post<BatchRecordDetail>(`/${id}/approve`, { revision });
+	}
+
+	reject(id: string, reason: string) {
+		return this.http.post<BatchRecordDetail>(`/${id}/reject`, { reason });
 	}
 }
 
