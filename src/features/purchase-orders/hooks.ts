@@ -31,6 +31,8 @@ export function usePoMutations(id: string) {
 	const po = globalServices.purchaseOrder;
 
 	return {
+		refresh: () =>
+			queryClient.invalidateQueries({ queryKey: poKeys.detail(id) }),
 		update: useMutation({
 			mutationFn: (input: UpdatePurchaseOrderInput) => po.update(id, input),
 			onSuccess: ({ data }) => apply(data),

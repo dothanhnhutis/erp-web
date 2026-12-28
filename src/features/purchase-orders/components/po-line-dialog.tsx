@@ -18,7 +18,11 @@ import { usePermission } from "#/features/auth/permissions";
 import { LastPriceHint } from "#/features/item-prices/components/last-price-hint";
 import { ItemCombobox } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
-import { VendorItemCombobox } from "#/features/vendors/components/vendor-item-combobox";
+import {
+	VendorItemCombobox,
+	type VendorItemOption,
+} from "#/features/vendors/components/vendor-item-combobox";
+import { useVendorItemMutations } from "#/features/vendors/hooks";
 import { dec } from "#/lib/decimal";
 import { applyServerErrors, toFieldErrors } from "#/lib/form-errors";
 import { formatMoney, formatNumber } from "#/lib/format";
@@ -35,12 +39,20 @@ import { PRICE_LIMIT, QTY_LIMIT, VAT_LIMIT } from "../constants";
 import { usePoMutations } from "../hooks";
 
 type PickedItem = Pick<
-	ItemRef,
-	"id" | "code" | "name" | "item_type" | "is_active"
+	VendorItemOption,
+	| "id"
+	| "code"
+	| "name"
+	| "item_type"
+	| "is_active"
+	| "vendor_item_code"
+	| "vendor_item_name"
 >;
 
 const schema = z.object({
 	item: z.custom<PickedItem | null>(),
+	vendor_item_code: optionalTextSchema(100, "Mã hàng của NCC"),
+	vendor_item_name: optionalTextSchema(255, "Tên hàng của NCC"),
 	uom_id: z.string().min(1, "Vui lòng chọn đơn vị"),
 	ordered_qty: decimalSchema(
 		QTY_LIMIT,
@@ -69,11 +81,38 @@ export function PoLineDialog({
 	line?: PurchaseOrderLine;
 }) {
 	const canPickVendorItems = usePermission("VENDOR_VIEW");
-	const { addLine, updateLine } = usePoMutations(po.id);
+	const canNameVendorItems =
+		usePermission("VENDOR_UPDATE") && canPickVendorItems;
+	const { addLine, updateLine, refresh } = usePoMutations(po.id);
+	const { put: putVendorItem } = useVendorItemMutations(po.vendor.id);
+	const saveVendorNames = async (
+		itemId: string,
+		current: Pick<PickedItem, "vendor_item_code" | "vendor_item_name">,
+		value: { vendor_item_code: string; vendor_item_name: string },
+	) => {
+		const code = value.vendor_item_code.trim();
+		const name = value.vendor_item_name.trim();
+		if (
+			!canNameVendorItems ||
+			(code === (current.vendor_item_code ?? "") &&
+				name === (current.vendor_item_name ?? ""))
+		)
+			return false;
+		await putVendorItem.mutateAsync({
+			itemId,
+			input: {
+				vendor_item_code: code || undefined,
+				vendor_item_name: name || undefined,
+			},
+		});
+		return true;
+	};
 
 	const form = useForm({
 		defaultValues: {
 			item: (line?.item ?? null) as PickedItem | null,
+			vendor_item_code: line?.vendor_item_code ?? "",
+			vendor_item_name: line?.vendor_item_name ?? "",
 			uom_id: line?.uom_id ?? "",
 			ordered_qty: line?.ordered_qty ?? "",
 			unit_price: line?.unit_price ?? "",
@@ -99,8 +138,10 @@ export function PoLineDialog({
 			};
 			try {
 				if (!line) {
+					const item = value.item as PickedItem;
+					await saveVendorNames(item.id, item, value);
 					await addLine.mutateAsync({
-						item_id: (value.item as PickedItem).id,
+						item_id: item.id,
 						...values,
 						notes: values.notes || undefined,
 					});
@@ -117,6 +158,7 @@ export function PoLineDialog({
 					if (values.notes !== (line.notes ?? "")) patch.notes = values.notes;
 					if (Object.keys(patch).length > 0)
 						await updateLine.mutateAsync({ lineId: line.id, input: patch });
+					if (await saveVendorNames(line.item.id, line, value)) await refresh();
 					toast.add({
 						type: "success",
 						title: `Đã cập nhật dòng ${line.line_no}`,
@@ -153,7 +195,17 @@ export function PoLineDialog({
 				<form.Field
 					name="item"
 					listeners={{
-						onChange: () => form.setFieldValue("uom_id", ""),
+						onChange: ({ value }) => {
+							form.setFieldValue("uom_id", "");
+							form.setFieldValue(
+								"vendor_item_code",
+								value?.vendor_item_code ?? "",
+							);
+							form.setFieldValue(
+								"vendor_item_name",
+								value?.vendor_item_name ?? "",
+							);
+						},
 					}}
 				>
 					{(field) => (
@@ -182,6 +234,30 @@ export function PoLineDialog({
 						</Field>
 					)}
 				</form.Field>
+			)}
+
+			{canNameVendorItems && (
+				<div className="grid gap-4 sm:grid-cols-2">
+					<form.Field name="vendor_item_code">
+						{(field) => (
+							<TextFormField
+								field={field}
+								label="Mã hàng của NCC"
+								description="Nhớ cho lần đặt sau, hiện trên phiếu mua và phiếu nhập."
+								maxLength={100}
+							/>
+						)}
+					</form.Field>
+					<form.Field name="vendor_item_name">
+						{(field) => (
+							<TextFormField
+								field={field}
+								label="Tên hàng của NCC"
+								maxLength={255}
+							/>
+						)}
+					</form.Field>
+				</div>
 			)}
 
 			<form.Subscribe selector={(s) => s.values.item?.id}>

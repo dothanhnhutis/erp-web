@@ -7,6 +7,7 @@ import {
 	type EntityComboboxProps,
 } from "#/components/common/entity-combobox";
 import { itemTypeLabels } from "../constants";
+import { itemName } from "../item-name";
 import { itemKeys } from "../queries";
 
 export type ItemOption = {
@@ -52,7 +53,7 @@ export function ItemCombobox({
 						q: q || undefined,
 						page_size: 20,
 					})
-				).data.items
+				).data.items.map((x) => ({ ...x, name: itemName(x) }))
 			}
 			getId={(x) => x.id}
 			getLabel={(x) => `${x.code} — ${x.name}`}

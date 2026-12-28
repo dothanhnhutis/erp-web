@@ -21,6 +21,7 @@ import { ImagesCard } from "#/features/items/components/images-card";
 import { ItemForm } from "#/features/items/components/item-form";
 import { itemTypeMap } from "#/features/items/constants";
 import { useDeleteItem } from "#/features/items/hooks";
+import { itemName, originalItemName } from "#/features/items/item-name";
 import { itemDetailQueryOptions } from "#/features/items/queries";
 import { formatDateTime } from "#/lib/format";
 
@@ -67,7 +68,7 @@ function ItemDetailPage() {
 				back={{ to: "/items", label: "Hàng hoá" }}
 				title={
 					<span className="flex flex-wrap items-center gap-3">
-						{item.name}
+						{itemName(item)}
 						<StatusBadge status={item.item_type} map={itemTypeMap} />
 						<ActiveBadge active={item.is_active} />
 					</span>
@@ -75,8 +76,8 @@ function ItemDetailPage() {
 				description={
 					<span>
 						<span className="font-mono">{item.code}</span>
-						{item.alias && ` · ${item.alias}`} · Đơn vị chính{" "}
-						{item.base_uom.code}
+						{originalItemName(item) && ` · Tên gốc: ${originalItemName(item)}`}{" "}
+						· Đơn vị chính {item.base_uom.code}
 					</span>
 				}
 				actions={

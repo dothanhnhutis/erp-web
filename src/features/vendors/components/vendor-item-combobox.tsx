@@ -8,12 +8,17 @@ import {
 import { itemTypeLabels } from "#/features/items/constants";
 import { vendorKeys } from "../queries";
 
+export type VendorItemOption = ItemRef & {
+	vendor_item_code?: string | null;
+	vendor_item_name?: string | null;
+};
+
 export function VendorItemCombobox({
 	vendorId,
 	placeholder = "Chọn hàng của NCC...",
 	...props
 }: Pick<
-	EntityComboboxProps<ItemRef>,
+	EntityComboboxProps<VendorItemOption>,
 	| "value"
 	| "onChange"
 	| "placeholder"
@@ -23,7 +28,7 @@ export function VendorItemCombobox({
 	| "className"
 > & { vendorId: string }) {
 	return (
-		<EntityCombobox<ItemRef>
+		<EntityCombobox<VendorItemOption>
 			{...props}
 			placeholder={placeholder}
 			queryKey={[...vendorKeys.items(vendorId), "picker"]}
@@ -34,7 +39,11 @@ export function VendorItemCombobox({
 						is_active: true,
 						page_size: 20,
 					})
-				).data.items.map((row) => row.item)
+				).data.items.map((row) => ({
+					...row.item,
+					vendor_item_code: row.vendor_item_code,
+					vendor_item_name: row.vendor_item_name,
+				}))
 			}
 			getId={(x) => x.id}
 			getLabel={(x) => `${x.code} — ${x.name}`}
@@ -42,7 +51,13 @@ export function VendorItemCombobox({
 				<CodeNameItem
 					code={x.code}
 					name={x.name}
-					meta={`${itemTypeLabels[x.item_type]} · ${x.base_uom_code}`}
+					meta={[
+						`${itemTypeLabels[x.item_type]} · ${x.base_uom_code}`,
+						x.vendor_item_code && `NCC: ${x.vendor_item_code}`,
+						x.vendor_item_name,
+					]
+						.filter(Boolean)
+						.join(" · ")}
 				/>
 			)}
 		/>

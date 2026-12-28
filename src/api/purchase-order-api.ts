@@ -56,6 +56,8 @@ export type PurchaseOrderLine = {
 	id: string;
 	line_no: number;
 	item: ItemRef;
+	vendor_item_code: string | null;
+	vendor_item_name: string | null;
 	uom_id: string;
 	uom_code: string;
 	uom_name: string;

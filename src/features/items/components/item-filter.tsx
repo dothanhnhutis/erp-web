@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { itemName } from "../item-name";
 import { itemDetailQueryOptions } from "../queries";
 import { ItemCombobox } from "./item-combobox";
 
@@ -21,7 +22,9 @@ export function ItemFilter({
 	});
 	return (
 		<ItemCombobox
-			value={value && data?.id === value ? data : null}
+			value={
+				value && data?.id === value ? { ...data, name: itemName(data) } : null
+			}
 			onChange={(item) => onChange(item?.id)}
 			filter={{
 				is_active: undefined,

@@ -21,6 +21,7 @@ import {
 	itemTypeMap,
 	itemTypeOptions,
 } from "#/features/items/constants";
+import { itemName, originalItemName } from "#/features/items/item-name";
 import { itemsListQueryOptions } from "#/features/items/queries";
 import {
 	activeFilterOptions,
@@ -75,10 +76,12 @@ const columns = col.columns([
 					)}
 				</div>
 				<div className="min-w-0">
-					<div className="truncate font-medium">{x.name}</div>
+					<div className="truncate font-medium">{itemName(x)}</div>
 					<div className="truncate font-mono text-xs text-muted-foreground">
 						{x.code}
-						{x.alias && <span className="font-sans"> · {x.alias}</span>}
+						{originalItemName(x) && (
+							<span className="font-sans"> · {originalItemName(x)}</span>
+						)}
 					</div>
 				</div>
 			</div>

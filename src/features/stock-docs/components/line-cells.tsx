@@ -12,21 +12,44 @@ import { formatPartialDate } from "#/lib/partial-date";
 import { cn } from "#/lib/utils";
 import { lotStatusMap } from "../constants";
 
+type VendorItemNames = {
+	vendor_item_code: string | null;
+	vendor_item_name: string | null;
+};
+
+export function VendorItemNote({
+	vendor_item_code: code,
+	vendor_item_name: name,
+}: VendorItemNames) {
+	if (!code && !name) return null;
+	return (
+		<div className="text-xs text-muted-foreground">
+			NCC gọi: {code && <span className="font-mono">{code}</span>}
+			{code && name && " · "}
+			{name}
+		</div>
+	);
+}
+
 export function ItemCell({
 	item,
 	notes,
+	vendorItem,
 }: {
 	item: Pick<ItemRef, "code" | "name">;
 	notes?: string | null;
+	vendorItem?: VendorItemNames;
 }) {
 	return (
-		<div className="min-w-0 max-w-72">
-			<div className="truncate font-medium" title={item.name}>
-				{item.name}
-			</div>
+		<div className="min-w-0 max-w-72 whitespace-normal wrap-break-word md:w-max">
+			<div className="font-medium">{item.name}</div>
 			<div className="font-mono text-xs text-muted-foreground">{item.code}</div>
+			{vendorItem && <VendorItemNote {...vendorItem} />}
 			{notes && (
-				<div className="truncate text-xs text-muted-foreground" title={notes}>
+				<div
+					className="line-clamp-2 text-xs text-muted-foreground"
+					title={notes}
+				>
 					{notes}
 				</div>
 			)}

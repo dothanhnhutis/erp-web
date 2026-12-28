@@ -18,6 +18,7 @@ export const auditActionOptions = AUDIT_ACTIONS.map((value) => ({
 
 const fieldLabels: Record<string, string> = {
 	adjusted_at: "Thời điểm điều chỉnh",
+	alias: "Tên gọi khác",
 	allocated_amount: "Đã phân bổ",
 	amount: "Số tiền",
 	amount_vnd: "Số tiền (VND)",
@@ -58,6 +59,7 @@ const fieldLabels: Record<string, string> = {
 	decided_by: "Người quyết định",
 	decision: "Quyết định",
 	decision_notes: "Ghi chú quyết định",
+	display_name: "Tên hiển thị",
 	delivered_qty_base: "Đã giao (cơ sở)",
 	delivery_note_no: "Số phiếu giao hàng",
 	description: "Mô tả",

@@ -97,7 +97,7 @@ export function GrLinesCard({
 				id: "item",
 				header: "Hàng hoá",
 				cell: ({ row: { original: line } }) => (
-					<ItemCell item={line.item} notes={line.notes} />
+					<ItemCell item={line.item} notes={line.notes} vendorItem={line} />
 				),
 			}),
 			col.display({

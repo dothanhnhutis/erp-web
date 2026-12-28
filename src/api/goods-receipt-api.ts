@@ -70,6 +70,8 @@ export type GoodsReceiptLine = {
 	line_no: number;
 	po_line: GrPoLineRef | null;
 	item: ItemRef;
+	vendor_item_code: string | null;
+	vendor_item_name: string | null;
 	requires_qc: boolean;
 	uom_id: string;
 	uom_code: string;

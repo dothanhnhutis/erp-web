@@ -209,7 +209,7 @@ export function ItemForm({ item }: { item?: Item }) {
 								<TextFormField
 									field={field}
 									label="Tên gọi khác"
-									description="Tên thương mại, tên INCI... Dùng khi tìm kiếm."
+									description="Có nhập thì phiếu, nhãn và báo cáo hiện tên này thay cho tên hàng hoá."
 									maxLength={255}
 									disabled={readOnly}
 								/>
