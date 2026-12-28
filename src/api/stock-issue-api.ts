@@ -232,6 +232,12 @@ export class StockIssueApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
+	reorderLines(id: string, lineIds: string[]) {
+		return this.http.put<StockIssueDetail>(`/${id}/lines/order`, {
+			line_ids: lineIds,
+		});
+	}
+
 	addLines(id: string, lines: IssueLineInput[]) {
 		return this.http.post<StockIssueDetail>(`/${id}/lines/bulk`, { lines });
 	}

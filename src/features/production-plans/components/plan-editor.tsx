@@ -1,10 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { PlusIcon, SaveIcon, Trash2Icon } from "lucide-react";
+import type React from "react";
 import { useEffect, useState } from "react";
 import type { ProductionPlanDetail } from "#/api/production-plan-api";
 import { DatePicker } from "#/components/common/date-pickers";
 import { DecimalInput } from "#/components/common/decimal-input";
+import { useDragSort } from "#/components/common/drag-sort";
+import { dropMark, MoveControls } from "#/components/common/move-controls";
 import { WarningBox } from "#/components/common/warning-box";
 import { Button } from "#/components/ui/button";
 import {
@@ -30,6 +33,8 @@ import { ItemCombobox } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
 import { getErrorMessage } from "#/lib/form-errors";
 import { todayVN } from "#/lib/format";
+import { moveItem } from "#/lib/reorder";
+import { cn } from "#/lib/utils";
 import { MAX_PLAN_LINES } from "../constants";
 import { useCreatePlan, usePlanMutations } from "../hooks";
 import {
@@ -45,18 +50,26 @@ const OUTPUT_TYPES = [
 	...new Set([...outputItemTypes.COMPOUNDING, ...outputItemTypes.PACKAGING]),
 ];
 
+type DragProps = ReturnType<ReturnType<typeof useDragSort>["itemProps"]>;
+
 function PlanLineRow({
 	line,
 	index,
 	onChange,
 	onRemove,
 	removable,
+	drag,
+	mark,
+	controls,
 }: {
 	line: PlanLineValue;
 	index: number;
 	onChange: (next: PlanLineValue) => void;
 	onRemove: () => void;
 	removable: boolean;
+	drag: DragProps;
+	mark: string;
+	controls: React.ReactNode;
 }) {
 	const itemId = line.item?.id;
 	const boms = useQuery({
@@ -79,9 +92,12 @@ function PlanLineRow({
 		!!itemId && !line.bom && boms.isSuccess && boms.data.items.length === 0;
 
 	return (
-		<div className="space-y-3 rounded-2xl border p-3">
+		<div {...drag} className={cn("space-y-3 rounded-2xl border p-3", mark)}>
 			<div className="flex items-center justify-between">
-				<span className="text-sm font-medium">Dòng {index + 1}</span>
+				<div className="flex items-center gap-1">
+					{controls}
+					<span className="text-sm font-medium">Dòng {index + 1}</span>
+				</div>
 				<Button
 					type="button"
 					variant="ghost"
@@ -195,6 +211,11 @@ export function PlanEditor({ plan }: { plan?: ProductionPlanDetail }) {
 			lines: v.lines.map((l, i) => (i === index ? next : l)),
 		}));
 
+	const count = value.lines.length;
+	const move = (from: number, to: number) =>
+		setValue((v) => ({ ...v, lines: moveItem(v.lines, from, to) }));
+	const sort = useDragSort(move);
+
 	const save = async () => {
 		const found = planFormErrors(value);
 		setErrors(found);
@@ -287,7 +308,20 @@ export function PlanEditor({ plan }: { plan?: ProductionPlanDetail }) {
 							key={line.key}
 							line={line}
 							index={index}
-							removable={value.lines.length > 1}
+							removable={count > 1}
+							drag={sort.itemProps(index)}
+							mark={dropMark(sort.state(index))}
+							controls={
+								count > 1 && (
+									<MoveControls
+										handle={sort.handleProps(index)}
+										no={index + 1}
+										index={index}
+										count={count}
+										onMove={move}
+									/>
+								)
+							}
 							onChange={setLine(index)}
 							onRemove={() =>
 								setValue((v) => ({

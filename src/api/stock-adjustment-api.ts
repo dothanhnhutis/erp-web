@@ -106,6 +106,12 @@ export class StockAdjustmentApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
+	reorderLines(id: string, lineIds: string[]) {
+		return this.http.put<StockAdjustmentDetail>(`/${id}/lines/order`, {
+			line_ids: lineIds,
+		});
+	}
+
 	post(id: string) {
 		return this.http.post<StockAdjustmentDetail>(`/${id}/post`);
 	}

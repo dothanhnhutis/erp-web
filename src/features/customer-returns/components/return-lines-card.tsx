@@ -4,12 +4,14 @@ import type {
 	CustomerReturnDetail,
 	CustomerReturnLine,
 } from "#/api/customer-return-api";
+import globalServices from "#/api/global";
 import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
 import { StatusBadge } from "#/components/common/status-badge";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -29,6 +31,7 @@ import { useDialogState } from "#/hooks/use-dialog-state";
 import { formatDateTime, userName } from "#/lib/format";
 import { returnDecisionMap } from "../constants";
 import { useReturnMutations } from "../hooks";
+import { returnKeys } from "../queries";
 import { ReturnLineDialog } from "./return-line-dialog";
 
 const col = createDataTableColumns<CustomerReturnLine>();
@@ -41,6 +44,12 @@ export function ReturnLinesCard({ ret }: { ret: CustomerReturnDetail }) {
 	const { openEdit } = dialog;
 	const { removeLine } = useReturnMutations(ret.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: ret,
+		queryKey: returnKeys.detail(ret.id),
+		api: globalServices.customerReturn,
+		enabled: canEdit,
+	});
 
 	const columns = useMemo(
 		() =>
@@ -51,6 +60,7 @@ export function ReturnLinesCard({ ret }: { ret: CustomerReturnDetail }) {
 						className: "w-10 text-muted-foreground",
 						headerClassName: "w-10",
 					},
+					cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 				}),
 				col.display({
 					id: "item",
@@ -127,7 +137,7 @@ export function ReturnLinesCard({ ret }: { ret: CustomerReturnDetail }) {
 						]
 					: []),
 			]),
-		[canEdit, showDecision, openEdit, removeLineAsync],
+		[canEdit, showDecision, openEdit, removeLineAsync, lineNo],
 	);
 
 	return (
@@ -135,7 +145,10 @@ export function ReturnLinesCard({ ret }: { ret: CustomerReturnDetail }) {
 			<CardHeader className="flex flex-row items-start justify-between gap-4">
 				<div className="space-y-1.5">
 					<CardTitle>Hàng khách trả</CardTitle>
-					<CardDescription>{ret.lines.length} dòng</CardDescription>
+					<CardDescription>
+						{ret.lines.length} dòng
+						{canSort && <SortHint />}
+					</CardDescription>
 				</div>
 				{canEdit && (
 					<Button variant="outline" onClick={dialog.openCreate}>
@@ -148,6 +161,7 @@ export function ReturnLinesCard({ ret }: { ret: CustomerReturnDetail }) {
 				<DataTable
 					columns={columns}
 					data={ret.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

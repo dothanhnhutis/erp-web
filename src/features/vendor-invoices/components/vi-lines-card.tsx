@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { PencilIcon, PlusIcon } from "lucide-react";
 import { useMemo } from "react";
+import globalServices from "#/api/global";
 import type {
 	VendorInvoiceDetail,
 	VendorInvoiceLine,
@@ -11,6 +12,7 @@ import {
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
 import { DocTotals } from "#/components/common/doc-totals";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -30,6 +32,7 @@ import { useDialogState } from "#/hooks/use-dialog-state";
 import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { lineTypeLabels } from "../constants";
 import { useVendorInvoiceMutations } from "../hooks";
+import { viKeys } from "../queries";
 import { ViChargeLineDialog, ViGoodsLineDialog } from "./vi-line-dialogs";
 
 const col = createDataTableColumns<VendorInvoiceLine>();
@@ -46,6 +49,12 @@ export function ViLinesCard({ invoice }: { invoice: VendorInvoiceDetail }) {
 	const chargeDialog = useDialogState<VendorInvoiceLine>();
 	const { removeLine } = useVendorInvoiceMutations(invoice.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: invoice,
+		queryKey: viKeys.detail(invoice.id),
+		api: globalServices.vendorInvoice,
+		enabled: canEdit,
+	});
 	const { openEdit: editGoods } = goodsDialog;
 	const { openEdit: editCharge } = chargeDialog;
 	const currency = invoice.currency;
@@ -59,6 +68,7 @@ export function ViLinesCard({ invoice }: { invoice: VendorInvoiceDetail }) {
 					className: "w-10 text-muted-foreground",
 					headerClassName: "w-10",
 				},
+				cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 			}),
 			col.display({
 				id: "content",
@@ -201,7 +211,15 @@ export function ViLinesCard({ invoice }: { invoice: VendorInvoiceDetail }) {
 					]
 				: []),
 		]);
-	}, [currency, canEdit, canViewGr, editGoods, editCharge, removeLineAsync]);
+	}, [
+		currency,
+		canEdit,
+		canViewGr,
+		editGoods,
+		editCharge,
+		removeLineAsync,
+		lineNo,
+	]);
 
 	const money = (value: string) => formatMoney(value, currency);
 	const goodsCount = invoice.lines.filter(
@@ -216,6 +234,7 @@ export function ViLinesCard({ invoice }: { invoice: VendorInvoiceDetail }) {
 					<CardDescription>
 						{goodsCount} dòng hàng · {invoice.lines.length - goodsCount} dòng
 						phí · Tiền theo {currency}
+						{canSort && <SortHint />}
 					</CardDescription>
 				</div>
 				{canEdit && (
@@ -235,6 +254,7 @@ export function ViLinesCard({ invoice }: { invoice: VendorInvoiceDetail }) {
 				<DataTable
 					columns={columns}
 					data={invoice.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

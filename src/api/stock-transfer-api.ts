@@ -112,6 +112,12 @@ export class StockTransferApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
+	reorderLines(id: string, lineIds: string[]) {
+		return this.http.put<StockTransferDetail>(`/${id}/lines/order`, {
+			line_ids: lineIds,
+		});
+	}
+
 	post(id: string) {
 		return this.http.post<StockTransferDetail>(`/${id}/post`);
 	}

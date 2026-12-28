@@ -1,5 +1,6 @@
 import { PencilIcon, PlusIcon } from "lucide-react";
 import { useMemo } from "react";
+import globalServices from "#/api/global";
 import type {
 	StockOpeningDetail,
 	StockOpeningLine,
@@ -10,6 +11,7 @@ import {
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
 import { StatusBadge } from "#/components/common/status-badge";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -30,6 +32,7 @@ import { lotStatusMap } from "#/features/stock-docs/constants";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { formatMoney, formatNumber, formatUnitCost } from "#/lib/format";
 import { useOpeningMutations } from "../hooks";
+import { openingKeys } from "../queries";
 import { OpeningLineDialog } from "./opening-line-dialog";
 
 const col = createDataTableColumns<StockOpeningLine>();
@@ -46,6 +49,12 @@ export function OpeningLinesCard({ opening }: { opening: StockOpeningDetail }) {
 	const { openEdit } = dialog;
 	const { removeLine } = useOpeningMutations(opening.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: opening,
+		queryKey: openingKeys.detail(opening.id),
+		api: globalServices.stockOpening,
+		enabled: canEdit,
+	});
 	const totalValue = opening.total_value_vnd;
 
 	const columns = useMemo(
@@ -57,6 +66,7 @@ export function OpeningLinesCard({ opening }: { opening: StockOpeningDetail }) {
 						className: "w-10 text-muted-foreground",
 						headerClassName: "w-10",
 					},
+					cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 				}),
 				col.display({
 					id: "item",
@@ -157,7 +167,7 @@ export function OpeningLinesCard({ opening }: { opening: StockOpeningDetail }) {
 						]
 					: []),
 			]),
-		[canEdit, openEdit, removeLineAsync, totalValue],
+		[canEdit, openEdit, removeLineAsync, lineNo, totalValue],
 	);
 
 	return (
@@ -170,6 +180,7 @@ export function OpeningLinesCard({ opening }: { opening: StockOpeningDetail }) {
 						{posted
 							? " · Lô đã được tạo khi ghi sổ."
 							: " · Giá vốn tính theo đơn vị cơ sở của hàng."}
+						{canSort && <SortHint />}
 					</CardDescription>
 				</div>
 				{canEdit && (
@@ -183,6 +194,7 @@ export function OpeningLinesCard({ opening }: { opening: StockOpeningDetail }) {
 				<DataTable
 					columns={columns}
 					data={opening.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

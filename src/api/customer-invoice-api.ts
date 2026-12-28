@@ -281,6 +281,12 @@ export class CustomerInvoiceApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
+	reorderLines(id: string, lineIds: string[]) {
+		return this.http.put<CustomerInvoiceDetail>(`/${id}/lines/order`, {
+			line_ids: lineIds,
+		});
+	}
+
 	post(id: string, revision: number) {
 		return this.http.post<CustomerInvoiceDetail>(`/${id}/post`, { revision });
 	}

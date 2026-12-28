@@ -1,5 +1,6 @@
 import { PencilIcon, PlusIcon } from "lucide-react";
 import { useMemo } from "react";
+import globalServices from "#/api/global";
 import type {
 	GoodsReceiptDetail,
 	GoodsReceiptLine,
@@ -10,6 +11,7 @@ import {
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
 import { DocTotals } from "#/components/common/doc-totals";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -33,6 +35,7 @@ import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { sameDecimal } from "#/lib/master-data";
 import { receiptCheckLabels } from "../constants";
 import { useGrMutations } from "../hooks";
+import { grKeys } from "../queries";
 import { GrLineDialog } from "./gr-line-dialog";
 
 const col = createDataTableColumns<GoodsReceiptLine>();
@@ -55,6 +58,12 @@ export function GrLinesCard({
 	const { openEdit } = dialog;
 	const { removeLine } = useGrMutations(gr.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: gr,
+		queryKey: grKeys.detail(gr.id),
+		api: globalServices.goodsReceipt,
+		enabled: canEdit,
+	});
 	const currency = gr.currency;
 	const byPo = gr.source_type === "PURCHASE_ORDER";
 	const { isBasic } = useOperationMode();
@@ -68,6 +77,7 @@ export function GrLinesCard({
 					className: "w-10 text-muted-foreground",
 					headerClassName: "w-10",
 				},
+				cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 			}),
 			...(byPo
 				? [
@@ -261,7 +271,16 @@ export function GrLinesCard({
 					]
 				: []),
 		]);
-	}, [currency, byPo, posted, isBasic, canEdit, openEdit, removeLineAsync]);
+	}, [
+		currency,
+		byPo,
+		posted,
+		isBasic,
+		canEdit,
+		openEdit,
+		removeLineAsync,
+		lineNo,
+	]);
 
 	const money = (value: string) => formatMoney(value, gr.currency);
 	const rates = new Set(gr.lines.map((l) => dec.str(l.exchange_rate)));
@@ -281,6 +300,7 @@ export function GrLinesCard({
 							(isBasic
 								? ". Bấm sửa từng dòng để ghi lô NCC và cách đối chiếu, rồi ghi sổ."
 								: ". Ghi sổ sau khi kiểm đủ số lượng, vị trí và lô NCC.")}
+						{canSort && <SortHint />}
 					</CardDescription>
 				</div>
 				<div className="flex flex-wrap gap-2">
@@ -297,6 +317,7 @@ export function GrLinesCard({
 				<DataTable
 					columns={columns}
 					data={gr.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

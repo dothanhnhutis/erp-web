@@ -185,6 +185,12 @@ export class SalesOrderApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
+	reorderLines(id: string, lineIds: string[]) {
+		return this.http.put<SalesOrderDetail>(`/${id}/lines/order`, {
+			line_ids: lineIds,
+		});
+	}
+
 	confirm(id: string, revision: number) {
 		return this.http.post<SalesOrderDetail>(`/${id}/confirm`, { revision });
 	}

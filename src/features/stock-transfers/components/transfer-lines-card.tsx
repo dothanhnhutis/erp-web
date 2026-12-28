@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRightIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import globalServices from "#/api/global";
 import type {
 	StockTransferDetail,
 	StockTransferLine,
@@ -10,6 +11,7 @@ import {
 	DataTable,
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -42,6 +44,7 @@ import { transferBinTypesForLotStatus } from "#/features/stock-docs/constants";
 import type { BinOption } from "#/features/warehouse/components/warehouse-comboboxes";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { useTransferMutations } from "../hooks";
+import { transferKeys } from "../queries";
 import { TransferLineDialog, toBinProblem } from "./transfer-line-dialog";
 
 const col = createDataTableColumns<StockTransferLine>();
@@ -60,6 +63,12 @@ export function TransferLinesCard({
 	const { openEdit } = dialog;
 	const { removeLine } = useTransferMutations(transfer.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: transfer,
+		queryKey: transferKeys.detail(transfer.id),
+		api: globalServices.stockTransfer,
+		enabled: canEdit,
+	});
 
 	const queryClient = useQueryClient();
 	const resolveScan = useScanResolver();
@@ -130,6 +139,7 @@ export function TransferLinesCard({
 						className: "w-10 text-muted-foreground",
 						headerClassName: "w-10",
 					},
+					cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 				}),
 				col.display({
 					id: "item",
@@ -217,7 +227,7 @@ export function TransferLinesCard({
 						]
 					: []),
 			]),
-		[canEdit, isDraft, openEdit, removeLineAsync],
+		[canEdit, isDraft, openEdit, removeLineAsync, lineNo],
 	);
 
 	return (
@@ -229,6 +239,7 @@ export function TransferLinesCard({
 						{transfer.lines.length} dòng
 						{isDraft &&
 							" · Tồn và luật vị trí được kiểm lại khi ghi sổ theo trạng thái lô lúc đó."}
+						{canSort && <SortHint />}
 					</CardDescription>
 				</div>
 				{canEdit && (
@@ -250,6 +261,7 @@ export function TransferLinesCard({
 				<DataTable
 					columns={columns}
 					data={transfer.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

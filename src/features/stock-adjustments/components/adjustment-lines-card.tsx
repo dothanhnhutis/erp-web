@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { PencilIcon, PlusIcon } from "lucide-react";
 import { useMemo, useState } from "react";
+import globalServices from "#/api/global";
 import type {
 	StockAdjustmentDetail,
 	StockAdjustmentLine,
@@ -10,6 +11,7 @@ import {
 	DataTable,
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -38,6 +40,7 @@ import { adjustmentDirections } from "#/features/stock-docs/constants";
 import { useInitialLot } from "#/features/stock-docs/use-initial-lot";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { useAdjustmentMutations } from "../hooks";
+import { adjustmentKeys } from "../queries";
 import { AdjustmentLineDialog } from "./adjustment-line-dialog";
 
 const col = createDataTableColumns<StockAdjustmentLine>();
@@ -57,6 +60,12 @@ export function AdjustmentLinesCard({
 	const { openEdit, openCreate } = dialog;
 	const { removeLine } = useAdjustmentMutations(adjustment.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: adjustment,
+		queryKey: adjustmentKeys.detail(adjustment.id),
+		api: globalServices.stockAdjustment,
+		enabled: canEdit,
+	});
 	const [initialLot, clearInitialLot] = useInitialLot({
 		lotId: addLotId,
 		enabled: canEdit,
@@ -104,6 +113,7 @@ export function AdjustmentLinesCard({
 						className: "w-10 text-muted-foreground",
 						headerClassName: "w-10",
 					},
+					cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 				}),
 				col.display({
 					id: "item",
@@ -167,7 +177,7 @@ export function AdjustmentLinesCard({
 						]
 					: []),
 			]),
-		[canEdit, openEdit, removeLineAsync],
+		[canEdit, openEdit, removeLineAsync, lineNo],
 	);
 
 	return (
@@ -178,6 +188,7 @@ export function AdjustmentLinesCard({
 					<CardDescription>
 						{adjustment.lines.length} dòng · Số lượng theo đơn vị cơ sở của
 						hàng.
+						{canSort && <SortHint />}
 					</CardDescription>
 				</div>
 				{canEdit && (
@@ -199,6 +210,7 @@ export function AdjustmentLinesCard({
 				<DataTable
 					columns={columns}
 					data={adjustment.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

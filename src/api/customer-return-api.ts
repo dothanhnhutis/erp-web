@@ -171,6 +171,12 @@ export class CustomerReturnApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
+	reorderLines(id: string, lineIds: string[]) {
+		return this.http.put<CustomerReturnDetail>(`/${id}/lines/order`, {
+			line_ids: lineIds,
+		});
+	}
+
 	decideLine(id: string, lineId: string, input: DecideReturnLineInput) {
 		return this.http.post<CustomerReturnDetail>(
 			`/${id}/lines/${lineId}/decision`,

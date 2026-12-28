@@ -358,6 +358,12 @@ export class VendorInvoiceApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
+	reorderLines(id: string, lineIds: string[]) {
+		return this.http.put<VendorInvoiceDetail>(`/${id}/lines/order`, {
+			line_ids: lineIds,
+		});
+	}
+
 	post(id: string) {
 		return this.http.post<VendorInvoiceDetail>(`/${id}/post`);
 	}

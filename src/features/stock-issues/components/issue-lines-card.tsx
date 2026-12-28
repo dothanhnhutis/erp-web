@@ -8,6 +8,7 @@ import {
 	ScaleIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import globalServices from "#/api/global";
 import type { ProductionOrderDetail } from "#/api/production-order-api";
 import type { SalesOrderDetail } from "#/api/sales-order-api";
 import type { StockIssueDetail, StockIssueLine } from "#/api/stock-issue-api";
@@ -18,6 +19,7 @@ import {
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
 import { LoadError } from "#/components/common/load-error";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -57,6 +59,7 @@ import { formatDateTime, formatNumber, userName } from "#/lib/format";
 import { runAction } from "#/lib/run-action";
 import { cn } from "#/lib/utils";
 import { useIssueMutations } from "../hooks";
+import { issueKeys } from "../queries";
 import { IssueLineDialog } from "./issue-line-dialog";
 import { IssueMaterialsDialog } from "./issue-materials-dialog";
 import { IssueOrderLinesDialog } from "./issue-order-lines-dialog";
@@ -107,6 +110,12 @@ export function IssueLinesCard({
 		issue.id,
 	);
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: issue,
+		queryKey: issueKeys.detail(issue.id),
+		api: globalServices.stockIssue,
+		enabled: canEdit,
+	});
 	const { mutateAsync: verifyAsync, isPending: verifying } = verifyLine;
 	const [initialLot, clearInitialLot] = useInitialLot({
 		lotId: addLotId,
@@ -195,6 +204,7 @@ export function IssueLinesCard({
 						className: "w-10 text-muted-foreground",
 						headerClassName: "w-10",
 					},
+					cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 				}),
 				col.display({
 					id: "item",
@@ -442,6 +452,7 @@ export function IssueLinesCard({
 			orderLineNos,
 			openEdit,
 			removeLineAsync,
+			lineNo,
 			weighing,
 			weighDialog.openEdit,
 			verifyAsync,
@@ -459,6 +470,7 @@ export function IssueLinesCard({
 						{weighing &&
 							isDraft &&
 							" · Lệnh pha chế: sản xuất nhập số cân thực tế từng dòng, một người khác xác nhận cân trước khi kho ghi sổ."}
+						{canSort && <SortHint />}
 					</CardDescription>
 				</div>
 				{canEdit && (
@@ -515,6 +527,7 @@ export function IssueLinesCard({
 				<DataTable
 					columns={columns}
 					data={issue.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

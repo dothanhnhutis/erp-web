@@ -1,5 +1,6 @@
 import { PencilIcon, PlusIcon } from "lucide-react";
 import { useMemo } from "react";
+import globalServices from "#/api/global";
 import type {
 	SalesOrderDetail,
 	SalesOrderLine,
@@ -11,6 +12,7 @@ import {
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
 import { DocTotals } from "#/components/common/doc-totals";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -27,6 +29,7 @@ import { sameDecimal } from "#/lib/master-data";
 import { cn } from "#/lib/utils";
 import { isOpenSo } from "../constants";
 import { useSoMutations } from "../hooks";
+import { soKeys } from "../queries";
 import { SoLineDialog } from "./so-line-dialog";
 
 const col = createDataTableColumns<SalesOrderLine>();
@@ -53,6 +56,12 @@ export function SoLinesCard({
 	const { removeLine } = useSoMutations(so.id);
 	const { openEdit } = dialog;
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: so,
+		queryKey: soKeys.detail(so.id),
+		api: globalServices.salesOrder,
+		enabled: canEdit,
+	});
 	const currency = so.currency;
 
 	const columns = useMemo(() => {
@@ -64,6 +73,7 @@ export function SoLinesCard({
 					className: "w-10 text-muted-foreground",
 					headerClassName: "w-10",
 				},
+				cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 			}),
 			col.display({
 				id: "item",
@@ -190,6 +200,7 @@ export function SoLinesCard({
 		canEdit,
 		openEdit,
 		removeLineAsync,
+		lineNo,
 	]);
 
 	const money = (value: string) => formatMoney(value, so.currency);
@@ -203,6 +214,7 @@ export function SoLinesCard({
 						{so.lines.length} dòng · Đơn giá và tiền theo {so.currency}
 						{so.status === "DRAFT" &&
 							". Xác nhận đơn sau khi nhập đủ các dòng."}
+						{canSort && <SortHint />}
 					</CardDescription>
 				</div>
 				{canEdit && (
@@ -216,6 +228,7 @@ export function SoLinesCard({
 				<DataTable
 					columns={columns}
 					data={so.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

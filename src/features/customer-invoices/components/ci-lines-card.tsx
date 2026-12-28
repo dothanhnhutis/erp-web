@@ -5,12 +5,14 @@ import type {
 	CustomerInvoiceDetail,
 	CustomerInvoiceLine,
 } from "#/api/customer-invoice-api";
+import globalServices from "#/api/global";
 import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
 import { DocTotals } from "#/components/common/doc-totals";
+import { SortHint, useLineSort } from "#/components/common/use-line-sort";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -26,6 +28,7 @@ import { useDialogState } from "#/hooks/use-dialog-state";
 import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { ciLineTypeLabels } from "../constants";
 import { useCustomerInvoiceMutations } from "../hooks";
+import { ciKeys } from "../queries";
 import { CiGoodsLineDialog, CiOtherLineDialog } from "./ci-line-dialogs";
 
 const col = createDataTableColumns<CustomerInvoiceLine>();
@@ -80,6 +83,12 @@ export function CiLinesCard({ invoice }: { invoice: CustomerInvoiceDetail }) {
 	const otherDialog = useDialogState<CustomerInvoiceLine>();
 	const { removeLine } = useCustomerInvoiceMutations(invoice.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
+	const { canSort, lineNo, rowProps } = useLineSort({
+		doc: invoice,
+		queryKey: ciKeys.detail(invoice.id),
+		api: globalServices.customerInvoice,
+		enabled: canEdit,
+	});
 	const { openEdit: editGoods } = goodsDialog;
 	const { openEdit: editOther } = otherDialog;
 	const currency = invoice.currency;
@@ -94,6 +103,7 @@ export function CiLinesCard({ invoice }: { invoice: CustomerInvoiceDetail }) {
 					className: "w-10 text-muted-foreground",
 					headerClassName: "w-10",
 				},
+				cell: ({ row, getValue }) => lineNo(row.index, getValue()),
 			}),
 			col.display({
 				id: "content",
@@ -199,7 +209,7 @@ export function CiLinesCard({ invoice }: { invoice: CustomerInvoiceDetail }) {
 					]
 				: []),
 		]);
-	}, [currency, canEdit, editGoods, editOther, removeLineAsync]);
+	}, [currency, canEdit, editGoods, editOther, removeLineAsync, lineNo]);
 
 	const money = (value: string) => formatMoney(value, currency);
 	const goodsCount = invoice.lines.filter(
@@ -216,6 +226,7 @@ export function CiLinesCard({ invoice }: { invoice: CustomerInvoiceDetail }) {
 					<CardDescription>
 						{goodsCount} dòng hàng · {invoice.lines.length - goodsCount} dòng{" "}
 						{credit ? "giảm giá" : "khác"} · Tiền theo {currency}
+						{canSort && <SortHint />}
 					</CardDescription>
 				</div>
 				{canEdit && (
@@ -235,6 +246,7 @@ export function CiLinesCard({ invoice }: { invoice: CustomerInvoiceDetail }) {
 				<DataTable
 					columns={columns}
 					data={invoice.lines}
+					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>
