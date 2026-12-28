@@ -169,6 +169,12 @@ export class PurchaseOrderApi {
 		return this.http.delete<void>(`/${id}/lines/${lineId}`);
 	}
 
+	reorderLines(id: string, lineIds: string[]) {
+		return this.http.put<PurchaseOrderDetail>(`/${id}/lines/order`, {
+			line_ids: lineIds,
+		});
+	}
+
 	confirm(id: string) {
 		return this.http.post<PurchaseOrderDetail>(`/${id}/confirm`);
 	}

@@ -8,6 +8,7 @@ import type {
 	UpdatePurchaseOrderInput,
 } from "#/api/purchase-order-api";
 import { poKeys } from "./queries";
+import { reorderLines } from "./reorder";
 
 export function useCreatePo() {
 	const queryClient = useQueryClient();
@@ -54,6 +55,26 @@ export function usePoMutations(id: string) {
 		removeLine: useMutation({
 			mutationFn: (lineId: string) => po.removeLine(id, lineId),
 			onSuccess: () => apply(),
+		}),
+		reorder: useMutation({
+			mutationFn: (lineIds: string[]) => po.reorderLines(id, lineIds),
+			onMutate: async (lineIds) => {
+				await queryClient.cancelQueries({ queryKey: poKeys.detail(id) });
+				const before = queryClient.getQueryData<PurchaseOrderDetail>(
+					poKeys.detail(id),
+				);
+				if (before)
+					queryClient.setQueryData(
+						poKeys.detail(id),
+						reorderLines(before, lineIds),
+					);
+				return before;
+			},
+			onSuccess: ({ data }) => apply(data),
+			onError: (_error, _lineIds, before) => {
+				if (before) queryClient.setQueryData(poKeys.detail(id), before);
+				return queryClient.invalidateQueries({ queryKey: poKeys.detail(id) });
+			},
 		}),
 		confirm: useMutation({
 			mutationFn: () => po.confirm(id),

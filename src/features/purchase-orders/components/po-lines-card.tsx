@@ -1,5 +1,5 @@
-import { PencilIcon, PlusIcon } from "lucide-react";
-import { useMemo } from "react";
+import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon } from "lucide-react";
+import { useCallback, useMemo } from "react";
 import type {
 	PurchaseOrderDetail,
 	PurchaseOrderLine,
@@ -10,6 +10,8 @@ import {
 } from "#/components/common/data-table";
 import { DeleteAction } from "#/components/common/delete-action";
 import { DocTotals } from "#/components/common/doc-totals";
+import { DragHandle } from "#/components/common/drag-handle";
+import { useDragSort } from "#/components/common/drag-sort";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -18,14 +20,17 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { dec } from "#/lib/decimal";
+import { getErrorMessage } from "#/lib/form-errors";
 import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
 import { sameDecimal } from "#/lib/master-data";
 import { cn } from "#/lib/utils";
 import { usePoMutations } from "../hooks";
+import { moveId } from "../reorder";
 import { PoLineDialog } from "./po-line-dialog";
 
 const col = createDataTableColumns<PurchaseOrderLine>();
@@ -39,10 +44,35 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 		usePermission("PURCHASE_ORDER_UPDATE") && po.status === "DRAFT";
 	const showReceived = po.status !== "DRAFT" && po.status !== "CANCELLED";
 	const dialog = useDialogState<PurchaseOrderLine>();
-	const { removeLine } = usePoMutations(po.id);
+	const { removeLine, reorder } = usePoMutations(po.id);
 	const { openEdit } = dialog;
 	const { mutateAsync: removeLineAsync } = removeLine;
 	const currency = po.currency;
+	const { lines } = po;
+	const canSort = canEdit && lines.length > 1;
+	const { mutate: reorderAll, isPending: sorting } = reorder;
+	const move = useCallback(
+		(from: number, to: number) => {
+			if (sorting) return;
+			reorderAll(
+				moveId(
+					lines.map((line) => line.id),
+					from,
+					to,
+				),
+				{
+					onError: (error) =>
+						toast.add({
+							type: "error",
+							title: getErrorMessage(error, "Không lưu được thứ tự dòng"),
+						}),
+				},
+			);
+		},
+		[lines, reorderAll, sorting],
+	);
+	const sort = useDragSort(move);
+	const { handleProps } = sort;
 
 	const columns = useMemo(() => {
 		const money = (value: string) => formatMoney(value, currency);
@@ -53,6 +83,39 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 					className: "w-10 text-muted-foreground",
 					headerClassName: "w-10",
 				},
+				cell: ({ row: { index }, getValue }) =>
+					canSort ? (
+						<div className="flex items-center gap-1 tabular-nums">
+							<DragHandle
+								{...handleProps(index)}
+								label={`Kéo dòng ${getValue()}`}
+								className="pointer-coarse:hidden"
+							/>
+							<div className="hidden flex-col pointer-coarse:flex">
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label={`Đưa dòng ${getValue()} lên`}
+									disabled={index === 0}
+									onClick={() => move(index, index - 1)}
+								>
+									<ArrowUpIcon />
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label={`Đưa dòng ${getValue()} xuống`}
+									disabled={index === lines.length - 1}
+									onClick={() => move(index, index + 1)}
+								>
+									<ArrowDownIcon />
+								</Button>
+							</div>
+							{getValue()}
+						</div>
+					) : (
+						getValue()
+					),
 			}),
 			col.display({
 				id: "item",
@@ -141,7 +204,17 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 					]
 				: []),
 		]);
-	}, [currency, showReceived, canEdit, openEdit, removeLineAsync]);
+	}, [
+		currency,
+		showReceived,
+		canEdit,
+		canSort,
+		lines.length,
+		move,
+		handleProps,
+		openEdit,
+		removeLineAsync,
+	]);
 
 	const money = (value: string) => formatMoney(value, po.currency);
 
@@ -154,6 +227,12 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 						{po.lines.length} dòng · Đơn giá và tiền theo {po.currency}
 						{po.status === "DRAFT" &&
 							". Xác nhận phiếu sau khi nhập đủ các dòng."}
+						{canSort && (
+							<span className="pointer-coarse:hidden">
+								{" "}
+								Kéo tay nắm ở đầu dòng để đổi thứ tự.
+							</span>
+						)}
 					</CardDescription>
 				</div>
 				{canEdit && (
@@ -166,7 +245,24 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 			<CardContent className="space-y-4">
 				<DataTable
 					columns={columns}
-					data={po.lines}
+					data={lines}
+					rowProps={
+						canSort
+							? (index) => {
+									const { dragging, target, above } = sort.state(index);
+									return {
+										...sort.itemProps(index),
+										className: cn(
+											dragging && "opacity-40",
+											target &&
+												(above
+													? "border-t-2 border-t-primary"
+													: "border-b-2 border-b-primary"),
+										),
+									};
+								}
+							: undefined
+					}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
 				/>

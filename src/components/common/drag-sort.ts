@@ -1,5 +1,5 @@
 import type React from "react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 export function useDragSort(onMove: (from: number, to: number) => void) {
 	const [armed, setArmed] = useState<number | null>(null);
@@ -12,10 +12,13 @@ export function useDragSort(onMove: (from: number, to: number) => void) {
 		setOver(null);
 	};
 
-	const handleProps = (index: number) => ({
-		onPointerDown: () => setArmed(index),
-		onPointerUp: () => setArmed(null),
-	});
+	const handleProps = useCallback(
+		(index: number) => ({
+			onPointerDown: () => setArmed(index),
+			onPointerUp: () => setArmed(null),
+		}),
+		[],
+	);
 
 	const itemProps = (index: number) => ({
 		draggable: armed === index,

@@ -147,6 +147,7 @@ type DataTableProps<T extends RowData> = {
 	onPageSizeChange?: (pageSize: number) => void;
 	rowLink?: (row: T) => NavigateOptions;
 	onRowClick?: (row: T) => void;
+	rowProps?: (index: number) => React.ComponentProps<"tr">;
 	rowActions?: (row: T) => (RowAction | null | false | undefined)[];
 	rowSelection?: RowSelectionState;
 	onRowSelectionChange?: (selection: RowSelectionState) => void;
@@ -174,6 +175,7 @@ export function DataTable<T extends RowData>({
 	onPageSizeChange,
 	rowLink,
 	onRowClick,
+	rowProps,
 	rowActions,
 	rowSelection,
 	onRowSelectionChange,
@@ -392,11 +394,15 @@ export function DataTable<T extends RowData>({
 								</TableCell>
 							</TableRow>
 						) : (
-							rows.map((row) => (
+							rows.map((row, index) => (
 								<TableRow
+									{...rowProps?.(index)}
 									key={row.id}
 									data-state={row.getIsSelected() ? "selected" : undefined}
-									className={cn(canOpen && "cursor-pointer")}
+									className={cn(
+										canOpen && "cursor-pointer",
+										rowProps?.(index).className,
+									)}
 									title={
 										canOpen
 											? "Nhấp đúp để mở · chuột phải để xem thao tác"
