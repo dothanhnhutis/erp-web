@@ -179,7 +179,6 @@ export function PrintOptionsDialog({
 						startAt={isSheet(layout) ? startAt : 1}
 						copies={copiesNum}
 						separators={separators}
-						totalPages={pages}
 					/>
 				</div>
 

@@ -48,25 +48,25 @@ function metrics(layout: LabelLayout) {
 
 type Metrics = ReturnType<typeof metrics>;
 
-type Placement = {
+type Placement<T> = {
 	layout: LabelLayout;
-	labels: Label[];
+	labels: T[];
 	copies: number;
 	startAt?: number;
 };
 
-export function paginateLabels({
+export function paginateLabels<T>({
 	layout,
 	labels,
 	copies,
 	startAt = 1,
-}: Placement): (Label | null)[][] {
+}: Placement<T>): (T | null)[][] {
 	const perPage = layout.cols * layout.rows;
-	const items: (Label | null)[] = [
+	const items: (T | null)[] = [
 		...Array.from({ length: Math.max(0, startAt - 1) }, () => null),
 		...labels.flatMap((label) => Array.from({ length: copies }, () => label)),
 	];
-	const pages: (Label | null)[][] = [];
+	const pages: (T | null)[][] = [];
 	for (let i = 0; i < items.length; i += perPage)
 		pages.push(items.slice(i, i + perPage));
 	return pages;
@@ -137,7 +137,7 @@ export function LabelSheet({
 	codes,
 	separators,
 	...placement
-}: Placement & { codes: Map<string, LabelCodes>; separators: boolean }) {
+}: Placement<Label> & { codes: Map<string, LabelCodes>; separators: boolean }) {
 	const { layout } = placement;
 	return createPortal(
 		<>

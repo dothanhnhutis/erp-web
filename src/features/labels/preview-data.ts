@@ -6,8 +6,6 @@ import {
 	lotPackagesQueryOptions,
 } from "#/features/lots/queries";
 
-export const PREVIEW_LIMIT = 24;
-
 export type PreviewRequest = {
 	kind: LabelKind;
 	ids: string[];
@@ -72,16 +70,15 @@ export async function fetchPreviewLabels(
 	queryClient: QueryClient,
 	{ kind, ids, lotIds = [] }: PreviewRequest,
 ): Promise<Label[]> {
-	const head = ids.slice(0, PREVIEW_LIMIT);
 	const lot = (id: string) =>
 		queryClient.ensureQueryData(lotDetailQueryOptions(id));
 
 	if (kind === "LOT_STATUS")
-		return (await Promise.all(head.map(lot))).map(lotLabel);
+		return (await Promise.all(ids.map(lot))).map(lotLabel);
 
 	if (kind === "BIN")
 		return Promise.all(
-			head.map(async (id) => {
+			ids.map(async (id) => {
 				const { data: b } = await globalServices.warehouse.getBin(id);
 				return {
 					...previewOnly,
@@ -111,5 +108,5 @@ export async function fetchPreviewLabels(
 			packages.map((p) => [p.id, packageLabel(lot, packages, p)] as const),
 		),
 	);
-	return head.flatMap((id) => byId.get(id) ?? []);
+	return ids.flatMap((id) => byId.get(id) ?? []);
 }
