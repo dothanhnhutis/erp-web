@@ -10,6 +10,7 @@ import {
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -104,8 +105,7 @@ const columns = col.columns([
 	col.display({
 		id: "recipient",
 		header: "Bên nhận / lệnh",
-		meta: { className: "max-w-64 truncate" },
-		cell: ({ row: { original: o } }) => recipient(o),
+		cell: ({ row: { original: o } }) => <NameCell name={recipient(o)} />,
 	}),
 	col.accessor("line_count", {
 		header: "Số dòng",

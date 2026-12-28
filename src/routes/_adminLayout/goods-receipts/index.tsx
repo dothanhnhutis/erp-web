@@ -10,6 +10,7 @@ import {
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -77,14 +78,15 @@ const columns = col.columns([
 		header: "Nhà cung cấp / người bán",
 		enableSorting: true,
 		cell: ({ row: { original: gr } }) => (
-			<div className="min-w-0">
-				<div className="truncate">
-					{gr.vendor ? gr.vendor.name : (gr.seller_name ?? "—")}
-				</div>
-				<div className="text-xs text-muted-foreground">
-					{gr.vendor?.code ?? "Mua lẻ"} · {grSourceLabels[gr.source_type]}
-				</div>
-			</div>
+			<NameCell
+				name={gr.vendor ? gr.vendor.name : (gr.seller_name ?? "—")}
+				code={gr.vendor?.code}
+				note={
+					gr.vendor
+						? grSourceLabels[gr.source_type]
+						: `Mua lẻ · ${grSourceLabels[gr.source_type]}`
+				}
+			/>
 		),
 	}),
 	col.display({

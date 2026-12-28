@@ -9,6 +9,7 @@ import {
 	DataTable,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { ActiveBadge } from "#/components/common/status-badge";
@@ -59,14 +60,7 @@ const columns = col.columns([
 		enableSorting: true,
 		header: "Tên khách hàng",
 		cell: ({ row: { original: v } }) => (
-			<div className="min-w-0">
-				<div className="truncate">{v.name}</div>
-				{v.alias && (
-					<div className="truncate text-xs text-muted-foreground">
-						{v.alias}
-					</div>
-				)}
-			</div>
+			<NameCell name={v.name} note={v.alias} className="md:max-w-96" />
 		),
 	}),
 	col.display({

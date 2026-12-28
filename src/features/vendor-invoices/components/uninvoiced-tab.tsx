@@ -9,6 +9,7 @@ import {
 	DataTable,
 	selectionColumn,
 } from "#/components/common/data-table";
+import { NameCell } from "#/components/common/name-cell";
 import { SearchInput } from "#/components/common/search-input";
 import { buttonVariants } from "#/components/ui/button";
 import { usePermission } from "#/features/auth/permissions";
@@ -63,12 +64,11 @@ const columns = col.columns([
 		id: "vendor",
 		header: "Nhà cung cấp",
 		cell: ({ row: { original: line } }) => (
-			<div className="min-w-0 max-w-56">
-				<div className="truncate">{line.vendor.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{line.vendor.code} · {line.po_number}
-				</div>
-			</div>
+			<NameCell
+				name={line.vendor.name}
+				code={line.vendor.code}
+				note={<span className="font-mono">{line.po_number}</span>}
+			/>
 		),
 	}),
 	col.display({

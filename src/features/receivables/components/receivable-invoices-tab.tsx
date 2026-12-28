@@ -10,6 +10,7 @@ import {
 } from "#/components/common/data-table";
 import { DatePicker } from "#/components/common/date-pickers";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { SearchInput } from "#/components/common/search-input";
 import { usePermission } from "#/features/auth/permissions";
 import { invoiceNo, kindLabels } from "#/features/customer-invoices/constants";
@@ -57,12 +58,7 @@ const buildColumns = (asOf: string | undefined, showCustomer: boolean) =>
 						header: "Khách hàng",
 						enableSorting: true,
 						cell: ({ row: { original: i } }) => (
-							<div className="max-w-64 min-w-0">
-								<div className="truncate">{i.customer.name}</div>
-								<div className="font-mono text-xs text-muted-foreground">
-									{i.customer.code}
-								</div>
-							</div>
+							<NameCell name={i.customer.name} code={i.customer.code} />
 						),
 					}),
 				]

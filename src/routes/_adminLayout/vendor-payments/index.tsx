@@ -10,6 +10,7 @@ import {
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -86,12 +87,7 @@ const columns = col.columns([
 		header: "Nhà cung cấp",
 		enableSorting: true,
 		cell: ({ row: { original: p } }) => (
-			<div className="max-w-64 min-w-0">
-				<div className="truncate">{p.vendor.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{p.vendor.code}
-				</div>
-			</div>
+			<NameCell name={p.vendor.name} code={p.vendor.code} />
 		),
 	}),
 	col.accessor("method", {

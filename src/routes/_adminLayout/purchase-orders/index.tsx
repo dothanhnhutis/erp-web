@@ -12,6 +12,7 @@ import {
 import { DateRangeFilter } from "#/components/common/date-range-filter";
 import { ExportButton } from "#/components/common/export-button";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -75,12 +76,7 @@ const columns = col.columns([
 		enableSorting: true,
 		header: "Nhà cung cấp",
 		cell: ({ row: { original: po } }) => (
-			<div className="min-w-0">
-				<div className="max-w-64 truncate">{po.vendor.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{po.vendor.code}
-				</div>
-			</div>
+			<NameCell name={po.vendor.name} code={po.vendor.code} />
 		),
 	}),
 	col.accessor("order_date", {

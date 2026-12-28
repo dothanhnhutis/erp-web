@@ -6,6 +6,7 @@ import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
+import { NameCell } from "#/components/common/name-cell";
 import { SearchInput } from "#/components/common/search-input";
 import {
 	Card,
@@ -33,12 +34,7 @@ const columns = col.columns([
 		id: "vendor",
 		header: "Nhà cung cấp",
 		cell: ({ row: { original: r } }) => (
-			<div className="max-w-64 min-w-0">
-				<div className="truncate">{r.vendor.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{r.vendor.code} · {r.currency}
-				</div>
-			</div>
+			<NameCell name={r.vendor.name} code={r.vendor.code} note={r.currency} />
 		),
 	}),
 	...agingBuckets.map((bucket) =>

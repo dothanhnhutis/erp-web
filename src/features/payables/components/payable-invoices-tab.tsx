@@ -10,6 +10,7 @@ import {
 } from "#/components/common/data-table";
 import { DatePicker } from "#/components/common/date-pickers";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { SearchInput } from "#/components/common/search-input";
 import { usePermission } from "#/features/auth/permissions";
 import { currencyOptions } from "#/features/purchase-orders/constants";
@@ -48,12 +49,7 @@ const buildColumns = (asOf: string | undefined) =>
 			header: "Nhà cung cấp",
 			enableSorting: true,
 			cell: ({ row: { original: i } }) => (
-				<div className="max-w-64 min-w-0">
-					<div className="truncate">{i.vendor.name}</div>
-					<div className="font-mono text-xs text-muted-foreground">
-						{i.vendor.code}
-					</div>
-				</div>
+				<NameCell name={i.vendor.name} code={i.vendor.code} />
 			),
 		}),
 		col.accessor("invoice_date", {

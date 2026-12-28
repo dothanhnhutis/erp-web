@@ -9,6 +9,7 @@ import { useState } from "react";
 import globalServices from "#/api/global";
 import type { ItemDocument } from "#/api/item-api";
 import { DeleteAction } from "#/components/common/delete-action";
+import { NameCell } from "#/components/common/name-cell";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -168,9 +169,13 @@ export function DocumentsCard({ itemId }: { itemId: string }) {
 											</div>
 										</TableCell>
 										<TableCell>{docTypeLabels[doc.doc_type]}</TableCell>
-										<TableCell className="text-xs">
+										<TableCell>
 											{doc.vendor ? (
-												<span title={doc.vendor.name}>{doc.vendor.code}</span>
+												<NameCell
+													name={doc.vendor.name}
+													code={doc.vendor.code}
+													className="w-max max-w-48 text-xs md:max-w-48"
+												/>
 											) : (
 												"—"
 											)}

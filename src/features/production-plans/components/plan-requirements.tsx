@@ -8,6 +8,7 @@ import type {
 } from "#/api/production-plan-api";
 import { DecimalInput } from "#/components/common/decimal-input";
 import { LoadError } from "#/components/common/load-error";
+import { NameCell } from "#/components/common/name-cell";
 import { StatusBadge } from "#/components/common/status-badge";
 import { WarningBox } from "#/components/common/warning-box";
 import { Button } from "#/components/ui/button";
@@ -350,12 +351,12 @@ function BuyTable({
 															disabled={!buyable}
 														>
 															<SelectTrigger
-																className="w-full"
+																className="w-full min-w-56 whitespace-normal data-[size=default]:h-auto data-[size=default]:min-h-8 *:data-[slot=select-value]:line-clamp-none"
 																aria-label={`Nhà cung cấp cho ${m.item.code}`}
 															>
 																<SelectValue placeholder="Chọn nhà cung cấp" />
 															</SelectTrigger>
-															<SelectContent>
+															<SelectContent className="w-max min-w-(--anchor-width) max-w-(--available-width)">
 																{m.vendors.map((v) => (
 																	<SelectItem key={v.id} value={v.id}>
 																		{v.code} – {v.name}
@@ -368,9 +369,14 @@ function BuyTable({
 											</>
 										) : (
 											<TableCell>
-												{m.suggested_vendor
-													? `${m.suggested_vendor.code} – ${m.suggested_vendor.name}`
-													: "—"}
+												{m.suggested_vendor ? (
+													<NameCell
+														name={m.suggested_vendor.name}
+														code={m.suggested_vendor.code}
+													/>
+												) : (
+													"—"
+												)}
 											</TableCell>
 										)}
 									</TableRow>

@@ -9,6 +9,7 @@ import {
 	DataTable,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { Badge } from "#/components/ui/badge";
@@ -82,20 +83,15 @@ const columns = col.columns([
 		id: "vendor",
 		header: "NCC / nhà sản xuất / xuất xứ",
 		cell: ({ row: { original: v } }) => (
-			<div className="min-w-0 text-sm">
-				<div className="truncate">
-					{v.vendor ? (
-						v.vendor.code
-					) : (
+			<NameCell
+				name={
+					v.vendor?.name ?? (
 						<span className="text-muted-foreground">Mua lẻ</span>
-					)}
-				</div>
-				{(v.manufacturer || v.origin) && (
-					<div className="truncate text-xs text-muted-foreground">
-						{[v.manufacturer, v.origin].filter(Boolean).join(" · ")}
-					</div>
-				)}
-			</div>
+					)
+				}
+				code={v.vendor?.code}
+				note={[v.manufacturer, v.origin].filter(Boolean).join(" · ")}
+			/>
 		),
 	}),
 	col.display({

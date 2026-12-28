@@ -56,12 +56,9 @@ export function PointPrice({
 
 export function PointSource({ point }: { point: PurchasePoint }) {
 	return (
-		<div className="min-w-0 space-y-0.5">
+		<div className="min-w-0 space-y-0.5 whitespace-normal wrap-break-word md:w-max md:max-w-64">
 			<div className="whitespace-nowrap">{formatDate(point.received_at)}</div>
-			<div
-				className="truncate text-xs text-muted-foreground"
-				title={point.vendor?.name ?? point.seller_name ?? undefined}
-			>
+			<div className="text-xs text-muted-foreground">
 				{point.vendor
 					? `${point.vendor.code} · ${point.vendor.name}`
 					: (point.seller_name ?? "—")}

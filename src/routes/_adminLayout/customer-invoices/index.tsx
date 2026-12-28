@@ -13,6 +13,7 @@ import {
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
 import { SearchInput } from "#/components/common/search-input";
@@ -105,12 +106,7 @@ const columns = col.columns([
 		header: "Khách hàng",
 		enableSorting: true,
 		cell: ({ row: { original: ci } }) => (
-			<div className="max-w-64 min-w-0">
-				<div className="truncate">{ci.customer.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{ci.customer.code}
-				</div>
-			</div>
+			<NameCell name={ci.customer.name} code={ci.customer.code} />
 		),
 	}),
 	col.display({
@@ -405,12 +401,7 @@ const lineColumns = lineCol.columns([
 		id: "customer",
 		header: "Khách hàng",
 		cell: ({ row: { original: l } }) => (
-			<div className="max-w-56 min-w-0">
-				<div className="truncate">{l.customer.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{l.customer.code}
-				</div>
-			</div>
+			<NameCell name={l.customer.name} code={l.customer.code} />
 		),
 	}),
 	lineCol.display({
