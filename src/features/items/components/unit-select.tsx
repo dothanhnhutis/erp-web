@@ -82,7 +82,11 @@ export function UnitSelect({
 						}
 					/>
 				</SelectTrigger>
-				<SelectContent>
+				<SelectContent
+					align="start"
+					alignItemWithTrigger={false}
+					className="w-auto min-w-(--anchor-width) max-w-(--available-width)"
+				>
 					{options.map((o) => (
 						<SelectItem key={o.value} value={o.value}>
 							<span className="flex w-full justify-between gap-4">

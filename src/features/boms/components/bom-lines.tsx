@@ -224,7 +224,7 @@ function editorColumns({
 		column(
 			"component",
 			"Hàng thành phần",
-			cn("w-60 md:left-14", PINNED, PINNED_EDGE),
+			cn("w-60 md:left-14 @[50rem]:w-72", PINNED, PINNED_EDGE),
 			({ index }) => (
 				<form.Field
 					name={`lines[${index}].component`}

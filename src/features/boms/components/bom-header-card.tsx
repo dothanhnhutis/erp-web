@@ -1,22 +1,24 @@
+import { CheckIcon } from "lucide-react";
 import type { BomDetail } from "#/api/bom-api";
 import type { ProductionType } from "#/api/production-order-api";
 import {
 	FormField,
-	SelectFormField,
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
+import { Badge } from "#/components/ui/badge";
 import {
 	Card,
+	CardAction,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
+import { FieldGroup } from "#/components/ui/field";
 import { ItemCombobox } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
+import { cn } from "#/lib/utils";
 import {
 	outputItemTypes,
 	productionTypeLabels,
@@ -42,68 +44,91 @@ export function BomHeaderCard({
 					cho (vd công thức cho 100 kg). Hiệu suất &lt; 100% thì lệnh sản xuất
 					cần xuất nhiều nguyên vật liệu hơn.
 				</CardDescription>
+				{bom && (
+					<CardAction>
+						<Badge variant="secondary">
+							{productionTypeLabels[bom.production_type]}
+						</Badge>
+					</CardAction>
+				)}
 			</CardHeader>
 			<CardContent>
 				<FieldGroup>
-					<div className="grid gap-4 sm:grid-cols-2">
-						{bom ? (
-							<Field>
-								<FieldLabel>Loại sản xuất</FieldLabel>
-								<Input
-									value={productionTypeLabels[bom.production_type]}
-									disabled
-								/>
-							</Field>
-						) : (
+					{!bom && (
+						<form.Field
+							name="production_type"
+							listeners={{ onChange: ({ value }) => onTypeChange(value) }}
+						>
+							{(field) => (
+								<fieldset>
+									<legend className="mb-2 text-sm font-medium">
+										Loại sản xuất{" "}
+										<span className="ml-1 text-destructive">*</span>
+									</legend>
+									<div className="flex flex-wrap gap-2">
+										{productionTypeOptions.map((o) => {
+											const active = field.state.value === o.value;
+											return (
+												<label
+													key={o.value}
+													className={cn(
+														"flex h-9 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-muted/50 has-focus-visible:ring-3 has-focus-visible:ring-ring/30",
+														active && "border-primary ring-1 ring-primary",
+													)}
+												>
+													<input
+														type="radio"
+														name={field.name}
+														value={o.value}
+														checked={active}
+														onChange={() => field.handleChange(o.value)}
+														onBlur={field.handleBlur}
+														className="sr-only"
+													/>
+													{active && <CheckIcon className="size-4" />}
+													{o.label}
+												</label>
+											);
+										})}
+									</div>
+								</fieldset>
+							)}
+						</form.Field>
+					)}
+					<form.Subscribe selector={(s) => s.values.production_type}>
+						{(type) => (
 							<form.Field
-								name="production_type"
-								listeners={{ onChange: ({ value }) => onTypeChange(value) }}
+								name="item"
+								listeners={{
+									onChange: () => form.setFieldValue("uom_id", ""),
+								}}
 							>
 								{(field) => (
-									<SelectFormField
+									<FormField
 										field={field}
-										label="Loại sản xuất"
+										label="Hàng ra"
 										required
-										options={productionTypeOptions}
-									/>
+										description={
+											bom
+												? "Không đổi được hàng ra của công thức."
+												: type === "COMPOUNDING"
+													? "Bán thành phẩm hoặc thành phẩm."
+													: "Thành phẩm."
+										}
+									>
+										<ItemCombobox
+											id={field.name}
+											value={field.state.value}
+											onChange={field.handleChange}
+											allowedTypes={outputItemTypes[type]}
+											disabled={!!bom}
+											invalid={field.state.meta.errors.length > 0}
+										/>
+									</FormField>
 								)}
 							</form.Field>
 						)}
-						<form.Subscribe selector={(s) => s.values.production_type}>
-							{(type) => (
-								<form.Field
-									name="item"
-									listeners={{
-										onChange: () => form.setFieldValue("uom_id", ""),
-									}}
-								>
-									{(field) => (
-										<FormField
-											field={field}
-											label="Hàng ra"
-											required
-											description={
-												bom
-													? "Không đổi được hàng ra của công thức."
-													: type === "COMPOUNDING"
-														? "Bán thành phẩm hoặc thành phẩm."
-														: "Thành phẩm."
-											}
-										>
-											<ItemCombobox
-												id={field.name}
-												value={field.state.value}
-												onChange={field.handleChange}
-												allowedTypes={outputItemTypes[type]}
-												disabled={!!bom}
-												invalid={field.state.meta.errors.length > 0}
-											/>
-										</FormField>
-									)}
-								</form.Field>
-							)}
-						</form.Subscribe>
-					</div>
+					</form.Subscribe>
 					<div className="grid gap-4 sm:grid-cols-3">
 						<form.Field name="output_qty">
 							{(field) => (

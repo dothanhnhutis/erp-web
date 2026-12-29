@@ -52,7 +52,7 @@ const columns = [
 		id: "component",
 		header: "Hàng thành phần",
 		meta: {
-			headerClassName: "whitespace-normal @lg:w-52 @3xl:w-60",
+			headerClassName: "whitespace-normal @lg:w-52 @2xl:w-60 @[50rem]:w-72",
 			className: "whitespace-normal [&>div]:min-w-0!",
 		},
 		cell: ({ row }) => {
