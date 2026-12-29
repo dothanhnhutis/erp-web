@@ -36,6 +36,7 @@ export function ItemCombobox({
 	| "invalid"
 	| "className"
 	| "compact"
+	| "oneLine"
 > & {
 	filter?: Omit<ItemListQuery, "q" | "page" | "page_size">;
 	allowedTypes?: readonly ItemType[];

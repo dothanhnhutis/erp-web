@@ -36,7 +36,7 @@ function BomDetailPage() {
 	const editable = canUpdate && bom.status === "DRAFT" && !bom.submitted;
 
 	return (
-		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
+		<div className="w-full space-y-6 p-4 md:p-6">
 			<PageHeader
 				crumb={`${bom.item.code} v${bom.version}`}
 				back={{ to: "/boms", label: "Công thức" }}
@@ -63,8 +63,8 @@ function BomDetailPage() {
 				className={cn(
 					"grid gap-6",
 					editable
-						? "2xl:grid-cols-[minmax(0,1fr)_20rem]"
-						: "lg:grid-cols-[minmax(0,1fr)_20rem]",
+						? "min-[1800px]:grid-cols-[minmax(0,1fr)_20rem]"
+						: "xl:grid-cols-[minmax(0,1fr)_20rem]",
 				)}
 			>
 				<div className="min-w-0">

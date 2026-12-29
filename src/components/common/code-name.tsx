@@ -8,11 +8,13 @@ export function CodeName({
 	name,
 	code,
 	note,
+	oneLine,
 	className,
 }: {
 	name: ReactNode;
 	code?: string | null;
 	note?: ReactNode;
+	oneLine?: boolean;
 	className?: string;
 }) {
 	return (
@@ -22,7 +24,7 @@ export function CodeName({
 				className,
 			)}
 		>
-			<span className="block">{name}</span>
+			<span className={cn("block", oneLine && "md:truncate")}>{name}</span>
 			{(code || note) && (
 				<span className="block text-xs font-normal text-muted-foreground">
 					{code && <span className="font-mono">{code}</span>}

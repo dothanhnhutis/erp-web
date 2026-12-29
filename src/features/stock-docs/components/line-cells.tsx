@@ -36,9 +36,11 @@ export function ItemCell({
 	item,
 	notes,
 	vendorItem,
+	oneLine,
 }: {
 	item: Pick<ItemRef, "code" | "name">;
 	notes?: string | null;
+	oneLine?: boolean;
 	vendorItem?: VendorItemNames;
 }) {
 	return (
@@ -46,7 +48,12 @@ export function ItemCell({
 			style={nameFloor(item.name)}
 			className="min-w-0 whitespace-normal wrap-break-word in-[td]:min-w-(--name-floor)"
 		>
-			<div className="font-medium">{item.name}</div>
+			<div
+				className={cn("font-medium", oneLine && "md:truncate")}
+				title={oneLine ? item.name : undefined}
+			>
+				{item.name}
+			</div>
 			<div className="font-mono text-xs text-muted-foreground">{item.code}</div>
 			{vendorItem && <VendorItemNote {...vendorItem} />}
 			{notes && (

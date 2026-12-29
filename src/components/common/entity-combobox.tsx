@@ -23,6 +23,7 @@ export type EntityComboboxProps<T> = {
 	getLabel: (item: T) => string;
 	getCode?: (item: T) => string;
 	compact?: boolean;
+	oneLine?: boolean;
 	renderItem?: (item: T) => React.ReactNode;
 	isItemDisabled?: (item: T) => boolean;
 	placeholder?: string;
@@ -43,6 +44,7 @@ export function EntityCombobox<T>({
 	getLabel,
 	getCode,
 	compact,
+	oneLine,
 	renderItem,
 	isItemDisabled,
 	placeholder = "Chọn...",
@@ -108,6 +110,7 @@ export function EntityCombobox<T>({
 					<CodeName
 						name={label}
 						code={code}
+						oneLine={oneLine}
 						className={cn(
 							"pointer-events-none flex-1 py-1.5 pl-2.5 text-base md:text-sm",
 							open && "invisible",

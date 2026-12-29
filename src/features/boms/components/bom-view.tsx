@@ -54,7 +54,7 @@ const columns = [
 			return (
 				line && (
 					<>
-						<ItemCell item={line.component} notes={line.notes} />
+						<ItemCell item={line.component} notes={line.notes} oneLine />
 						{!line.is_stock_tracked && (
 							<Badge variant="secondary" className="mt-1">
 								Không quản lý tồn

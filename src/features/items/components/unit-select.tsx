@@ -19,6 +19,7 @@ export function UnitSelect({
 	onChange,
 	current,
 	invalid,
+	symbolOnly,
 }: {
 	id: string;
 	itemId: string | undefined;
@@ -26,6 +27,7 @@ export function UnitSelect({
 	onChange: (uomId: string) => void;
 	current?: { id: string; code: string };
 	invalid?: boolean;
+	symbolOnly?: boolean;
 }) {
 	const detail = useQuery({
 		...itemDetailQueryOptions(itemId ?? ""),
@@ -42,6 +44,7 @@ export function UnitSelect({
 
 	const options = units.map((u) => ({
 		value: u.uom.id,
+		code: u.uom.code,
 		label: `${u.uom.code} — ${u.uom.name}`,
 		hint:
 			u.source === "BASE"
@@ -49,14 +52,23 @@ export function UnitSelect({
 				: `= ${formatNumber(u.factor_to_base)} ${base?.code ?? ""}`,
 	}));
 	if (current && !options.some((o) => o.value === current.id))
-		options.push({ value: current.id, label: current.code, hint: "" });
+		options.push({
+			value: current.id,
+			code: current.code,
+			label: current.code,
+			hint: "",
+		});
 
 	return (
 		<>
 			<Select<string | null>
 				value={value || null}
 				onValueChange={(next) => onChange(next ?? "")}
-				items={options}
+				items={
+					symbolOnly
+						? options.map((o) => ({ value: o.value, label: o.code }))
+						: options
+				}
 				disabled={!itemId}
 			>
 				<SelectTrigger id={id} className="w-full" aria-invalid={invalid}>

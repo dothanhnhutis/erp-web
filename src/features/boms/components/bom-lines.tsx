@@ -43,7 +43,11 @@ type HandleProps = ReturnType<typeof useDragSort>["handleProps"];
 
 const col = createBomColumns<EditorPhase, EditorLine>();
 
-const CELL = "block p-0 whitespace-normal @2xl:table-cell @2xl:p-1";
+const CELL = "block p-0 whitespace-normal md:table-cell md:p-1";
+const MOUSE_HIDDEN = "md:pointer-fine:hidden";
+const PINNED = "md:sticky md:z-10 md:bg-card";
+const PINNED_EDGE =
+	"md:after:absolute md:after:inset-y-0 md:after:right-0 md:after:w-px md:after:bg-border";
 
 function LineCell({
 	label,
@@ -54,7 +58,7 @@ function LineCell({
 }) {
 	return (
 		<div className="min-w-0 space-y-1">
-			<div className="text-xs text-muted-foreground @2xl:hidden">{label}</div>
+			<div className="text-xs text-muted-foreground md:hidden">{label}</div>
 			{children}
 		</div>
 	);
@@ -132,6 +136,7 @@ function LineActions({
 				type="button"
 				variant="ghost"
 				size="icon-sm"
+				className={MOUSE_HIDDEN}
 				aria-label={upLabel}
 				title={upLabel}
 				disabled={!up}
@@ -143,6 +148,7 @@ function LineActions({
 				type="button"
 				variant="ghost"
 				size="icon-sm"
+				className={MOUSE_HIDDEN}
 				aria-label={downLabel}
 				title={downLabel}
 				disabled={!down}
@@ -194,31 +200,31 @@ function editorColumns({
 		column(
 			"no",
 			"#",
-			"w-14 pl-3",
+			cn("w-14 pl-3 md:left-0", PINNED),
 			(line) => (
-				<div className="flex items-center justify-between @2xl:h-9">
+				<div className="flex items-center justify-between md:h-9">
 					<span className="flex items-center gap-1 text-sm text-muted-foreground tabular-nums">
 						<DragHandle
 							{...handleProps(line.slot)}
 							label={`Kéo dòng ${line.no}`}
 						/>
-						<span className="@2xl:hidden">Dòng </span>
+						<span className="md:hidden">Dòng </span>
 						{line.no}
 					</span>
 					<LineActions
 						form={form}
 						line={line}
 						onMove={onMove}
-						className="@2xl:hidden"
+						className="md:hidden"
 					/>
 				</div>
 			),
-			"col-span-2",
+			cn("col-span-2 md:left-0 md:pl-2", PINNED),
 		),
 		column(
 			"component",
 			"Hàng thành phần",
-			"",
+			cn("md:left-14", PINNED, PINNED_EDGE),
 			({ index }) => (
 				<form.Field
 					name={`lines[${index}].component`}
@@ -238,6 +244,7 @@ function editorColumns({
 											filter={{ is_stock_tracked: undefined }}
 											allowedTypes={componentItemTypes[type]}
 											isItemDisabled={(x) => x.id === outputId}
+											oneLine
 											placeholder="Chọn hàng thành phần..."
 											invalid={field.state.meta.errors.length > 0}
 										/>
@@ -248,9 +255,9 @@ function editorColumns({
 					)}
 				</form.Field>
 			),
-			"col-span-2",
+			cn("col-span-2 md:left-14 md:pr-2", PINNED, PINNED_EDGE),
 		),
-		column("qty", "Định mức", "w-24", ({ index }) => (
+		column("qty", "Định mức", "w-28 pl-2", ({ index }) => (
 			<form.Field name={`lines[${index}].qty`}>
 				{(field) => (
 					<LineCell label="Định mức">
@@ -263,7 +270,7 @@ function editorColumns({
 				)}
 			</form.Field>
 		)),
-		column("uom", "Đơn vị", "w-28 @3xl:w-38", ({ index }) => (
+		column("uom", "Đơn vị", "w-24", ({ index }) => (
 			<form.Subscribe
 				selector={(s) => s.values.lines[index]?.component?.id ?? ""}
 			>
@@ -273,6 +280,7 @@ function editorColumns({
 							<LineCell label="Đơn vị">
 								<UnitSelect
 									id={field.name}
+									symbolOnly
 									itemId={componentId || undefined}
 									value={field.state.value}
 									onChange={field.handleChange}
@@ -294,7 +302,7 @@ function editorColumns({
 				)}
 			</form.Field>
 		)),
-		column("notes", "Ghi chú", "w-20 @3xl:w-32 @4xl:w-40", ({ index }) => (
+		column("notes", "Ghi chú", "w-1/4", ({ index }) => (
 			<form.Field name={`lines[${index}].notes`}>
 				{(field) => (
 					<LineCell label="Ghi chú">
@@ -306,7 +314,7 @@ function editorColumns({
 		column(
 			"actions",
 			"",
-			"w-27",
+			"w-27 md:pointer-fine:w-14",
 			(line) => (
 				<LineActions
 					form={form}
@@ -370,10 +378,10 @@ export function BomLinesTable({
 
 	return (
 		<div className="@container overflow-hidden rounded-2xl border">
-			<Table className="block @2xl:table @2xl:table-fixed">
+			<Table className="block md:table md:min-w-3xl md:table-fixed md:pointer-coarse:min-w-4xl @3xl:min-w-4xl">
 				<BomTableHeader
 					table={table}
-					className="hidden @2xl:table-header-group"
+					className="hidden md:table-header-group"
 				/>
 				{groups.map((group) => {
 					const { phase } = group.original;
@@ -386,7 +394,7 @@ export function BomLinesTable({
 							key={group.id}
 							{...(phase && phaseSort.itemProps(phase.index))}
 							className={cn(
-								"block border-b last:border-b-0 @2xl:table-row-group",
+								"block border-b last:border-b-0 md:table-row-group",
 								phaseState?.dragging && "opacity-40",
 								phaseState?.target &&
 									(phaseState.above
@@ -415,7 +423,7 @@ export function BomLinesTable({
 										key={row.id}
 										{...lineSort.itemProps(line.slot)}
 										className={cn(
-											"grid grid-cols-2 gap-x-2 gap-y-3 p-3 @2xl:table-row @2xl:[&>td]:align-top",
+											"grid grid-cols-2 gap-x-2 gap-y-3 p-3 hover:bg-transparent md:table-row md:[&>td]:align-top",
 											state.dragging && "opacity-40",
 											state.target &&
 												(state.above
@@ -430,37 +438,39 @@ export function BomLinesTable({
 							<TableRow
 								{...lineSort.itemProps(endSlot)}
 								className={cn(
-									"block hover:bg-transparent @2xl:table-row",
+									"block hover:bg-transparent md:table-row",
 									lineSort.state(endSlot).target &&
 										"border-t-2 border-t-primary",
 								)}
 							>
 								<TableCell
 									colSpan={columns.length}
-									className="block @2xl:table-cell"
+									className="block md:table-cell"
 								>
-									<Button
-										type="button"
-										variant="ghost"
-										size="sm"
-										onClick={() =>
-											form.pushFieldValue(
-												"lines",
-												emptyLine(phase?.key ?? null),
-											)
-										}
-									>
-										<PlusIcon />
-										{phase ? (
-											<form.Subscribe
-												selector={(s) => s.values.phases[phase.index]?.code}
-											>
-												{(code) => `Thêm dòng vào pha ${code ?? ""}`}
-											</form.Subscribe>
-										) : (
-											"Thêm dòng"
-										)}
-									</Button>
+									<div className="w-fit md:sticky md:left-2">
+										<Button
+											type="button"
+											variant="ghost"
+											size="sm"
+											onClick={() =>
+												form.pushFieldValue(
+													"lines",
+													emptyLine(phase?.key ?? null),
+												)
+											}
+										>
+											<PlusIcon />
+											{phase ? (
+												<form.Subscribe
+													selector={(s) => s.values.phases[phase.index]?.code}
+												>
+													{(code) => `Thêm dòng vào pha ${code ?? ""}`}
+												</form.Subscribe>
+											) : (
+												"Thêm dòng"
+											)}
+										</Button>
+									</div>
 								</TableCell>
 							</TableRow>
 						</TableBody>
@@ -495,15 +505,15 @@ function PhaseRow({
 		<TableRow
 			{...drag}
 			className={cn(
-				"block bg-muted/50 @2xl:table-row",
+				"block bg-muted/50 md:table-row",
 				target && "border-b-2 border-b-primary",
 			)}
 		>
 			<TableCell
 				colSpan={columnCount}
-				className="block p-3 whitespace-normal @2xl:table-cell @2xl:px-1 @2xl:py-2"
+				className="block p-3 whitespace-normal md:table-cell md:px-0 md:py-2"
 			>
-				<div className="flex items-start gap-1">
+				<div className="flex items-start gap-1 md:sticky md:left-0 md:w-[100cqw] md:pr-1 md:pl-2">
 					<div className="pt-1.5">
 						<DragHandle {...handle} label={`Kéo pha ${phase.code}`} />
 					</div>
@@ -521,11 +531,12 @@ function PhaseRow({
 							)}
 						</form.Field>
 					</div>
-					<div className="flex gap-0.5 pt-0.5 @2xl:pr-1">
+					<div className="flex gap-0.5 pt-0.5 md:pr-1">
 						<Button
 							type="button"
 							variant="ghost"
 							size="icon-sm"
+							className={MOUSE_HIDDEN}
 							aria-label="Đưa pha lên"
 							title="Đưa pha lên"
 							disabled={index === 0}
@@ -537,6 +548,7 @@ function PhaseRow({
 							type="button"
 							variant="ghost"
 							size="icon-sm"
+							className={MOUSE_HIDDEN}
 							aria-label="Đưa pha xuống"
 							title="Đưa pha xuống"
 							disabled={index === count - 1}
