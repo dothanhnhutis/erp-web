@@ -11,7 +11,6 @@ import type {
 import {
 	createDataTableColumns,
 	DataTable,
-	type DataTableColumnDef,
 	selectionColumn,
 } from "#/components/common/data-table";
 import { Badge } from "#/components/ui/badge";
@@ -23,6 +22,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { Checkbox } from "#/components/ui/checkbox";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { rateToPercent } from "#/features/boms/constants";
@@ -161,36 +161,39 @@ const shortageColumns = (shortages: Map<string, MaterialShortage>) =>
 const selectable = (m: OrderMaterial) =>
 	m.is_stock_tracked && Number(m.remaining_qty_base) > 0;
 
-function MaterialsTable({
+function PhaseHeading({
+	code,
 	materials,
-	columns,
 	selection,
 	onSelectionChange,
 }: {
+	code: string;
 	materials: OrderMaterial[];
-	columns: DataTableColumnDef<OrderMaterial>[];
-	selection?: RowSelectionState;
+	selection: RowSelectionState;
 	onSelectionChange?: (next: RowSelectionState) => void;
 }) {
+	const choices = materials.filter(selectable);
+	const chosen = choices.filter((m) => selection[m.id]).length;
+	const all = choices.length > 0 && chosen === choices.length;
 	return (
-		<DataTable
-			columns={columns}
-			data={materials}
-			getRowId={(m) => m.id}
-			rowSelection={selection}
-			onRowSelectionChange={
-				onSelectionChange &&
-				((next) => {
-					const merged = { ...selection };
-					for (const m of materials)
-						if (next[m.id]) merged[m.id] = true;
-						else delete merged[m.id];
-					onSelectionChange(merged);
-				})
-			}
-			enableRowSelection={onSelectionChange ? selectable : undefined}
-			emptyMessage="Không có dòng định mức"
-		/>
+		<span className="flex items-center gap-4">
+			{onSelectionChange && (
+				<Checkbox
+					aria-label={`Chọn cả pha ${code}`}
+					checked={all}
+					indeterminate={chosen > 0 && !all}
+					disabled={choices.length === 0}
+					onCheckedChange={(checked) => {
+						const next = { ...selection };
+						for (const m of choices)
+							if (checked) next[m.id] = true;
+							else delete next[m.id];
+						onSelectionChange(next);
+					}}
+				/>
+			)}
+			<span className="font-mono">Pha {code}</span>
+		</span>
 	);
 }
 
@@ -279,78 +282,68 @@ export function MaterialsTab({ order }: { order: ProductionOrderDetail }) {
 	const shortCount = [...shortages.values()].filter(
 		(s) => !sameDecimal(s.short_qty_base, "0"),
 	).length;
-	const table = (materials: OrderMaterial[]) => (
-		<MaterialsTable
-			materials={materials}
-			columns={columns}
-			selection={selecting ? selection : undefined}
-			onSelectionChange={selecting ? setSelection : undefined}
-		/>
-	);
+	const onSelectionChange = selecting ? setSelection : undefined;
 
 	return (
 		<div className="space-y-6">
-			{active && (
-				<Card>
-					<CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-						<div className="space-y-1.5">
-							<CardTitle>Nguyên vật liệu</CardTitle>
+			<Card>
+				<CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+					<div className="space-y-1.5">
+						<CardTitle>{active ? "Nguyên vật liệu" : "Định mức"}</CardTitle>
+						{active && (
 							<CardDescription>
 								{shortCount > 0 ? `${shortCount} hàng còn thiếu tồn. ` : ""}
 								Chọn các dòng còn phải xuất rồi tạo phiếu xuất (lô theo FEFO, ưu
 								tiên lô đang giữ) hoặc giữ hàng một lần.
 							</CardDescription>
-						</div>
-						{selecting && (
-							<div className="flex flex-wrap gap-2">
-								{canReserve && (
-									<Button
-										variant="outline"
-										disabled={selected.length === 0}
-										onClick={() => setReserveOpen(true)}
-									>
-										<LockIcon />
-										Giữ hàng{selected.length > 0 && ` (${selected.length})`}
-									</Button>
-								)}
-								{canIssue && (
-									<Button
-										disabled={selected.length === 0 || creating}
-										onClick={createIssueFromSelection}
-									>
-										<PackageMinusIcon />
-										Tạo phiếu xuất
-										{selected.length > 0 && ` (${selected.length})`}
-									</Button>
-								)}
-							</div>
 						)}
-					</CardHeader>
-				</Card>
-			)}
-			{order.production_type === "PACKAGING" || order.phases.length === 0 ? (
-				<Card>
-					<CardHeader>
-						<CardTitle>Định mức</CardTitle>
-					</CardHeader>
-					<CardContent>{table(order.materials)}</CardContent>
-				</Card>
-			) : (
-				order.phases.map((phase) => (
-					<Card key={phase.id}>
-						<CardHeader>
-							<CardTitle>
-								<span className="font-mono">Pha {phase.code}</span>
-							</CardTitle>
-						</CardHeader>
-						<CardContent>
-							{table(
-								order.materials.filter((m) => m.phase_code === phase.code),
+					</div>
+					{selecting && (
+						<div className="flex flex-wrap gap-2">
+							{canReserve && (
+								<Button
+									variant="outline"
+									disabled={selected.length === 0}
+									onClick={() => setReserveOpen(true)}
+								>
+									<LockIcon />
+									Giữ hàng{selected.length > 0 && ` (${selected.length})`}
+								</Button>
 							)}
-						</CardContent>
-					</Card>
-				))
-			)}
+							{canIssue && (
+								<Button
+									disabled={selected.length === 0 || creating}
+									onClick={createIssueFromSelection}
+								>
+									<PackageMinusIcon />
+									Tạo phiếu xuất
+									{selected.length > 0 && ` (${selected.length})`}
+								</Button>
+							)}
+						</div>
+					)}
+				</CardHeader>
+				<CardContent>
+					<DataTable
+						columns={columns}
+						data={order.materials}
+						getRowId={(m) => m.id}
+						groupBy={(m) => m.phase_code}
+						renderGroup={(code, materials) => (
+							<PhaseHeading
+								code={code}
+								materials={materials}
+								selection={selection}
+								onSelectionChange={onSelectionChange}
+							/>
+						)}
+						rowSelection={selecting ? selection : undefined}
+						onRowSelectionChange={onSelectionChange}
+						enableRowSelection={selecting ? selectable : undefined}
+						emptyMessage="Không có dòng định mức"
+					/>
+				</CardContent>
+			</Card>
 			{active && canReserve && (
 				<ReserveDialog
 					open={reserveOpen}

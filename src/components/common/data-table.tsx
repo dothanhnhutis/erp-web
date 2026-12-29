@@ -32,7 +32,7 @@ import {
 	PanelRightOpenIcon,
 } from "lucide-react";
 import type React from "react";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { Pagination } from "#/api/types";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
@@ -149,6 +149,8 @@ type DataTableProps<T extends RowData> = {
 	onRowClick?: (row: T) => void;
 	rowProps?: (index: number) => React.ComponentProps<"tr">;
 	rowActions?: (row: T) => (RowAction | null | false | undefined)[];
+	groupBy?: (row: T) => string | null;
+	renderGroup?: (key: string, rows: T[]) => React.ReactNode;
 	rowSelection?: RowSelectionState;
 	onRowSelectionChange?: (selection: RowSelectionState) => void;
 	enableRowSelection?: boolean | ((row: T) => boolean);
@@ -177,6 +179,8 @@ export function DataTable<T extends RowData>({
 	onRowClick,
 	rowProps,
 	rowActions,
+	groupBy,
+	renderGroup,
 	rowSelection,
 	onRowSelectionChange,
 	enableRowSelection,
@@ -235,6 +239,21 @@ export function DataTable<T extends RowData>({
 	});
 
 	const rows = table.getRowModel().rows;
+	const groupAt = (index: number) => {
+		const key = groupBy?.(rows[index].original);
+		if (!key || (index > 0 && groupBy?.(rows[index - 1].original) === key))
+			return null;
+		return (
+			<TableRow className="bg-muted/50">
+				<TableHead scope="rowgroup" colSpan={leafColumns.length}>
+					{renderGroup?.(
+						key,
+						rows.map((r) => r.original).filter((r) => groupBy?.(r) === key),
+					) ?? key}
+				</TableHead>
+			</TableRow>
+		);
+	};
 
 	const navigate = useNavigate();
 	const router = useRouter();
@@ -395,48 +414,50 @@ export function DataTable<T extends RowData>({
 							</TableRow>
 						) : (
 							rows.map((row, index) => (
-								<TableRow
-									{...rowProps?.(index)}
-									key={row.id}
-									data-state={row.getIsSelected() ? "selected" : undefined}
-									className={cn(
-										canOpen && "cursor-pointer",
-										rowProps?.(index).className,
-									)}
-									title={
-										canOpen
-											? "Nhấp đúp để mở · chuột phải để xem thao tác"
-											: undefined
-									}
-									onClick={
-										rowLink
-											? (e) => {
-													if (e.ctrlKey || e.metaKey)
-														openRow(row.original, true);
-												}
-											: undefined
-									}
-									onDoubleClick={
-										canOpen
-											? () => {
-													window.getSelection()?.removeAllRanges();
-													openRow(row.original);
-												}
-											: undefined
-									}
-									onContextMenu={
-										hasMenu ? () => setMenuRow(row.original) : undefined
-									}
-								>
-									{row.getAllCells().map((cell) => (
-										<TableCell
-											key={cell.id}
-											className={cell.column.columnDef.meta?.className}
-										>
-											<table.FlexRender cell={cell} />
-										</TableCell>
-									))}
-								</TableRow>
+								<Fragment key={row.id}>
+									{groupAt(index)}
+									<TableRow
+										{...rowProps?.(index)}
+										data-state={row.getIsSelected() ? "selected" : undefined}
+										className={cn(
+											canOpen && "cursor-pointer",
+											rowProps?.(index).className,
+										)}
+										title={
+											canOpen
+												? "Nhấp đúp để mở · chuột phải để xem thao tác"
+												: undefined
+										}
+										onClick={
+											rowLink
+												? (e) => {
+														if (e.ctrlKey || e.metaKey)
+															openRow(row.original, true);
+													}
+												: undefined
+										}
+										onDoubleClick={
+											canOpen
+												? () => {
+														window.getSelection()?.removeAllRanges();
+														openRow(row.original);
+													}
+												: undefined
+										}
+										onContextMenu={
+											hasMenu ? () => setMenuRow(row.original) : undefined
+										}
+									>
+										{row.getAllCells().map((cell) => (
+											<TableCell
+												key={cell.id}
+												className={cell.column.columnDef.meta?.className}
+											>
+												<table.FlexRender cell={cell} />
+											</TableCell>
+										))}
+									</TableRow>
+								</Fragment>
 							))
 						)}
 					</TableBodyWithMenu>
