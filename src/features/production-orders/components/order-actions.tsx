@@ -156,7 +156,7 @@ function ReleaseResultDialog({
 							: "Các hàng dưới đây chưa đủ tồn dùng được để giữ."}
 					</DialogDescription>
 				</DialogHeader>
-				<div className="overflow-hidden rounded-2xl border">
+				<div className="max-h-[60dvh] overflow-y-auto rounded-2xl border">
 					<Table>
 						<TableHeader>
 							<TableRow>
