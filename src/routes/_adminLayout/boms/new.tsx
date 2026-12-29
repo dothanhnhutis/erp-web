@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_adminLayout/boms/new")({
 
 function NewBomPage() {
 	return (
-		<div className="w-full space-y-6 p-4 md:p-6">
+		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
 			<PageHeader
 				back={{ to: "/boms", label: "Công thức" }}
 				title="Tạo công thức"

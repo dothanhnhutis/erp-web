@@ -35,7 +35,7 @@ function BomDetailPage() {
 	const editable = canUpdate && bom.status === "DRAFT" && !bom.submitted;
 
 	return (
-		<div className="w-full space-y-6 p-4 md:p-6">
+		<div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
 			<PageHeader
 				crumb={`${bom.item.code} v${bom.version}`}
 				back={{ to: "/boms", label: "Công thức" }}
