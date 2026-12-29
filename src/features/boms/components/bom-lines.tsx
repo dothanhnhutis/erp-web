@@ -224,7 +224,7 @@ function editorColumns({
 		column(
 			"component",
 			"Hàng thành phần",
-			cn("md:left-14", PINNED, PINNED_EDGE),
+			cn("w-60 md:left-14", PINNED, PINNED_EDGE),
 			({ index }) => (
 				<form.Field
 					name={`lines[${index}].component`}
@@ -257,7 +257,7 @@ function editorColumns({
 			),
 			cn("col-span-2 md:left-14 md:pr-2", PINNED, PINNED_EDGE),
 		),
-		column("qty", "Định mức", "w-28 pl-2", ({ index }) => (
+		column("qty", "Định mức", "w-26 pl-2", ({ index }) => (
 			<form.Field name={`lines[${index}].qty`}>
 				{(field) => (
 					<LineCell label="Định mức">
@@ -293,7 +293,7 @@ function editorColumns({
 				)}
 			</form.Subscribe>
 		)),
-		column("scrap", "Hao hụt %", "w-22", ({ index }) => (
+		column("scrap", "Hao hụt %", "w-20", ({ index }) => (
 			<form.Field name={`lines[${index}].scrap_pct`}>
 				{(field) => (
 					<LineCell label="Hao hụt %">
@@ -302,7 +302,7 @@ function editorColumns({
 				)}
 			</form.Field>
 		)),
-		column("notes", "Ghi chú", "w-1/4", ({ index }) => (
+		column("notes", "Ghi chú", "", ({ index }) => (
 			<form.Field name={`lines[${index}].notes`}>
 				{(field) => (
 					<LineCell label="Ghi chú">
@@ -314,7 +314,7 @@ function editorColumns({
 		column(
 			"actions",
 			"",
-			"w-27 md:pointer-fine:w-14",
+			"w-27 md:pointer-fine:w-12",
 			(line) => (
 				<LineActions
 					form={form}
@@ -378,7 +378,7 @@ export function BomLinesTable({
 
 	return (
 		<div className="@container overflow-hidden rounded-2xl border">
-			<Table className="block md:table md:min-w-3xl md:table-fixed md:pointer-coarse:min-w-4xl @3xl:min-w-4xl">
+			<Table className="block md:table md:min-w-183 md:table-fixed md:pointer-coarse:min-w-205">
 				<BomTableHeader
 					table={table}
 					className="hidden md:table-header-group"

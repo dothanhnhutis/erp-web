@@ -16,7 +16,13 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Table, TableBody, TableHead, TableRow } from "#/components/ui/table";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableRow,
+} from "#/components/ui/table";
 import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import { formatDate, formatNumber } from "#/lib/format";
 import { productionTypeLabels, rateToPercent } from "../constants";
@@ -37,7 +43,7 @@ const columns = [
 		id: "no",
 		header: "#",
 		meta: {
-			headerClassName: "w-8 @xl:w-12",
+			headerClassName: "w-8 @lg:w-10",
 			className: "text-muted-foreground tabular-nums",
 		},
 		cell: ({ row }) => row.original.line?.no,
@@ -46,7 +52,7 @@ const columns = [
 		id: "component",
 		header: "Hàng thành phần",
 		meta: {
-			headerClassName: "whitespace-normal",
+			headerClassName: "whitespace-normal @lg:w-52 @3xl:w-60",
 			className: "whitespace-normal [&>div]:min-w-0!",
 		},
 		cell: ({ row }) => {
@@ -54,7 +60,12 @@ const columns = [
 			return (
 				line && (
 					<>
-						<ItemCell item={line.component} notes={line.notes} oneLine />
+						<ItemCell item={line.component} oneLine />
+						{line.notes && (
+							<div className="line-clamp-2 text-xs text-muted-foreground @lg:hidden">
+								{line.notes}
+							</div>
+						)}
 						{!line.is_stock_tracked && (
 							<Badge variant="secondary" className="mt-1">
 								Không quản lý tồn
@@ -69,7 +80,7 @@ const columns = [
 		id: "qty",
 		header: "Định mức",
 		meta: {
-			headerClassName: "w-24 text-right @xl:w-40",
+			headerClassName: "w-24 text-right @lg:w-28 @3xl:w-36",
 			className: "text-right wrap-break-word whitespace-normal tabular-nums",
 		},
 		cell: ({ row }) => {
@@ -92,13 +103,23 @@ const columns = [
 		id: "scrap",
 		header: "Hao hụt",
 		meta: {
-			headerClassName: "w-17 text-right @xl:w-28",
+			headerClassName: "w-17 text-right @lg:w-18 @3xl:w-24",
 			className: "text-right tabular-nums",
 		},
 		cell: ({ row }) => {
 			const pct = rateToPercent(row.original.line?.scrap_rate ?? "0");
 			return pct ? `${pct}%` : "—";
 		},
+	}),
+	col.display({
+		id: "notes",
+		header: "Ghi chú",
+		meta: {
+			headerClassName: "hidden pl-6 @lg:table-cell",
+			className:
+				"hidden pl-6 text-xs wrap-break-word whitespace-pre-line text-muted-foreground @lg:table-cell",
+		},
+		cell: ({ row }) => row.original.line?.notes,
 	}),
 ];
 
@@ -129,11 +150,12 @@ function LinesTable({ bom }: { bom: BomDetail }) {
 							<TableRow className="bg-muted/50">
 								<TableHead
 									scope="rowgroup"
-									colSpan={columns.length}
+									colSpan={columns.length - 1}
 									className="h-9 font-mono"
 								>
 									Pha {group.original.phase.code}
 								</TableHead>
+								<TableCell className="hidden @lg:table-cell" />
 							</TableRow>
 						)}
 						{group.subRows.map((row) => (
