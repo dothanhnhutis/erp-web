@@ -1,9 +1,10 @@
-import { useForm } from "@tanstack/react-form";
-import { useQueryClient } from "@tanstack/react-query";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SparklesIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import * as z from "zod";
 import globalServices from "#/api/global";
+import type { ItemDetail } from "#/api/item-api";
 import type { ProductionOrderDetail } from "#/api/production-order-api";
 import type { SalesOrderDetail } from "#/api/sales-order-api";
 import type { PickSuggestion } from "#/api/stock-api";
@@ -19,6 +20,7 @@ import {
 	CodeNameBox,
 	WRAP_SELECT,
 } from "#/components/common/code-name";
+import { DecimalInput } from "#/components/common/decimal-input";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	FormField,
@@ -28,6 +30,7 @@ import {
 import { WarningBox } from "#/components/common/warning-box";
 import { Button } from "#/components/ui/button";
 import { Field, FieldLabel } from "#/components/ui/field";
+import { Label } from "#/components/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -36,13 +39,16 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
+import { Switch } from "#/components/ui/switch";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
+import { componentItemTypes } from "#/features/boms/constants";
 import {
 	ItemCombobox,
 	type ItemOption,
 } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
+import { itemDetailQueryOptions } from "#/features/items/queries";
 import {
 	type LotBinOption,
 	LotBinSelect,
@@ -80,6 +86,7 @@ import {
 import { needsExpiredUse } from "../expired-use";
 import { useIssueMutations } from "../hooks";
 import { notInFormula, notInSalesOrder, orderForScan } from "../scan-check";
+import { suggestedForQty } from "../substitute";
 import { ExpiredLots } from "./expired-lots";
 import { PickPreview } from "./pick-preview";
 
@@ -93,6 +100,9 @@ type Values = {
 	from: LotBinOption | null;
 	location: Location | null;
 	notes: string;
+	substitute: boolean;
+	for_qty: string | null;
+	substitute_reason: string;
 };
 
 const editSchema = z.object({
@@ -105,6 +115,9 @@ const editSchema = z.object({
 	from: z.custom<LotBinOption | null>(),
 	location: z.custom<Location | null>(),
 	notes: optionalTextSchema(500, "Ghi chú dòng"),
+	substitute: z.boolean(),
+	for_qty: z.string().nullable(),
+	substitute_reason: optionalTextSchema(500, "Lý do thay thế"),
 });
 
 const schema = editSchema.superRefine((v, ctx) => {
@@ -144,6 +157,8 @@ function toLineInput(v: Values): IssueLineInput | null {
 		sales_order_line_id: v.sales_order_line_id || undefined,
 	};
 }
+
+const SUBSTITUTE_TYPES = componentItemTypes.COMPOUNDING;
 
 const trackedMaterials = (order?: ProductionOrderDetail) =>
 	(order?.materials ?? []).filter((m) => m.is_stock_tracked);
@@ -200,6 +215,46 @@ export function IssueLineDialog({
 	} | null>(null);
 	const [previewing, setPreviewing] = useState(false);
 
+	const itemRef = useRef<ItemDetail | undefined>(undefined);
+	const materialOf = (id: string) => materials.find((m) => m.id === id);
+	const forUomCode = (values: Values) =>
+		line?.substitute?.for_uom_code ??
+		materialOf(values.material_id)?.item.base_uom_code;
+	const forQtyOf = (values: Values) =>
+		values.for_qty ??
+		suggestedForQty({
+			qty: isValidDecimal(values.qty, QTY_LIMIT)
+				? normalizeDecimal(values.qty)
+				: "",
+			uomId: values.uom_id,
+			units: itemRef.current?.units ?? [],
+			sameBaseUnit: itemRef.current?.base_uom.code === forUomCode(values),
+			line,
+		});
+	const withSubstitute = <T extends typeof editSchema | typeof schema>(s: T) =>
+		s.superRefine((value, ctx) => {
+			const v = value as Values;
+			if (!v.substitute) return;
+			if (!line && !v.material_id)
+				ctx.addIssue({
+					code: "custom",
+					path: ["material_id"],
+					message: "Chọn dòng định mức cần thay",
+				});
+			if (!isValidDecimal(forQtyOf(v), QTY_LIMIT))
+				ctx.addIssue({
+					code: "custom",
+					path: ["for_qty"],
+					message: "Lượng > 0, tối đa 3 chữ số thập phân",
+				});
+			if (!v.substitute_reason.trim())
+				ctx.addIssue({
+					code: "custom",
+					path: ["substitute_reason"],
+					message: "Vui lòng ghi lý do thay thế",
+				});
+		});
+
 	const form = useForm({
 		defaultValues: {
 			material_id:
@@ -218,9 +273,16 @@ export function IssueLineDialog({
 			from: (prefill?.from ?? null) as LotBinOption | null,
 			location: null as Location | null,
 			notes: line?.notes ?? "",
+			substitute: !!line?.substitute,
+			for_qty: null,
+			substitute_reason: line?.substitute?.reason ?? "",
 		} satisfies Values as Values,
 		validators: {
-			onSubmit: line ? editSchema : forOrder ? orderSchema : schema,
+			onSubmit: line
+				? withSubstitute(editSchema)
+				: forOrder
+					? orderSchema
+					: withSubstitute(schema),
 		},
 		onSubmit: async ({ value }) => {
 			const notes = value.notes.trim();
@@ -232,6 +294,12 @@ export function IssueLineDialog({
 					const { data } = await addLine.mutateAsync({
 						...input,
 						notes: notes || null,
+						substitute: value.substitute
+							? {
+									for_qty_base: normalizeDecimal(forQtyOf(value)),
+									reason: value.substitute_reason.trim(),
+								}
+							: undefined,
 					});
 					const added = data.lines.length - before;
 					toast.add({
@@ -248,6 +316,19 @@ export function IssueLineDialog({
 						patch.uom_id = value.uom_id;
 					if (!sameDecimal(qty, line.planned_qty)) patch.qty = qty;
 					if (notes !== (line.notes ?? "")) patch.notes = notes;
+					if (line.substitute) {
+						const forQty = normalizeDecimal(forQtyOf(value));
+						const reason = value.substitute_reason.trim();
+						if (
+							patch.qty ||
+							patch.uom_id ||
+							(value.for_qty !== null &&
+								!sameDecimal(forQty, line.substitute.for_qty_base))
+						)
+							patch.substitute_for_qty = forQty;
+						if (reason !== line.substitute.reason)
+							patch.substitute_reason = reason;
+					}
 					if (Object.keys(patch).length > 0)
 						await updateLine.mutateAsync({ lineId: line.id, input: patch });
 					toast.add({
@@ -266,6 +347,13 @@ export function IssueLineDialog({
 			}
 		},
 	});
+
+	const itemId = useStore(form.store, (s) => s.values.item?.id);
+	const itemDetail = useQuery({
+		...itemDetailQueryOptions(itemId ?? ""),
+		enabled: open && !!itemId,
+	});
+	itemRef.current = itemDetail.data;
 
 	const keepLotIn = async (location: Location | null) => {
 		if (!location) return;
@@ -312,7 +400,22 @@ export function IssueLineDialog({
 		const { lot, from, qty } = scan.prefill;
 		const checked = await orderForScan(queryClient, issue, order, canViewOrder);
 		if (checked.problem) return checked.problem;
-		if (checked.order) {
+		if (values.substitute) {
+			const material = materialOf(values.material_id);
+			if (material?.item.id === lot.item.id)
+				return {
+					tone: "error" as const,
+					title: "Trùng với dòng định mức",
+					text: `${lot.item.code} chính là hàng của dòng định mức. Tắt “Dùng nguyên liệu thay thế” rồi quét lại.`,
+				};
+			if (!SUBSTITUTE_TYPES.includes(lot.item.item_type))
+				return {
+					tone: "error" as const,
+					title: "Không dùng thay thế được",
+					text: "Hàng thay thế phải là nguyên liệu, dung môi hoặc bán thành phẩm.",
+				};
+			if (values.item?.id !== lot.item.id) form.setFieldValue("item", lot.item);
+		} else if (checked.order) {
 			const foreign = notInFormula(checked.order, lot);
 			if (foreign) return foreign;
 			if (values.item?.id !== lot.item.id) {
@@ -413,8 +516,17 @@ export function IssueLineDialog({
 							name="material_id"
 							listeners={{
 								onChange: ({ value }) => {
-									const m = materials.find((x) => x.id === value);
+									const m = materialOf(value);
 									if (!m) return;
+									if (form.state.values.substitute) {
+										form.setFieldValue("for_qty", null);
+										if (Number(m.remaining_qty_base) > 0)
+											form.setFieldValue(
+												"qty",
+												issueQtyOf(m.remaining_qty_base),
+											);
+										return;
+									}
 									form.setFieldValue("item", {
 										...m.item,
 										is_lot_managed: m.is_lot_managed,
@@ -473,6 +585,46 @@ export function IssueLineDialog({
 								</FormField>
 							)}
 						</form.Field>
+					)}
+
+					{order?.production_type === "COMPOUNDING" && (
+						<form.Subscribe selector={(s) => s.values.material_id}>
+							{(materialId) => {
+								const material = materialOf(materialId);
+								return material ? (
+									<form.Field
+										name="substitute"
+										listeners={{
+											onChange: ({ value }) => {
+												form.setFieldValue("for_qty", null);
+												form.setFieldValue(
+													"item",
+													value
+														? null
+														: {
+																...material.item,
+																is_lot_managed: material.is_lot_managed,
+															},
+												);
+											},
+										}}
+									>
+										{(field) => (
+											<div className="flex items-center gap-2">
+												<Switch
+													id={field.name}
+													checked={field.state.value}
+													onCheckedChange={field.handleChange}
+												/>
+												<Label htmlFor={field.name} className="font-normal">
+													Dùng nguyên liệu thay thế cho mẻ này
+												</Label>
+											</div>
+										)}
+									</form.Field>
+								) : null;
+							}}
+						</form.Subscribe>
 					)}
 
 					{forOrder && (
@@ -547,32 +699,50 @@ export function IssueLineDialog({
 						</form.Field>
 					)}
 
-					<form.Field
-						name="item"
-						listeners={{
-							onChange: () => {
-								form.setFieldValue("uom_id", "");
-								form.setFieldValue("lot", null);
-								form.setFieldValue("from", null);
-							},
-						}}
-					>
-						{(field) => (
-							<FormField field={field} label="Hàng hoá" required>
-								<ItemCombobox
-									id={field.name}
-									value={field.state.value}
-									onChange={(next) => {
-										field.handleChange(next);
-										form.setFieldValue("material_id", "");
-									}}
-									filter={{ is_stock_tracked: true }}
-									disabled={forOrder}
-									invalid={field.state.meta.errors.length > 0}
-								/>
-							</FormField>
+					<form.Subscribe selector={(s) => s.values.substitute}>
+						{(substitute) => (
+							<form.Field
+								name="item"
+								listeners={{
+									onChange: () => {
+										form.setFieldValue("uom_id", "");
+										form.setFieldValue("lot", null);
+										form.setFieldValue("from", null);
+									},
+								}}
+							>
+								{(field) => (
+									<FormField
+										field={field}
+										label={substitute ? "Nguyên liệu thay thế" : "Hàng hoá"}
+										required
+									>
+										<ItemCombobox
+											id={field.name}
+											value={field.state.value}
+											onChange={(next) => {
+												field.handleChange(next);
+												if (!substitute) form.setFieldValue("material_id", "");
+											}}
+											filter={{ is_stock_tracked: true }}
+											allowedTypes={substitute ? SUBSTITUTE_TYPES : undefined}
+											isItemDisabled={
+												substitute
+													? (x) =>
+															x.id === order?.item.id ||
+															x.id ===
+																materialOf(form.state.values.material_id)?.item
+																	.id
+													: undefined
+											}
+											disabled={forOrder}
+											invalid={field.state.meta.errors.length > 0}
+										/>
+									</FormField>
+								)}
+							</form.Field>
 						)}
-					</form.Field>
+					</form.Subscribe>
 				</>
 			)}
 
@@ -608,6 +778,55 @@ export function IssueLineDialog({
 						</form.Field>
 					</div>
 				)}
+			</form.Subscribe>
+
+			<form.Subscribe selector={(s) => s.values}>
+				{(values) => {
+					if (!values.substitute) return null;
+					const target =
+						line?.substitute?.for_item_name ??
+						materialOf(values.material_id)?.item.name;
+					return (
+						<div className="space-y-4 rounded-2xl border p-4">
+							<div className="grid gap-4 sm:grid-cols-2">
+								<form.Field name="for_qty">
+									{(field) => (
+										<FormField
+											field={field}
+											label={`Thay cho bao nhiêu (${forUomCode(values) ?? "đơn vị chính"})`}
+											required
+											description={`Lượng ${target ?? "trong định mức"} được tính là đã xuất.`}
+										>
+											<DecimalInput
+												id={field.name}
+												value={forQtyOf(values)}
+												onBlur={field.handleBlur}
+												onValueChange={field.handleChange}
+												aria-invalid={field.state.meta.errors.length > 0}
+											/>
+										</FormField>
+									)}
+								</form.Field>
+								<form.Field name="substitute_reason">
+									{(field) => (
+										<TextareaFormField
+											field={field}
+											label="Lý do thay thế"
+											required
+											rows={2}
+											maxLength={500}
+										/>
+									)}
+								</form.Field>
+							</div>
+							<WarningBox>
+								{line
+									? "Sửa số lượng, lượng được thay hoặc lý do thì phải cho dùng thay thế lại."
+									: "Thêm dòng được, nhưng người có quyền duyệt công thức phải bấm “Cho dùng thay thế” thì phiếu mới ghi sổ được. Công thức gốc không đổi."}
+							</WarningBox>
+						</div>
+					);
+				}}
 			</form.Subscribe>
 
 			{!line && (

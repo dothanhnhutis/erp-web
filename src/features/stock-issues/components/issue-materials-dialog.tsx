@@ -29,13 +29,14 @@ import { getErrorMessage } from "#/lib/form-errors";
 import { formatNumber } from "#/lib/format";
 import { isValidDecimal, normalizeDecimal } from "#/lib/master-data";
 import { useIssueMutations } from "../hooks";
+import { filledQty } from "../substitute";
 
 type Row = { material_id: string; checked: boolean; qty: string };
 
 function stillNeeded(m: OrderMaterial, issue: StockIssueDetail) {
 	const drafted = issue.lines
 		.filter((l) => l.material_id === m.id)
-		.reduce((sum, l) => dec.add(sum, l.qty_base), "0");
+		.reduce((sum, l) => dec.add(sum, filledQty(l)), "0");
 	return dec.positive(dec.sub(m.remaining_qty_base, drafted));
 }
 

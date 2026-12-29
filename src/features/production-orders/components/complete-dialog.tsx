@@ -54,6 +54,7 @@ import {
 import { ORDER_QTY_LIMIT, USAGE_QTY_LIMIT } from "../constants";
 import { useOrderMutations } from "../hooks";
 import { completionDefaultsQueryOptions } from "../queries";
+import { SubstituteNotes } from "./substitute-notes";
 
 type Usage = {
 	material_id: string;
@@ -383,6 +384,7 @@ export function CompleteDialog({
 									<TableRow key={m.id}>
 										<TableCell>
 											<ItemCell item={m.item} />
+											<SubstituteNotes material={m} />
 											{mustDeclare(m) && (
 												<div className="text-xs text-amber-700 dark:text-amber-400">
 													Bao bì: bắt buộc khai

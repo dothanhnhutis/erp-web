@@ -69,6 +69,9 @@ function StockIssueDetailPage() {
 	const unverified = issue.lines.filter(
 		(l) => l.weighed_by && !l.verified_by,
 	).length;
+	const substitutePending = issue.lines.filter(
+		(l) => l.substitute && !l.substitute.allowed_by,
+	).length;
 	const compounding = order.data?.production_type === "COMPOUNDING";
 	const weighBlocked = [
 		unweighed > 0 && `${unweighed} dòng chưa cân`,
@@ -144,9 +147,11 @@ function StockIssueDetailPage() {
 									? "Phiếu chưa có dòng nào"
 									: issue.issue_type === "SALE" && !issue.customer
 										? "Chọn khách hàng ở phần thông tin phiếu rồi lưu lại"
-										: compounding && weighBlocked
-											? `Lệnh pha chế: còn ${weighBlocked}`
-											: undefined
+										: substitutePending > 0
+											? `Còn ${substitutePending} dòng nguyên liệu thay thế chưa được cho dùng`
+											: compounding && weighBlocked
+												? `Lệnh pha chế: còn ${weighBlocked}`
+												: undefined
 							}
 							postDescription={`Trừ tồn ${issue.lines.length} dòng theo lô / vị trí đã chọn. Lô / vị trí được kiểm lại theo luật xuất hiện tại; thiếu tồn thì không ghi sổ được.`}
 							cancelDescription="Huỷ phiếu sẽ trả hàng về lại đúng lô và vị trí đã xuất."

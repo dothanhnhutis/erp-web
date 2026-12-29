@@ -61,9 +61,11 @@ import { cn } from "#/lib/utils";
 import { useIssueMutations } from "../hooks";
 import { issueKeys } from "../queries";
 import { notInFormula, notInSalesOrder, orderForScan } from "../scan-check";
+import { filledQty } from "../substitute";
 import { IssueLineDialog } from "./issue-line-dialog";
 import { IssueMaterialsDialog } from "./issue-materials-dialog";
 import { IssueOrderLinesDialog } from "./issue-order-lines-dialog";
+import { LineSubstituteNote } from "./line-substitute";
 import { WeighDialog, weighDiff } from "./weigh-dialog";
 
 const col = createDataTableColumns<StockIssueLine>();
@@ -93,6 +95,7 @@ export function IssueLinesCard({
 	const canWeigh = usePermission("STOCK_ISSUE_WEIGH");
 	const canViewOrder = usePermission("PRODUCTION_ORDER_VIEW");
 	const canAllowExpired = usePermission("LOT_EXPIRED_USE") && isDraft;
+	const canAllowSubstitute = usePermission("BOM_APPROVE") && isDraft;
 	const { mode, isBasic } = useOperationMode();
 	const askExpired = isDraft && isBasic && issue.issue_type === "PRODUCTION";
 	const { data: me } = useQuery(authQueryOptions);
@@ -101,6 +104,7 @@ export function IssueLinesCard({
 	const dialog = useDialogState<StockIssueLine>();
 	const weighDialog = useDialogState<StockIssueLine>();
 	const expiredDialog = useDialogState<StockIssueLine>();
+	const substituteDialog = useDialogState<StockIssueLine>();
 	const [materialsOpen, setMaterialsOpen] = useState(false);
 	const [orderLinesOpen, setOrderLinesOpen] = useState(false);
 	const waitingOrder = !!issue.sales_order && !salesOrder;
@@ -108,9 +112,8 @@ export function IssueLinesCard({
 		!!salesOrder &&
 		deliveryRows(salesOrder.lines, {}, issue.lines).length === 0;
 	const { openEdit, openCreate } = dialog;
-	const { removeLine, verifyLine, allowExpiredLine } = useIssueMutations(
-		issue.id,
-	);
+	const { removeLine, verifyLine, allowExpiredLine, allowSubstituteLine } =
+		useIssueMutations(issue.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
 	const { canSort, lineNo, rowProps } = useLineSort({
 		doc: issue,
@@ -211,6 +214,12 @@ export function IssueLinesCard({
 									Định mức {materialNames.get(line.material_id)}
 								</div>
 							)}
+							<LineSubstituteNote
+								line={line}
+								isDraft={isDraft}
+								canAllow={canAllowSubstitute}
+								onAllow={() => substituteDialog.openEdit(line)}
+							/>
 							{line.sales_order_line_id &&
 								orderLineNos.has(line.sales_order_line_id) && (
 									<div className="text-xs text-muted-foreground">
@@ -438,6 +447,8 @@ export function IssueLinesCard({
 			askExpired,
 			canAllowExpired,
 			expiredDialog.openEdit,
+			canAllowSubstitute,
+			substituteDialog.openEdit,
 			canEdit,
 			canWeigh,
 			isDraft,
@@ -597,6 +608,25 @@ export function IssueLinesCard({
 						return runAction(
 							() => allowExpiredLine.mutateAsync({ lineId, reason }),
 							"Đã cho dùng lô hết hạn",
+						);
+					}}
+				/>
+			)}
+			{substituteDialog.target?.substitute && (
+				<ConfirmDialog
+					key={`s-${substituteDialog.key}`}
+					open={substituteDialog.open}
+					onOpenChange={substituteDialog.onOpenChange}
+					title="Cho dùng nguyên liệu thay thế?"
+					description={`Dùng ${formatNumber(substituteDialog.target.qty)} ${substituteDialog.target.uom_code} ${substituteDialog.target.item.name} (lô ${substituteDialog.target.lot.lot_code}) thay cho ${formatNumber(filledQty(substituteDialog.target))} ${substituteDialog.target.substitute.for_uom_code} ${substituteDialog.target.substitute.for_item_name}. Lý do: ${substituteDialog.target.substitute.reason}. Chỉ áp dụng cho mẻ này, công thức gốc không đổi.`}
+					confirmLabel="Cho dùng thay thế"
+					cancelLabel="Đóng"
+					onConfirm={() => {
+						const lineId = substituteDialog.target?.id;
+						if (!lineId) return;
+						return runAction(
+							() => allowSubstituteLine.mutateAsync(lineId),
+							"Đã cho dùng nguyên liệu thay thế",
 						);
 					}}
 				/>

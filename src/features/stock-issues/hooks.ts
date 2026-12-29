@@ -58,6 +58,13 @@ export function useIssueMutations(id: string) {
 			queryClient.setQueryData(issueKeys.detail(id), data);
 		},
 	});
+	const allowSubstituteLine = useMutation({
+		mutationFn: (lineId: string) =>
+			globalServices.stockIssue.allowSubstituteLine(id, lineId),
+		onSuccess: ({ data }) => {
+			queryClient.setQueryData(issueKeys.detail(id), data);
+		},
+	});
 	const addLines = useMutation({
 		mutationFn: (lines: IssueLineInput[]) =>
 			globalServices.stockIssue.addLines(id, lines),
@@ -78,6 +85,7 @@ export function useIssueMutations(id: string) {
 		verifyLine,
 		weighLine,
 		allowExpiredLine,
+		allowSubstituteLine,
 		addLines,
 		sortLines,
 	};

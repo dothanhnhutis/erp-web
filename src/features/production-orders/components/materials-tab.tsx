@@ -35,6 +35,7 @@ import { sameDecimal } from "#/lib/master-data";
 import { issueQtyOf, pickMaterialLines } from "../material-picks";
 import { orderMaterialsQueryOptions } from "../queries";
 import { ReserveDialog } from "./reserve-dialog";
+import { SubstituteNotes } from "./substitute-notes";
 
 const col = createDataTableColumns<OrderMaterial>();
 const num = (v: string | null) =>
@@ -57,6 +58,7 @@ const baseColumns = col.columns([
 					)}
 					{m.is_lot_managed && <Badge variant="outline">Theo lô</Badge>}
 				</div>
+				<SubstituteNotes material={m} detailed />
 			</div>
 		),
 	}),

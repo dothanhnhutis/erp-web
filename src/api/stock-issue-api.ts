@@ -108,6 +108,16 @@ export type ExpiredUse = {
 	allowed_at: string;
 };
 
+export type LineSubstitute = {
+	for_item_code: string;
+	for_item_name: string;
+	for_uom_code: string;
+	for_qty_base: Decimal;
+	reason: string;
+	allowed_by: UserRef | null;
+	allowed_at: string | null;
+};
+
 export type StockIssueLine = {
 	id: string;
 	line_no: number;
@@ -129,6 +139,7 @@ export type StockIssueLine = {
 	verified_at: string | null;
 	expired_use: ExpiredUse | null;
 	needs_expired_use: boolean;
+	substitute: LineSubstitute | null;
 	notes: string | null;
 	created_at: string;
 	updated_at: string;
@@ -161,12 +172,15 @@ export type IssueLineInput = {
 	material_id?: string;
 	sales_order_line_id?: string;
 	notes?: string | null;
+	substitute?: { for_qty_base: Decimal; reason: string };
 };
 
 export type UpdateIssueLineInput = {
 	uom_id?: string;
 	qty?: Decimal;
 	notes?: string;
+	substitute_for_qty?: Decimal;
+	substitute_reason?: string;
 };
 
 export type CreateStockIssueInput = {
@@ -256,6 +270,12 @@ export class StockIssueApi {
 		return this.http.post<StockIssueDetail>(
 			`/${id}/lines/${lineId}/allow-expired`,
 			{ reason },
+		);
+	}
+
+	allowSubstituteLine(id: string, lineId: string) {
+		return this.http.post<StockIssueDetail>(
+			`/${id}/lines/${lineId}/allow-substitute`,
 		);
 	}
 

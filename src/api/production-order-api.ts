@@ -63,6 +63,21 @@ export type OrderPhase = {
 	code: string;
 };
 
+export type MaterialSubstitute = {
+	issue_line_id: string;
+	issue_id: string;
+	issue_number: string;
+	item: ItemRef;
+	is_lot_managed: boolean;
+	lot_id: string;
+	lot_code: string;
+	qty_base: Decimal;
+	for_qty_base: Decimal;
+	reason: string;
+	allowed_by: UserRef | null;
+	allowed_at: string | null;
+};
+
 export type OrderMaterial = {
 	id: string;
 	line_no: number;
@@ -80,6 +95,7 @@ export type OrderMaterial = {
 	used_qty_base: Decimal | null;
 	damaged_qty_base: Decimal | null;
 	variance_notes: string | null;
+	substitutes: MaterialSubstitute[];
 };
 
 export type Reservation = {
