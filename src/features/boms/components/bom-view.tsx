@@ -29,14 +29,14 @@ import { productionTypeLabels, rateToPercent } from "../constants";
 
 function LinesTable({ lines }: { lines: BomLine[] }) {
 	return (
-		<div className="overflow-hidden rounded-2xl border">
-			<Table>
+		<div className="@container overflow-hidden rounded-2xl border">
+			<Table className="table-fixed">
 				<TableHeader>
 					<TableRow>
-						<TableHead className="w-10">#</TableHead>
-						<TableHead>Hàng thành phần</TableHead>
-						<TableHead className="text-right">Định mức</TableHead>
-						<TableHead className="text-right">Hao hụt</TableHead>
+						<TableHead className="w-8 @xl:w-12">#</TableHead>
+						<TableHead className="whitespace-normal">Hàng thành phần</TableHead>
+						<TableHead className="w-24 text-right @xl:w-40">Định mức</TableHead>
+						<TableHead className="w-17 text-right @xl:w-28">Hao hụt</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
@@ -45,7 +45,7 @@ function LinesTable({ lines }: { lines: BomLine[] }) {
 							<TableCell className="text-muted-foreground tabular-nums">
 								{i + 1}
 							</TableCell>
-							<TableCell>
+							<TableCell className="whitespace-normal [&>div]:min-w-0!">
 								<ItemCell item={l.component} notes={l.notes} />
 								{!l.is_stock_tracked && (
 									<Badge variant="secondary" className="mt-1">
@@ -53,7 +53,7 @@ function LinesTable({ lines }: { lines: BomLine[] }) {
 									</Badge>
 								)}
 							</TableCell>
-							<TableCell className="text-right whitespace-nowrap tabular-nums">
+							<TableCell className="text-right wrap-break-word whitespace-normal tabular-nums">
 								{formatNumber(l.qty)} {l.uom_code}
 								{l.uom_code !== l.component.base_uom_code && (
 									<div className="text-xs text-muted-foreground">
