@@ -28,7 +28,6 @@ import {
 import { WarningBox } from "#/components/common/warning-box";
 import { Button } from "#/components/ui/button";
 import { Field, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -76,7 +75,9 @@ import {
 	optionalTextSchema,
 	sameDecimal,
 } from "#/lib/master-data";
+import { needsExpiredUse } from "../expired-use";
 import { useIssueMutations } from "../hooks";
+import { ExpiredLots } from "./expired-lots";
 import { PickPreview } from "./pick-preview";
 
 type Values = {
@@ -365,10 +366,7 @@ export function IssueLineDialog({
 					</Field>
 					<Field>
 						<FieldLabel>Lô / vị trí</FieldLabel>
-						<Input
-							value={`${line.lot.lot_code} · ${binPath(line.bin)}`}
-							disabled
-						/>
+						<CodeNameBox name={line.lot.lot_code} code={binPath(line.bin)} />
 					</Field>
 				</div>
 			) : (
@@ -625,15 +623,6 @@ export function IssueLineDialog({
 										</FormField>
 									)}
 								</form.Field>
-								{type === "PRODUCTION" &&
-									lot &&
-									(lot.is_expired || lot.status === "RETEST") && (
-										<WarningBox className="sm:col-span-2">
-											Lô {lot.lot_code} đã hết hạn hoặc đang chờ đánh giá lại.
-											Thêm dòng được, nhưng phải có người được phép bấm “Cho
-											dùng lô hết hạn” kèm lý do thì phiếu mới ghi sổ được.
-										</WarningBox>
-									)}
 								{lot ? (
 									<form.Field name="from">
 										{(field) => (
@@ -678,6 +667,14 @@ export function IssueLineDialog({
 								)}
 							</div>
 
+							{type === "PRODUCTION" && lot && needsExpiredUse(lot) && (
+								<WarningBox>
+									Lô {lot.lot_code} đã hết hạn hoặc đang chờ đánh giá lại. Thêm
+									dòng được, nhưng phải có người được phép bấm “Cho dùng lô hết
+									hạn” kèm lý do thì phiếu mới ghi sổ được.
+								</WarningBox>
+							)}
+
 							<form.Subscribe selector={(s) => s.values}>
 								{(values) => {
 									const input = toLineInput(values);
@@ -698,6 +695,20 @@ export function IssueLineDialog({
 												Gợi ý lô
 											</Button>
 											{current && <PickPreview suggestion={current} />}
+											{current &&
+												type === "PRODUCTION" &&
+												mode === "BASIC" &&
+												item &&
+												!lot &&
+												Number(current.short_qty_base ?? 0) > 0 && (
+													<ExpiredLots
+														itemId={item.id}
+														onPick={(next) => {
+															form.setFieldValue("location", null);
+															form.setFieldValue("lot", next);
+														}}
+													/>
+												)}
 										</div>
 									);
 								}}

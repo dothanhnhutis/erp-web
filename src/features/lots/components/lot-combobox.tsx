@@ -28,6 +28,7 @@ export type LotOption = Pick<
 > & {
 	item: ItemRef;
 	qty_base?: string;
+	retest_date?: string | null;
 	sale_blocked?: boolean;
 };
 

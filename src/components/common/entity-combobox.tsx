@@ -101,6 +101,7 @@ export function EntityCombobox<T>({
 					stacked && [
 						"h-auto min-h-8",
 						"[&>input]:absolute [&>input]:inset-0 [&>input]:h-full [&>input]:pr-9",
+						"*:data-[slot=input-group-addon]:z-10",
 						!open && "[&>input]:opacity-0!",
 					],
 					className,
