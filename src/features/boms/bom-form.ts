@@ -66,6 +66,30 @@ export const emptyLine = (phaseKey: string | null): LineValue => ({
 	notes: "",
 });
 
+export type LineDrop = {
+	phaseKey: string | null;
+	lineKey?: string;
+	place: "before" | "after";
+};
+
+export function lineMoveIndex(
+	lines: Pick<LineValue, "key" | "phase_key">[],
+	from: number,
+	drop: LineDrop,
+) {
+	const members = lines.flatMap((l, i) =>
+		i !== from &&
+		l.phase_key === drop.phaseKey &&
+		(!drop.lineKey || l.key === drop.lineKey)
+			? [i]
+			: [],
+	);
+	const anchor = drop.place === "before" ? members[0] : members.at(-1);
+	if (anchor === undefined) return from;
+	const at = drop.place === "before" ? anchor : anchor + 1;
+	return from < at ? at - 1 : at;
+}
+
 export function nextPhaseCode(phases: PhaseValue[]) {
 	const used = new Set(phases.map((p) => p.code));
 	for (let i = 0; i < 26; i++) {

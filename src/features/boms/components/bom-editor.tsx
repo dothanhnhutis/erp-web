@@ -4,7 +4,6 @@ import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { BomDetail } from "#/api/bom-api";
 import type { ProductionType } from "#/api/production-order-api";
-import { useDragSort } from "#/components/common/drag-sort";
 import { RichTextEditor } from "#/components/common/rich-text/rich-text-editor";
 import { Button, buttonVariants } from "#/components/ui/button";
 import {
@@ -35,7 +34,7 @@ import {
 import { MAX_PHASES, outputItemTypes, percentToRate } from "../constants";
 import { useBomMutations, useCreateBom } from "../hooks";
 import { BomHeaderCard } from "./bom-header-card";
-import { PackagingLines, PhaseSection } from "./bom-lines";
+import { BomLinesTable } from "./bom-lines";
 
 function useBomEditorForm(bom: BomDetail | undefined) {
 	const navigate = useNavigate();
@@ -173,10 +172,6 @@ export function BomEditor({
 		form.pushFieldValue("lines", emptyLine(key));
 	};
 
-	const phaseSort = useDragSort((from, to) =>
-		form.moveFieldValues("phases", from, to),
-	);
-
 	const removePhase = (index: number) => {
 		const { phases, lines } = form.state.values;
 		const key = phases[index].key;
@@ -253,7 +248,7 @@ export function BomEditor({
 								<CardTitle>Thành phần</CardTitle>
 								<CardDescription>
 									{type === "COMPOUNDING"
-										? "Chia theo pha, thực hiện theo thứ tự từ trên xuống. Nguyên liệu, dung môi hoặc bán thành phẩm."
+										? "Chia theo pha, thực hiện theo thứ tự từ trên xuống; kéo tay nắm để đổi thứ tự hoặc chuyển dòng sang pha khác. Nguyên liệu, dung môi hoặc bán thành phẩm."
 										: "Bán thành phẩm (ít nhất một dòng) và bao bì; không chia pha."}{" "}
 									Định mức tính cho lượng quy chiếu, theo đơn vị đã chọn.
 								</CardDescription>
@@ -272,34 +267,22 @@ export function BomEditor({
 									)}
 								</form.Field>
 							</CardHeader>
-							<CardContent className="space-y-6">
-								{type === "PACKAGING" ? (
-									<PackagingLines form={form} />
-								) : (
-									<>
-										{phases.map((phase, i) => (
-											<PhaseSection
-												key={phase.key}
-												form={form}
-												phase={phase}
-												index={i}
-												count={phases.length}
-												onRemove={() => removePhase(i)}
-												drag={phaseSort.itemProps(i)}
-												handle={phaseSort.handleProps(i)}
-												{...phaseSort.state(i)}
-											/>
-										))}
-										<Button
-											type="button"
-											variant="outline"
-											disabled={phases.length >= MAX_PHASES}
-											onClick={addPhase}
-										>
-											<PlusIcon />
-											Thêm pha
-										</Button>
-									</>
+							<CardContent className="space-y-4">
+								<BomLinesTable
+									form={form}
+									type={type}
+									onRemovePhase={removePhase}
+								/>
+								{type === "COMPOUNDING" && (
+									<Button
+										type="button"
+										variant="outline"
+										disabled={phases.length >= MAX_PHASES}
+										onClick={addPhase}
+									>
+										<PlusIcon />
+										Thêm pha
+									</Button>
 								)}
 							</CardContent>
 						</Card>

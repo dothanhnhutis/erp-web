@@ -17,6 +17,7 @@ import {
 	productionTypeLabels,
 } from "#/features/boms/constants";
 import { bomDetailQueryOptions } from "#/features/boms/queries";
+import { cn } from "#/lib/utils";
 
 export const Route = createFileRoute("/_adminLayout/boms/$bomId")({
 	beforeLoad: ({ context, location }) =>
@@ -58,7 +59,14 @@ function BomDetailPage() {
 				actions={<BomActions bom={bom} dirty={dirty} />}
 			/>
 
-			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+			<div
+				className={cn(
+					"grid gap-6",
+					editable
+						? "2xl:grid-cols-[minmax(0,1fr)_20rem]"
+						: "lg:grid-cols-[minmax(0,1fr)_20rem]",
+				)}
+			>
 				<div className="min-w-0">
 					{editable ? (
 						<BomEditor key={bom.id} bom={bom} onDirtyChange={setDirty} />

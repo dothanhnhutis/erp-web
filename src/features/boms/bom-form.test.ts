@@ -6,6 +6,8 @@ import {
 	bomFormSchema,
 	contentOf,
 	headerPatch,
+	type LineDrop,
+	lineMoveIndex,
 	nextPhaseCode,
 	toContentInput,
 	toFormValues,
@@ -191,5 +193,61 @@ describe("lưu công thức lỗi giữa chừng", () => {
 		expect(values.lines[0].qty).toBe("60");
 		expect(headerPatch(values, saved)).toEqual({});
 		expect(toContentInput(values)).not.toEqual(contentOf(saved));
+	});
+});
+
+describe("chuyển dòng giữa các pha", () => {
+	const start = [
+		{ key: "a1", phase_key: "A" },
+		{ key: "b1", phase_key: "B" },
+		{ key: "a2", phase_key: "A" },
+		{ key: "b2", phase_key: "B" },
+	];
+	const move = (key: string, drop: LineDrop) => {
+		const from = start.findIndex((l) => l.key === key);
+		const to = lineMoveIndex(start, from, drop);
+		const next = start.map((l) =>
+			l.key === key ? { ...l, phase_key: drop.phaseKey as string } : l,
+		);
+		next.splice(to, 0, ...next.splice(from, 1));
+		const of = (phase: string) =>
+			next.filter((l) => l.phase_key === phase).map((l) => l.key);
+		return [of("A"), of("B"), of("C")];
+	};
+
+	it("đổi thứ tự trong cùng pha", () => {
+		expect(
+			move("a1", { phaseKey: "A", lineKey: "a2", place: "after" }),
+		).toEqual([["a2", "a1"], ["b1", "b2"], []]);
+		expect(
+			move("b2", { phaseKey: "B", lineKey: "b1", place: "before" }),
+		).toEqual([["a1", "a2"], ["b2", "b1"], []]);
+	});
+
+	it("chèn vào giữa pha khác", () => {
+		expect(
+			move("a1", { phaseKey: "B", lineKey: "b1", place: "after" }),
+		).toEqual([["a2"], ["b1", "a1", "b2"], []]);
+		expect(
+			move("b2", { phaseKey: "A", lineKey: "a2", place: "before" }),
+		).toEqual([["a1", "b2", "a2"], ["b1"], []]);
+	});
+
+	it("đưa vào đầu, cuối pha hoặc pha đang trống", () => {
+		expect(move("a2", { phaseKey: "B", place: "before" })).toEqual([
+			["a1"],
+			["a2", "b1", "b2"],
+			[],
+		]);
+		expect(move("b1", { phaseKey: "A", place: "after" })).toEqual([
+			["a1", "a2", "b1"],
+			["b2"],
+			[],
+		]);
+		expect(move("a1", { phaseKey: "C", place: "after" })).toEqual([
+			["a2"],
+			["b1", "b2"],
+			["a1"],
+		]);
 	});
 });

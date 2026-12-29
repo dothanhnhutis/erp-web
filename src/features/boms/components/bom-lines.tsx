@@ -1,90 +1,141 @@
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import type React from "react";
+import { useCallback, useMemo } from "react";
 import type { ProductionType } from "#/api/production-order-api";
 import { DragHandle } from "#/components/common/drag-handle";
 import { useDragSort } from "#/components/common/drag-sort";
 import { CellField, CellInput } from "#/components/common/form-fields";
 import { Button } from "#/components/ui/button";
+import { Table, TableBody, TableCell, TableRow } from "#/components/ui/table";
 import { ItemCombobox } from "#/features/items/components/item-combobox";
 import { UnitSelect } from "#/features/items/components/unit-select";
 import { cn } from "#/lib/utils";
-import { emptyLine, type PhaseValue } from "../bom-form";
+import {
+	emptyLine,
+	type LineDrop,
+	lineMoveIndex,
+	type PhaseValue,
+} from "../bom-form";
 import { componentItemTypes } from "../constants";
 import type { BomForm } from "./bom-editor";
+import {
+	BomTableCells,
+	BomTableHeader,
+	createBomColumns,
+	phaseGroup,
+	useBomTable,
+} from "./bom-table";
 
-const LINE_GRID =
-	"@2xl:grid-cols-[2.75rem_minmax(10rem,2fr)_6rem_8rem_5rem_minmax(4rem,1fr)_5.5rem]";
+type EditorPhase = PhaseValue & { index: number };
 
-type DragProps = ReturnType<ReturnType<typeof useDragSort>["itemProps"]>;
-type HandleProps = ReturnType<ReturnType<typeof useDragSort>["handleProps"]>;
+type EditorLine = {
+	id: string;
+	index: number;
+	no: number;
+	slot: number;
+	up?: LineDrop;
+	down?: LineDrop;
+};
 
-export function LinesHeader() {
-	return (
-		<div
-			className={`hidden ${LINE_GRID} gap-2 border-b pb-2 text-xs font-medium text-muted-foreground @2xl:grid`}
-		>
-			<span>#</span>
-			<span>Hàng thành phần</span>
-			<span>Định mức</span>
-			<span>Đơn vị</span>
-			<span>Hao hụt %</span>
-			<span>Ghi chú</span>
-			<span />
-		</div>
-	);
-}
+type Slot = { drop: LineDrop; index?: number };
+
+type HandleProps = ReturnType<typeof useDragSort>["handleProps"];
+
+const col = createBomColumns<EditorPhase, EditorLine>();
+
+const CELL = "block p-0 whitespace-normal @2xl:table-cell @2xl:p-1";
 
 function LineCell({
 	label,
-	className,
 	children,
 }: {
 	label: string;
-	className?: string;
 	children: React.ReactNode;
 }) {
 	return (
-		<div className={cn("min-w-0 space-y-1", className)}>
+		<div className="min-w-0 space-y-1">
 			<div className="text-xs text-muted-foreground @2xl:hidden">{label}</div>
 			{children}
 		</div>
 	);
 }
 
-export function LineRow({
+function buildGroups(form: BomForm, type: ProductionType) {
+	const { phases, lines } = form.state.values;
+	const groups: (EditorPhase | null)[] =
+		type === "PACKAGING"
+			? [null]
+			: phases.map((phase, index) => ({ ...phase, index }));
+	const slots: Slot[] = [];
+	let no = 0;
+	const data = groups.map((phase, g) => {
+		const phaseKey = phase?.key ?? null;
+		if (phase) slots.push({ drop: { phaseKey, place: "before" } });
+		const members = lines.flatMap((l, index) =>
+			phase && l.phase_key !== phase.key ? [] : [{ key: l.key, index }],
+		);
+		const previous = groups[g - 1];
+		const next = groups[g + 1];
+		const rows = members.map(({ key, index }, n): EditorLine => {
+			const slot = slots.push({
+				drop: { phaseKey, lineKey: key, place: "before" },
+				index,
+			});
+			const above = members[n - 1];
+			const below = members[n + 1];
+			return {
+				id: key,
+				index,
+				no: ++no,
+				slot: slot - 1,
+				up: above
+					? { phaseKey, lineKey: above.key, place: "before" }
+					: previous
+						? { phaseKey: previous.key, place: "after" }
+						: undefined,
+				down: below
+					? { phaseKey, lineKey: below.key, place: "after" }
+					: next
+						? { phaseKey: next.key, place: "before" }
+						: undefined,
+			};
+		});
+		slots.push({ drop: { phaseKey, place: "after" } });
+		return phaseGroup(phaseKey ?? "all", phase, rows);
+	});
+	return { data, slots };
+}
+
+function LineActions({
 	form,
-	index,
-	no,
-	type,
-	onUp,
-	onDown,
-	drag,
-	handle,
-	dragging,
-	target,
-	above,
+	line,
+	onMove,
+	className,
 }: {
 	form: BomForm;
-	index: number;
-	no: number;
-	type: ProductionType;
-	onUp?: () => void;
-	onDown?: () => void;
-	drag: DragProps;
-	handle: HandleProps;
-	dragging: boolean;
-	target: boolean;
-	above: boolean;
+	line: EditorLine;
+	onMove: (index: number, drop: LineDrop) => void;
+	className?: string;
 }) {
-	const actions = (className: string) => (
+	const { index, no, up, down } = line;
+	const upLabel =
+		up && !up.lineKey
+			? `Đưa dòng ${no} sang pha phía trên`
+			: `Đưa dòng ${no} lên`;
+	const downLabel =
+		down && !down.lineKey
+			? `Đưa dòng ${no} sang pha phía dưới`
+			: `Đưa dòng ${no} xuống`;
+	return (
 		<div className={cn("flex items-center gap-0.5", className)}>
 			<Button
 				type="button"
 				variant="ghost"
 				size="icon-sm"
-				aria-label={`Đưa dòng ${no} lên`}
-				disabled={!onUp}
-				onClick={onUp}
+				aria-label={upLabel}
+				title={upLabel}
+				disabled={!up}
+				onClick={() => up && onMove(index, up)}
 			>
 				<ArrowUpIcon />
 			</Button>
@@ -92,9 +143,10 @@ export function LineRow({
 				type="button"
 				variant="ghost"
 				size="icon-sm"
-				aria-label={`Đưa dòng ${no} xuống`}
-				disabled={!onDown}
-				onClick={onDown}
+				aria-label={downLabel}
+				title={downLabel}
+				disabled={!down}
+				onClick={() => down && onMove(index, down)}
 			>
 				<ArrowDownIcon />
 			</Button>
@@ -109,56 +161,96 @@ export function LineRow({
 			</Button>
 		</div>
 	);
-	return (
-		<div
-			{...drag}
-			className={cn(
-				`grid grid-cols-2 gap-x-2 gap-y-3 border-b py-3 last:border-0 @2xl:gap-y-2 ${LINE_GRID} @2xl:items-start`,
-				dragging && "opacity-40",
-				target &&
-					(above
-						? "border-t-2 border-t-primary"
-						: "border-b-2 border-b-primary"),
-			)}
-		>
-			<div className="col-span-2 flex items-center justify-between @2xl:col-span-1 @2xl:pt-1">
-				<span className="flex items-center gap-1 text-sm text-muted-foreground tabular-nums">
-					<DragHandle {...handle} label={`Kéo dòng ${no}`} />
-					<span className="@2xl:hidden">Dòng </span>
-					{no}
-				</span>
-				{actions("@2xl:hidden")}
-			</div>
-			<form.Field
-				name={`lines[${index}].component`}
-				listeners={{
-					onChange: () => form.setFieldValue(`lines[${index}].uom_id`, ""),
-				}}
-			>
-				{(field) => (
-					<LineCell
-						label="Hàng thành phần"
-						className="col-span-2 @2xl:col-span-1"
-					>
-						<CellField field={field}>
-							<form.Subscribe selector={(s) => s.values.item?.id}>
-								{(outputId) => (
-									<ItemCombobox
-										id={field.name}
-										value={field.state.value}
-										onChange={field.handleChange}
-										filter={{ is_stock_tracked: undefined }}
-										allowedTypes={componentItemTypes[type]}
-										isItemDisabled={(x) => x.id === outputId}
-										placeholder="Chọn hàng thành phần..."
-										invalid={field.state.meta.errors.length > 0}
-									/>
-								)}
-							</form.Subscribe>
-						</CellField>
-					</LineCell>
-				)}
-			</form.Field>
+}
+
+function editorColumns({
+	form,
+	type,
+	handleProps,
+	onMove,
+}: {
+	form: BomForm;
+	type: ProductionType;
+	handleProps: HandleProps;
+	onMove: (index: number, drop: LineDrop) => void;
+}) {
+	const column = (
+		id: string,
+		header: string,
+		headerClassName: string,
+		cell: (line: EditorLine) => React.ReactNode,
+		className?: string,
+	) =>
+		col.display({
+			id,
+			header,
+			meta: {
+				headerClassName: cn("px-1", headerClassName),
+				className: cn(CELL, className),
+			},
+			cell: ({ row }) => row.original.line && cell(row.original.line),
+		});
+	return [
+		column(
+			"no",
+			"#",
+			"w-14 pl-3",
+			(line) => (
+				<div className="flex items-center justify-between @2xl:h-9">
+					<span className="flex items-center gap-1 text-sm text-muted-foreground tabular-nums">
+						<DragHandle
+							{...handleProps(line.slot)}
+							label={`Kéo dòng ${line.no}`}
+						/>
+						<span className="@2xl:hidden">Dòng </span>
+						{line.no}
+					</span>
+					<LineActions
+						form={form}
+						line={line}
+						onMove={onMove}
+						className="@2xl:hidden"
+					/>
+				</div>
+			),
+			"col-span-2",
+		),
+		column(
+			"component",
+			"Hàng thành phần",
+			"",
+			({ index }) => (
+				<form.Field
+					name={`lines[${index}].component`}
+					listeners={{
+						onChange: () => form.setFieldValue(`lines[${index}].uom_id`, ""),
+					}}
+				>
+					{(field) => (
+						<LineCell label="Hàng thành phần">
+							<CellField field={field}>
+								<form.Subscribe selector={(s) => s.values.item?.id}>
+									{(outputId) => (
+										<ItemCombobox
+											id={field.name}
+											value={field.state.value}
+											onChange={field.handleChange}
+											filter={{ is_stock_tracked: undefined }}
+											allowedTypes={componentItemTypes[type]}
+											isItemDisabled={(x) => x.id === outputId}
+											placeholder="Chọn hàng thành phần..."
+											invalid={field.state.meta.errors.length > 0}
+										/>
+									)}
+								</form.Subscribe>
+							</CellField>
+						</LineCell>
+					)}
+				</form.Field>
+			),
+			"col-span-2",
+		),
+		column("qty", "Định mức", "w-24", ({ index }) => (
 			<form.Field name={`lines[${index}].qty`}>
 				{(field) => (
 					<LineCell label="Định mức">
@@ -170,6 +262,8 @@ export function LineRow({
 					</LineCell>
 				)}
 			</form.Field>
+		)),
+		column("uom", "Đơn vị", "w-28 @3xl:w-38", ({ index }) => (
 			<form.Subscribe
 				selector={(s) => s.values.lines[index]?.component?.id ?? ""}
 			>
@@ -190,17 +284,17 @@ export function LineRow({
 					</form.Field>
 				)}
 			</form.Subscribe>
+		)),
+		column("scrap", "Hao hụt %", "w-22", ({ index }) => (
 			<form.Field name={`lines[${index}].scrap_pct`}>
 				{(field) => (
 					<LineCell label="Hao hụt %">
-						<CellInput
-							field={field}
-							placeholder="Hao hụt %"
-							inputMode="decimal"
-						/>
+						<CellInput field={field} placeholder="0" inputMode="decimal" />
 					</LineCell>
 				)}
 			</form.Field>
+		)),
+		column("notes", "Ghi chú", "w-20 @3xl:w-32 @4xl:w-40", ({ index }) => (
 			<form.Field name={`lines[${index}].notes`}>
 				{(field) => (
 					<LineCell label="Ghi chú">
@@ -208,171 +302,262 @@ export function LineRow({
 					</LineCell>
 				)}
 			</form.Field>
-			{actions("mt-0.5 hidden @2xl:flex")}
-		</div>
-	);
+		)),
+		column(
+			"actions",
+			"",
+			"w-27",
+			(line) => (
+				<LineActions
+					form={form}
+					line={line}
+					onMove={onMove}
+					className="h-9 justify-end pr-1"
+				/>
+			),
+			"hidden",
+		),
+	];
 }
 
-function LinesTable({
+export function BomLinesTable({
 	form,
-	indexes,
 	type,
-	phaseKey,
-	addLabel,
+	onRemovePhase,
 }: {
 	form: BomForm;
-	indexes: number[];
 	type: ProductionType;
-	phaseKey: string | null;
-	addLabel: string;
+	onRemovePhase: (index: number) => void;
 }) {
-	const { lines } = form.state.values;
-	const move = (from: number, to: number) =>
-		form.moveFieldValues("lines", indexes[from], indexes[to]);
-	const sort = useDragSort(move);
+	const { phases, lines } = form.state.values;
+	const moveLine = useCallback(
+		(from: number, drop: LineDrop) => {
+			const current = form.state.values.lines;
+			const to = lineMoveIndex(current, from, drop);
+			const changesPhase = current[from].phase_key !== drop.phaseKey;
+			if (to !== from) form.moveFieldValues("lines", from, to);
+			if (changesPhase)
+				form.setFieldValue(`lines[${to}].phase_key`, drop.phaseKey);
+		},
+		[form],
+	);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: dựng lại khi pha hoặc dòng đổi
+	const { data, slots } = useMemo(
+		() => buildGroups(form, type),
+		[form, type, phases, lines],
+	);
+	const lineSort = useDragSort((from, to) => {
+		const { index } = slots[from];
+		const { drop } = slots[to];
+		if (index === undefined) return;
+		moveLine(
+			index,
+			drop.lineKey ? { ...drop, place: from > to ? "before" : "after" } : drop,
+		);
+	});
+	const phaseSort = useDragSort((from, to) =>
+		form.moveFieldValues("phases", from, to),
+	);
+	const { handleProps } = lineSort;
+	const columns = useMemo(
+		() => editorColumns({ form, type, handleProps, onMove: moveLine }),
+		[form, type, handleProps, moveLine],
+	);
+	const table = useBomTable(columns, data);
+	const groups = table.getCoreRowModel().rows;
+	const count = groups.length;
+	let slot = 0;
+
 	return (
-		<div className="@container">
-			<LinesHeader />
-			{indexes.map((i, n) => (
-				<LineRow
-					key={lines[i].key}
-					form={form}
-					index={i}
-					no={n + 1}
-					type={type}
-					onUp={n > 0 ? () => move(n, n - 1) : undefined}
-					onDown={n < indexes.length - 1 ? () => move(n, n + 1) : undefined}
-					drag={sort.itemProps(n)}
-					handle={sort.handleProps(n)}
-					{...sort.state(n)}
+		<div className="@container overflow-hidden rounded-2xl border">
+			<Table className="block @2xl:table @2xl:table-fixed">
+				<BomTableHeader
+					table={table}
+					className="hidden @2xl:table-header-group"
 				/>
-			))}
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				className="mt-3"
-				onClick={() => form.pushFieldValue("lines", emptyLine(phaseKey))}
-			>
-				<PlusIcon />
-				{addLabel}
-			</Button>
+				{groups.map((group) => {
+					const { phase } = group.original;
+					const startSlot = phase ? slot++ : undefined;
+					slot += group.subRows.length;
+					const endSlot = slot++;
+					const phaseState = phase && phaseSort.state(phase.index);
+					return (
+						<TableBody
+							key={group.id}
+							{...(phase && phaseSort.itemProps(phase.index))}
+							className={cn(
+								"block border-b last:border-b-0 @2xl:table-row-group",
+								phaseState?.dragging && "opacity-40",
+								phaseState?.target &&
+									(phaseState.above
+										? "border-t-2 border-t-primary"
+										: "border-b-2 border-b-primary last:border-b-2"),
+							)}
+						>
+							{phase && startSlot !== undefined && (
+								<PhaseRow
+									form={form}
+									phase={phase}
+									count={count}
+									columnCount={columns.length}
+									handle={phaseSort.handleProps(phase.index)}
+									onRemove={() => onRemovePhase(phase.index)}
+									drag={lineSort.itemProps(startSlot)}
+									target={lineSort.state(startSlot).target}
+								/>
+							)}
+							{group.subRows.map((row) => {
+								const line = row.original.line;
+								if (!line) return null;
+								const state = lineSort.state(line.slot);
+								return (
+									<TableRow
+										key={row.id}
+										{...lineSort.itemProps(line.slot)}
+										className={cn(
+											"grid grid-cols-2 gap-x-2 gap-y-3 p-3 @2xl:table-row @2xl:[&>td]:align-top",
+											state.dragging && "opacity-40",
+											state.target &&
+												(state.above
+													? "border-t-2 border-t-primary"
+													: "border-b-2 border-b-primary"),
+										)}
+									>
+										<BomTableCells table={table} row={row} />
+									</TableRow>
+								);
+							})}
+							<TableRow
+								{...lineSort.itemProps(endSlot)}
+								className={cn(
+									"block hover:bg-transparent @2xl:table-row",
+									lineSort.state(endSlot).target &&
+										"border-t-2 border-t-primary",
+								)}
+							>
+								<TableCell
+									colSpan={columns.length}
+									className="block @2xl:table-cell"
+								>
+									<Button
+										type="button"
+										variant="ghost"
+										size="sm"
+										onClick={() =>
+											form.pushFieldValue(
+												"lines",
+												emptyLine(phase?.key ?? null),
+											)
+										}
+									>
+										<PlusIcon />
+										{phase ? (
+											<form.Subscribe
+												selector={(s) => s.values.phases[phase.index]?.code}
+											>
+												{(code) => `Thêm dòng vào pha ${code ?? ""}`}
+											</form.Subscribe>
+										) : (
+											"Thêm dòng"
+										)}
+									</Button>
+								</TableCell>
+							</TableRow>
+						</TableBody>
+					);
+				})}
+			</Table>
 		</div>
 	);
 }
 
-export function PackagingLines({ form }: { form: BomForm }) {
-	const { lines } = form.state.values;
-	return (
-		<LinesTable
-			form={form}
-			indexes={lines.map((_, i) => i)}
-			type="PACKAGING"
-			phaseKey={null}
-			addLabel="Thêm dòng"
-		/>
-	);
-}
-
-export function PhaseSection({
+function PhaseRow({
 	form,
 	phase,
-	index,
 	count,
+	columnCount,
+	handle,
 	onRemove,
 	drag,
-	handle,
-	dragging,
 	target,
-	above,
 }: {
 	form: BomForm;
-	phase: PhaseValue;
-	index: number;
+	phase: EditorPhase;
 	count: number;
+	columnCount: number;
+	handle: ReturnType<HandleProps>;
 	onRemove: () => void;
-	drag: DragProps;
-	handle: HandleProps;
-	dragging: boolean;
+	drag: ReturnType<ReturnType<typeof useDragSort>["itemProps"]>;
 	target: boolean;
-	above: boolean;
 }) {
-	const indexes = form.state.values.lines.flatMap((l, i) =>
-		l.phase_key === phase.key ? [i] : [],
-	);
+	const { index } = phase;
 	return (
-		<section
+		<TableRow
 			{...drag}
 			className={cn(
-				"rounded-2xl border p-4 transition-shadow",
-				dragging && "opacity-40",
-				target &&
-					(above
-						? "shadow-[0_-3px_0_0_var(--color-primary)]"
-						: "shadow-[0_3px_0_0_var(--color-primary)]"),
+				"block bg-muted/50 @2xl:table-row",
+				target && "border-b-2 border-b-primary",
 			)}
 		>
-			<div className="flex items-start gap-2">
-				<div className="pt-1">
-					<DragHandle {...handle} label={`Kéo pha ${phase.code}`} />
+			<TableCell
+				colSpan={columnCount}
+				className="block p-3 whitespace-normal @2xl:table-cell @2xl:px-1 @2xl:py-2"
+			>
+				<div className="flex items-start gap-1">
+					<div className="pt-1.5">
+						<DragHandle {...handle} label={`Kéo pha ${phase.code}`} />
+					</div>
+					<div className="flex min-w-0 flex-1 items-start gap-2">
+						<span className="pt-2 text-sm font-medium">Pha</span>
+						<form.Field name={`phases[${index}].code`}>
+							{(field) => (
+								<CellInput
+									field={field}
+									aria-label="Ký hiệu pha"
+									placeholder="Ký hiệu"
+									className="w-24 space-y-1 font-mono [&_[role=alert]]:w-max [&_[role=alert]]:max-w-56 [&_[role=alert]]:font-sans"
+									normalize={(v) => v.toUpperCase()}
+								/>
+							)}
+						</form.Field>
+					</div>
+					<div className="flex gap-0.5 pt-0.5 @2xl:pr-1">
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-sm"
+							aria-label="Đưa pha lên"
+							title="Đưa pha lên"
+							disabled={index === 0}
+							onClick={() => form.moveFieldValues("phases", index, index - 1)}
+						>
+							<ArrowUpIcon />
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-sm"
+							aria-label="Đưa pha xuống"
+							title="Đưa pha xuống"
+							disabled={index === count - 1}
+							onClick={() => form.moveFieldValues("phases", index, index + 1)}
+						>
+							<ArrowDownIcon />
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-sm"
+							aria-label="Xoá pha"
+							disabled={count === 1}
+							title="Xoá pha cùng các dòng của pha"
+							onClick={onRemove}
+						>
+							<Trash2Icon />
+						</Button>
+					</div>
 				</div>
-				<div className="flex min-w-0 flex-1 items-center gap-2">
-					<span className="text-sm text-muted-foreground">Pha</span>
-					<form.Field name={`phases[${index}].code`}>
-						{(field) => (
-							<CellInput
-								field={field}
-								aria-label="Ký hiệu pha"
-								placeholder="Ký hiệu"
-								className="w-24 font-mono"
-								normalize={(v) => v.toUpperCase()}
-							/>
-						)}
-					</form.Field>
-				</div>
-				<div className="flex gap-1">
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-sm"
-						aria-label="Đưa pha lên"
-						disabled={index === 0}
-						onClick={() => form.moveFieldValues("phases", index, index - 1)}
-					>
-						<ArrowUpIcon />
-					</Button>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-sm"
-						aria-label="Đưa pha xuống"
-						disabled={index === count - 1}
-						onClick={() => form.moveFieldValues("phases", index, index + 1)}
-					>
-						<ArrowDownIcon />
-					</Button>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-sm"
-						aria-label="Xoá pha"
-						disabled={count === 1}
-						title="Xoá pha cùng các dòng của pha"
-						onClick={onRemove}
-					>
-						<Trash2Icon />
-					</Button>
-				</div>
-			</div>
-			<div className="mt-3">
-				<LinesTable
-					form={form}
-					indexes={indexes}
-					type="COMPOUNDING"
-					phaseKey={phase.key}
-					addLabel={`Thêm dòng vào pha ${phase.code}`}
-				/>
-			</div>
-		</section>
+			</TableCell>
+		</TableRow>
 	);
 }

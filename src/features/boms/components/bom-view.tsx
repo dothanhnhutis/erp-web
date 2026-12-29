@@ -1,4 +1,5 @@
-import type { BomDetail, BomLine } from "#/api/bom-api";
+import { useMemo } from "react";
+import type { BomDetail, BomLine, BomPhase } from "#/api/bom-api";
 import {
 	AuditTimelineCard,
 	auditEvent,
@@ -15,60 +16,133 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "#/components/ui/table";
+import { Table, TableBody, TableHead, TableRow } from "#/components/ui/table";
 import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import { formatDate, formatNumber } from "#/lib/format";
 import { productionTypeLabels, rateToPercent } from "../constants";
+import {
+	BomTableCells,
+	BomTableHeader,
+	createBomColumns,
+	phaseGroup,
+	useBomTable,
+} from "./bom-table";
 
-function LinesTable({ lines }: { lines: BomLine[] }) {
+type ViewLine = BomLine & { no: number };
+
+const col = createBomColumns<BomPhase, ViewLine>();
+
+const columns = [
+	col.display({
+		id: "no",
+		header: "#",
+		meta: {
+			headerClassName: "w-8 @xl:w-12",
+			className: "text-muted-foreground tabular-nums",
+		},
+		cell: ({ row }) => row.original.line?.no,
+	}),
+	col.display({
+		id: "component",
+		header: "Hàng thành phần",
+		meta: {
+			headerClassName: "whitespace-normal",
+			className: "whitespace-normal [&>div]:min-w-0!",
+		},
+		cell: ({ row }) => {
+			const { line } = row.original;
+			return (
+				line && (
+					<>
+						<ItemCell item={line.component} notes={line.notes} />
+						{!line.is_stock_tracked && (
+							<Badge variant="secondary" className="mt-1">
+								Không quản lý tồn
+							</Badge>
+						)}
+					</>
+				)
+			);
+		},
+	}),
+	col.display({
+		id: "qty",
+		header: "Định mức",
+		meta: {
+			headerClassName: "w-24 text-right @xl:w-40",
+			className: "text-right wrap-break-word whitespace-normal tabular-nums",
+		},
+		cell: ({ row }) => {
+			const { line } = row.original;
+			return (
+				line && (
+					<>
+						{formatNumber(line.qty)} {line.uom_code}
+						{line.uom_code !== line.component.base_uom_code && (
+							<div className="text-xs text-muted-foreground">
+								= {formatNumber(line.qty_base)} {line.component.base_uom_code}
+							</div>
+						)}
+					</>
+				)
+			);
+		},
+	}),
+	col.display({
+		id: "scrap",
+		header: "Hao hụt",
+		meta: {
+			headerClassName: "w-17 text-right @xl:w-28",
+			className: "text-right tabular-nums",
+		},
+		cell: ({ row }) => {
+			const pct = rateToPercent(row.original.line?.scrap_rate ?? "0");
+			return pct ? `${pct}%` : "—";
+		},
+	}),
+];
+
+function viewGroups(bom: BomDetail) {
+	const phases = bom.production_type === "PACKAGING" ? [null] : bom.phases;
+	let no = 0;
+	return phases.map((phase) =>
+		phaseGroup<BomPhase, ViewLine>(
+			phase?.id ?? "all",
+			phase,
+			bom.lines
+				.filter((l) => !phase || l.phase_code === phase.code)
+				.map((l) => ({ ...l, no: ++no })),
+		),
+	);
+}
+
+function LinesTable({ bom }: { bom: BomDetail }) {
+	const data = useMemo(() => viewGroups(bom), [bom]);
+	const table = useBomTable(columns, data);
 	return (
 		<div className="@container overflow-hidden rounded-2xl border">
 			<Table className="table-fixed">
-				<TableHeader>
-					<TableRow>
-						<TableHead className="w-8 @xl:w-12">#</TableHead>
-						<TableHead className="whitespace-normal">Hàng thành phần</TableHead>
-						<TableHead className="w-24 text-right @xl:w-40">Định mức</TableHead>
-						<TableHead className="w-17 text-right @xl:w-28">Hao hụt</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{lines.map((l, i) => (
-						<TableRow key={l.id}>
-							<TableCell className="text-muted-foreground tabular-nums">
-								{i + 1}
-							</TableCell>
-							<TableCell className="whitespace-normal [&>div]:min-w-0!">
-								<ItemCell item={l.component} notes={l.notes} />
-								{!l.is_stock_tracked && (
-									<Badge variant="secondary" className="mt-1">
-										Không quản lý tồn
-									</Badge>
-								)}
-							</TableCell>
-							<TableCell className="text-right wrap-break-word whitespace-normal tabular-nums">
-								{formatNumber(l.qty)} {l.uom_code}
-								{l.uom_code !== l.component.base_uom_code && (
-									<div className="text-xs text-muted-foreground">
-										= {formatNumber(l.qty_base)} {l.component.base_uom_code}
-									</div>
-								)}
-							</TableCell>
-							<TableCell className="text-right tabular-nums">
-								{rateToPercent(l.scrap_rate)
-									? `${rateToPercent(l.scrap_rate)}%`
-									: "—"}
-							</TableCell>
-						</TableRow>
-					))}
-				</TableBody>
+				<BomTableHeader table={table} />
+				{table.getCoreRowModel().rows.map((group) => (
+					<TableBody key={group.id} className="border-b last:border-b-0">
+						{group.original.phase && (
+							<TableRow className="bg-muted/50">
+								<TableHead
+									scope="rowgroup"
+									colSpan={columns.length}
+									className="h-9 font-mono"
+								>
+									Pha {group.original.phase.code}
+								</TableHead>
+							</TableRow>
+						)}
+						{group.subRows.map((row) => (
+							<TableRow key={row.id}>
+								<BomTableCells table={table} row={row} />
+							</TableRow>
+						))}
+					</TableBody>
+				))}
 			</Table>
 		</div>
 	);
@@ -122,21 +196,8 @@ export function BomView({ bom }: { bom: BomDetail }) {
 						{bom.uom_code}.
 					</CardDescription>
 				</CardHeader>
-				<CardContent className="space-y-6">
-					{bom.production_type === "PACKAGING" ? (
-						<LinesTable lines={bom.lines} />
-					) : (
-						bom.phases.map((phase) => (
-							<section key={phase.id} className="space-y-3">
-								<div className="font-medium">
-									<span className="font-mono">Pha {phase.code}</span>
-								</div>
-								<LinesTable
-									lines={bom.lines.filter((l) => l.phase_code === phase.code)}
-								/>
-							</section>
-						))
-					)}
+				<CardContent>
+					<LinesTable bom={bom} />
 				</CardContent>
 			</Card>
 
