@@ -1,6 +1,10 @@
 export const SCAN_FORMATS = ["code_128", "qr_code"] as const;
 
-export type DetectedCode = { rawValue: string; format: string };
+export type DetectedCode = {
+	rawValue: string;
+	format: string;
+	cornerPoints: { x: number; y: number }[];
+};
 
 export type CodeDetector = {
 	detect: (source: HTMLVideoElement) => Promise<DetectedCode[]>;

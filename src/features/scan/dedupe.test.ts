@@ -12,29 +12,47 @@ describe("normalizeScanCode", () => {
 });
 
 describe("createScanDeduper", () => {
-	it("cùng mã trong 2 giây chỉ nhận một lần", () => {
+	it("mã còn trong khung hình thì chỉ nhận một lần, kể cả sau lúc tra mã lâu", () => {
 		const accept = createScanDeduper(2000);
-		expect(accept("A", 0)).toBe(true);
-		expect(accept("A", 500)).toBe(false);
-		expect(accept("A", 1900)).toBe(false);
+		expect(accept(["A"], 0)).toBe("A");
+		expect(accept(["A"], 1500)).toBeUndefined();
+		expect(accept(["A"], 9000)).toBeUndefined();
 	});
 
-	it("vẫn chĩa vào nhãn thì cửa sổ kéo dài theo lần đọc gần nhất", () => {
+	it("rung tay mất mã chốc lát thì không nhận lại, đưa ra hẳn rồi quét lại thì nhận", () => {
 		const accept = createScanDeduper(2000);
-		expect(accept("A", 0)).toBe(true);
-		expect(accept("A", 1500)).toBe(false);
-		expect(accept("A", 3000)).toBe(false);
-		expect(accept("A", 5100)).toBe(true);
+		expect(accept(["A"], 0)).toBe("A");
+		for (const at of [150, 300, 450, 600, 750])
+			expect(accept([], at)).toBeUndefined();
+		expect(accept(["A"], 900)).toBeUndefined();
+		expect(accept([], 1050)).toBeUndefined();
+		expect(accept([], 2950)).toBeUndefined();
+		expect(accept(["A"], 3100)).toBe("A");
 	});
 
-	it("mã khác nhận ngay, quay lại mã cũ cũng nhận", () => {
+	it("hai mã cùng khung hình: nhận lần lượt rồi thôi", () => {
 		const accept = createScanDeduper(2000);
-		expect(accept("A", 0)).toBe(true);
-		expect(accept("B", 100)).toBe(true);
-		expect(accept("A", 200)).toBe(true);
+		expect(accept(["A", "B"], 0)).toBe("A");
+		expect(accept(["A", "B"], 600)).toBe("B");
+		for (const at of [1200, 1350, 5000, 5150])
+			expect(accept(["A", "B"], at)).toBeUndefined();
+	});
+
+	it("chuyển sang mã khác rồi quay lại mã cũ thì nhận ngay", () => {
+		const accept = createScanDeduper(2000);
+		expect(accept(["A"], 0)).toBe("A");
+		expect(accept(["B"], 150)).toBe("B");
+		for (const at of [300, 450, 600]) expect(accept(["B"], at)).toBeUndefined();
+		expect(accept(["A"], 750)).toBe("A");
+	});
+
+	it("đang tra mã trước thì để dành mã mới", () => {
+		const accept = createScanDeduper(2000);
+		expect(accept(["A"], 0, false)).toBeUndefined();
+		expect(accept(["A"], 150)).toBe("A");
 	});
 
 	it("mã rỗng không nhận", () => {
-		expect(createScanDeduper()("", 0)).toBe(false);
+		expect(createScanDeduper()([""], 0)).toBeUndefined();
 	});
 });

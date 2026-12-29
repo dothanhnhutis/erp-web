@@ -22,8 +22,15 @@ import { Spinner } from "#/components/ui/spinner";
 import { getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime } from "#/lib/format";
 import { cn } from "#/lib/utils";
+import { CodeOverlay } from "./code-overlay";
 import { createScanDeduper, normalizeScanCode } from "./dedupe";
 import { type CodeDetector, loadDetector } from "./detector";
+import {
+	type CodeKind,
+	codeKindLabels,
+	type TrackedCode,
+	trackCode,
+} from "./tracking";
 
 export type ScanFeedback = {
 	tone: "ok" | "warn" | "error";
@@ -35,10 +42,19 @@ export type ScanHandler = (
 	code: string,
 ) => Promise<ScanFeedback | undefined> | ScanFeedback | undefined;
 
-type Entry = ScanFeedback & { code: string; at: number };
+type ScanVia = CodeKind | "manual";
+
+type Entry = ScanFeedback & { code: string; via: ScanVia; at: number };
+
+const viaLabels: Record<ScanVia, string> = {
+	...codeKindLabels,
+	manual: "Nhập tay",
+};
 
 const DETECT_INTERVAL_MS = 150;
 const RECENT_MAX = 8;
+const HOLD_MS = 500;
+const TRACK_LINGER_MS = 400;
 
 function signal(tone: ScanFeedback["tone"]) {
 	try {
@@ -146,15 +162,24 @@ function ScannerBody({
 	const [manual, setManual] = useState("");
 	const [processing, setProcessing] = useState(false);
 	const [recent, setRecent] = useState<Entry[]>([]);
+	const [tracked, setTracked] = useState<TrackedCode[]>([]);
+	const [accepted, setAccepted] = useState<string>();
 	const [finePointer] = useState(
 		() => window.matchMedia?.("(pointer: fine)").matches ?? false,
 	);
 
 	const handle = useCallback(
-		async (raw: string) => {
+		async (raw: string, via: ScanVia) => {
 			const code = normalizeScanCode(raw);
 			if (!code || busy.current || closed.current) return;
 			busy.current = true;
+			const hold = via !== "manual" && mode === "single";
+			setAccepted(via === "manual" ? undefined : `${via}:${code}`);
+			if (hold) {
+				videoRef.current?.pause();
+				await new Promise((resolve) => setTimeout(resolve, HOLD_MS));
+				if (closed.current) return;
+			}
 			setProcessing(true);
 			let feedback: ScanFeedback;
 			try {
@@ -167,7 +192,10 @@ function ScannerBody({
 			}
 			signal(feedback.tone);
 			setRecent((prev) =>
-				[{ ...feedback, code, at: Date.now() }, ...prev].slice(0, RECENT_MAX),
+				[{ ...feedback, code, via, at: Date.now() }, ...prev].slice(
+					0,
+					RECENT_MAX,
+				),
 			);
 			busy.current = false;
 			setProcessing(false);
@@ -178,6 +206,11 @@ function ScannerBody({
 			) {
 				closed.current = true;
 				doneRef.current();
+				return;
+			}
+			if (hold) {
+				setAccepted(undefined);
+				videoRef.current?.play().catch(() => undefined);
 			}
 		},
 		[mode],
@@ -189,6 +222,7 @@ function ScannerBody({
 		let cancelled = false;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let detector: CodeDetector | null = null;
+		let seenAt = 0;
 
 		const stop = () => {
 			if (timer) clearTimeout(timer);
@@ -199,17 +233,36 @@ function ScannerBody({
 		const loop = async () => {
 			const video = videoRef.current;
 			if (cancelled || !video || !detector) return;
-			if (video.readyState >= 2 && !busy.current) {
+			if (video.readyState >= 2 && !video.paused) {
 				try {
 					const codes = await detector.detect(video);
+					if (cancelled) return;
 					const now = Date.now();
-					for (const c of codes) {
+					const next = codes.flatMap((c, i) => {
 						const code = normalizeScanCode(c.rawValue);
-						if (dedupe.current(code, now)) {
-							void handleRef.current(code);
-							break;
-						}
+						return code
+							? trackCode(
+									c,
+									code,
+									i,
+									{ width: video.videoWidth, height: video.videoHeight },
+									{ width: video.clientWidth, height: video.clientHeight },
+								)
+							: [];
+					});
+					if (next.length > 0) {
+						seenAt = now;
+						setTracked(next);
+					} else if (now - seenAt > TRACK_LINGER_MS) {
+						setTracked((prev) => (prev.length > 0 ? [] : prev));
 					}
+					const code = dedupe.current(
+						next.map((c) => c.code),
+						now,
+						!busy.current,
+					);
+					const fresh = code && next.find((c) => c.code === code);
+					if (fresh) void handleRef.current(fresh.code, fresh.kind);
 				} catch {}
 			}
 			if (!cancelled) timer = setTimeout(loop, DETECT_INTERVAL_MS);
@@ -313,6 +366,9 @@ function ScannerBody({
 				{cameraState === "running" && (
 					<div className="pointer-events-none absolute inset-[15%_10%] rounded-xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
 				)}
+				{cameraState === "running" && (
+					<CodeOverlay codes={tracked} accepted={accepted} />
+				)}
 				{cameraState === "starting" && (
 					<div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-white/80">
 						<Spinner />
@@ -367,7 +423,7 @@ function ScannerBody({
 					e.preventDefault();
 					const value = manual;
 					setManual("");
-					void handle(value);
+					void handle(value, "manual");
 				}}
 			>
 				<Input
@@ -407,7 +463,8 @@ function ScannerBody({
 								<span className="font-mono">{r.code}</span>
 								<span className="text-muted-foreground">
 									{" "}
-									· {formatDateTime(new Date(r.at).toISOString())}
+									· {viaLabels[r.via]} ·{" "}
+									{formatDateTime(new Date(r.at).toISOString())}
 								</span>
 								<div
 									className={cn(
