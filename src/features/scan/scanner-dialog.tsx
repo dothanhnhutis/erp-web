@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
 	CameraOffIcon,
 	CheckCircle2Icon,
@@ -9,6 +10,7 @@ import {
 	TriangleAlertIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ScanResult } from "#/api/lot-api";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -25,16 +27,20 @@ import { cn } from "#/lib/utils";
 import { CodeOverlay } from "./code-overlay";
 import { createScanDeduper, normalizeScanCode } from "./dedupe";
 import { type CodeDetector, loadDetector } from "./detector";
+import { scanSubject } from "./prefill";
+import { type ScanError, ScanErrorPanel } from "./scan-error-panel";
 import {
 	type CodeKind,
 	codeKindLabels,
 	type TrackedCode,
 	trackCode,
 } from "./tracking";
+import { scanKeys } from "./use-scan-resolver";
 
 export type ScanFeedback = {
 	tone: "ok" | "warn" | "error";
 	text: string;
+	title?: string;
 	keepOpen?: boolean;
 };
 
@@ -139,10 +145,14 @@ function ScannerBody({
 	mode: "single" | "multi";
 	onDone: () => void;
 }) {
+	const queryClient = useQueryClient();
 	const videoRef = useRef<HTMLVideoElement>(null);
+	const inputRef = useRef<HTMLInputElement>(null);
 	const streamRef = useRef<MediaStream | null>(null);
 	const busy = useRef(false);
 	const closed = useRef(false);
+	const stoppedAt = useRef<number>(undefined);
+	const stoppedMs = useRef(0);
 	const dedupe = useRef(createScanDeduper());
 	const handlerRef = useRef(onScan);
 	handlerRef.current = onScan;
@@ -164,9 +174,35 @@ function ScannerBody({
 	const [recent, setRecent] = useState<Entry[]>([]);
 	const [tracked, setTracked] = useState<TrackedCode[]>([]);
 	const [accepted, setAccepted] = useState<string>();
+	const [rejected, setRejected] = useState<ScanError>();
 	const [finePointer] = useState(
 		() => window.matchMedia?.("(pointer: fine)").matches ?? false,
 	);
+
+	const reject = useCallback(
+		(code: string, feedback: ScanFeedback) => {
+			const found = queryClient.getQueryData<ScanResult>(scanKeys.code(code));
+			stoppedAt.current ??= Date.now();
+			videoRef.current?.pause();
+			setRejected({
+				code,
+				title: feedback.title ?? "Không dùng được mã này",
+				text: feedback.text,
+				subject: found && scanSubject(found),
+			});
+			if (finePointer) inputRef.current?.focus();
+		},
+		[queryClient, finePointer],
+	);
+
+	const resume = useCallback(() => {
+		if (stoppedAt.current) stoppedMs.current += Date.now() - stoppedAt.current;
+		stoppedAt.current = undefined;
+		setRejected(undefined);
+		setAccepted(undefined);
+		videoRef.current?.play().catch(() => undefined);
+		if (finePointer) inputRef.current?.focus();
+	}, [finePointer]);
 
 	const handle = useCallback(
 		async (raw: string, via: ScanVia) => {
@@ -174,6 +210,7 @@ function ScannerBody({
 			if (!code || busy.current || closed.current) return;
 			busy.current = true;
 			const hold = via !== "manual" && mode === "single";
+			setRejected(undefined);
 			setAccepted(via === "manual" ? undefined : `${via}:${code}`);
 			if (hold) {
 				videoRef.current?.pause();
@@ -188,7 +225,11 @@ function ScannerBody({
 					text: "Đã nhận",
 				};
 			} catch (error) {
-				feedback = { tone: "error", text: getErrorMessage(error) };
+				feedback = {
+					tone: "error",
+					title: "Không nhận được mã này",
+					text: getErrorMessage(error),
+				};
 			}
 			signal(feedback.tone);
 			setRecent((prev) =>
@@ -199,21 +240,18 @@ function ScannerBody({
 			);
 			busy.current = false;
 			setProcessing(false);
-			if (
-				mode === "single" &&
-				feedback.tone !== "error" &&
-				!feedback.keepOpen
-			) {
+			if (feedback.tone === "error") {
+				reject(code, feedback);
+				return;
+			}
+			if (mode === "single" && !feedback.keepOpen) {
 				closed.current = true;
 				doneRef.current();
 				return;
 			}
-			if (hold) {
-				setAccepted(undefined);
-				videoRef.current?.play().catch(() => undefined);
-			}
+			resume();
 		},
-		[mode],
+		[mode, reject, resume],
 	);
 	const handleRef = useRef(handle);
 	handleRef.current = handle;
@@ -233,7 +271,7 @@ function ScannerBody({
 		const loop = async () => {
 			const video = videoRef.current;
 			if (cancelled || !video || !detector) return;
-			if (video.readyState >= 2 && !video.paused) {
+			if (video.readyState >= 2 && !video.paused && !stoppedAt.current) {
 				try {
 					const codes = await detector.detect(video);
 					if (cancelled) return;
@@ -258,7 +296,7 @@ function ScannerBody({
 					}
 					const code = dedupe.current(
 						next.map((c) => c.code),
-						now,
+						now - stoppedMs.current,
 						!busy.current,
 					);
 					const fresh = code && next.find((c) => c.code === code);
@@ -367,7 +405,11 @@ function ScannerBody({
 					<div className="pointer-events-none absolute inset-[15%_10%] rounded-xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
 				)}
 				{cameraState === "running" && (
-					<CodeOverlay codes={tracked} accepted={accepted} />
+					<CodeOverlay
+						codes={tracked}
+						accepted={accepted}
+						rejected={!!rejected}
+					/>
 				)}
 				{cameraState === "starting" && (
 					<div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-white/80">
@@ -387,7 +429,8 @@ function ScannerBody({
 						Đang tra mã...
 					</div>
 				)}
-				{cameraState === "running" && (
+				{rejected && <ScanErrorPanel error={rejected} onContinue={resume} />}
+				{cameraState === "running" && !rejected && (
 					<div className="absolute top-2 right-2 flex gap-2">
 						{devices.length > 1 && (
 							<Button
@@ -427,6 +470,7 @@ function ScannerBody({
 				}}
 			>
 				<Input
+					ref={inputRef}
 					value={manual}
 					onChange={(e) => setManual(e.target.value)}
 					autoFocus={finePointer || cameraState === "error"}

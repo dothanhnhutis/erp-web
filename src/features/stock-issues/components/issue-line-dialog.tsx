@@ -37,6 +37,7 @@ import {
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 import { toast } from "#/components/ui/toast";
+import { usePermission } from "#/features/auth/permissions";
 import {
 	ItemCombobox,
 	type ItemOption,
@@ -78,6 +79,7 @@ import {
 } from "#/lib/master-data";
 import { needsExpiredUse } from "../expired-use";
 import { useIssueMutations } from "../hooks";
+import { notInFormula, notInSalesOrder, orderForScan } from "../scan-check";
 import { ExpiredLots } from "./expired-lots";
 import { PickPreview } from "./pick-preview";
 
@@ -143,6 +145,9 @@ function toLineInput(v: Values): IssueLineInput | null {
 	};
 }
 
+const trackedMaterials = (order?: ProductionOrderDetail) =>
+	(order?.materials ?? []).filter((m) => m.is_stock_tracked);
+
 function materialFor(
 	materials: readonly ProductionOrderDetail["materials"][number][],
 	itemId: string,
@@ -180,7 +185,8 @@ export function IssueLineDialog({
 	const { mode } = useOperationMode();
 	const strict = issueStrict(type);
 	const lotRules = issueLotRules(type, mode);
-	const materials = (order?.materials ?? []).filter((m) => m.is_stock_tracked);
+	const canViewOrder = usePermission("PRODUCTION_ORDER_VIEW");
+	const materials = trackedMaterials(order);
 	const scanLot = prefill?.lot;
 	const forOrder = !!issue.sales_order;
 	const soLines = salesOrder?.lines ?? [];
@@ -304,18 +310,16 @@ export function IssueLineDialog({
 			return scan.feedback;
 		}
 		const { lot, from, qty } = scan.prefill;
-		if (type === "PRODUCTION" && order) {
-			const matches = materials.filter((m) => m.item.id === lot.item.id);
-			if (matches.length === 0)
-				return {
-					tone: "error" as const,
-					text: `Hàng ${lot.item.code} không có trong định mức của lệnh`,
-				};
+		const checked = await orderForScan(queryClient, issue, order, canViewOrder);
+		if (checked.problem) return checked.problem;
+		if (checked.order) {
+			const foreign = notInFormula(checked.order, lot);
+			if (foreign) return foreign;
 			if (values.item?.id !== lot.item.id) {
 				form.setFieldValue("item", lot.item);
 				form.setFieldValue(
 					"material_id",
-					materialFor(materials, lot.item.id)?.id ?? "",
+					materialFor(trackedMaterials(checked.order), lot.item.id)?.id ?? "",
 					{
 						dontRunListeners: true,
 					},
@@ -324,10 +328,13 @@ export function IssueLineDialog({
 		} else if (forOrder) {
 			const soLine = soLineForItem(soLines, lot.item.id, issue.lines);
 			if (!soLine)
-				return {
-					tone: "error" as const,
-					text: `Hàng ${lot.item.code} không có trong đơn bán`,
-				};
+				return salesOrder
+					? notInSalesOrder(salesOrder, lot)
+					: {
+							tone: "error" as const,
+							title: "Chưa kiểm tra được đơn bán",
+							text: "Không tải được đơn bán của phiếu, hãy thử lại.",
+						};
 			if (values.item?.id !== lot.item.id) {
 				form.setFieldValue("item", lot.item);
 				form.setFieldValue("sales_order_line_id", soLine.id, {

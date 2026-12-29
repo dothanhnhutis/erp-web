@@ -22,6 +22,7 @@ export function wrongKind(
 	if (accept.includes(result.kind)) return undefined;
 	return {
 		tone: "error",
+		title: "Nhãn không đúng loại",
 		text: `${describeScan(result)}: cần quét ${accept.map((k) => kindLabels[k]).join(" / ")}`,
 	};
 }

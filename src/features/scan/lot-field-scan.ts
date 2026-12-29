@@ -17,9 +17,9 @@ export type LotFieldScan =
 	| { kind: "bin"; from: LotBinOption; feedback: ScanFeedback }
 	| { kind: "error"; feedback: ScanFeedback };
 
-const error = (text: string): LotFieldScan => ({
+const error = (title: string, text: string): LotFieldScan => ({
 	kind: "error",
-	feedback: { tone: "error", text },
+	feedback: { tone: "error", title, text },
 });
 
 export async function lotFieldScan(
@@ -37,19 +37,28 @@ export async function lotFieldScan(
 ): Promise<LotFieldScan> {
 	if (result.kind === "BIN") {
 		if (!options.currentLotId)
-			return error("Chọn hoặc quét lô trước, rồi mới quét nhãn vị trí");
+			return error(
+				"Chưa có lô",
+				"Chọn hoặc quét lô trước, rồi mới quét nhãn vị trí",
+			);
 		const lot = await options.queryClient.fetchQuery({
 			...lotDetailQueryOptions(options.currentLotId),
 			staleTime: 0,
 		});
 		const balance = lot.balances.find((b) => b.bin.id === result.bin.id);
 		if (!balance || dec.sign(balance.qty_base) <= 0)
-			return error(`Lô ${lot.lot_code} không có tồn ở vị trí ${result.code}`);
+			return error(
+				"Vị trí này không có hàng",
+				`Lô ${lot.lot_code} không có tồn ở vị trí ${result.code}`,
+			);
 		if (
 			options.allowedBinTypes &&
 			!options.allowedBinTypes.includes(balance.bin.bin_type)
 		)
-			return error(`Vị trí ${result.code} không đúng loại cho phiếu này`);
+			return error(
+				"Vị trí không dùng được",
+				`Vị trí ${result.code} không đúng loại cho phiếu này`,
+			);
 		return {
 			kind: "bin",
 			from: { bin: balance.bin, qty_base: balance.qty_base },
@@ -61,11 +70,17 @@ export async function lotFieldScan(
 		preferBinId: options.currentBinId,
 	});
 	if (!prefill)
-		return error(`${describeScan(result)}: cần quét nhãn thùng / lô`);
+		return error(
+			"Nhãn không đúng loại",
+			`${describeScan(result)}: cần quét nhãn thùng / lô`,
+		);
 	const problem = lotProblem(prefill.lot, options);
-	if (problem) return error(problem);
+	if (problem) return error("Lô không dùng được", problem);
 	if (options.requireStock !== false && prefill.bins.length === 0)
-		return error(`Lô ${prefill.lot.lot_code} không còn tồn ở vị trí dùng được`);
+		return error(
+			"Lô không còn hàng",
+			`Lô ${prefill.lot.lot_code} không còn tồn ở vị trí dùng được`,
+		);
 	return {
 		kind: "lot",
 		prefill,

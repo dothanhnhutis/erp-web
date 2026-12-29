@@ -60,6 +60,7 @@ import { runAction } from "#/lib/run-action";
 import { cn } from "#/lib/utils";
 import { useIssueMutations } from "../hooks";
 import { issueKeys } from "../queries";
+import { notInFormula, notInSalesOrder, orderForScan } from "../scan-check";
 import { IssueLineDialog } from "./issue-line-dialog";
 import { IssueMaterialsDialog } from "./issue-materials-dialog";
 import { IssueOrderLinesDialog } from "./issue-order-lines-dialog";
@@ -90,6 +91,7 @@ export function IssueLinesCard({
 	const canUpdate = usePermission("STOCK_ISSUE_UPDATE");
 	const canEdit = canUpdate && isDraft;
 	const canWeigh = usePermission("STOCK_ISSUE_WEIGH");
+	const canViewOrder = usePermission("PRODUCTION_ORDER_VIEW");
 	const canAllowExpired = usePermission("LOT_EXPIRED_USE") && isDraft;
 	const { mode, isBasic } = useOperationMode();
 	const askExpired = isDraft && isBasic && issue.issue_type === "PRODUCTION";
@@ -168,21 +170,13 @@ export function IssueLinesCard({
 			...issueLotRules(issue.issue_type, mode),
 		});
 		if (scan.kind !== "lot") return scan.feedback;
-		const item = scan.prefill.lot.item;
-		if (
-			issue.issue_type === "PRODUCTION" &&
-			order &&
-			!order.materials.some((m) => m.item.id === item.id)
-		)
-			return {
-				tone: "error" as const,
-				text: `Hàng ${item.code} không có trong định mức của lệnh`,
-			};
-		if (salesOrder && !soLineForItem(salesOrder.lines, item.id))
-			return {
-				tone: "error" as const,
-				text: `Hàng ${item.code} không có trong đơn bán`,
-			};
+		const { lot } = scan.prefill;
+		const checked = await orderForScan(queryClient, issue, order, canViewOrder);
+		if (checked.problem) return checked.problem;
+		const foreign = checked.order && notInFormula(checked.order, lot);
+		if (foreign) return foreign;
+		if (salesOrder && !soLineForItem(salesOrder.lines, lot.item.id))
+			return notInSalesOrder(salesOrder, lot);
 		const pkg = scan.prefill.packageCode;
 		if (pkg && scanned.has(pkg))
 			toast.add({

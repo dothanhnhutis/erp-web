@@ -85,6 +85,29 @@ export function describeScan(result: ScanResult) {
 	}
 }
 
+export type ScanSubject = { name: string; code?: string; note?: string };
+
+export function scanSubject(result: ScanResult): ScanSubject {
+	switch (result.kind) {
+		case "PACKAGE":
+			return {
+				name: result.lot.item.name,
+				code: result.lot.item.code,
+				note: `Thùng ${result.package.package_code}`,
+			};
+		case "LOT":
+			return {
+				name: result.lot.item.name,
+				code: result.lot.item.code,
+				note: `Lô ${result.lot.lot_code}`,
+			};
+		case "BIN":
+			return { name: `Vị trí ${result.code}` };
+		case "ITEM":
+			return { name: result.item.name, code: result.item.code };
+	}
+}
+
 export function lotProblem(
 	lot: Pick<LotOption, "lot_code" | "status" | "is_expired" | "sale_blocked">,
 	options: {
