@@ -7,6 +7,7 @@ import type {
 } from "#/api/stock-count-api";
 import type { Location, Zone } from "#/api/warehouse-api";
 import { CardForm } from "#/components/common/card-form";
+import { CodeName } from "#/components/common/code-name";
 import { FormField, TextareaFormField } from "#/components/common/form-fields";
 import { InfoCard } from "#/components/common/info-list";
 import { Button } from "#/components/ui/button";
@@ -131,19 +132,25 @@ export function CountHeaderForm({ count }: { count?: StockCountDetail }) {
 				items={[
 					{
 						label: "Kho",
-						value: `${count.location.code} — ${count.location.name}`,
+						value: (
+							<CodeName name={count.location.name} code={count.location.code} />
+						),
 					},
 					{
 						label: "Khu vực",
-						value: count.zone
-							? `${count.zone.code} — ${count.zone.name}`
-							: "Cả kho",
+						value: count.zone ? (
+							<CodeName name={count.zone.name} code={count.zone.code} />
+						) : (
+							"Cả kho"
+						),
 					},
 					{
 						label: "Vị trí",
-						value: count.bin
-							? `${count.bin.code} — ${count.bin.name}`
-							: "Mọi vị trí",
+						value: count.bin ? (
+							<CodeName name={count.bin.name} code={count.bin.code} />
+						) : (
+							"Mọi vị trí"
+						),
 					},
 					{ label: "Ghi chú", value: count.notes, wide: true },
 				]}

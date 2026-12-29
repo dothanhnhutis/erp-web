@@ -9,6 +9,7 @@ import {
 	DataTable,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { ActiveBadge, StatusBadge } from "#/components/common/status-badge";
@@ -75,15 +76,12 @@ const columns = col.columns([
 						<ImageIcon className="size-4 text-muted-foreground" />
 					)}
 				</div>
-				<div className="min-w-0">
-					<div className="truncate font-medium">{itemName(x)}</div>
-					<div className="truncate font-mono text-xs text-muted-foreground">
-						{x.code}
-						{originalItemName(x) && (
-							<span className="font-sans"> · {originalItemName(x)}</span>
-						)}
-					</div>
-				</div>
+				<NameCell
+					name={itemName(x)}
+					code={x.code}
+					note={originalItemName(x)}
+					className="flex-1 [&>div:first-child]:font-medium"
+				/>
 			</div>
 		),
 	}),

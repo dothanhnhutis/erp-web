@@ -47,8 +47,7 @@ function CustomerReturnDetailPage() {
 				}
 				description={
 					<span>
-						<CustomerLink customer={ret.customer} showCode={false} /> · phiếu
-						xuất{" "}
+						<CustomerLink customer={ret.customer} /> · phiếu xuất{" "}
 						{canViewIssue ? (
 							<Link
 								to="/stock-issues/$issueId"

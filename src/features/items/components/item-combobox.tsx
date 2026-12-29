@@ -35,6 +35,7 @@ export function ItemCombobox({
 	| "id"
 	| "invalid"
 	| "className"
+	| "compact"
 > & {
 	filter?: Omit<ItemListQuery, "q" | "page" | "page_size">;
 	allowedTypes?: readonly ItemType[];
@@ -56,7 +57,8 @@ export function ItemCombobox({
 				).data.items.map((x) => ({ ...x, name: itemName(x) }))
 			}
 			getId={(x) => x.id}
-			getLabel={(x) => `${x.code} — ${x.name}`}
+			getLabel={(x) => x.name}
+			getCode={(x) => x.code}
 			isItemDisabled={
 				allowedTypes || isItemDisabled
 					? (x) =>

@@ -24,6 +24,7 @@ export function LotFilter({
 			filter={itemId ? { item_id: itemId } : undefined}
 			placeholder="Tất cả lô"
 			clearable
+			compact
 			className={className}
 		/>
 	);

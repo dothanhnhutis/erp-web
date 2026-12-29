@@ -6,6 +6,7 @@ import type {
 	VendorInvoiceDetail,
 	VendorInvoiceLine,
 } from "#/api/vendor-invoice-api";
+import { CodeName } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	FormField,
@@ -204,7 +205,11 @@ export function ViGoodsLineDialog({
 			{line?.gr_line ? (
 				<dl className="grid gap-3 rounded-2xl border p-3 text-sm sm:grid-cols-2">
 					<InfoItem label="Hàng hoá">
-						{line.item ? `${line.item.code} — ${line.item.name}` : "—"}
+						{line.item ? (
+							<CodeName name={line.item.name} code={line.item.code} />
+						) : (
+							"—"
+						)}
 					</InfoItem>
 					<InfoItem label="Phiếu nhập">
 						<span className="font-mono">

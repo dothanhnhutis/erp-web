@@ -91,7 +91,7 @@ function StockIssueDetailPage() {
 		)
 	) : issue.customer ? (
 		<>
-			<CustomerLink customer={issue.customer} showCode={false} />
+			<CustomerLink customer={issue.customer} />
 			{issue.sales_order && (
 				<>
 					{" "}

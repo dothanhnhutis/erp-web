@@ -21,11 +21,10 @@ type PickerProps<T> = Pick<
 	| "id"
 	| "invalid"
 	| "className"
+	| "compact"
 > & {
 	usableOnly?: boolean;
 };
-
-const codeName = (x: { code: string; name: string }) => `${x.code} — ${x.name}`;
 
 export function LocationCombobox({
 	usableOnly,
@@ -47,7 +46,8 @@ export function LocationCombobox({
 				).data.items
 			}
 			getId={(x) => x.id}
-			getLabel={codeName}
+			getLabel={(x) => x.name}
+			getCode={(x) => x.code}
 			renderItem={(x) => (
 				<CodeNameItem code={x.code} name={x.name} inactive={!x.is_usable} />
 			)}
@@ -81,7 +81,8 @@ export function ZoneCombobox({
 				).data.items
 			}
 			getId={(x) => x.id}
-			getLabel={codeName}
+			getLabel={(x) => x.name}
+			getCode={(x) => x.code}
 			renderItem={(x) => (
 				<span className="flex min-w-0 flex-col">
 					<CodeNameItem code={x.code} name={x.name} inactive={!x.is_usable} />
@@ -159,7 +160,8 @@ export function BinCombobox({
 				).data.items
 			}
 			getId={(b) => b.id}
-			getLabel={(b) => `${binPath(b)} — ${b.name}`}
+			getLabel={(b) => b.name}
+			getCode={binPath}
 			isItemDisabled={(b) =>
 				(!!allowedTypes && !allowedTypes.includes(b.bin_type)) ||
 				wrongZone(b) ||
@@ -168,8 +170,8 @@ export function BinCombobox({
 			renderItem={(b) => (
 				<span className="flex min-w-0 flex-1 items-center justify-between gap-3">
 					<span className="flex min-w-0 flex-col">
-						<span className="truncate font-mono text-xs">{binPath(b)}</span>
-						<span className="truncate text-xs text-muted-foreground">
+						<span className="font-mono text-xs break-all">{binPath(b)}</span>
+						<span className="text-xs break-words text-muted-foreground">
 							{wrongZone(b) ? "Khu vực không dành cho loại hàng này" : b.name}
 						</span>
 					</span>

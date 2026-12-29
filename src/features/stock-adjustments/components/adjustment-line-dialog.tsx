@@ -6,6 +6,7 @@ import type {
 	StockAdjustmentLine,
 	UpdateAdjustmentLineInput,
 } from "#/api/stock-adjustment-api";
+import { CodeNameBox } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	FormField,
@@ -14,7 +15,6 @@ import {
 	TextFormField,
 } from "#/components/common/form-fields";
 import { Field, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
 import {
 	type LotBinOption,
@@ -284,10 +284,7 @@ export function AdjustmentLineDialog({
 						{line ? (
 							<Field>
 								<FieldLabel>Vị trí</FieldLabel>
-								<Input
-									value={`${binPath(line.bin)} — ${line.bin.name}`}
-									disabled
-								/>
+								<CodeNameBox name={line.bin.name} code={binPath(line.bin)} />
 							</Field>
 						) : direction === "increase" ? (
 							<form.Field name="bin">

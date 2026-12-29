@@ -60,7 +60,7 @@ const columns = col.columns([
 		enableSorting: true,
 		header: "Tên nhà cung cấp",
 		cell: ({ row: { original: v } }) => (
-			<NameCell name={v.name} note={v.alias} className="md:max-w-96" />
+			<NameCell name={v.name} note={v.alias} />
 		),
 	}),
 	col.display({

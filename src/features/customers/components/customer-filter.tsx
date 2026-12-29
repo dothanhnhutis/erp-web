@@ -22,6 +22,7 @@ export function CustomerFilter({
 			activeOnly={false}
 			placeholder="Tất cả khách hàng"
 			clearable
+			compact
 			className={className}
 		/>
 	);

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import * as z from "zod";
 import globalServices from "#/api/global";
+import { PartySummary } from "#/components/common/code-name";
 import { DateRangePicker } from "#/components/common/date-pickers";
 import { ExportButton } from "#/components/common/export-button";
 import { LoadError } from "#/components/common/load-error";
@@ -91,9 +92,11 @@ function CustomerStatementPage() {
 				}
 				title="Biên bản đối chiếu công nợ"
 				description={
-					data
-						? `${data.customer.code} — ${data.customer.name}`
-						: "Đối chiếu phát sinh nợ, có và số dư với khách hàng trong kỳ."
+					data ? (
+						<PartySummary name={data.customer.name} code={data.customer.code} />
+					) : (
+						"Đối chiếu phát sinh nợ, có và số dư với khách hàng trong kỳ."
+					)
 				}
 				actions={
 					<>

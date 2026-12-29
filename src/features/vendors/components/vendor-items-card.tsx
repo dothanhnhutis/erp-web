@@ -9,6 +9,7 @@ import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
+import { NameCell } from "#/components/common/name-cell";
 import { SearchInput } from "#/components/common/search-input";
 import { ActiveBadge } from "#/components/common/status-badge";
 import { Button } from "#/components/ui/button";
@@ -65,6 +66,7 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 				col.accessor((row) => row.item.name, {
 					id: "name",
 					header: "Tên hàng",
+					cell: ({ getValue }) => <NameCell name={getValue()} />,
 				}),
 				col.accessor((row) => row.vendor_item_code ?? "—", {
 					id: "vendor_item_code",
@@ -74,6 +76,7 @@ export function VendorItemsCard({ vendorId }: { vendorId: string }) {
 				col.accessor((row) => row.vendor_item_name ?? "—", {
 					id: "vendor_item_name",
 					header: "Tên của NCC",
+					cell: ({ getValue }) => <NameCell name={getValue()} />,
 				}),
 				col.accessor((row) => itemTypeLabels[row.item.item_type], {
 					id: "type",

@@ -6,6 +6,7 @@ import {
 	auditEvent,
 	documentEvents,
 } from "#/components/common/audit-timeline";
+import { PartySummary } from "#/components/common/code-name";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { WarningBox } from "#/components/common/warning-box";
@@ -45,13 +46,15 @@ function CustomerReceiptDetailPage() {
 					</span>
 				}
 				description={
-					<span>
-						<CustomerLink customer={receipt.customer} /> · ngày{" "}
-						{formatDate(receipt.receipt_date)} ·{" "}
+					<PartySummary
+						name={<CustomerLink customer={receipt.customer} />}
+						code={receipt.customer.code}
+					>
+						ngày {formatDate(receipt.receipt_date)} ·{" "}
 						<span className="font-medium text-foreground">
 							{formatMoney(receipt.amount, receipt.currency)}
 						</span>
-					</span>
+					</PartySummary>
 				}
 				actions={<CrActions receipt={receipt} dirty={dirty} />}
 			/>

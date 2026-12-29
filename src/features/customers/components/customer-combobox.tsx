@@ -21,6 +21,7 @@ export function CustomerCombobox({
 	| "id"
 	| "invalid"
 	| "className"
+	| "compact"
 > & { activeOnly?: boolean }) {
 	return (
 		<EntityCombobox<CustomerRef>
@@ -37,7 +38,8 @@ export function CustomerCombobox({
 				).data.items
 			}
 			getId={(v) => v.id}
-			getLabel={(v) => `${v.code} — ${v.name}`}
+			getLabel={(v) => v.name}
+			getCode={(v) => v.code}
 			renderItem={(v) => (
 				<CodeNameItem code={v.code} name={v.name} inactive={!v.is_active} />
 			)}

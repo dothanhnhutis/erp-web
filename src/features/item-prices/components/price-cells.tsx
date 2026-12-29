@@ -1,4 +1,5 @@
 import type { PriceUnit, PurchasePoint } from "#/api/item-price-api";
+import { NameCell } from "#/components/common/name-cell";
 import { formatDate, formatNumber, formatPrice } from "#/lib/format";
 import { withVatPct } from "../vat";
 
@@ -56,13 +57,12 @@ export function PointPrice({
 
 export function PointSource({ point }: { point: PurchasePoint }) {
 	return (
-		<div className="min-w-0 space-y-0.5 whitespace-normal wrap-break-word md:w-max md:max-w-64">
+		<div className="space-y-0.5">
 			<div className="whitespace-nowrap">{formatDate(point.received_at)}</div>
-			<div className="text-xs text-muted-foreground">
-				{point.vendor
-					? `${point.vendor.code} · ${point.vendor.name}`
-					: (point.seller_name ?? "—")}
-			</div>
+			<NameCell
+				name={point.vendor?.name ?? point.seller_name ?? "—"}
+				code={point.vendor?.code}
+			/>
 			<div className="font-mono text-xs text-muted-foreground">
 				{point.gr_number}
 				{point.purchase_order && ` · ${point.purchase_order.po_number}`}

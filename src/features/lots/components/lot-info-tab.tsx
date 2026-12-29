@@ -25,6 +25,7 @@ import {
 	Timeline,
 	TimelineItem,
 } from "#/components/common/audit-timeline";
+import { CodeName } from "#/components/common/code-name";
 import {
 	createDataTableColumns,
 	DataTable,
@@ -111,7 +112,7 @@ function LotSummaryCard({ lot }: { lot: LotDetail }) {
 			<CardContent>
 				<dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
 					<InfoItem label="Hàng hoá">
-						{lot.item.code} — {lot.item.name}
+						<CodeName name={lot.item.name} code={lot.item.code} />
 					</InfoItem>
 					<InfoItem label="Tồn hiện tại">
 						<span className="font-medium">

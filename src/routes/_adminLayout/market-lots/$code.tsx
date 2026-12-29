@@ -3,10 +3,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MegaphoneIcon } from "lucide-react";
 import * as z from "zod";
 import type { LotTrace, TraceLot } from "#/api/lot-api";
+import { CodeName } from "#/components/common/code-name";
 import {
 	createDataTableColumns,
 	DataTable,
 } from "#/components/common/data-table";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
@@ -90,12 +92,7 @@ const batchColumns = batchCol.columns([
 		id: "item",
 		header: "Hàng hoá",
 		cell: ({ row: { original: b } }) => (
-			<div className="min-w-0 max-w-56">
-				<div className="truncate">{b.item.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{b.item.code}
-				</div>
-			</div>
+			<NameCell name={b.item.name} code={b.item.code} />
 		),
 	}),
 	batchCol.accessor("status", {
@@ -174,9 +171,12 @@ const saleColumns = saleCol.columns([
 		header: "Xuất cho",
 		cell: ({ row: { original: d } }) =>
 			d.customer ? (
-				<CustomerLink customer={d.customer} />
+				<NameCell
+					name={<CustomerLink customer={d.customer} />}
+					code={d.customer.code}
+				/>
 			) : d.vendor ? (
-				`${d.vendor.code} — ${d.vendor.name}`
+				<NameCell name={d.vendor.name} code={d.vendor.code} />
 			) : (
 				(d.counterparty ?? "—")
 			),
@@ -248,7 +248,7 @@ function MarketLotDetailPage() {
 					<Card key={s.item.id}>
 						<CardHeader>
 							<CardTitle className="text-base">
-								{s.item.code} — {s.item.name}
+								<CodeName name={s.item.name} code={s.item.code} />
 							</CardTitle>
 							<CardDescription>
 								{s.batch_count} mẻ · NSX{" "}

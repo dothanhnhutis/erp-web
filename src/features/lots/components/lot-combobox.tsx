@@ -48,6 +48,7 @@ export function LotCombobox({
 	| "id"
 	| "invalid"
 	| "className"
+	| "compact"
 > & {
 	filter?: Pick<LotListQuery, "item_id" | "has_stock" | "status">;
 	allowedStatuses?: readonly LotStatus[];
@@ -69,7 +70,8 @@ export function LotCombobox({
 				).data.items
 			}
 			getId={(x) => x.id}
-			getLabel={(x) => `${x.lot_code} — ${x.item.code}`}
+			getLabel={(x) => x.lot_code}
+			getCode={(x) => x.item.code}
 			isItemDisabled={(x) =>
 				(!!allowedStatuses && !allowedStatuses.includes(x.status)) ||
 				(!!rejectExpired && x.is_expired) ||
@@ -84,7 +86,7 @@ export function LotCombobox({
 						</span>
 						<StatusBadge status={x.status} map={lotStatusMap} />
 					</span>
-					<span className="truncate text-sm">{x.item.name}</span>
+					<span className="text-sm break-words">{x.item.name}</span>
 					<span className="flex items-center gap-2 text-xs text-muted-foreground">
 						<span className="font-mono">{x.item.code}</span>
 						<span aria-hidden>·</span>

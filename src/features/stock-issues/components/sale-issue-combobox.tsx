@@ -46,7 +46,7 @@ export function SaleIssueCombobox({
 				<span className="flex w-full items-baseline justify-between gap-3">
 					<span className="flex min-w-0 flex-col">
 						<span className="font-mono text-sm">{x.issue_number}</span>
-						<span className="truncate text-xs text-muted-foreground">
+						<span className="text-xs break-words text-muted-foreground">
 							{x.customer?.name ?? "Phiếu cũ chưa gắn khách hàng"}
 						</span>
 					</span>

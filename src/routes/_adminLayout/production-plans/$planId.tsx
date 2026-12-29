@@ -9,6 +9,7 @@ import {
 	AuditTimelineCard,
 	auditEvent,
 } from "#/components/common/audit-timeline";
+import { CodeName } from "#/components/common/code-name";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { DeleteAction } from "#/components/common/delete-action";
 import { ExportButton } from "#/components/common/export-button";
@@ -38,6 +39,7 @@ import { planStatusMap } from "#/features/production-plans/constants";
 import { usePlanMutations } from "#/features/production-plans/hooks";
 import { planDetailQueryOptions } from "#/features/production-plans/queries";
 import { poStatusMap } from "#/features/purchase-orders/constants";
+import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import { formatDate, formatNumber } from "#/lib/format";
 import { runAction } from "#/lib/run-action";
 
@@ -165,9 +167,11 @@ function ProductionPlanDetailPage() {
 												map={poStatusMap}
 											/>
 										</div>
-										<div className="text-xs text-muted-foreground">
-											{po.vendor.code} – {po.vendor.name} · {po.line_count} dòng
-										</div>
+										<CodeName
+											name={po.vendor.name}
+											code={po.vendor.code}
+											note={`${po.line_count} dòng`}
+										/>
 									</Link>
 								))
 							)}
@@ -236,15 +240,7 @@ function PlanLinesCard({ plan }: { plan: ProductionPlanDetail }) {
 							<TableRow key={l.id}>
 								<TableCell>{l.line_no}</TableCell>
 								<TableCell>
-									<div className="font-mono text-sm">{l.item.code}</div>
-									<div className="text-xs text-muted-foreground">
-										{l.item.name}
-									</div>
-									{l.notes && (
-										<div className="text-xs text-muted-foreground">
-											{l.notes}
-										</div>
-									)}
+									<ItemCell item={l.item} notes={l.notes} />
 								</TableCell>
 								<TableCell>
 									<Link

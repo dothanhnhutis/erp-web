@@ -6,13 +6,13 @@ import type {
 	UpdatePoLineInput,
 } from "#/api/purchase-order-api";
 import type { ItemRef } from "#/api/vendor-api";
+import { CodeNameBox } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	TextareaFormField,
 	TextFormField,
 } from "#/components/common/form-fields";
 import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { LastPriceHint } from "#/features/item-prices/components/last-price-hint";
@@ -189,7 +189,7 @@ export function PoLineDialog({
 			{line ? (
 				<Field>
 					<FieldLabel>Hàng hoá</FieldLabel>
-					<Input value={`${line.item.code} — ${line.item.name}`} disabled />
+					<CodeNameBox name={line.item.name} code={line.item.code} />
 				</Field>
 			) : (
 				<form.Field

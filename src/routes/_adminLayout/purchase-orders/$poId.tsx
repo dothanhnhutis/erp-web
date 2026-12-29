@@ -8,6 +8,7 @@ import {
 	RotateCcwIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { PartySummary } from "#/components/common/code-name";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { DeleteAction } from "#/components/common/delete-action";
 import { PageHeader } from "#/components/common/page-header";
@@ -62,13 +63,12 @@ function PurchaseOrderDetailPage() {
 					</span>
 				}
 				description={
-					<span>
-						{po.vendor.code} — {po.vendor.name} · Ngày đặt{" "}
-						{formatDate(po.order_date)} ·{" "}
+					<PartySummary name={po.vendor.name} code={po.vendor.code}>
+						Ngày đặt {formatDate(po.order_date)} ·{" "}
 						<span className="font-medium text-foreground">
 							{formatMoney(po.total_amount, po.currency)}
 						</span>
-					</span>
+					</PartySummary>
 				}
 				actions={
 					<>

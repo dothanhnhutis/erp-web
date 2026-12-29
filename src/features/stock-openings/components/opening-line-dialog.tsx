@@ -6,6 +6,7 @@ import type {
 	UpdateOpeningLineInput,
 } from "#/api/stock-opening-api";
 import type { LotStatus, VendorLotRef } from "#/api/stock-types";
+import { CodeNameBox } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	FormField,
@@ -14,7 +15,6 @@ import {
 	TextFormField,
 } from "#/components/common/form-fields";
 import { Field, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
 import {
 	ItemCombobox,
@@ -184,7 +184,7 @@ export function OpeningLineDialog({
 			{line ? (
 				<Field>
 					<FieldLabel>Hàng hoá</FieldLabel>
-					<Input value={`${line.item.code} — ${line.item.name}`} disabled />
+					<CodeNameBox name={line.item.name} code={line.item.code} />
 				</Field>
 			) : (
 				<form.Field

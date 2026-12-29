@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import * as z from "zod";
 import globalServices from "#/api/global";
 import type { PackageScan } from "#/api/lot-api";
+import { PartySummary } from "#/components/common/code-name";
 import { InfoItem } from "#/components/common/info-item";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -213,7 +214,7 @@ function ScanResult({ data }: { data: PackageScan }) {
 						{lot.is_expired && <Badge variant="destructive">Hết hạn</Badge>}
 					</CardTitle>
 					<CardDescription>
-						{lot.item.code} — {lot.item.name}
+						<PartySummary name={lot.item.name} code={lot.item.code} />
 					</CardDescription>
 				</CardHeader>
 				<CardContent>

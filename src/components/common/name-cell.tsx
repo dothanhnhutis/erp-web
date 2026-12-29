@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { nameFloor } from "#/lib/name-floor";
 import { cn } from "#/lib/utils";
 
 export function NameCell({
@@ -14,8 +15,9 @@ export function NameCell({
 }) {
 	return (
 		<div
+			style={nameFloor(name)}
 			className={cn(
-				"min-w-0 whitespace-normal wrap-break-word md:w-max md:max-w-64",
+				"min-w-0 whitespace-normal wrap-break-word in-[td]:min-w-(--name-floor)",
 				className,
 			)}
 		>

@@ -1,5 +1,6 @@
 import globalServices from "#/api/global";
 import type { ProductionOrder } from "#/api/production-order-api";
+import { CodeName } from "#/components/common/code-name";
 import {
 	EntityCombobox,
 	type EntityComboboxProps,
@@ -51,9 +52,7 @@ export function ProductionOrderCombobox({
 				<span className="flex w-full items-baseline justify-between gap-3">
 					<span className="flex min-w-0 flex-col">
 						<span className="font-mono text-sm">{x.order_number}</span>
-						<span className="truncate text-xs text-muted-foreground">
-							{x.item ? `${x.item.code} — ${x.item.name}` : ""}
-						</span>
+						{x.item && <CodeName name={x.item.name} code={x.item.code} />}
 					</span>
 					<span className="shrink-0 text-xs text-muted-foreground">
 						Mẻ {x.batch_no}

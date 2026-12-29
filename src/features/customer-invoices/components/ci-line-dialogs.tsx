@@ -6,6 +6,7 @@ import type {
 	UpdateCustomerInvoiceLineInput,
 } from "#/api/customer-invoice-api";
 import globalServices from "#/api/global";
+import { CodeName } from "#/components/common/code-name";
 import {
 	EntityCombobox,
 	type EntityComboboxProps,
@@ -154,7 +155,8 @@ function SourceLineCombobox({
 					);
 			}}
 			getId={(x) => x.id}
-			getLabel={(x) => `${x.docNumber} #${x.lineNo} — ${x.itemCode}`}
+			getLabel={(x) => x.itemName}
+			getCode={(x) => `${x.itemCode} · ${x.docNumber} #${x.lineNo}`}
 			isItemDisabled={(x) =>
 				excludeIds.includes(x.id) ||
 				(!!x.currency && x.currency !== invoice.currency)
@@ -162,9 +164,7 @@ function SourceLineCombobox({
 			renderItem={(x) => (
 				<span className="flex w-full items-baseline justify-between gap-3">
 					<span className="flex min-w-0 flex-col">
-						<span className="truncate text-sm">
-							<span className="font-mono">{x.itemCode}</span> — {x.itemName}
-						</span>
+						<CodeName name={x.itemName} code={x.itemCode} />
 						<span className="font-mono text-xs text-muted-foreground">
 							{x.docNumber} #{x.lineNo}
 							{x.orderNumber && ` · ${x.orderNumber}`}
@@ -299,7 +299,11 @@ export function CiGoodsLineDialog({
 			{line ? (
 				<dl className="grid gap-3 rounded-2xl border p-3 text-sm sm:grid-cols-2">
 					<InfoItem label="Hàng hoá">
-						{line.item ? `${line.item.code} — ${line.item.name}` : "—"}
+						{line.item ? (
+							<CodeName name={line.item.name} code={line.item.code} />
+						) : (
+							"—"
+						)}
 					</InfoItem>
 					<InfoItem label={credit ? "Phiếu trả" : "Phiếu xuất"}>
 						<span className="font-mono">

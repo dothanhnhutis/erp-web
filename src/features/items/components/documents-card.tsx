@@ -174,7 +174,7 @@ export function DocumentsCard({ itemId }: { itemId: string }) {
 												<NameCell
 													name={doc.vendor.name}
 													code={doc.vendor.code}
-													className="w-max max-w-48 text-xs md:max-w-48"
+													className="text-xs"
 												/>
 											) : (
 												"—"

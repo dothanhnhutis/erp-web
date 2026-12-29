@@ -6,6 +6,7 @@ import type {
 	PlanMaterial,
 	ProductionPlanDetail,
 } from "#/api/production-plan-api";
+import { CodeName, WRAP_SELECT } from "#/components/common/code-name";
 import { DecimalInput } from "#/components/common/decimal-input";
 import { LoadError } from "#/components/common/load-error";
 import { NameCell } from "#/components/common/name-cell";
@@ -49,6 +50,7 @@ import {
 	formatMoney,
 	formatNumber,
 } from "#/lib/format";
+import { cn } from "#/lib/utils";
 import { planActionMap } from "../constants";
 import { usePlanMutations } from "../hooks";
 import { planRequirementsQueryOptions } from "../queries";
@@ -74,18 +76,18 @@ function Qty({ m, value }: { m: PlanMaterial; value: string }) {
 
 function ItemName({ m }: { m: PlanMaterial }) {
 	return (
-		<div className="min-w-0">
-			<Link
-				to="/items/$itemId"
-				params={{ itemId: m.item.id }}
-				className="font-mono text-sm hover:underline"
-			>
-				{m.item.code}
-			</Link>
-			<div className="max-w-64 truncate text-xs text-muted-foreground">
-				{m.item.name}
-			</div>
-		</div>
+		<NameCell
+			name={
+				<Link
+					to="/items/$itemId"
+					params={{ itemId: m.item.id }}
+					className="font-medium hover:underline"
+				>
+					{m.item.name}
+				</Link>
+			}
+			code={m.item.code}
+		/>
 	);
 }
 
@@ -346,12 +348,12 @@ function BuyTable({
 															}
 															items={m.vendors.map((v) => ({
 																value: v.id,
-																label: `${v.code} – ${v.name}`,
+																label: <CodeName name={v.name} code={v.code} />,
 															}))}
 															disabled={!buyable}
 														>
 															<SelectTrigger
-																className="w-full min-w-56 whitespace-normal data-[size=default]:h-auto data-[size=default]:min-h-8 *:data-[slot=select-value]:line-clamp-none"
+																className={cn(WRAP_SELECT, "min-w-56")}
 																aria-label={`Nhà cung cấp cho ${m.item.code}`}
 															>
 																<SelectValue placeholder="Chọn nhà cung cấp" />
@@ -359,7 +361,7 @@ function BuyTable({
 															<SelectContent className="w-max min-w-(--anchor-width) max-w-(--available-width)">
 																{m.vendors.map((v) => (
 																	<SelectItem key={v.id} value={v.id}>
-																		{v.code} – {v.name}
+																		<CodeName name={v.name} code={v.code} />
 																	</SelectItem>
 																))}
 															</SelectContent>

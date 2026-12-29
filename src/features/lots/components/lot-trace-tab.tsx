@@ -9,6 +9,7 @@ import type {
 	TraceLot,
 	TraceProductionOrder,
 } from "#/api/lot-api";
+import { CodeName } from "#/components/common/code-name";
 import { StatusBadge } from "#/components/common/status-badge";
 import {
 	Card,
@@ -214,10 +215,8 @@ function LotNode({
 						Lô TT {lot.market_lot_code}
 					</span>
 				)}
-				<span className="truncate text-muted-foreground">
-					{lot.item.code} — {lot.item.name}
-				</span>
 			</div>
+			<CodeName className="mt-1" name={lot.item.name} code={lot.item.code} />
 			<div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
 				{usedQty && (
 					<span>
@@ -244,7 +243,7 @@ function LotNode({
 					Mua của{" "}
 					<span className="font-medium">
 						{lot.receipt.vendor
-							? `${lot.receipt.vendor.code} — ${lot.receipt.vendor.name}`
+							? lot.receipt.vendor.name
 							: (lot.receipt.seller_name ?? "—")}
 					</span>
 					{lot.receipt.invoice_no &&

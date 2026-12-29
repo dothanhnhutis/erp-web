@@ -22,6 +22,7 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { usePermission } from "#/features/auth/permissions";
+import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { dec } from "#/lib/decimal";
 import { formatMoney, formatNumber, formatPrice } from "#/lib/format";
@@ -78,24 +79,8 @@ export function SoLinesCard({
 			col.display({
 				id: "item",
 				header: "Hàng hoá",
-				meta: { className: "max-w-72" },
 				cell: ({ row: { original: line } }) => (
-					<>
-						<div className="truncate font-medium" title={line.item.name}>
-							{line.item.name}
-						</div>
-						<div className="font-mono text-xs text-muted-foreground">
-							{line.item.code}
-						</div>
-						{line.notes && (
-							<div
-								className="truncate text-xs text-muted-foreground"
-								title={line.notes}
-							>
-								{line.notes}
-							</div>
-						)}
-					</>
+					<ItemCell item={line.item} notes={line.notes} />
 				),
 			}),
 			col.display({

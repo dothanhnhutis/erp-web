@@ -9,6 +9,7 @@ import type {
 } from "#/api/sales-order-api";
 import type { Currency } from "#/api/types";
 import { CardForm } from "#/components/common/card-form";
+import { CodeName } from "#/components/common/code-name";
 import {
 	FormField,
 	SelectFormField,
@@ -253,7 +254,7 @@ export function SoHeaderForm({
 				items={[
 					{
 						label: "Khách hàng",
-						value: `${so.customer.code} — ${so.customer.name}`,
+						value: <CodeName name={so.customer.name} code={so.customer.code} />,
 					},
 					{ label: "Số đơn của khách", value: so.customer_po_no },
 					{ label: "Ngày đặt hàng", value: formatDate(so.order_date) },

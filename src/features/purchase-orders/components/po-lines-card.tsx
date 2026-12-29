@@ -67,7 +67,6 @@ export function PoLinesCard({ po }: { po: PurchaseOrderDetail }) {
 			col.display({
 				id: "item",
 				header: "Hàng hoá",
-				meta: { className: "max-w-72" },
 				cell: ({ row: { original: line } }) => (
 					<ItemCell item={line.item} notes={line.notes} vendorItem={line} />
 				),

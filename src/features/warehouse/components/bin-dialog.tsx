@@ -1,6 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import * as z from "zod";
 import type { Bin, BinType, Zone } from "#/api/warehouse-api";
+import { CodeNameBox } from "#/components/common/code-name";
 import { DeleteAction } from "#/components/common/delete-action";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
@@ -14,7 +15,6 @@ import {
 	FieldError,
 	FieldLabel,
 } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { applyServerErrors, toFieldErrors } from "#/lib/form-errors";
@@ -118,9 +118,9 @@ export function BinDialog({
 			{bin ? (
 				<Field>
 					<FieldLabel>Khu vực</FieldLabel>
-					<Input
-						value={`${bin.location.code} / ${bin.zone.code} — ${bin.zone.name}`}
-						disabled
+					<CodeNameBox
+						name={bin.zone.name}
+						code={`${bin.location.code}/${bin.zone.code}`}
 					/>
 					<FieldDescription>
 						Vị trí không chuyển được sang khu vực khác.

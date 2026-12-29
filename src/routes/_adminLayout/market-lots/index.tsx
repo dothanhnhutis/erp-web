@@ -8,6 +8,7 @@ import {
 	DataTable,
 } from "#/components/common/data-table";
 import { DateRangeFilter } from "#/components/common/date-range-filter";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { requirePermission } from "#/features/auth/guards";
@@ -53,12 +54,7 @@ const columns = col.columns([
 		id: "item",
 		header: "Hàng hoá",
 		cell: ({ row: { original: s } }) => (
-			<div className="min-w-0 max-w-64">
-				<div className="truncate">{s.item.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{s.item.code}
-				</div>
-			</div>
+			<NameCell name={s.item.name} code={s.item.code} />
 		),
 	}),
 	col.accessor("batch_count", {

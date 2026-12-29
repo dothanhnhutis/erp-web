@@ -9,6 +9,7 @@ import type {
 } from "#/api/stock-transfer-api";
 import type { StockBin } from "#/api/stock-types";
 import { CardForm } from "#/components/common/card-form";
+import { CodeName } from "#/components/common/code-name";
 import {
 	FormField,
 	TextareaFormField,
@@ -329,9 +330,11 @@ export function TransferHeaderForm({
 																		map={lotStatusMap}
 																	/>
 																</span>
-																<span className="block truncate text-xs text-muted-foreground">
-																	{row.lot.item.code} — {row.lot.item.name}
-																</span>
+																<CodeName
+																	className="text-sm"
+																	name={row.lot.item.name}
+																	code={row.lot.item.code}
+																/>
 															</span>
 															<span className="flex shrink-0 flex-col items-end gap-1 text-xs">
 																<span className="font-mono">

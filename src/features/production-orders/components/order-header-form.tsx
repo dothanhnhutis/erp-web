@@ -8,6 +8,7 @@ import type {
 	UpdateProductionOrderInput,
 } from "#/api/production-order-api";
 import { CardForm } from "#/components/common/card-form";
+import { CodeName } from "#/components/common/code-name";
 import {
 	FormField,
 	TextareaFormField,
@@ -185,7 +186,7 @@ export function OrderHeaderForm({
 					items={[
 						{
 							label: "Hàng ra",
-							value: `${order.item.code} — ${order.item.name}`,
+							value: <CodeName name={order.item.name} code={order.item.code} />,
 						},
 						{ label: "Công thức", value: `v${order.bom_version}` },
 						{ label: "Số lô ra", value: order.batch_no },

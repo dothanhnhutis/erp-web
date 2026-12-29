@@ -1,4 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import { CodeName } from "#/components/common/code-name";
 import { Checkbox } from "#/components/ui/checkbox";
 import { Skeleton } from "#/components/ui/skeleton";
 import { getErrorMessage } from "#/lib/form-errors";
@@ -110,14 +111,11 @@ export function PickLinesChecklist({
 												}
 											/>
 											<span className="min-w-0 flex-1 text-sm">
-												<span className="block truncate">
-													<span className="font-mono">{line.itemCode}</span> —{" "}
-													{line.itemName}
-												</span>
-												<span className="block font-mono text-xs text-muted-foreground">
-													#{line.lineNo}
-													{line.lotCode && ` · lô ${line.lotCode}`}
-												</span>
+												<CodeName
+													name={line.itemName}
+													code={line.itemCode}
+													note={`dòng ${line.lineNo}${line.lotCode ? ` · lô ${line.lotCode}` : ""}`}
+												/>
 											</span>
 											<span className="shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground">
 												Còn {formatNumber(line.remainingQty)} {line.uomCode}

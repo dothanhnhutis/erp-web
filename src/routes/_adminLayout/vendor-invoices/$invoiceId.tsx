@@ -2,6 +2,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import globalServices from "#/api/global";
 import { AttachmentCard } from "#/components/common/attachment-card";
+import { PartySummary } from "#/components/common/code-name";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { buttonVariants } from "#/components/ui/button";
@@ -71,14 +72,13 @@ function VendorInvoiceDetailPage() {
 					</span>
 				}
 				description={
-					<span>
-						{invoice.vendor.code} — {invoice.vendor.name} · HĐ{" "}
-						<span className="font-mono">{invoiceNo}</span> ngày{" "}
+					<PartySummary name={invoice.vendor.name} code={invoice.vendor.code}>
+						HĐ <span className="font-mono">{invoiceNo}</span> ngày{" "}
 						{formatDate(invoice.invoice_date)} ·{" "}
 						<span className="font-medium text-foreground">
 							{formatMoney(invoice.total_amount, invoice.currency)}
 						</span>
-					</span>
+					</PartySummary>
 				}
 				actions={
 					<ViActions

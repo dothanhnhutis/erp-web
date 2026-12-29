@@ -2,6 +2,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MegaphoneIcon } from "lucide-react";
 import * as z from "zod";
+import { PartySummary } from "#/components/common/code-name";
 import { PageHeader } from "#/components/common/page-header";
 import { WarningBox } from "#/components/common/warning-box";
 import { Badge } from "#/components/ui/badge";
@@ -62,7 +63,11 @@ function LotDetailPage() {
 						<LotFlags lot={lot} />
 					</span>
 				}
-				description={`${lot.item.code} — ${lot.item.name} · Tồn ${formatNumber(lot.qty_base)} ${lot.item.base_uom_code}`}
+				description={
+					<PartySummary name={lot.item.name} code={lot.item.code}>
+						Tồn {formatNumber(lot.qty_base)} {lot.item.base_uom_code}
+					</PartySummary>
+				}
 				actions={
 					<>
 						<Link

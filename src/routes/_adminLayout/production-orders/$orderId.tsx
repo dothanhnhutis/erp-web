@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import * as z from "zod";
+import { PartySummary } from "#/components/common/code-name";
 import { PageHeader } from "#/components/common/page-header";
 import { RichTextView } from "#/components/common/rich-text/rich-text-view";
 import { SCROLL_TABS_LIST } from "#/components/common/scroll-tabs";
@@ -95,8 +96,7 @@ function ProductionOrderDetailPage() {
 					</span>
 				}
 				description={
-					<span>
-						{order.item.code} — {order.item.name} ·{" "}
+					<PartySummary name={order.item.name} code={order.item.code}>
 						{productionTypeLabels[order.production_type]} · lô ra{" "}
 						<span className="font-mono">{order.batch_no}</span> ·{" "}
 						{formatNumber(order.planned_qty)} {order.uom_code} ·{" "}
@@ -113,7 +113,7 @@ function ProductionOrderDetailPage() {
 						) : (
 							`v${order.bom_version}`
 						)}
-					</span>
+					</PartySummary>
 				}
 				actions={
 					<OrderActions

@@ -10,6 +10,7 @@ import type {
 } from "#/api/stock-issue-api";
 import type { IssueType, VendorRef } from "#/api/stock-types";
 import { CardForm } from "#/components/common/card-form";
+import { CodeName } from "#/components/common/code-name";
 import {
 	FormField,
 	SelectFormField,
@@ -297,11 +298,18 @@ export function IssueHeaderForm({
 					},
 					issue.vendor && {
 						label: "Nhà cung cấp",
-						value: `${issue.vendor.code} — ${issue.vendor.name}`,
+						value: (
+							<CodeName name={issue.vendor.name} code={issue.vendor.code} />
+						),
 					},
 					issue.customer && {
 						label: "Khách hàng",
-						value: <CustomerLink customer={issue.customer} />,
+						value: (
+							<CodeName
+								name={<CustomerLink customer={issue.customer} />}
+								code={issue.customer.code}
+							/>
+						),
 					},
 					issue.sales_order && {
 						label: "Đơn bán",

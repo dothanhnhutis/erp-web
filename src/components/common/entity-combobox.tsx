@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useState } from "react";
+import { CodeName } from "#/components/common/code-name";
 import {
 	Combobox,
 	ComboboxContent,
@@ -20,6 +21,8 @@ export type EntityComboboxProps<T> = {
 	queryFn: (search: string) => Promise<T[]>;
 	getId: (item: T) => string;
 	getLabel: (item: T) => string;
+	getCode?: (item: T) => string;
+	compact?: boolean;
 	renderItem?: (item: T) => React.ReactNode;
 	isItemDisabled?: (item: T) => boolean;
 	placeholder?: string;
@@ -38,6 +41,8 @@ export function EntityCombobox<T>({
 	queryFn,
 	getId,
 	getLabel,
+	getCode,
+	compact,
 	renderItem,
 	isItemDisabled,
 	placeholder = "Chọn...",
@@ -59,6 +64,10 @@ export function EntityCombobox<T>({
 		placeholderData: keepPreviousData,
 		staleTime: 30_000,
 	});
+
+	const code = value !== null ? getCode?.(value) : undefined;
+	const stacked = value !== null && !!code && !compact;
+	const label = value !== null ? getLabel(value) : undefined;
 
 	return (
 		<Combobox<T>
@@ -84,8 +93,29 @@ export function EntityCombobox<T>({
 				showClear={clearable && value !== null}
 				aria-invalid={invalid || undefined}
 				disabled={disabled}
-				className={cn("w-full", className)}
-			/>
+				title={code ? `${label} (${code})` : label}
+				className={cn(
+					"w-full",
+					stacked && [
+						"h-auto min-h-8",
+						"[&>input]:absolute [&>input]:inset-0 [&>input]:h-full [&>input]:pr-9",
+						!open && "[&>input]:opacity-0!",
+					],
+					className,
+				)}
+			>
+				{stacked && (
+					<CodeName
+						name={label}
+						code={code}
+						className={cn(
+							"pointer-events-none flex-1 py-1.5 pl-2.5 text-base md:text-sm",
+							open && "invisible",
+							disabled && "opacity-50",
+						)}
+					/>
+				)}
+			</ComboboxInput>
 			<ComboboxContent className={cn("min-w-72", contentClassName)}>
 				<ComboboxEmpty>
 					{query.isFetching
@@ -124,7 +154,7 @@ export function CodeNameItem({
 }) {
 	return (
 		<span className="flex min-w-0 flex-1 flex-col">
-			<span className="line-clamp-2 break-words">{name}</span>
+			<span className="break-words">{name}</span>
 			<span className="text-xs text-muted-foreground">
 				<span className="font-mono">{code}</span>
 				{meta && <> · {meta}</>}

@@ -8,6 +8,7 @@ import type {
 	DossierMissing,
 	ProductionDossier,
 } from "#/api/production-order-api";
+import { PartySummary } from "#/components/common/code-name";
 import { ExportButton } from "#/components/common/export-button";
 import { LoadError } from "#/components/common/load-error";
 import { WarningBox } from "#/components/common/warning-box";
@@ -158,20 +159,21 @@ function BatchCard({
 					)}
 				</CardTitle>
 				<CardDescription className="break-words">
-					{order.item.code} — {order.item.name} ·{" "}
-					{productionTypeLabels[order.production_type]} ·{" "}
-					{isCurrent ? (
-						"lệnh đang xem"
-					) : (
-						<Link
-							to="/production-orders/$orderId"
-							params={{ orderId: order.id }}
-							search={{ tab: "dossier" }}
-							className="font-mono hover:underline"
-						>
-							{order.order_number}
-						</Link>
-					)}
+					<PartySummary name={order.item.name} code={order.item.code}>
+						{productionTypeLabels[order.production_type]} ·{" "}
+						{isCurrent ? (
+							"lệnh đang xem"
+						) : (
+							<Link
+								to="/production-orders/$orderId"
+								params={{ orderId: order.id }}
+								search={{ tab: "dossier" }}
+								className="font-mono hover:underline"
+							>
+								{order.order_number}
+							</Link>
+						)}
+					</PartySummary>
 				</CardDescription>
 			</CardHeader>
 			<CardContent>

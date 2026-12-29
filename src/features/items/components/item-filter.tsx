@@ -32,6 +32,7 @@ export function ItemFilter({
 			}}
 			placeholder={placeholder}
 			clearable
+			compact
 			className={className}
 		/>
 	);

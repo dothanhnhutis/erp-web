@@ -22,6 +22,7 @@ export function VendorFilter({
 			activeOnly={false}
 			placeholder="Tất cả NCC"
 			clearable
+			compact
 			className={className}
 		/>
 	);

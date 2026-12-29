@@ -4,6 +4,7 @@ import { PlusIcon, Trash2Icon } from "lucide-react";
 import * as z from "zod";
 import type { ProductionOrderDetail } from "#/api/production-order-api";
 import type { ItemRef, LotSummary, StockBin } from "#/api/stock-types";
+import { CodeName, WRAP_SELECT } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	CellField,
@@ -252,12 +253,18 @@ export function ReturnDialog({
 													onValueChange={(v) => field.handleChange(v ?? "")}
 													items={sources.map((s) => ({
 														value: s.key,
-														label: `${s.item.code} · ${s.lot.lot_code}`,
+														label: (
+															<CodeName
+																name={s.item.name}
+																code={s.item.code}
+																note={`lô ${s.lot.lot_code}`}
+															/>
+														),
 													}))}
 												>
 													<SelectTrigger
 														id={field.name}
-														className="w-full"
+														className={WRAP_SELECT}
 														aria-invalid={field.state.meta.errors.length > 0}
 													>
 														<SelectValue placeholder="Chọn lô đã xuất..." />
@@ -266,12 +273,11 @@ export function ReturnDialog({
 														{sources.map((s) => (
 															<SelectItem key={s.key} value={s.key}>
 																<span className="flex flex-col">
-																	<span>
-																		{s.item.code} ·{" "}
-																		<span className="font-mono">
-																			{s.lot.lot_code}
-																		</span>
-																	</span>
+																	<CodeName
+																		name={s.item.name}
+																		code={s.item.code}
+																		note={`lô ${s.lot.lot_code}`}
+																	/>
 																	<span className="text-xs text-muted-foreground">
 																		còn trả được {formatNumber(s.remaining)}{" "}
 																		{s.item.base_uom_code}

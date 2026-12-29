@@ -1,6 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import * as z from "zod";
 import type { Location, Zone, ZoneType } from "#/api/warehouse-api";
+import { CodeNameBox } from "#/components/common/code-name";
 import { DeleteAction } from "#/components/common/delete-action";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
@@ -14,7 +15,6 @@ import {
 	FieldError,
 	FieldLabel,
 } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { applyServerErrors, toFieldErrors } from "#/lib/form-errors";
@@ -123,10 +123,7 @@ export function ZoneDialog({
 			{zone ? (
 				<Field>
 					<FieldLabel>Kho</FieldLabel>
-					<Input
-						value={`${zone.location.code} — ${zone.location.name}`}
-						disabled
-					/>
+					<CodeNameBox name={zone.location.name} code={zone.location.code} />
 					<FieldDescription>
 						Khu vực không chuyển được sang kho khác.
 					</FieldDescription>

@@ -46,7 +46,8 @@ export function VendorItemCombobox({
 				}))
 			}
 			getId={(x) => x.id}
-			getLabel={(x) => `${x.code} — ${x.name}`}
+			getLabel={(x) => x.name}
+			getCode={(x) => x.code}
 			renderItem={(x) => (
 				<CodeNameItem
 					code={x.code}

@@ -6,6 +6,7 @@ import {
 	auditEvent,
 	documentEvents,
 } from "#/components/common/audit-timeline";
+import { PartySummary } from "#/components/common/code-name";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { WarningBox } from "#/components/common/warning-box";
@@ -44,13 +45,12 @@ function VendorPaymentDetailPage() {
 					</span>
 				}
 				description={
-					<span>
-						{payment.vendor.code} — {payment.vendor.name} · ngày{" "}
-						{formatDate(payment.payment_date)} ·{" "}
+					<PartySummary name={payment.vendor.name} code={payment.vendor.code}>
+						ngày {formatDate(payment.payment_date)} ·{" "}
 						<span className="font-medium text-foreground">
 							{formatMoney(payment.amount, payment.currency)}
 						</span>
-					</span>
+					</PartySummary>
 				}
 				actions={<VpActions payment={payment} dirty={dirty} />}
 			/>

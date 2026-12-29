@@ -1,10 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import * as z from "zod";
 import type { VendorItem } from "#/api/vendor-api";
+import { CodeNameBox } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import { TextFormField } from "#/components/common/form-fields";
 import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
 import {
 	ItemCombobox,
@@ -93,7 +93,7 @@ export function VendorItemDialog({
 			{row ? (
 				<Field>
 					<FieldLabel>Hàng hoá</FieldLabel>
-					<Input value={`${row.item.code} — ${row.item.name}`} disabled />
+					<CodeNameBox name={row.item.name} code={row.item.code} />
 				</Field>
 			) : (
 				<form.Field name="item">

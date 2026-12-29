@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { CostConsumption } from "#/api/vendor-invoice-api";
+import { CodeName, PartySummary } from "#/components/common/code-name";
 import {
 	createDataTableColumns,
 	DataTable,
@@ -106,7 +107,11 @@ function CostAdjustmentDetailPage() {
 						)}
 					</span>
 				}
-				description={`${adj.item.code} — ${adj.item.name} · ${formatDateTime(adj.adjusted_at)}`}
+				description={
+					<PartySummary name={adj.item.name} code={adj.item.code}>
+						{formatDateTime(adj.adjusted_at)}
+					</PartySummary>
+				}
 			/>
 
 			<Card>
@@ -127,12 +132,15 @@ function CostAdjustmentDetailPage() {
 							) : (
 								<span className="font-mono">{adj.invoice.invoice_number}</span>
 							)}
-							<div className="text-xs text-muted-foreground">
-								{adj.invoice.vendor.code} — {adj.invoice.vendor.name} · HĐ{" "}
-								{adj.invoice.series
-									? `${adj.invoice.series} · ${adj.invoice.number}`
-									: adj.invoice.number}
-							</div>
+							<CodeName
+								name={adj.invoice.vendor.name}
+								code={adj.invoice.vendor.code}
+								note={`HĐ ${
+									adj.invoice.series
+										? `${adj.invoice.series} · ${adj.invoice.number}`
+										: adj.invoice.number
+								}`}
+							/>
 						</InfoItem>
 						<InfoItem label="Người thực hiện">
 							{adj.created_by.username ?? adj.created_by.email}

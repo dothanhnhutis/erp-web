@@ -4,6 +4,7 @@ import { ClipboardListIcon } from "lucide-react";
 import * as z from "zod";
 import globalServices from "#/api/global";
 import type { StockCardQuery } from "#/api/stock-api";
+import { CodeName } from "#/components/common/code-name";
 import { DataTable } from "#/components/common/data-table";
 import { ExportButton } from "#/components/common/export-button";
 import { PageHeader } from "#/components/common/page-header";
@@ -153,7 +154,7 @@ function StockCardPage() {
 										params={{ itemId: item.id }}
 										className="hover:underline"
 									>
-										{item.code} — {item.name}
+										<CodeName name={item.name} code={item.code} />
 									</Link>
 								) : (
 									"Thẻ kho"

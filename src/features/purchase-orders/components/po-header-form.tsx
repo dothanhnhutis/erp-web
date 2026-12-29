@@ -8,6 +8,7 @@ import type {
 import type { Currency } from "#/api/types";
 import type { VendorRef } from "#/api/vendor-api";
 import { CardForm } from "#/components/common/card-form";
+import { CodeName } from "#/components/common/code-name";
 import {
 	SelectFormField,
 	TextareaFormField,
@@ -192,7 +193,7 @@ export function PoHeaderForm({ po }: { po?: PurchaseOrderDetail }) {
 				items={[
 					{
 						label: "Nhà cung cấp",
-						value: `${po.vendor.code} — ${po.vendor.name}`,
+						value: <CodeName name={po.vendor.name} code={po.vendor.code} />,
 					},
 					{ label: "Ngày đặt hàng", value: formatDate(po.order_date) },
 					{

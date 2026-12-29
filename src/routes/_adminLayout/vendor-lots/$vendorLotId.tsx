@@ -4,6 +4,7 @@ import { PencilIcon } from "lucide-react";
 import globalServices from "#/api/global";
 import type { Lot } from "#/api/lot-api";
 import { AttachmentCard } from "#/components/common/attachment-card";
+import { CodeName, PartySummary } from "#/components/common/code-name";
 import {
 	createDataTableColumns,
 	DataTable,
@@ -99,7 +100,9 @@ function VendorLotDetailPage() {
 						)}
 					</span>
 				}
-				description={`${vendorLot.item.code} — ${vendorLot.item.name}`}
+				description={
+					<PartySummary name={vendorLot.item.name} code={vendorLot.item.code} />
+				}
 				actions={
 					canEdit && (
 						<>
@@ -137,12 +140,16 @@ function VendorLotDetailPage() {
 						<CardContent>
 							<dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
 								<InfoItem label="Hàng hoá">
-									{vendorLot.item.code} — {vendorLot.item.name}
+									<CodeName
+										name={vendorLot.item.name}
+										code={vendorLot.item.code}
+									/>
 								</InfoItem>
 								<InfoItem label="Nhà cung cấp">
-									{vendorLot.vendor
-										? `${vendorLot.vendor.code} — ${vendorLot.vendor.name}`
-										: "Không có (mua lẻ)"}
+									<CodeName
+										name={vendorLot.vendor?.name ?? "Không có (mua lẻ)"}
+										code={vendorLot.vendor?.code}
+									/>
 								</InfoItem>
 								<InfoItem label="Tên trên COA">
 									{vendorLot.coa_name ?? (

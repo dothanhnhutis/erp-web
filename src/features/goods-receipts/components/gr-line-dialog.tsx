@@ -13,6 +13,11 @@ import type {
 import type { PurchaseOrderLine } from "#/api/purchase-order-api";
 import type { NewVendorLotInput, VendorLotRef } from "#/api/stock-types";
 import type { ItemRef } from "#/api/vendor-api";
+import {
+	CodeName,
+	CodeNameBox,
+	WRAP_SELECT,
+} from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	CheckboxFormField,
@@ -26,7 +31,6 @@ import {
 	PartialDateModeToggle,
 } from "#/components/common/partial-date-input";
 import { Field, FieldDescription, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -384,13 +388,13 @@ export function GrLineDialog({
 			{line ? (
 				<Field>
 					<FieldLabel>Hàng hoá</FieldLabel>
-					<Input
-						value={`${line.item.code} — ${line.item.name}${
-							line.po_line
-								? ` (${line.po_line.po_number} dòng ${line.po_line.line_no})`
-								: ""
-						}`}
-						disabled
+					<CodeNameBox
+						name={line.item.name}
+						code={line.item.code}
+						note={
+							line.po_line &&
+							`${line.po_line.po_number} dòng ${line.po_line.line_no}`
+						}
 					/>
 				</Field>
 			) : poMode ? (
@@ -466,11 +470,17 @@ export function GrLineDialog({
 									}
 									items={poLines.map((l) => ({
 										value: l.id,
-										label: `${l.line_no}. ${l.item.code} — ${l.item.name}`,
+										label: (
+											<CodeName
+												name={l.item.name}
+												code={l.item.code}
+												note={`dòng ${l.line_no}`}
+											/>
+										),
 									}))}
 									disabled={!poId}
 								>
-									<SelectTrigger id={field.name} className="w-full">
+									<SelectTrigger id={field.name} className={WRAP_SELECT}>
 										<SelectValue
 											placeholder={
 												!poId
@@ -489,9 +499,11 @@ export function GrLineDialog({
 												disabled={dec.sign(poLineRemaining(l)) <= 0}
 											>
 												<span className="flex w-full flex-col">
-													<span>
-														{l.line_no}. {l.item.code} — {l.item.name}
-													</span>
+													<CodeName
+														name={l.item.name}
+														code={l.item.code}
+														note={`dòng ${l.line_no}`}
+													/>
 													<span className="text-xs text-muted-foreground">
 														Đặt {formatNumber(l.ordered_qty)} {l.uom_code} · còn{" "}
 														{formatNumber(dec.positive(poLineRemaining(l)))}{" "}

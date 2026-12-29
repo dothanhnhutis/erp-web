@@ -1,5 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import type React from "react";
+import { WRAP_SELECT } from "#/components/common/code-name";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
 	Field,
@@ -261,7 +262,9 @@ export function SelectFormField<V extends string>({
 	disabled,
 	...base
 }: BaseProps & {
-	options: readonly SelectOption<V>[];
+	options: readonly (Omit<SelectOption<V>, "label"> & {
+		label: React.ReactNode;
+	})[];
 	placeholder?: string;
 	disabled?: boolean;
 }) {
@@ -276,7 +279,7 @@ export function SelectFormField<V extends string>({
 			>
 				<SelectTrigger
 					id={field.name}
-					className="w-full"
+					className={WRAP_SELECT}
 					aria-invalid={field.state.meta.errors.length > 0}
 					onBlur={field.handleBlur}
 				>

@@ -7,6 +7,7 @@ import type {
 	ReturnableLine,
 	UpdateReturnLineInput,
 } from "#/api/customer-return-api";
+import { CodeName } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	FormField,
@@ -161,8 +162,14 @@ export function ReturnLineDialog({
 							disabled={!!line}
 							options={choices.map(({ line: l, remaining }) => ({
 								value: l.issue_line_id,
-								label: `#${l.line_no} ${l.item.code} · lô ${l.lot.lot_code}`,
-								description: `${l.item.name} · còn giữ ${formatNumber(remaining)} ${l.item.base_uom_code}`,
+								label: (
+									<CodeName
+										name={l.item.name}
+										code={l.item.code}
+										note={`lô ${l.lot.lot_code} · dòng ${l.line_no}`}
+									/>
+								),
+								description: `Còn giữ ${formatNumber(remaining)} ${l.item.base_uom_code}`,
 							}))}
 						/>
 					)}

@@ -1,5 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { PartySummary } from "#/components/common/code-name";
 import { LoadError } from "#/components/common/load-error";
 import { PageHeader } from "#/components/common/page-header";
 import { Skeleton } from "#/components/ui/skeleton";
@@ -39,7 +40,12 @@ function LotRecallPage() {
 						Thu hồi lô <span className="font-mono">{lot.lot_code}</span>
 					</span>
 				}
-				description={`${lot.item.code} — ${lot.item.name}. Khách đã nhận hàng từ lô này và từ mọi lô làm ra từ nó.`}
+				description={
+					<>
+						<PartySummary name={lot.item.name} code={lot.item.code} />
+						<div>Khách đã nhận hàng từ lô này và từ mọi lô làm ra từ nó.</div>
+					</>
+				}
 			/>
 			{recall.isPending ? (
 				<Skeleton className="h-40 w-full rounded-2xl" />

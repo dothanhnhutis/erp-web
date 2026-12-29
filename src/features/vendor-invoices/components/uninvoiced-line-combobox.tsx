@@ -1,5 +1,6 @@
 import globalServices from "#/api/global";
 import type { UninvoicedLine } from "#/api/vendor-invoice-api";
+import { CodeName } from "#/components/common/code-name";
 import {
 	EntityCombobox,
 	type EntityComboboxProps,
@@ -35,16 +36,15 @@ export function UninvoicedLineCombobox({
 				).data.items
 			}
 			getId={(x) => x.gr_line_id}
-			getLabel={(x) => `${x.gr_number} #${x.line_no} — ${x.item.code}`}
+			getLabel={(x) => x.item.name}
+			getCode={(x) => `${x.item.code} · ${x.gr_number} #${x.line_no}`}
 			isItemDisabled={(x) =>
 				excludeIds.includes(x.gr_line_id) || x.currency !== currency
 			}
 			renderItem={(x) => (
 				<span className="flex w-full items-baseline justify-between gap-3">
 					<span className="flex min-w-0 flex-col">
-						<span className="truncate text-sm">
-							<span className="font-mono">{x.item.code}</span> — {x.item.name}
-						</span>
+						<CodeName name={x.item.name} code={x.item.code} />
 						<span className="font-mono text-xs text-muted-foreground">
 							{x.gr_number} #{x.line_no} · {x.po_number}
 							{x.lot_code && ` · ${x.lot_code}`}

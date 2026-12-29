@@ -115,13 +115,8 @@ export function CiLinesCard({ invoice }: { invoice: CustomerInvoiceDetail }) {
 							<SourceRef line={line} />
 						</div>
 					) : (
-						<div className="min-w-0 max-w-72">
-							<div
-								className="truncate font-medium"
-								title={line.description ?? ""}
-							>
-								{line.description}
-							</div>
+						<div className="min-w-0 whitespace-normal wrap-break-word">
+							<div className="font-medium">{line.description}</div>
 							<Badge variant="outline" className="mt-0.5">
 								{ciLineTypeLabels[line.line_type]}
 							</Badge>

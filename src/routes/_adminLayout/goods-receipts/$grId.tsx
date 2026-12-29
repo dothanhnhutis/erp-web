@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import globalServices from "#/api/global";
 import { AttachmentCard } from "#/components/common/attachment-card";
+import { PartySummary } from "#/components/common/code-name";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
@@ -42,9 +43,6 @@ function GoodsReceiptDetailPage() {
 		useGrMutations(gr.id);
 
 	const { isBasic } = useOperationMode();
-	const partyName = gr.vendor
-		? `${gr.vendor.code} — ${gr.vendor.name}`
-		: (gr.seller_name ?? "Mua lẻ");
 	const missingInvoice =
 		gr.source_type === "DIRECT" && (!gr.invoice_no || !gr.invoice_date);
 	const postBlockedReason =
@@ -75,13 +73,16 @@ function GoodsReceiptDetailPage() {
 					</span>
 				}
 				description={
-					<span>
-						{grSourceLabels[gr.source_type]} · {partyName} · Nhận{" "}
+					<PartySummary
+						name={gr.vendor?.name ?? gr.seller_name ?? "Mua lẻ"}
+						code={gr.vendor?.code}
+					>
+						{grSourceLabels[gr.source_type]} · Nhận{" "}
 						{formatDateTime(gr.received_at)} ·{" "}
 						<span className="font-medium text-foreground">
 							{formatMoney(gr.total_amount_vnd, "VND")}
 						</span>
-					</span>
+					</PartySummary>
 				}
 				actions={
 					<StockDocActions

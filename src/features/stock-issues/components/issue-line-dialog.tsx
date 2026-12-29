@@ -14,6 +14,11 @@ import type {
 	UpdateIssueLineInput,
 } from "#/api/stock-issue-api";
 import type { Location } from "#/api/warehouse-api";
+import {
+	CodeName,
+	CodeNameBox,
+	WRAP_SELECT,
+} from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	FormField,
@@ -356,7 +361,7 @@ export function IssueLineDialog({
 				<div className="grid gap-4 sm:grid-cols-2">
 					<Field>
 						<FieldLabel>Hàng hoá</FieldLabel>
-						<Input value={`${line.item.code} — ${line.item.name}`} disabled />
+						<CodeNameBox name={line.item.name} code={line.item.code} />
 					</Field>
 					<Field>
 						<FieldLabel>Lô / vị trí</FieldLabel>
@@ -405,25 +410,22 @@ export function IssueLineDialog({
 										onValueChange={(next) => field.handleChange(next ?? "")}
 										items={materials.map((m) => ({
 											value: m.id,
-											label: `${m.item.code} — ${m.item.name}`,
+											label: <CodeName name={m.item.name} code={m.item.code} />,
 										}))}
 										disabled={materials.length === 0}
 									>
-										<SelectTrigger id={field.name} className="w-full">
+										<SelectTrigger id={field.name} className={WRAP_SELECT}>
 											<SelectValue placeholder="Chọn dòng định mức..." />
 										</SelectTrigger>
 										<SelectContent>
 											{materials.map((m) => (
 												<SelectItem key={m.id} value={m.id}>
 													<span className="flex w-full items-baseline justify-between gap-4">
-														<span className="min-w-0 truncate">
-															{m.phase_code && (
-																<span className="text-muted-foreground">
-																	[{m.phase_code}]{" "}
-																</span>
-															)}
-															{m.item.code} — {m.item.name}
-														</span>
+														<CodeName
+															name={m.item.name}
+															code={m.item.code}
+															note={m.phase_code && `pha ${m.phase_code}`}
+														/>
 														<span className="shrink-0 text-xs text-muted-foreground">
 															còn {formatNumber(m.remaining_qty_base)}{" "}
 															{m.item.base_uom_code}
@@ -467,13 +469,19 @@ export function IssueLineDialog({
 										onValueChange={(next) => field.handleChange(next ?? "")}
 										items={soLines.map((l) => ({
 											value: l.id,
-											label: `#${l.line_no} ${l.item.code} — ${l.item.name}`,
+											label: (
+												<CodeName
+													name={l.item.name}
+													code={l.item.code}
+													note={`dòng ${l.line_no}`}
+												/>
+											),
 										}))}
 										disabled={soLines.length === 0}
 									>
 										<SelectTrigger
 											id={field.name}
-											className="w-full"
+											className={WRAP_SELECT}
 											aria-invalid={
 												field.state.meta.errors.length > 0 || undefined
 											}
@@ -484,9 +492,11 @@ export function IssueLineDialog({
 											{soLines.map((l) => (
 												<SelectItem key={l.id} value={l.id}>
 													<span className="flex w-full items-baseline justify-between gap-4">
-														<span className="min-w-0 truncate">
-															#{l.line_no} {l.item.code} — {l.item.name}
-														</span>
+														<CodeName
+															name={l.item.name}
+															code={l.item.code}
+															note={`dòng ${l.line_no}`}
+														/>
 														<span className="shrink-0 text-xs text-muted-foreground">
 															còn{" "}
 															{formatNumber(remainingToDeliver(l, issue.lines))}{" "}

@@ -27,6 +27,7 @@ import {
 	VAT_LIMIT,
 } from "#/features/purchase-orders/constants";
 import { useCreatePo } from "#/features/purchase-orders/hooks";
+import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import { VendorCombobox } from "#/features/vendors/components/vendor-combobox";
 import { vendorsListQueryOptions } from "#/features/vendors/queries";
 import { dec } from "#/lib/decimal";
@@ -314,10 +315,7 @@ export function CreatePoDialog({
 												</form.Field>
 											</TableCell>
 											<TableCell>
-												<div className="font-medium">{row.item.name}</div>
-												<div className="font-mono text-xs text-muted-foreground">
-													{row.item.code}
-												</div>
+												<ItemCell item={row.item} />
 												{supplied === false && (
 													<div className="text-xs text-destructive">
 														Không có trong danh sách hàng của NCC này

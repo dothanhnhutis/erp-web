@@ -71,12 +71,7 @@ const columns = col.columns([
 		header: "Hàng hoá",
 		enableSorting: true,
 		cell: ({ row: { original: v } }) => (
-			<div className="min-w-0">
-				<div className="truncate">{v.item.name}</div>
-				<div className="font-mono text-xs text-muted-foreground">
-					{v.item.code}
-				</div>
-			</div>
+			<NameCell name={v.item.name} code={v.item.code} />
 		),
 	}),
 	col.display({

@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import * as z from "zod";
 import type { CustomerInvoiceDetail } from "#/api/customer-invoice-api";
 import { CardForm } from "#/components/common/card-form";
+import { CodeName } from "#/components/common/code-name";
 import {
 	FormField,
 	TextareaFormField,
@@ -118,7 +119,12 @@ export function CiCreditForm({
 							items={[
 								{
 									label: "Khách hàng",
-									value: `${original.customer.code} — ${original.customer.name}`,
+									value: (
+										<CodeName
+											name={original.customer.name}
+											code={original.customer.code}
+										/>
+									),
 								},
 								{
 									label: "Hoá đơn gốc",

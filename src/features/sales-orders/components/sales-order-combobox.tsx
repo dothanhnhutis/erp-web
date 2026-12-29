@@ -49,7 +49,7 @@ export function SalesOrderCombobox({
 				<span className="flex w-full items-baseline justify-between gap-3">
 					<span className="flex min-w-0 flex-col">
 						<span className="font-mono text-sm">{x.so_number}</span>
-						<span className="truncate text-xs text-muted-foreground">
+						<span className="text-xs break-words text-muted-foreground">
 							{x.customer?.name}
 						</span>
 					</span>

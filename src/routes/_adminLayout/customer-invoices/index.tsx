@@ -408,11 +408,9 @@ const lineColumns = lineCol.columns([
 		id: "item",
 		header: "Hàng hoá",
 		cell: ({ row: { original: l } }) => (
-			<div className="max-w-64 min-w-0">
-				<div className="truncate">
-					<span className="font-mono">{l.item.code}</span> — {l.item.name}
-				</div>
-				<div className="font-mono text-xs text-muted-foreground">
+			<div>
+				<NameCell name={l.item.name} code={l.item.code} />
+				<div className="text-xs whitespace-nowrap text-muted-foreground">
 					{l.so_number ?? "Không theo đơn bán"}
 					{l.lot_code && ` · lô ${l.lot_code}`}
 				</div>

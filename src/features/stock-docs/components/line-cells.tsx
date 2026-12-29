@@ -8,6 +8,7 @@ import type {
 } from "#/api/stock-types";
 import { StatusBadge } from "#/components/common/status-badge";
 import { formatNumber } from "#/lib/format";
+import { nameFloor } from "#/lib/name-floor";
 import { formatPartialDate } from "#/lib/partial-date";
 import { cn } from "#/lib/utils";
 import { lotStatusMap } from "../constants";
@@ -23,7 +24,7 @@ export function VendorItemNote({
 }: VendorItemNames) {
 	if (!code && !name) return null;
 	return (
-		<div className="text-xs text-muted-foreground">
+		<div className="max-w-96 text-xs text-muted-foreground">
 			NCC gọi: {code && <span className="font-mono">{code}</span>}
 			{code && name && " · "}
 			{name}
@@ -41,13 +42,16 @@ export function ItemCell({
 	vendorItem?: VendorItemNames;
 }) {
 	return (
-		<div className="min-w-0 max-w-72 whitespace-normal wrap-break-word md:w-max">
+		<div
+			style={nameFloor(item.name)}
+			className="min-w-0 whitespace-normal wrap-break-word in-[td]:min-w-(--name-floor)"
+		>
 			<div className="font-medium">{item.name}</div>
 			<div className="font-mono text-xs text-muted-foreground">{item.code}</div>
 			{vendorItem && <VendorItemNote {...vendorItem} />}
 			{notes && (
 				<div
-					className="line-clamp-2 text-xs text-muted-foreground"
+					className="line-clamp-2 max-w-96 text-xs text-muted-foreground"
 					title={notes}
 				>
 					{notes}

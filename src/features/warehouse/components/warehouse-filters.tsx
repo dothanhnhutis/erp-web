@@ -29,6 +29,7 @@ export function LocationFilter({
 			onChange={(location) => onChange(location?.id)}
 			placeholder="Tất cả kho"
 			clearable
+			compact
 			className={className}
 		/>
 	);
@@ -56,6 +57,7 @@ export function ZoneFilter({
 			locationId={locationId}
 			placeholder="Tất cả khu vực"
 			clearable
+			compact
 			className={className}
 		/>
 	);
@@ -86,6 +88,7 @@ export function BinFilter({
 			zoneId={zoneId}
 			placeholder="Tất cả vị trí"
 			clearable
+			compact
 			className={className}
 		/>
 	);

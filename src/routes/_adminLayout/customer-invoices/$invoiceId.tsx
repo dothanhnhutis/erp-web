@@ -5,6 +5,7 @@ import {
 	AuditTimelineCard,
 	auditEvent,
 } from "#/components/common/audit-timeline";
+import { PartySummary } from "#/components/common/code-name";
 import { InfoCard } from "#/components/common/info-list";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
@@ -58,19 +59,20 @@ function CustomerInvoiceDetailPage() {
 					</span>
 				}
 				description={
-					<span>
-						<CustomerLink customer={invoice.customer} />
+					<PartySummary
+						name={<CustomerLink customer={invoice.customer} />}
+						code={invoice.customer.code}
+					>
 						{no && (
 							<>
-								{" "}
-								· HĐ <span className="font-mono">{no}</span>
+								HĐ <span className="font-mono">{no}</span> ·{" "}
 							</>
-						)}{" "}
-						· ngày {formatDate(invoice.invoice_date)} ·{" "}
+						)}
+						ngày {formatDate(invoice.invoice_date)} ·{" "}
 						<span className="font-medium text-foreground">
 							{formatMoney(invoice.total_amount, invoice.currency)}
 						</span>
-					</span>
+					</PartySummary>
 				}
 				actions={
 					<CiActions

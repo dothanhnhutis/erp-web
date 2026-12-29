@@ -1,6 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { PartySummary } from "#/components/common/code-name";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { requirePermission } from "#/features/auth/guards";
@@ -50,13 +51,12 @@ function SalesOrderDetailPage() {
 					</span>
 				}
 				description={
-					<span>
-						{so.customer.code} — {so.customer.name} · Ngày đặt{" "}
-						{formatDate(so.order_date)} ·{" "}
+					<PartySummary name={so.customer.name} code={so.customer.code}>
+						Ngày đặt {formatDate(so.order_date)} ·{" "}
 						<span className="font-medium text-foreground">
 							{formatMoney(so.total_amount, so.currency)}
 						</span>
-					</span>
+					</PartySummary>
 				}
 				actions={<SoActions so={so} dirty={dirty} />}
 			/>

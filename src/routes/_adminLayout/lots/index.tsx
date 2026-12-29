@@ -12,6 +12,7 @@ import {
 	selectionColumn,
 } from "#/components/common/data-table";
 import { FilterSelect } from "#/components/common/filter-select";
+import { NameCell } from "#/components/common/name-cell";
 import { PageHeader } from "#/components/common/page-header";
 import { SearchInput } from "#/components/common/search-input";
 import { buttonVariants } from "#/components/ui/button";
@@ -105,12 +106,7 @@ const columns = [
 			header: "Hàng hoá",
 			enableSorting: true,
 			cell: ({ row: { original: lot } }) => (
-				<div className="min-w-0 max-w-64">
-					<div className="truncate">{lot.item.name}</div>
-					<div className="font-mono text-xs text-muted-foreground">
-						{lot.item.code}
-					</div>
-				</div>
+				<NameCell name={lot.item.name} code={lot.item.code} />
 			),
 		}),
 		col.display({

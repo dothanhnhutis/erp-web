@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { PrinterIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Recall, RecallCustomer } from "#/api/lot-api";
+import { CodeName } from "#/components/common/code-name";
 import { WarningBox } from "#/components/common/warning-box";
 import { Button } from "#/components/ui/button";
 import {
@@ -165,10 +166,8 @@ export function RecallView({
 									className="font-mono hover:underline"
 								>
 									{lot.lot_code}
-								</Link>{" "}
-								<span className="break-words text-muted-foreground">
-									{lot.item.code} — {lot.item.name}
-								</span>
+								</Link>
+								<CodeName name={lot.item.name} code={lot.item.code} />
 							</li>
 						))}
 					</ul>
@@ -195,7 +194,10 @@ function RecallRow({ row }: { row: RecallCustomer }) {
 			<div className="min-w-0 space-y-0.5">
 				<div className="font-medium break-words">
 					{row.customer ? (
-						<CustomerLink customer={row.customer} />
+						<CodeName
+							name={<CustomerLink customer={row.customer} />}
+							code={row.customer.code}
+						/>
 					) : (
 						recipientName(row)
 					)}

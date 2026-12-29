@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import type { Page } from "#/api/types";
+import { CodeName } from "#/components/common/code-name";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import {
@@ -379,10 +380,12 @@ function ProductionCard() {
 										<span className="block font-mono text-sm">
 											{o.order_number}
 										</span>
-										<span className="block truncate text-xs text-muted-foreground">
-											{o.item.code} — {o.item.name} ·{" "}
-											{formatNumber(o.planned_qty)} {o.uom_code}
-										</span>
+										<CodeName
+											className="text-sm"
+											name={o.item.name}
+											code={o.item.code}
+											note={`${formatNumber(o.planned_qty)} ${o.uom_code}`}
+										/>
 									</span>
 									<span className="shrink-0 text-right text-xs text-muted-foreground">
 										<StatusBadge status={o.status} map={orderStatusMap} />

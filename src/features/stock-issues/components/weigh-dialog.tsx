@@ -1,6 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import * as z from "zod";
 import type { StockIssueLine } from "#/api/stock-issue-api";
+import { CodeName } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import { TextFormField } from "#/components/common/form-fields";
 import { toast } from "#/components/ui/toast";
@@ -70,7 +71,13 @@ export function WeighDialog({
 			onOpenChange={onOpenChange}
 			form={form}
 			title={`Nhập số cân — dòng ${line.line_no}`}
-			description={`${line.item.code} — ${line.item.name} · Lô ${line.lot.lot_code} · ${binPath(line.bin)}`}
+			description={
+				<CodeName
+					name={line.item.name}
+					code={line.item.code}
+					note={`Lô ${line.lot.lot_code} · ${binPath(line.bin)}`}
+				/>
+			}
 			submitLabel="Ghi số cân"
 		>
 			<div className="rounded-2xl border bg-muted/40 px-3 py-2 text-sm">

@@ -28,6 +28,7 @@ import {
 	itemTypeMap,
 	itemTypeOptions,
 } from "#/features/items/constants";
+import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import { VendorFilter } from "#/features/vendors/components/vendor-filter";
 import { formatMoney, formatNumber } from "#/lib/format";
 import {
@@ -80,16 +81,9 @@ function columnsFor(withVat: boolean) {
 			enableSorting: true,
 			header: "Hàng hoá",
 			cell: ({ row: { original: x } }) => (
-				<div className="min-w-0 max-w-72 space-y-1">
-					<div className="truncate font-medium" title={x.item.name}>
-						{x.item.name}
-					</div>
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="font-mono text-xs text-muted-foreground">
-							{x.item.code}
-						</span>
-						<StatusBadge status={x.item.item_type} map={itemTypeMap} />
-					</div>
+				<div className="space-y-1">
+					<ItemCell item={x.item} />
+					<StatusBadge status={x.item.item_type} map={itemTypeMap} />
 				</div>
 			),
 		}),

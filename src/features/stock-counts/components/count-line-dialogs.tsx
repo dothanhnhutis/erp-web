@@ -6,6 +6,7 @@ import type {
 	StockCountLine,
 	UpdateCountLineInput,
 } from "#/api/stock-count-api";
+import { CodeNameBox } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	FormField,
@@ -111,9 +112,10 @@ export function CountLineDialog({
 				<div className="grid gap-4 sm:grid-cols-2">
 					<Field>
 						<FieldLabel>Hàng / lô</FieldLabel>
-						<Input
-							value={`${line.item.code} · ${line.lot.lot_code}`}
-							disabled
+						<CodeNameBox
+							name={line.item.name}
+							code={line.item.code}
+							note={`Lô ${line.lot.lot_code}`}
 						/>
 					</Field>
 					<Field>

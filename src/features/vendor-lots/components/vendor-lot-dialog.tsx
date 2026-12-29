@@ -4,6 +4,7 @@ import { useState } from "react";
 import * as z from "zod";
 import type { ItemRef, VendorRef } from "#/api/vendor-api";
 import type { UpdateVendorLotInput, VendorLot } from "#/api/vendor-lot-api";
+import { CodeNameBox } from "#/components/common/code-name";
 import { FormDialog } from "#/components/common/form-dialog";
 import {
 	FormField,
@@ -15,7 +16,6 @@ import {
 	PartialDateModeToggle,
 } from "#/components/common/partial-date-input";
 import { Field, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import {
@@ -186,20 +186,16 @@ export function VendorLotDialog({
 				<div className="grid gap-4 sm:grid-cols-2">
 					<Field>
 						<FieldLabel>Hàng hoá</FieldLabel>
-						<Input
-							value={`${vendorLot.item.code} — ${vendorLot.item.name}`}
-							disabled
+						<CodeNameBox
+							name={vendorLot.item.name}
+							code={vendorLot.item.code}
 						/>
 					</Field>
 					<Field>
 						<FieldLabel>Nhà cung cấp</FieldLabel>
-						<Input
-							value={
-								vendorLot.vendor
-									? `${vendorLot.vendor.code} — ${vendorLot.vendor.name}`
-									: "Không có (mua lẻ)"
-							}
-							disabled
+						<CodeNameBox
+							name={vendorLot.vendor?.name ?? "Không có (mua lẻ)"}
+							code={vendorLot.vendor?.code}
 						/>
 					</Field>
 				</div>
