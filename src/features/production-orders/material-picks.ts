@@ -11,6 +11,16 @@ const toScale3 = (value: string, round: "up" | "down") => {
 
 export const issueQtyOf = (qtyBase: string) => toScale3(qtyBase, "up");
 
+export function lineIdsByMaterial(
+	lines: { id: string; material_id: string | null }[],
+	materials: { id: string }[],
+) {
+	const position = new Map(materials.map((m, i) => [m.id, i]));
+	const of = (line: { material_id: string | null }) =>
+		position.get(line.material_id ?? "") ?? materials.length;
+	return [...lines].sort((a, b) => of(a) - of(b)).map((l) => l.id);
+}
+
 export type MaterialPickRequest = { material: OrderMaterial; qty: string };
 
 export async function pickMaterialLines(

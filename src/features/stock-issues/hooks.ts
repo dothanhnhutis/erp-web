@@ -66,5 +66,19 @@ export function useIssueMutations(id: string) {
 			return queryClient.invalidateQueries({ queryKey: issueKeys.lists() });
 		},
 	});
-	return { ...base, verifyLine, weighLine, allowExpiredLine, addLines };
+	const sortLines = useMutation({
+		mutationFn: (lineIds: string[]) =>
+			globalServices.stockIssue.reorderLines(id, lineIds),
+		onSuccess: ({ data }) => {
+			queryClient.setQueryData(issueKeys.detail(id), data);
+		},
+	});
+	return {
+		...base,
+		verifyLine,
+		weighLine,
+		allowExpiredLine,
+		addLines,
+		sortLines,
+	};
 }

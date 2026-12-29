@@ -19,6 +19,7 @@ import {
 import { toast } from "#/components/ui/toast";
 import {
 	issueQtyOf,
+	lineIdsByMaterial,
 	pickMaterialLines,
 } from "#/features/production-orders/material-picks";
 import { ItemCell } from "#/features/stock-docs/components/line-cells";
@@ -49,7 +50,7 @@ export function IssueMaterialsDialog({
 	issue: StockIssueDetail;
 	order: ProductionOrderDetail;
 }) {
-	const { addLines } = useIssueMutations(issue.id);
+	const { addLines, sortLines } = useIssueMutations(issue.id);
 	const materials = order.materials.filter((m) => m.is_stock_tracked);
 	const needs = new Map(materials.map((m) => [m.id, stillNeeded(m, issue)]));
 
@@ -108,6 +109,15 @@ export function IssueMaterialsDialog({
 						problems.length > 0 ? `Chưa đủ: ${problems.join("; ")}` : undefined,
 				});
 				onOpenChange(false);
+				const sorted = lineIdsByMaterial(data.lines, order.materials);
+				if (sorted.some((id, i) => id !== data.lines[i].id))
+					await sortLines.mutateAsync(sorted).catch((error) =>
+						toast.add({
+							type: "warning",
+							title: "Đã thêm hàng nhưng chưa xếp lại được theo công thức",
+							description: getErrorMessage(error),
+						}),
+					);
 			} catch (error) {
 				toast.add({ type: "error", title: getErrorMessage(error) });
 			}
@@ -120,7 +130,7 @@ export function IssueMaterialsDialog({
 			onOpenChange={onOpenChange}
 			form={form}
 			title="Thêm từ định mức"
-			description={`Lệnh ${order.order_number}. Lượng theo đơn vị chính; lô / vị trí chọn theo FEFO, ưu tiên lô lệnh đang giữ. Sửa / xoá từng dòng sau khi thêm nếu cần.`}
+			description={`Lệnh ${order.order_number}. Lượng theo đơn vị chính; lô / vị trí chọn theo FEFO, ưu tiên lô lệnh đang giữ. Thêm xong, cả phiếu được xếp theo thứ tự công thức. Sửa / xoá từng dòng sau khi thêm nếu cần.`}
 			submitLabel="Thêm dòng"
 			className="sm:max-w-3xl"
 		>
