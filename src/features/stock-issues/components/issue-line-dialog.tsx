@@ -48,6 +48,7 @@ import {
 	LotCombobox,
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
+import { lotDetailQueryOptions } from "#/features/lots/queries";
 import { useOperationMode } from "#/features/operation-mode/queries";
 import { issueQtyOf } from "#/features/production-orders/material-picks";
 import {
@@ -260,6 +261,33 @@ export function IssueLineDialog({
 		},
 	});
 
+	const keepLotIn = async (location: Location | null) => {
+		if (!location) return;
+		const { lot, from } = form.state.values;
+		if (from && from.bin.location.id !== location.id)
+			form.setFieldValue("from", null);
+		if (!lot) return;
+		const detail = await queryClient
+			.fetchQuery(lotDetailQueryOptions(lot.id))
+			.catch(() => null);
+		const now = form.state.values;
+		if (
+			detail &&
+			now.lot?.id === lot.id &&
+			now.location?.id === location.id &&
+			!detail.balances.some(
+				(b) => b.bin.location.id === location.id && Number(b.qty_base) > 0,
+			)
+		)
+			form.setFieldValue("lot", null);
+	};
+
+	const leaveLocation = (from: LotBinOption | null) => {
+		const { location } = form.state.values;
+		if (location && from?.bin.location.id !== location.id)
+			form.setFieldValue("location", null);
+	};
+
 	const applyScan = async (result: Parameters<typeof lotFieldScan>[0]) => {
 		const values = form.state.values;
 		const scan = await lotFieldScan(result, {
@@ -271,6 +299,7 @@ export function IssueLineDialog({
 		});
 		if (scan.kind === "error") return scan.feedback;
 		if (scan.kind === "bin") {
+			leaveLocation(scan.from);
 			form.setFieldValue("from", scan.from);
 			return scan.feedback;
 		}
@@ -308,6 +337,7 @@ export function IssueLineDialog({
 		} else if (values.item?.id !== lot.item.id) {
 			form.setFieldValue("item", lot.item);
 		}
+		leaveLocation(from);
 		form.setFieldValue("lot", lot);
 		form.setFieldValue("from", from);
 		if (qty) {
@@ -576,11 +606,36 @@ export function IssueLineDialog({
 			{!line && (
 				<form.Subscribe
 					selector={(s) =>
-						[s.values.item, s.values.lot, s.values.from] as const
+						[
+							s.values.item,
+							s.values.lot,
+							s.values.from,
+							s.values.location,
+						] as const
 					}
 				>
-					{([item, lot, from]) => (
+					{([item, lot, from, location]) => (
 						<>
+							<form.Field
+								name="location"
+								listeners={{ onChange: ({ value }) => keepLotIn(value) }}
+							>
+								{(field) => (
+									<FormField
+										field={field}
+										label="Kho xuất"
+										description="Chỉ lấy lô và vị trí trong kho này. Bỏ trống: mọi kho."
+									>
+										<LocationCombobox
+											id={field.name}
+											value={field.state.value}
+											onChange={field.handleChange}
+											usableOnly
+											clearable
+										/>
+									</FormField>
+								)}
+							</form.Field>
 							<div className="grid gap-4 sm:grid-cols-2">
 								<form.Field
 									name="lot"
@@ -605,7 +660,11 @@ export function IssueLineDialog({
 													className="min-w-0 flex-1"
 													value={field.state.value}
 													onChange={field.handleChange}
-													filter={{ item_id: item?.id, has_stock: true }}
+													filter={{
+														item_id: item?.id,
+														location_id: location?.id,
+														has_stock: true,
+													}}
 													{...lotRules}
 													disabled={!item}
 													clearable
@@ -623,48 +682,29 @@ export function IssueLineDialog({
 										</FormField>
 									)}
 								</form.Field>
-								{lot ? (
-									<form.Field name="from">
-										{(field) => (
-											<FormField
-												field={field}
-												label="Vị trí"
-												description={
-													from?.qty_base !== undefined
-														? `Đang có ${formatNumber(from.qty_base)} ${lot.item.base_uom_code}.`
-														: "Bỏ trống: chọn vị trí theo FEFO."
-												}
-											>
-												<LotBinSelect
-													id={field.name}
-													lotId={lot.id}
-													value={field.state.value}
-													onChange={field.handleChange}
-													allowedTypes={strict ? ["PRESERVATION"] : undefined}
-													placeholder="Tự chọn vị trí"
-												/>
-											</FormField>
-										)}
-									</form.Field>
-								) : (
-									<form.Field name="location">
-										{(field) => (
-											<FormField
-												field={field}
-												label="Kho xuất"
-												description="Bỏ trống: mọi kho."
-											>
-												<LocationCombobox
-													id={field.name}
-													value={field.state.value}
-													onChange={field.handleChange}
-													usableOnly
-													clearable
-												/>
-											</FormField>
-										)}
-									</form.Field>
-								)}
+								<form.Field name="from">
+									{(field) => (
+										<FormField
+											field={field}
+											label="Vị trí"
+											description={
+												lot && from?.qty_base !== undefined
+													? `Đang có ${formatNumber(from.qty_base)} ${lot.item.base_uom_code}.`
+													: "Bỏ trống: chọn vị trí theo FEFO."
+											}
+										>
+											<LotBinSelect
+												id={field.name}
+												lotId={lot?.id}
+												locationId={location?.id}
+												value={field.state.value}
+												onChange={field.handleChange}
+												allowedTypes={strict ? ["PRESERVATION"] : undefined}
+												placeholder="Tự chọn vị trí"
+											/>
+										</FormField>
+									)}
+								</form.Field>
 							</div>
 
 							{type === "PRODUCTION" && lot && needsExpiredUse(lot) && (
@@ -703,10 +743,8 @@ export function IssueLineDialog({
 												Number(current.short_qty_base ?? 0) > 0 && (
 													<ExpiredLots
 														itemId={item.id}
-														onPick={(next) => {
-															form.setFieldValue("location", null);
-															form.setFieldValue("lot", next);
-														}}
+														locationId={location?.id}
+														onPick={(next) => form.setFieldValue("lot", next)}
 													/>
 												)}
 										</div>

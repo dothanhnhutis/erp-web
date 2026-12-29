@@ -152,6 +152,7 @@ export type LotListQuery = PageQuery & {
 	status?: LotStatus;
 	vendor_lot_id?: string;
 	has_stock?: boolean;
+	location_id?: string;
 	bin_type?: BinType;
 	expired?: boolean;
 	pending?: LotPending;

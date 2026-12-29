@@ -51,7 +51,10 @@ export function LotCombobox({
 	| "className"
 	| "compact"
 > & {
-	filter?: Pick<LotListQuery, "item_id" | "has_stock" | "status">;
+	filter?: Pick<
+		LotListQuery,
+		"item_id" | "has_stock" | "status" | "location_id"
+	>;
 	allowedStatuses?: readonly LotStatus[];
 	rejectExpired?: boolean;
 	rejectSaleBlocked?: boolean;

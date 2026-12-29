@@ -13,17 +13,20 @@ import { needsExpiredUse } from "../expired-use";
 
 export function ExpiredLots({
 	itemId,
+	locationId,
 	onPick,
 }: {
 	itemId: string;
+	locationId?: string;
 	onPick: (lot: LotOption) => void;
 }) {
 	const query = useQuery({
-		queryKey: [...lotKeys.all, "expired-use", itemId],
+		queryKey: [...lotKeys.all, "expired-use", { itemId, locationId }],
 		queryFn: async () =>
 			(
 				await globalServices.lot.list({
 					item_id: itemId,
+					location_id: locationId,
 					has_stock: true,
 					page_size: 100,
 				})
