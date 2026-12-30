@@ -37,7 +37,8 @@ export function LotCombobox({
 	allowedStatuses,
 	rejectExpired,
 	rejectSaleBlocked,
-	placeholder = "Tìm mã lô, hàng hoá...",
+	hideItem = false,
+	placeholder = hideItem ? "Tìm mã lô..." : "Tìm mã lô, hàng hoá...",
 	...props
 }: Pick<
 	EntityComboboxProps<LotOption>,
@@ -58,6 +59,7 @@ export function LotCombobox({
 	allowedStatuses?: readonly LotStatus[];
 	rejectExpired?: boolean;
 	rejectSaleBlocked?: boolean;
+	hideItem?: boolean;
 }) {
 	return (
 		<EntityCombobox<LotOption>
@@ -75,7 +77,7 @@ export function LotCombobox({
 			}
 			getId={(x) => x.id}
 			getLabel={(x) => x.lot_code}
-			getCode={(x) => x.item.code}
+			getCode={hideItem ? undefined : (x) => x.item.code}
 			isItemDisabled={(x) =>
 				(!!allowedStatuses && !allowedStatuses.includes(x.status)) ||
 				(!!rejectExpired && x.is_expired) ||
@@ -90,10 +92,16 @@ export function LotCombobox({
 						</span>
 						<StatusBadge status={x.status} map={lotStatusMap} />
 					</span>
-					<span className="text-sm break-words">{x.item.name}</span>
+					{!hideItem && (
+						<span className="text-sm break-words">{x.item.name}</span>
+					)}
 					<span className="flex items-center gap-2 text-xs text-muted-foreground">
-						<span className="font-mono">{x.item.code}</span>
-						<span aria-hidden>·</span>
+						{!hideItem && (
+							<>
+								<span className="font-mono">{x.item.code}</span>
+								<span aria-hidden>·</span>
+							</>
+						)}
 						<span className={x.is_expired ? "text-destructive" : undefined}>
 							HSD {formatPartialDate(x.expiry_date)}
 							{x.is_expired && " (hết hạn)"}
@@ -136,6 +144,7 @@ export function LotBinSelect({
 	allowedTypes,
 	invalid,
 	disabled,
+	hideQty = false,
 	placeholder = "Chọn vị trí đang có hàng...",
 }: {
 	id: string;
@@ -147,6 +156,7 @@ export function LotBinSelect({
 	allowedTypes?: readonly BinType[];
 	invalid?: boolean;
 	disabled?: boolean;
+	hideQty?: boolean;
 	placeholder?: string;
 }) {
 	const detail = useQuery({
@@ -160,7 +170,7 @@ export function LotBinSelect({
 		options.unshift({ bin: current });
 	const base = detail.data?.item.base_uom_code ?? "";
 	const label = (o: LotBinOption) =>
-		`${binPath(o.bin)}${o.qty_base !== undefined ? ` · tồn ${formatNumber(o.qty_base)} ${base}` : ""}`;
+		`${binPath(o.bin)}${!hideQty && o.qty_base !== undefined ? ` · tồn ${formatNumber(o.qty_base)} ${base}` : ""}`;
 
 	return (
 		<div className="space-y-1">

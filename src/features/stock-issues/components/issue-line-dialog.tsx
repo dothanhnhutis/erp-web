@@ -892,6 +892,7 @@ export function IssueLineDialog({
 														has_stock: true,
 													}}
 													{...lotRules}
+													hideItem
 													disabled={!item}
 													clearable
 													placeholder={
@@ -926,6 +927,7 @@ export function IssueLineDialog({
 												value={field.state.value}
 												onChange={field.handleChange}
 												allowedTypes={strict ? ["PRESERVATION"] : undefined}
+												hideQty
 												placeholder="Tự chọn vị trí"
 											/>
 										</FormField>
