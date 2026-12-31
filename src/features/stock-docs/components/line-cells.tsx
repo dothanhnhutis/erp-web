@@ -156,7 +156,14 @@ export function LotLink({
 	);
 }
 
-export function LotCell({ lot }: { lot: LotSummary }) {
+export function LotCell({
+	lot,
+}: {
+	lot: Pick<
+		LotSummary,
+		"id" | "lot_code" | "status" | "expiry_date" | "is_expired"
+	>;
+}) {
 	return (
 		<div className="flex flex-col items-start gap-1">
 			<LotLink lot={lot} status={lot.status} />

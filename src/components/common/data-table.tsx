@@ -154,6 +154,7 @@ type DataTableProps<T extends RowData> = {
 	rowSelection?: RowSelectionState;
 	onRowSelectionChange?: (selection: RowSelectionState) => void;
 	enableRowSelection?: boolean | ((row: T) => boolean);
+	extraRows?: (columnIds: string[]) => React.ReactNode;
 	emptyMessage?: string;
 	error?: unknown;
 	onRetry?: () => void;
@@ -184,6 +185,7 @@ export function DataTable<T extends RowData>({
 	rowSelection,
 	onRowSelectionChange,
 	enableRowSelection,
+	extraRows,
 	emptyMessage = "Không có dữ liệu",
 	error,
 	onRetry,
@@ -403,7 +405,7 @@ export function DataTable<T extends RowData>({
 									</div>
 								</TableCell>
 							</TableRow>
-						) : rows.length === 0 ? (
+						) : rows.length === 0 && !extraRows ? (
 							<TableRow>
 								<TableCell
 									colSpan={leafColumns.length}
@@ -460,6 +462,7 @@ export function DataTable<T extends RowData>({
 								</Fragment>
 							))
 						)}
+						{!isLoading && extraRows?.(leafColumns.map((c) => c.id))}
 					</TableBodyWithMenu>
 					{hasFooter && !isLoading && rows.length > 0 && (
 						<TableFooter>

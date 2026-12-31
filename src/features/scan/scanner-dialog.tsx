@@ -107,6 +107,7 @@ export function ScannerDialog({
 	description = "Đưa nhãn thùng / nhãn lô / nhãn vị trí vào khung hình.",
 	mode = "single",
 	footer,
+	finalFocus,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -115,10 +116,11 @@ export function ScannerDialog({
 	description?: React.ReactNode;
 	mode?: "single" | "multi";
 	footer?: React.ReactNode;
+	finalFocus?: React.ComponentProps<typeof DialogContent>["finalFocus"];
 }) {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-lg">
+			<DialogContent className="sm:max-w-lg" finalFocus={finalFocus}>
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
 					<DialogDescription>{description}</DialogDescription>

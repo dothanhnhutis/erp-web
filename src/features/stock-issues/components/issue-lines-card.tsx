@@ -61,11 +61,20 @@ import { cn } from "#/lib/utils";
 import { useIssueMutations } from "../hooks";
 import { issueKeys } from "../queries";
 import { notInFormula, notInSalesOrder, orderForScan } from "../scan-check";
+import { addScan, materialsForItem, type ScanContext } from "../scan-rows";
 import { filledQty } from "../substitute";
+import type { ScanRowStore } from "../use-scan-rows";
 import { IssueLineDialog } from "./issue-line-dialog";
 import { IssueMaterialsDialog } from "./issue-materials-dialog";
 import { IssueOrderLinesDialog } from "./issue-order-lines-dialog";
 import { LineSubstituteNote } from "./line-substitute";
+import {
+	focusMissingQty,
+	ScanRowCards,
+	ScanRowsBar,
+	ScanTableRows,
+	useNarrowTable,
+} from "./scan-rows";
 import { WeighDialog, weighDiff } from "./weigh-dialog";
 
 const col = createDataTableColumns<StockIssueLine>();
@@ -79,6 +88,7 @@ export function IssueLinesCard({
 	onRetrySalesOrder,
 	addLotId,
 	onAddLotConsumed,
+	scanRows,
 }: {
 	issue: StockIssueDetail;
 	order?: ProductionOrderDetail;
@@ -88,6 +98,7 @@ export function IssueLinesCard({
 	onRetrySalesOrder?: () => void;
 	addLotId?: string;
 	onAddLotConsumed: () => void;
+	scanRows: ScanRowStore;
 }) {
 	const isDraft = issue.status === "DRAFT";
 	const canUpdate = usePermission("STOCK_ISSUE_UPDATE");
@@ -152,6 +163,20 @@ export function IssueLinesCard({
 	const [prefill, setPrefill] = useState<ScanPrefill>();
 	const [scanBin, setScanBin] = useState<{ id: string; code: string }>();
 
+	const { ref: contentRef, narrow } = useNarrowTable();
+	const scanCtx: ScanContext = {
+		production: issue.issue_type === "PRODUCTION",
+		order,
+		salesOrder,
+		lines: issue.lines,
+	};
+	const pendingCount = canEdit ? scanRows.rows.length : 0;
+	const scanProps = {
+		store: scanRows,
+		ctx: scanCtx,
+		issueStrictBin: issueStrict(issue.issue_type),
+	};
+
 	const onScan = async (code: string) => {
 		const result = await resolveScan(code);
 		if (result.kind === "BIN") {
@@ -181,6 +206,27 @@ export function IssueLinesCard({
 		if (salesOrder && !soLineForItem(salesOrder.lines, lot.item.id))
 			return notInSalesOrder(salesOrder, lot);
 		const pkg = scan.prefill.packageCode;
+		if (continuous) {
+			const ctx = { ...scanCtx, order: checked.order };
+			const inIssue =
+				!!pkg &&
+				scanned.has(pkg) &&
+				materialsForItem(ctx.order, lot.item.id).length <= 1 &&
+				issue.lines.find((l) => l.lot.id === lot.id);
+			if (inIssue)
+				return {
+					tone: "warn" as const,
+					text: `Thùng ${pkg} đã lưu vào phiếu ở dòng ${inIssue.line_no}, không thêm lần nữa`,
+				};
+			const added = addScan(
+				scanRows.latest(),
+				scan.prefill,
+				ctx,
+				() => `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+			);
+			scanRows.update(() => added.rows);
+			return added.feedback;
+		}
 		if (pkg && scanned.has(pkg))
 			toast.add({
 				type: "warning",
@@ -521,7 +567,7 @@ export function IssueLinesCard({
 					</div>
 				)}
 			</CardHeader>
-			<CardContent className="space-y-4">
+			<CardContent ref={contentRef} className="space-y-4">
 				{canEdit && waitingOrder && salesOrderProblem && (
 					<LoadError
 						error={undefined}
@@ -535,7 +581,26 @@ export function IssueLinesCard({
 					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
+					extraRows={
+						pendingCount > 0 && !narrow
+							? (columnIds) => (
+									<ScanTableRows {...scanProps} columnIds={columnIds} />
+								)
+							: undefined
+					}
 				/>
+				{pendingCount > 0 && narrow && <ScanRowCards {...scanProps} />}
+				{pendingCount > 0 && (
+					<ScanRowsBar
+						issueId={issue.id}
+						store={scanRows}
+						ctx={scanCtx}
+						onSaved={(rows) => {
+							for (const p of rows.flatMap((x) => x.packages))
+								scanned.add(p.code);
+						}}
+					/>
+				)}
 			</CardContent>
 
 			<IssueLineDialog
@@ -558,18 +623,34 @@ export function IssueLinesCard({
 				onSaved={() => {
 					if (dialog.target || !prefill) return;
 					if (prefill.packageCode) scanned.add(prefill.packageCode);
-					if (continuous) setScannerOpen(true);
 				}}
 			/>
 			{canEdit && (
 				<ScannerDialog
 					open={scannerOpen}
 					onOpenChange={setScannerOpen}
-					title="Quét thêm hàng xuất"
+					mode={continuous ? "multi" : "single"}
+					title={continuous ? "Quét liên tục hàng xuất" : "Quét thêm hàng xuất"}
+					finalFocus={continuous ? focusMissingQty : undefined}
+					footer={
+						continuous && (
+							<div className="flex items-center justify-between gap-3">
+								<span className="text-sm">
+									Đã quét <b>{pendingCount}</b> dòng chờ lưu
+								</span>
+								<Button onClick={() => setScannerOpen(false)}>
+									<CheckIcon />
+									Xong
+								</Button>
+							</div>
+						)
+					}
 					description={
-						scanBin
-							? `Đang ưu tiên vị trí ${scanBin.code}. Quét nhãn thùng / lô để thêm dòng; quét nhãn vị trí khác để đổi.`
-							: "Quét nhãn thùng / lô để thêm dòng (quét nhãn vị trí trước nếu muốn lấy ở vị trí đó)."
+						continuous
+							? `${scanBin ? `Đang lấy ở vị trí ${scanBin.code}. ` : ""}Mỗi nhãn thùng / lô thêm một dòng vào bảng, số lượng nhập sau.${scanBin ? "" : " Lô nằm nhiều chỗ thì quét nhãn vị trí trước."}`
+							: scanBin
+								? `Đang ưu tiên vị trí ${scanBin.code}. Quét nhãn thùng / lô để thêm dòng; quét nhãn vị trí khác để đổi.`
+								: "Quét nhãn thùng / lô để thêm dòng (quét nhãn vị trí trước nếu muốn lấy ở vị trí đó)."
 					}
 					onScan={onScan}
 				/>

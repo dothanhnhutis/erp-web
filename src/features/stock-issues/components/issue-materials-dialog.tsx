@@ -1,9 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import * as z from "zod";
-import type {
-	OrderMaterial,
-	ProductionOrderDetail,
-} from "#/api/production-order-api";
+import type { ProductionOrderDetail } from "#/api/production-order-api";
 import type { StockIssueDetail } from "#/api/stock-issue-api";
 import { FormDialog } from "#/components/common/form-dialog";
 import { CellInput } from "#/components/common/form-fields";
@@ -29,16 +26,9 @@ import { getErrorMessage } from "#/lib/form-errors";
 import { formatNumber } from "#/lib/format";
 import { isValidDecimal, normalizeDecimal } from "#/lib/master-data";
 import { useIssueMutations } from "../hooks";
-import { filledQty } from "../substitute";
+import { stillNeeded } from "../substitute";
 
 type Row = { material_id: string; checked: boolean; qty: string };
-
-function stillNeeded(m: OrderMaterial, issue: StockIssueDetail) {
-	const drafted = issue.lines
-		.filter((l) => l.material_id === m.id)
-		.reduce((sum, l) => dec.add(sum, filledQty(l)), "0");
-	return dec.positive(dec.sub(m.remaining_qty_base, drafted));
-}
 
 export function IssueMaterialsDialog({
 	open,
@@ -53,7 +43,9 @@ export function IssueMaterialsDialog({
 }) {
 	const { addLines, sortLines } = useIssueMutations(issue.id);
 	const materials = order.materials.filter((m) => m.is_stock_tracked);
-	const needs = new Map(materials.map((m) => [m.id, stillNeeded(m, issue)]));
+	const needs = new Map(
+		materials.map((m) => [m.id, stillNeeded(m, issue.lines)]),
+	);
 
 	const form = useForm({
 		defaultValues: {

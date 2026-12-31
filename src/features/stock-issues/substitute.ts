@@ -1,4 +1,5 @@
 import type { ItemUnit } from "#/api/item-api";
+import type { OrderMaterial } from "#/api/production-order-api";
 import type { StockIssueLine } from "#/api/stock-issue-api";
 import { dec } from "#/lib/decimal";
 
@@ -10,6 +11,19 @@ export function filledQty(
 		dec.mul(line.substitute.for_qty_base, line.qty),
 		line.planned_qty,
 	);
+}
+
+export function stillNeeded(
+	material: Pick<OrderMaterial, "id" | "remaining_qty_base">,
+	lines: readonly Pick<
+		StockIssueLine,
+		"material_id" | "qty" | "qty_base" | "planned_qty" | "substitute"
+	>[],
+) {
+	const drafted = lines
+		.filter((l) => l.material_id === material.id)
+		.reduce((sum, l) => dec.add(sum, filledQty(l)), "0");
+	return dec.positive(dec.sub(material.remaining_qty_base, drafted));
 }
 
 export function suggestedForQty({

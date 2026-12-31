@@ -24,6 +24,7 @@ import { IssueHeaderForm } from "#/features/stock-issues/components/issue-header
 import { IssueLinesCard } from "#/features/stock-issues/components/issue-lines-card";
 import { useIssueMutations } from "#/features/stock-issues/hooks";
 import { issueDetailQueryOptions } from "#/features/stock-issues/queries";
+import { useScanRows } from "#/features/stock-issues/use-scan-rows";
 import { getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime } from "#/lib/format";
 import { idSearchSchema } from "#/lib/list-search";
@@ -45,6 +46,9 @@ function StockIssueDetailPage() {
 	const navigate = useNavigate();
 	const routeNavigate = Route.useNavigate();
 	const { data: issue } = useSuspenseQuery(issueDetailQueryOptions(issueId));
+	const scanRows = useScanRows(issue.id, issue.status === "DRAFT");
+	const canUpdate = usePermission("STOCK_ISSUE_UPDATE");
+	const scanPending = canUpdate ? scanRows.rows.length : 0;
 	const { post, cancel, remove } = useIssueMutations(issue.id);
 	const clearAddLot = useCallback(
 		() => routeNavigate({ search: {}, replace: true }),
@@ -143,15 +147,17 @@ function StockIssueDetailPage() {
 							postPermission="STOCK_ISSUE_POST"
 							deletePermission="STOCK_ISSUE_DELETE"
 							postBlockedReason={
-								issue.lines.length === 0
-									? "Phiếu chưa có dòng nào"
-									: issue.issue_type === "SALE" && !issue.customer
-										? "Chọn khách hàng ở phần thông tin phiếu rồi lưu lại"
-										: substitutePending > 0
-											? `Còn ${substitutePending} dòng nguyên liệu thay thế chưa được cho dùng`
-											: compounding && weighBlocked
-												? `Lệnh pha chế: còn ${weighBlocked}`
-												: undefined
+								scanPending > 0
+									? `Còn ${scanPending} dòng đã quét chưa lưu vào phiếu`
+									: issue.lines.length === 0
+										? "Phiếu chưa có dòng nào"
+										: issue.issue_type === "SALE" && !issue.customer
+											? "Chọn khách hàng ở phần thông tin phiếu rồi lưu lại"
+											: substitutePending > 0
+												? `Còn ${substitutePending} dòng nguyên liệu thay thế chưa được cho dùng`
+												: compounding && weighBlocked
+													? `Lệnh pha chế: còn ${weighBlocked}`
+													: undefined
 							}
 							postDescription={`Trừ tồn ${issue.lines.length} dòng theo lô / vị trí đã chọn. Lô / vị trí được kiểm lại theo luật xuất hiện tại; thiếu tồn thì không ghi sổ được.`}
 							cancelDescription="Huỷ phiếu sẽ trả hàng về lại đúng lô và vị trí đã xuất."
@@ -192,6 +198,7 @@ function StockIssueDetailPage() {
 						}
 						addLotId={add_lot}
 						onAddLotConsumed={clearAddLot}
+						scanRows={scanRows}
 					/>
 					<IssueHeaderForm key={issue.updated_at} issue={issue} />
 				</div>
