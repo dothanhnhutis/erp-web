@@ -109,9 +109,63 @@ export type VendorInvoiceLine = {
 	updated_at: string;
 };
 
+export type XmlLineKind = "GOODS" | "PROMOTION" | "DISCOUNT" | "NOTE";
+
+export type XmlLine = {
+	line_no: number;
+	kind: XmlLineKind;
+	code: string | null;
+	name: string | null;
+	uom: string | null;
+	qty: Decimal | null;
+	unit_price: Decimal | null;
+	amount: Decimal | null;
+	vat_rate_pct: Decimal | null;
+};
+
+export type XmlIssueCode =
+	| "SELLER_TAX_CODE"
+	| "SERIES"
+	| "NUMBER"
+	| "INVOICE_DATE"
+	| "CURRENCY"
+	| "LINE_PRICE"
+	| "LINE_VAT"
+	| "LINE_QTY"
+	| "LINE_UNMATCHED"
+	| "XML_LINE_UNMATCHED"
+	| "TOTAL";
+
+export type XmlIssue = {
+	code: XmlIssueCode;
+	blocking: boolean;
+	line_no: number | null;
+	invoice: string | null;
+	xml: string | null;
+};
+
+export type XmlMapping = { line_id: string; xml_line_no: number };
+
+export type InvoiceXmlCheck = {
+	blocked: boolean;
+	seller_name: string | null;
+	seller_tax_code: string | null;
+	series: string | null;
+	number: string;
+	invoice_date: DateString | null;
+	currency: string | null;
+	subtotal: Decimal | null;
+	tax_amount: Decimal | null;
+	total_amount: Decimal;
+	lines: XmlLine[];
+	suggestions: XmlMapping[];
+	issues: XmlIssue[];
+};
+
 export type VendorInvoiceDetail = VendorInvoice & {
 	lines: VendorInvoiceLine[];
 	events: DocumentEvent[];
+	xml_check: InvoiceXmlCheck | null;
 };
 
 export type VendorInvoiceListQuery = PageQuery & {
@@ -362,6 +416,10 @@ export class VendorInvoiceApi {
 		return this.http.put<VendorInvoiceDetail>(`/${id}/lines/order`, {
 			line_ids: lineIds,
 		});
+	}
+
+	applyXml(id: string, lines: XmlMapping[]) {
+		return this.http.post<VendorInvoiceDetail>(`/${id}/apply-xml`, { lines });
 	}
 
 	post(id: string) {

@@ -41,12 +41,15 @@ export function ViActions({
 	const goodsCount = invoice.lines.filter(
 		(l) => l.line_type === "GOODS",
 	).length;
+	const xmlBlockedReason = invoice.xml_check?.blocked
+		? "Hoá đơn khác file XML — xem bảng so với file XML"
+		: undefined;
 	const postBlockedReason =
 		goodsCount === 0
 			? "Hoá đơn chưa có dòng hàng nào"
 			: match?.blocked
 				? "Có dòng vi phạm khi đối chiếu — xem bảng đối chiếu"
-				: undefined;
+				: xmlBlockedReason;
 	const variance = match?.match_status === "VARIANCE";
 	const postsDirectly = !variance || (canApprove && !isCreator);
 	const total = formatMoney(invoice.total_amount, invoice.currency);
@@ -81,9 +84,11 @@ export function ViActions({
 						Trả lại
 					</Button>
 					<Button
-						disabled={isCreator}
+						disabled={isCreator || !!xmlBlockedReason}
 						title={
-							isCreator ? "Người duyệt phải khác người lập hoá đơn" : undefined
+							isCreator
+								? "Người duyệt phải khác người lập hoá đơn"
+								: xmlBlockedReason
 						}
 						onClick={() => setDialog("approve")}
 					>

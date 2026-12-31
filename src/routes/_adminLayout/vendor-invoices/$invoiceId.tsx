@@ -17,6 +17,7 @@ import { ViAuditCard } from "#/features/vendor-invoices/components/vi-audit-card
 import { ViHeaderForm } from "#/features/vendor-invoices/components/vi-header-form";
 import { ViLinesCard } from "#/features/vendor-invoices/components/vi-lines-card";
 import { ViMatchCard } from "#/features/vendor-invoices/components/vi-match-card";
+import { ViXmlCheck } from "#/features/vendor-invoices/components/vi-xml-check";
 import {
 	INVOICE_XML_MAX_BYTES,
 	INVOICE_XML_TYPES,
@@ -111,6 +112,7 @@ function VendorInvoiceDetailPage() {
 
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<div className="min-w-0 space-y-6">
+					<ViXmlCheck invoice={invoice} />
 					<ViLinesCard invoice={invoice} />
 					<ViMatchCard match={match} />
 					<ViHeaderForm key={invoice.updated_at} invoice={invoice} />

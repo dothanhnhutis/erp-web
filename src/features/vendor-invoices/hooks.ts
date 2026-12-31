@@ -3,6 +3,7 @@ import globalServices from "#/api/global";
 import type {
 	CreateVendorInvoiceInput,
 	VendorInvoiceDetail,
+	XmlMapping,
 } from "#/api/vendor-invoice-api";
 import { grKeys } from "#/features/goods-receipts/queries";
 import { lotKeys } from "#/features/lots/queries";
@@ -51,6 +52,10 @@ export function useVendorInvoiceMutations(id: string) {
 		approve: useMutation({
 			mutationFn: () => api.approve(id),
 			onSuccess: ({ data }) => applyCost(data),
+		}),
+		applyXml: useMutation({
+			mutationFn: (lines: XmlMapping[]) => api.applyXml(id, lines),
+			onSuccess: ({ data }) => apply(data),
 		}),
 		reject: useMutation({
 			mutationFn: (reason: string) => api.reject(id, reason),
