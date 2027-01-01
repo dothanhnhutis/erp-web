@@ -106,6 +106,7 @@ export function ScannerDialog({
 	title = "Quét mã",
 	description = "Đưa nhãn thùng / nhãn lô / nhãn vị trí vào khung hình.",
 	mode = "single",
+	toolbar,
 	footer,
 	finalFocus,
 }: {
@@ -115,6 +116,7 @@ export function ScannerDialog({
 	title?: React.ReactNode;
 	description?: React.ReactNode;
 	mode?: "single" | "multi";
+	toolbar?: React.ReactNode;
 	footer?: React.ReactNode;
 	finalFocus?: React.ComponentProps<typeof DialogContent>["finalFocus"];
 }) {
@@ -125,6 +127,7 @@ export function ScannerDialog({
 					<DialogTitle>{title}</DialogTitle>
 					<DialogDescription>{description}</DialogDescription>
 				</DialogHeader>
+				{toolbar}
 				{open && (
 					<ScannerBody
 						onScan={onScan}

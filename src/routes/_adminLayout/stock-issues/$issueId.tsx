@@ -13,6 +13,7 @@ import { CustomerLink } from "#/features/customers/components/customer-link";
 import { productionOrderDetailQueryOptions } from "#/features/production-orders/queries";
 import { SoLink } from "#/features/sales-orders/components/so-link";
 import { soDetailQueryOptions } from "#/features/sales-orders/queries";
+import { useScanRows } from "#/features/scan/rows/use-scan-rows";
 import { StockDocActions } from "#/features/stock-docs/components/doc-actions";
 import { DocAuditCard } from "#/features/stock-docs/components/doc-audit-card";
 import {
@@ -24,7 +25,7 @@ import { IssueHeaderForm } from "#/features/stock-issues/components/issue-header
 import { IssueLinesCard } from "#/features/stock-issues/components/issue-lines-card";
 import { useIssueMutations } from "#/features/stock-issues/hooks";
 import { issueDetailQueryOptions } from "#/features/stock-issues/queries";
-import { useScanRows } from "#/features/stock-issues/use-scan-rows";
+import type { ScanRow } from "#/features/stock-issues/scan-rows";
 import { getErrorMessage } from "#/lib/form-errors";
 import { formatDateTime } from "#/lib/format";
 import { idSearchSchema } from "#/lib/list-search";
@@ -46,7 +47,11 @@ function StockIssueDetailPage() {
 	const navigate = useNavigate();
 	const routeNavigate = Route.useNavigate();
 	const { data: issue } = useSuspenseQuery(issueDetailQueryOptions(issueId));
-	const scanRows = useScanRows(issue.id, issue.status === "DRAFT");
+	const scanRows = useScanRows<ScanRow>(
+		"issue",
+		issue.id,
+		issue.status === "DRAFT",
+	);
 	const canUpdate = usePermission("STOCK_ISSUE_UPDATE");
 	const scanPending = canUpdate ? scanRows.rows.length : 0;
 	const { post, cancel, remove } = useIssueMutations(issue.id);

@@ -5,10 +5,13 @@ import * as z from "zod";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
 import { requirePermission } from "#/features/auth/guards";
+import { usePermission } from "#/features/auth/permissions";
+import { useScanRows } from "#/features/scan/rows/use-scan-rows";
 import { AdjustmentHeaderForm } from "#/features/stock-adjustments/components/adjustment-header-form";
 import { AdjustmentLinesCard } from "#/features/stock-adjustments/components/adjustment-lines-card";
 import { useAdjustmentMutations } from "#/features/stock-adjustments/hooks";
 import { adjustmentDetailQueryOptions } from "#/features/stock-adjustments/queries";
+import type { AdjustmentScanRow } from "#/features/stock-adjustments/scan-rows";
 import { StockDocActions } from "#/features/stock-docs/components/doc-actions";
 import { DocAuditCard } from "#/features/stock-docs/components/doc-audit-card";
 import {
@@ -40,6 +43,13 @@ function StockAdjustmentDetailPage() {
 		adjustmentDetailQueryOptions(adjustmentId),
 	);
 	const { post, cancel, remove } = useAdjustmentMutations(adjustment.id);
+	const scanRows = useScanRows<AdjustmentScanRow>(
+		"adjustment",
+		adjustment.id,
+		adjustment.status === "DRAFT",
+	);
+	const canUpdate = usePermission("STOCK_ADJUSTMENT_UPDATE");
+	const scanPending = canUpdate ? scanRows.rows.length : 0;
 	const clearAddLot = useCallback(
 		() => routeNavigate({ search: {}, replace: true }),
 		[routeNavigate],
@@ -65,9 +75,11 @@ function StockAdjustmentDetailPage() {
 						postPermission="STOCK_ADJUSTMENT_POST"
 						deletePermission="STOCK_ADJUSTMENT_DELETE"
 						postBlockedReason={
-							adjustment.lines.length === 0
-								? "Phiếu chưa có dòng nào"
-								: undefined
+							scanPending > 0
+								? `Còn ${scanPending} dòng đã quét chưa lưu vào phiếu`
+								: adjustment.lines.length === 0
+									? "Phiếu chưa có dòng nào"
+									: undefined
 						}
 						postDescription={`Ghi ${adjustment.lines.length} dòng tăng / giảm vào tồn kho. Dòng giảm phải còn đủ tồn tại vị trí.`}
 						cancelDescription="Huỷ phiếu sẽ đảo lại các dòng tăng / giảm. Không huỷ được nếu phần hàng đã tăng thêm đã bị xuất / chuyển bớt."
@@ -87,6 +99,7 @@ function StockAdjustmentDetailPage() {
 						adjustment={adjustment}
 						addLotId={add_lot}
 						onAddLotConsumed={clearAddLot}
+						scanRows={scanRows}
 					/>
 					<AdjustmentHeaderForm
 						key={adjustment.updated_at}

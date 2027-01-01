@@ -23,11 +23,11 @@ import {
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
-import type { ScanPrefill } from "#/features/scan/prefill";
 import { ScanFieldButton } from "#/features/scan/scan-button";
 import { binPath } from "#/features/stock-docs/components/line-cells";
 import {
 	type AdjustmentDirection,
+	adjustmentDirectionLabels,
 	adjustmentDirections,
 	adjustmentReasonLabels,
 	BASE_QTY_LIMIT,
@@ -48,11 +48,6 @@ import {
 } from "#/lib/master-data";
 import { useAdjustmentMutations } from "../hooks";
 
-const directionLabels: Record<AdjustmentDirection, string> = {
-	increase: "Tăng tồn",
-	decrease: "Giảm tồn",
-};
-
 function splitDelta(delta: string | undefined) {
 	if (!delta) return { direction: undefined, qty: "" };
 	const negative = delta.trim().startsWith("-");
@@ -68,16 +63,12 @@ export function AdjustmentLineDialog({
 	adjustment,
 	line,
 	initialLot,
-	prefill,
-	onSaved,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	adjustment: StockAdjustmentDetail;
 	line?: StockAdjustmentLine;
 	initialLot?: LotOption;
-	prefill?: ScanPrefill;
-	onSaved?: () => void;
 }) {
 	const { addLine, updateLine } = useAdjustmentMutations(adjustment.id);
 	const queryClient = useQueryClient();
@@ -98,7 +89,7 @@ export function AdjustmentLineDialog({
 				ctx.addIssue({
 					code: "custom",
 					path: ["direction"],
-					message: `Lý do "${adjustmentReasonLabels[adjustment.reason_code]}" chỉ cho ${directions.map((d) => directionLabels[d].toLowerCase()).join(" / ")}`,
+					message: `Lý do "${adjustmentReasonLabels[adjustment.reason_code]}" chỉ cho ${directions.map((d) => adjustmentDirectionLabels[d].toLowerCase()).join(" / ")}`,
 				});
 			if (line) return;
 			if (!v.lot)
@@ -135,11 +126,11 @@ export function AdjustmentLineDialog({
 		defaultValues: {
 			lot: (line
 				? { ...line.lot, item: line.item }
-				: (initialLot ?? prefill?.lot ?? null)) as LotOption | null,
+				: (initialLot ?? null)) as LotOption | null,
 			direction: (split.direction ??
 				(directions.length === 1 ? directions[0] : "")) as string,
-			from: (prefill?.from ?? null) as LotBinOption | null,
-			bin: (prefill?.from?.bin ?? null) as BinOption | null,
+			from: null as LotBinOption | null,
+			bin: null as BinOption | null,
 			qty: split.qty,
 			notes: line?.notes ?? "",
 		},
@@ -176,7 +167,6 @@ export function AdjustmentLineDialog({
 				}
 				onOpenChange(false);
 				form.reset();
-				onSaved?.();
 			} catch (error) {
 				applyServerErrors(form, error);
 			}
@@ -266,7 +256,7 @@ export function AdjustmentLineDialog({
 							required
 							options={directions.map((d) => ({
 								value: d,
-								label: directionLabels[d],
+								label: adjustmentDirectionLabels[d],
 							}))}
 							disabled={directions.length === 1}
 						/>

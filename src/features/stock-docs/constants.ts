@@ -140,6 +140,11 @@ export function issueLotRules(
 
 export type AdjustmentDirection = "increase" | "decrease";
 
+export const adjustmentDirectionLabels: Record<AdjustmentDirection, string> = {
+	increase: "Tăng tồn",
+	decrease: "Giảm tồn",
+};
+
 export const adjustmentReasonLabels: Record<AdjustmentReason, string> = {
 	DAMAGE: "Hỏng, vỡ",
 	LOSS: "Mất, hao hụt",

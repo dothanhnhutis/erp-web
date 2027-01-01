@@ -64,7 +64,6 @@ import {
 	soLineForItem,
 } from "#/features/sales-orders/delivery";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
-import type { ScanPrefill } from "#/features/scan/prefill";
 import { ScanFieldButton } from "#/features/scan/scan-button";
 import { binPath } from "#/features/stock-docs/components/line-cells";
 import {
@@ -180,8 +179,6 @@ export function IssueLineDialog({
 	orderError,
 	salesOrder,
 	initialLot,
-	prefill,
-	onSaved,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -191,8 +188,6 @@ export function IssueLineDialog({
 	orderError?: unknown;
 	salesOrder?: SalesOrderDetail;
 	initialLot?: LotOption;
-	prefill?: ScanPrefill;
-	onSaved?: () => void;
 }) {
 	const queryClient = useQueryClient();
 	const { addLine, updateLine } = useIssueMutations(issue.id);
@@ -202,12 +197,10 @@ export function IssueLineDialog({
 	const lotRules = issueLotRules(type, mode);
 	const canViewOrder = usePermission("PRODUCTION_ORDER_VIEW");
 	const materials = trackedMaterials(order);
-	const scanLot = prefill?.lot;
 	const forOrder = !!issue.sales_order;
 	const soLines = salesOrder?.lines ?? [];
-	const firstLot = initialLot ?? scanLot;
-	const firstSoLine = firstLot
-		? soLineForItem(soLines, firstLot.item.id, issue.lines)
+	const firstSoLine = initialLot
+		? soLineForItem(soLines, initialLot.item.id, issue.lines)
 		: undefined;
 	const [preview, setPreview] = useState<{
 		key: string;
@@ -257,20 +250,13 @@ export function IssueLineDialog({
 
 	const form = useForm({
 		defaultValues: {
-			material_id:
-				line?.material_id ??
-				(scanLot && type === "PRODUCTION"
-					? (materialFor(materials, scanLot.item.id)?.id ?? "")
-					: ""),
+			material_id: line?.material_id ?? "",
 			sales_order_line_id: line?.sales_order_line_id ?? firstSoLine?.id ?? "",
-			item: (line?.item ??
-				initialLot?.item ??
-				scanLot?.item ??
-				null) as ItemOption | null,
+			item: (line?.item ?? initialLot?.item ?? null) as ItemOption | null,
 			uom_id: line?.uom_id ?? "",
-			qty: line?.planned_qty ?? prefill?.qty ?? "",
-			lot: (initialLot ?? scanLot ?? null) as LotOption | null,
-			from: (prefill?.from ?? null) as LotBinOption | null,
+			qty: line?.planned_qty ?? "",
+			lot: (initialLot ?? null) as LotOption | null,
+			from: null as LotBinOption | null,
 			location: null as Location | null,
 			notes: line?.notes ?? "",
 			substitute: !!line?.substitute,
@@ -341,7 +327,6 @@ export function IssueLineDialog({
 				}
 				onOpenChange(false);
 				form.reset();
-				onSaved?.();
 			} catch (error) {
 				applyServerErrors(form, error);
 			}

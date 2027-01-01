@@ -2,15 +2,17 @@ import { describe, expect, it } from "vitest";
 import type { StockIssueLine } from "#/api/stock-issue-api";
 import type { ScanPrefill } from "#/features/scan/prefill";
 import {
-	addScan,
 	lineProblem,
 	parseScanRows,
+	setRowQty,
+} from "#/features/scan/rows/rows";
+import {
+	addScan,
 	patchRow,
 	rowInput,
 	rowMissing,
 	type ScanContext,
 	type ScanRow,
-	setRowQty,
 } from "./scan-rows";
 
 const bin = (id: string, qty_base = "100") =>

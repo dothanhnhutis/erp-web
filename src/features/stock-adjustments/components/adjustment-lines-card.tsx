@@ -22,14 +22,27 @@ import {
 } from "#/components/ui/card";
 import { usePermission } from "#/features/auth/permissions";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
-import type { ScanPrefill } from "#/features/scan/prefill";
 import {
-	ContinuousScanSwitch,
-	ScanButton,
-	wrongKind,
-} from "#/features/scan/scan-button";
-import { ScannerDialog } from "#/features/scan/scanner-dialog";
-import { useScanResolver } from "#/features/scan/use-scan-resolver";
+	newRowId,
+	notInScanBin,
+	type ScanBin,
+} from "#/features/scan/rows/rows";
+import {
+	RowsScannerDialog,
+	ScanBinNote,
+} from "#/features/scan/rows/rows-scanner-dialog";
+import {
+	ScanRowCards,
+	ScanRowsBar,
+	ScanTableRows,
+	useNarrowTable,
+} from "#/features/scan/rows/scan-row-views";
+import type { ScanRowStore } from "#/features/scan/rows/use-scan-rows";
+import { ScanButton, wrongKind } from "#/features/scan/scan-button";
+import {
+	useScannedPackages,
+	useScanResolver,
+} from "#/features/scan/use-scan-resolver";
 import {
 	BinCell,
 	DeltaQty,
@@ -41,7 +54,15 @@ import { useInitialLot } from "#/features/stock-docs/use-initial-lot";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { useAdjustmentMutations } from "../hooks";
 import { adjustmentKeys } from "../queries";
+import {
+	type AdjustmentScanRow,
+	addAdjustmentScan,
+	adjustmentRowInput,
+	adjustmentRowMissing,
+	placeInScanBin,
+} from "../scan-rows";
 import { AdjustmentLineDialog } from "./adjustment-line-dialog";
+import { adjustmentRowParts } from "./scan-rows";
 
 const col = createDataTableColumns<StockAdjustmentLine>();
 
@@ -49,16 +70,18 @@ export function AdjustmentLinesCard({
 	adjustment,
 	addLotId,
 	onAddLotConsumed,
+	scanRows,
 }: {
 	adjustment: StockAdjustmentDetail;
 	addLotId?: string;
 	onAddLotConsumed: () => void;
+	scanRows: ScanRowStore<AdjustmentScanRow>;
 }) {
 	const canEdit =
 		usePermission("STOCK_ADJUSTMENT_UPDATE") && adjustment.status === "DRAFT";
 	const dialog = useDialogState<StockAdjustmentLine>();
 	const { openEdit, openCreate } = dialog;
-	const { removeLine } = useAdjustmentMutations(adjustment.id);
+	const { addLine, removeLine } = useAdjustmentMutations(adjustment.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
 	const { canSort, lineNo, rowProps } = useLineSort({
 		doc: adjustment,
@@ -75,33 +98,60 @@ export function AdjustmentLinesCard({
 
 	const queryClient = useQueryClient();
 	const resolveScan = useScanResolver();
+	const scanned = useScannedPackages(adjustment.id);
 	const [scannerOpen, setScannerOpen] = useState(false);
-	const [continuous, setContinuous] = useState(false);
-	const [prefill, setPrefill] = useState<ScanPrefill>();
-	const [scanBin, setScanBin] = useState<{ id: string; code: string }>();
+	const [scanBin, setScanBin] = useState<ScanBin>();
+	const directions = adjustmentDirections[adjustment.reason_code];
+	const { ref: contentRef, narrow } = useNarrowTable();
+	const pendingCount = canEdit ? scanRows.rows.length : 0;
+	const scanProps = {
+		store: scanRows,
+		partsOf: adjustmentRowParts({
+			store: scanRows,
+			savedLines: adjustment.lines,
+			directions,
+		}),
+	};
 
 	const onScan = async (code: string) => {
 		const result = await resolveScan(code);
 		if (result.kind === "BIN") {
-			setScanBin({ id: result.bin.id, code: result.code });
+			if (!result.bin.is_usable)
+				return {
+					tone: "error" as const,
+					title: "Vị trí không dùng được",
+					text: `Vị trí ${result.code} đang ngừng dùng`,
+				};
+			setScanBin({ bin: result.bin, code: result.code });
 			return {
 				tone: "ok" as const,
-				text: `Ưu tiên vị trí ${result.code} — quét tiếp nhãn thùng / lô`,
-				keepOpen: true,
+				text: `Hàng ở vị trí ${result.code} — quét tiếp nhãn thùng / lô`,
 			};
 		}
 		const wrong = wrongKind(result, ["PACKAGE", "LOT"]);
 		if (wrong) return wrong;
 		const scan = await lotFieldScan(result, {
 			queryClient,
-			currentBinId: scanBin?.id,
-			requireStock:
-				!adjustmentDirections[adjustment.reason_code].includes("increase"),
+			currentBinId: scanBin?.bin.id,
+			requireStock: !directions.includes("increase"),
 		});
 		if (scan.kind !== "lot") return scan.feedback;
-		setPrefill(scan.prefill);
-		openCreate();
-		return scan.feedback;
+		const pkg = scan.prefill.packageCode;
+		const inDoc =
+			!!pkg &&
+			scanned.has(pkg) &&
+			adjustment.lines.find((l) => l.lot.id === scan.prefill.lot.id);
+		if (inDoc)
+			return {
+				tone: "warn" as const,
+				text: `Thùng ${pkg} đã lưu vào phiếu ở dòng ${inDoc.line_no}, không thêm lần nữa`,
+			};
+		const placed = placeInScanBin(scan.prefill, scanBin, directions);
+		const elsewhere = notInScanBin(placed, scanBin);
+		if (elsewhere) return elsewhere;
+		const added = addAdjustmentScan(scanRows.latest(), placed, newRowId);
+		scanRows.update(() => added.rows);
+		return added.feedback;
 	};
 
 	const columns = useMemo(
@@ -193,11 +243,6 @@ export function AdjustmentLinesCard({
 				</div>
 				{canEdit && (
 					<div className="flex flex-wrap items-center justify-end gap-2">
-						<ContinuousScanSwitch
-							id={`adjustment-scan-${adjustment.id}`}
-							checked={continuous}
-							onCheckedChange={setContinuous}
-						/>
 						<ScanButton onClick={() => setScannerOpen(true)} />
 						<Button variant="outline" onClick={openCreate}>
 							<PlusIcon />
@@ -206,14 +251,39 @@ export function AdjustmentLinesCard({
 					</div>
 				)}
 			</CardHeader>
-			<CardContent>
+			<CardContent ref={contentRef} className="space-y-4">
 				<DataTable
 					columns={columns}
 					data={adjustment.lines}
 					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
+					extraRows={
+						pendingCount > 0 && !narrow
+							? (columnIds) => (
+									<ScanTableRows
+										{...scanProps}
+										columnIds={columnIds}
+										spanFrom="bin"
+									/>
+								)
+							: undefined
+					}
 				/>
+				{pendingCount > 0 && narrow && <ScanRowCards {...scanProps} />}
+				{pendingCount > 0 && (
+					<ScanRowsBar
+						store={scanRows}
+						missingOf={(row) => adjustmentRowMissing(row, directions)}
+						saveOne={(row) =>
+							addLine.mutateAsync(adjustmentRowInput(row, directions))
+						}
+						onSaved={(rows) => {
+							for (const p of rows.flatMap((x) => x.packages))
+								scanned.add(p.code);
+						}}
+					/>
+				)}
 			</CardContent>
 
 			<AdjustmentLineDialog
@@ -221,29 +291,26 @@ export function AdjustmentLinesCard({
 				open={dialog.open}
 				onOpenChange={(open) => {
 					dialog.onOpenChange(open);
-					if (!open) {
-						clearInitialLot();
-						setPrefill(undefined);
-					}
+					if (!open) clearInitialLot();
 				}}
 				adjustment={adjustment}
 				line={dialog.target ?? undefined}
 				initialLot={dialog.target ? undefined : initialLot}
-				prefill={dialog.target ? undefined : prefill}
-				onSaved={() => {
-					if (!dialog.target && prefill && continuous) setScannerOpen(true);
-				}}
 			/>
 			{canEdit && (
-				<ScannerDialog
+				<RowsScannerDialog
 					open={scannerOpen}
 					onOpenChange={setScannerOpen}
-					title="Quét thêm hàng điều chỉnh"
-					description={
-						scanBin
-							? `Đang ưu tiên vị trí ${scanBin.code}. Quét nhãn thùng / lô để thêm dòng.`
-							: "Quét nhãn thùng / lô để thêm dòng (quét nhãn vị trí trước nếu lô nằm nhiều chỗ)."
+					title="Quét hàng điều chỉnh"
+					description="Mỗi nhãn thùng / lô thêm một dòng vào bảng, lượng tăng hoặc giảm nhập sau. Lô nằm nhiều chỗ thì quét nhãn vị trí trước."
+					toolbar={
+						<ScanBinNote
+							bin={scanBin}
+							label="Hàng ở"
+							onClear={() => setScanBin(undefined)}
+						/>
 					}
+					count={pendingCount}
 					onScan={onScan}
 				/>
 			)}

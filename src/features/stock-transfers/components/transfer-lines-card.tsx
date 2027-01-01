@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRightIcon, PencilIcon, PlusIcon } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import globalServices from "#/api/global";
 import type {
 	StockTransferDetail,
@@ -20,16 +20,25 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { toast } from "#/components/ui/toast";
 import { usePermission } from "#/features/auth/permissions";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
-import type { ScanPrefill } from "#/features/scan/prefill";
 import {
-	ContinuousScanSwitch,
-	ScanButton,
-	wrongKind,
-} from "#/features/scan/scan-button";
-import { ScannerDialog } from "#/features/scan/scanner-dialog";
+	newRowId,
+	notInScanBin,
+	type ScanBin,
+} from "#/features/scan/rows/rows";
+import {
+	RowsScannerDialog,
+	ScanBinNote,
+} from "#/features/scan/rows/rows-scanner-dialog";
+import {
+	ScanRowCards,
+	ScanRowsBar,
+	ScanTableRows,
+	useNarrowTable,
+} from "#/features/scan/rows/scan-row-views";
+import type { ScanRowStore } from "#/features/scan/rows/use-scan-rows";
+import { ScanButton, wrongKind } from "#/features/scan/scan-button";
 import {
 	useScannedPackages,
 	useScanResolver,
@@ -41,11 +50,18 @@ import {
 	QtyCell,
 } from "#/features/stock-docs/components/line-cells";
 import { transferBinTypesForLotStatus } from "#/features/stock-docs/constants";
-import type { BinOption } from "#/features/warehouse/components/warehouse-comboboxes";
 import { useDialogState } from "#/hooks/use-dialog-state";
 import { useTransferMutations } from "../hooks";
 import { transferKeys } from "../queries";
-import { TransferLineDialog, toBinProblem } from "./transfer-line-dialog";
+import {
+	addTransferScan,
+	applyToBin,
+	type TransferScanRow,
+	transferRowInput,
+	transferRowMissing,
+} from "../scan-rows";
+import { transferRowParts } from "./scan-rows";
+import { TransferLineDialog } from "./transfer-line-dialog";
 
 const col = createDataTableColumns<StockTransferLine>();
 
@@ -54,14 +70,16 @@ const toBinMismatch = (line: StockTransferLine) =>
 
 export function TransferLinesCard({
 	transfer,
+	scanRows,
 }: {
 	transfer: StockTransferDetail;
+	scanRows: ScanRowStore<TransferScanRow>;
 }) {
 	const isDraft = transfer.status === "DRAFT";
 	const canEdit = usePermission("STOCK_TRANSFER_UPDATE") && isDraft;
 	const dialog = useDialogState<StockTransferLine>();
 	const { openEdit } = dialog;
-	const { removeLine } = useTransferMutations(transfer.id);
+	const { addLine, removeLine } = useTransferMutations(transfer.id);
 	const { mutateAsync: removeLineAsync } = removeLine;
 	const { canSort, lineNo, rowProps } = useLineSort({
 		doc: transfer,
@@ -74,60 +92,58 @@ export function TransferLinesCard({
 	const resolveScan = useScanResolver();
 	const scanned = useScannedPackages(transfer.id);
 	const [scannerOpen, setScannerOpen] = useState(false);
-	const [continuous, setContinuous] = useState(false);
-	const [prefill, setPrefill] = useState<{
-		lot: ScanPrefill;
-		toBin?: BinOption;
-	}>();
-	const pending = useRef<{ lot: ScanPrefill; toBin?: BinOption } | null>(null);
-	const [pendingLabel, setPendingLabel] = useState<string>();
+	const [scanBin, setScanBin] = useState<ScanBin>();
+	const [binMeans, setBinMeans] = useState<"from" | "to">("from");
+	const { ref: contentRef, narrow } = useNarrowTable();
+	const pendingCount = canEdit ? scanRows.rows.length : 0;
+	const scanProps = {
+		store: scanRows,
+		partsOf: transferRowParts({
+			store: scanRows,
+			savedLines: transfer.lines,
+		}),
+	};
 
 	const onScan = async (code: string) => {
 		const result = await resolveScan(code);
 		if (result.kind === "BIN") {
-			const current = pending.current;
-			if (!current)
+			if (binMeans === "from") {
+				setScanBin({ bin: result.bin, code: result.code });
 				return {
-					tone: "error" as const,
-					text: "Quét nhãn thùng / lô trước, rồi quét nhãn vị trí đến",
+					tone: "ok" as const,
+					text: `Lấy hàng ở ${result.code} — quét tiếp nhãn thùng / lô`,
 				};
-			const problem = toBinProblem(
-				current.lot.lot,
-				current.lot.from,
-				result.bin,
-			);
-			if (problem) return { tone: "error" as const, text: problem };
-			current.toBin = result.bin;
-			return { tone: "ok" as const, text: `Vị trí đến ${result.code}` };
+			}
+			const applied = applyToBin(scanRows.latest(), {
+				bin: result.bin,
+				code: result.code,
+			});
+			scanRows.update(() => applied.rows);
+			if (applied.rows.every((r) => r.to)) setBinMeans("from");
+			return applied.feedback;
 		}
 		const wrong = wrongKind(result, ["PACKAGE", "LOT"]);
 		if (wrong) return wrong;
-		const scan = await lotFieldScan(result, { queryClient });
+		const scan = await lotFieldScan(result, {
+			queryClient,
+			currentBinId: scanBin?.bin.id,
+		});
 		if (scan.kind !== "lot") return scan.feedback;
 		const pkg = scan.prefill.packageCode;
-		if (pkg && scanned.has(pkg))
-			toast.add({
-				type: "warning",
-				title: `Thùng ${pkg} đã quét trong phiếu này`,
-			});
-		pending.current = { lot: scan.prefill };
-		setPendingLabel(scan.feedback.text);
-		return {
-			...scan.feedback,
-			text: `${scan.feedback.text} — quét tiếp nhãn vị trí đến (hoặc đóng camera để chọn tay)`,
-			keepOpen: true,
-		};
-	};
-
-	const onScannerOpenChange = (open: boolean) => {
-		setScannerOpen(open);
-		if (open) return;
-		const current = pending.current;
-		pending.current = null;
-		setPendingLabel(undefined);
-		if (!current) return;
-		setPrefill(current);
-		dialog.openCreate();
+		const inDoc =
+			!!pkg &&
+			scanned.has(pkg) &&
+			transfer.lines.find((l) => l.lot.id === scan.prefill.lot.id);
+		if (inDoc)
+			return {
+				tone: "warn" as const,
+				text: `Thùng ${pkg} đã lưu vào phiếu ở dòng ${inDoc.line_no}, không thêm lần nữa`,
+			};
+		const elsewhere = notInScanBin(scan.prefill, scanBin);
+		if (elsewhere) return elsewhere;
+		const added = addTransferScan(scanRows.latest(), scan.prefill, newRowId);
+		scanRows.update(() => added.rows);
+		return added.feedback;
 	};
 
 	const columns = useMemo(
@@ -244,11 +260,6 @@ export function TransferLinesCard({
 				</div>
 				{canEdit && (
 					<div className="flex flex-wrap items-center justify-end gap-2">
-						<ContinuousScanSwitch
-							id={`transfer-scan-${transfer.id}`}
-							checked={continuous}
-							onCheckedChange={setContinuous}
-						/>
 						<ScanButton onClick={() => setScannerOpen(true)} />
 						<Button variant="outline" onClick={dialog.openCreate}>
 							<PlusIcon />
@@ -257,43 +268,83 @@ export function TransferLinesCard({
 					</div>
 				)}
 			</CardHeader>
-			<CardContent>
+			<CardContent ref={contentRef} className="space-y-4">
 				<DataTable
 					columns={columns}
 					data={transfer.lines}
 					rowProps={rowProps}
 					getRowId={(line) => line.id}
 					emptyMessage="Chưa có dòng nào."
+					extraRows={
+						pendingCount > 0 && !narrow
+							? (columnIds) => (
+									<ScanTableRows
+										{...scanProps}
+										columnIds={columnIds}
+										spanFrom="from"
+									/>
+								)
+							: undefined
+					}
 				/>
+				{pendingCount > 0 && narrow && <ScanRowCards {...scanProps} />}
+				{pendingCount > 0 && (
+					<ScanRowsBar
+						store={scanRows}
+						missingOf={transferRowMissing}
+						saveOne={(row) => addLine.mutateAsync(transferRowInput(row))}
+						onSaved={(rows) => {
+							for (const p of rows.flatMap((x) => x.packages))
+								scanned.add(p.code);
+						}}
+					/>
+				)}
 			</CardContent>
 
 			<TransferLineDialog
 				key={dialog.key}
 				open={dialog.open}
-				onOpenChange={(open) => {
-					dialog.onOpenChange(open);
-					if (!open) setPrefill(undefined);
-				}}
+				onOpenChange={dialog.onOpenChange}
 				transfer={transfer}
 				line={dialog.target ?? undefined}
-				prefill={dialog.target ? undefined : prefill?.lot}
-				prefillToBin={dialog.target ? undefined : prefill?.toBin}
-				onSaved={() => {
-					if (dialog.target || !prefill) return;
-					if (prefill.lot.packageCode) scanned.add(prefill.lot.packageCode);
-					if (continuous) setScannerOpen(true);
-				}}
 			/>
 			{canEdit && (
-				<ScannerDialog
+				<RowsScannerDialog
 					open={scannerOpen}
-					onOpenChange={onScannerOpenChange}
-					title="Quét thêm hàng chuyển"
-					description={
-						pendingLabel
-							? `${pendingLabel}. Quét nhãn vị trí đến, hoặc đóng camera để chọn tay.`
-							: "Quét nhãn thùng / lô (điền lô, vị trí đi, SL thùng), rồi quét nhãn vị trí đến."
+					onOpenChange={setScannerOpen}
+					title="Quét hàng chuyển"
+					description="Quét nhãn thùng / lô ở nơi lấy, rồi bấm “Nơi đến” và quét nhãn vị trí mới. Nơi đến được điền cho mọi dòng còn trống."
+					toolbar={
+						<div className="space-y-2">
+							<div className="space-y-1">
+								<div className="text-xs text-muted-foreground">
+									Nhãn vị trí sắp quét là:
+								</div>
+								<fieldset
+									className="grid grid-cols-2 gap-2"
+									aria-label="Nhãn vị trí sắp quét là"
+								>
+									{(["from", "to"] as const).map((kind) => (
+										<Button
+											key={kind}
+											type="button"
+											variant={binMeans === kind ? "default" : "outline"}
+											aria-pressed={binMeans === kind}
+											onClick={() => setBinMeans(kind)}
+										>
+											{kind === "from" ? "Nơi lấy" : "Nơi đến"}
+										</Button>
+									))}
+								</fieldset>
+							</div>
+							<ScanBinNote
+								bin={scanBin}
+								label="Đang lấy ở"
+								onClear={() => setScanBin(undefined)}
+							/>
+						</div>
 					}
+					count={pendingCount}
 					onScan={onScan}
 				/>
 			)}

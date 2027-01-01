@@ -21,7 +21,6 @@ import {
 	type LotOption,
 } from "#/features/lots/components/lot-combobox";
 import { lotFieldScan } from "#/features/scan/lot-field-scan";
-import type { ScanPrefill } from "#/features/scan/prefill";
 import { ScanFieldButton } from "#/features/scan/scan-button";
 import {
 	QTY_LIMIT,
@@ -41,6 +40,7 @@ import {
 	sameDecimal,
 } from "#/lib/master-data";
 import { useTransferMutations } from "../hooks";
+import { toBinProblem } from "../to-bin";
 
 const schema = z
 	.object({
@@ -71,49 +71,27 @@ const schema = z
 			});
 	});
 
-export function toBinProblem(
-	lot: Pick<LotOption, "status">,
-	from: LotBinOption | null,
-	bin: BinOption,
-) {
-	if (!bin.is_usable) return "Vị trí đến đang ngừng dùng";
-	if (from && from.bin.id === bin.id) return "Vị trí đến phải khác vị trí đi";
-	if (!transferBinTypesForLotStatus[lot.status].includes(bin.bin_type))
-		return "Loại vị trí đến không hợp trạng thái QC của lô";
-	return null;
-}
-
 export function TransferLineDialog({
 	open,
 	onOpenChange,
 	transfer,
 	line,
-	prefill,
-	prefillToBin,
-	onSaved,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	transfer: StockTransferDetail;
 	line?: StockTransferLine;
-	prefill?: ScanPrefill;
-	prefillToBin?: BinOption;
-	onSaved?: () => void;
 }) {
 	const { addLine, updateLine } = useTransferMutations(transfer.id);
 	const queryClient = useQueryClient();
 
 	const form = useForm({
 		defaultValues: {
-			lot: (line
-				? { ...line.lot, item: line.item }
-				: (prefill?.lot ?? null)) as LotOption | null,
-			from: (line
-				? { bin: line.from_bin }
-				: (prefill?.from ?? null)) as LotBinOption | null,
-			to_bin: (line?.to_bin ?? prefillToBin ?? null) as BinOption | null,
+			lot: (line ? { ...line.lot, item: line.item } : null) as LotOption | null,
+			from: (line ? { bin: line.from_bin } : null) as LotBinOption | null,
+			to_bin: (line?.to_bin ?? null) as BinOption | null,
 			uom_id: line?.uom_id ?? "",
-			qty: line?.qty ?? prefill?.qty ?? "",
+			qty: line?.qty ?? "",
 			notes: line?.notes ?? "",
 		},
 		validators: { onSubmit: schema },
@@ -151,7 +129,6 @@ export function TransferLineDialog({
 				}
 				onOpenChange(false);
 				form.reset();
-				onSaved?.();
 			} catch (error) {
 				applyServerErrors(form, error);
 			}
