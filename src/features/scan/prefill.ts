@@ -82,6 +82,8 @@ export function describeScan(result: ScanResult) {
 			return `Vị trí ${result.code}`;
 		case "ITEM":
 			return `Hàng ${result.item.code} — ${result.item.name}`;
+		case "ORDER":
+			return `Lệnh sản xuất ${result.order.order_number}`;
 	}
 }
 
@@ -105,6 +107,8 @@ export function scanSubject(result: ScanResult): ScanSubject {
 			return { name: `Vị trí ${result.code}` };
 		case "ITEM":
 			return { name: result.item.name, code: result.item.code };
+		case "ORDER":
+			return { name: `Lệnh sản xuất ${result.order.order_number}` };
 	}
 }
 

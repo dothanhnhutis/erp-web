@@ -31,6 +31,7 @@ export type StockIssue = StockDocHeader & {
 	counterparty: string | null;
 	issued_at: string;
 	delivery: DeliveryBrief | null;
+	weighing_closed_at: string | null;
 };
 
 export type DeliveryStatus = "PENDING" | "RECEIVED" | "PROBLEM";
@@ -183,6 +184,8 @@ export type UpdateIssueLineInput = {
 	substitute_reason?: string;
 };
 
+export type WeighLineInput = { qty: Decimal; uom_id?: string };
+
 export type CreateStockIssueInput = {
 	issue_type: IssueType;
 	production_order_id?: string;
@@ -256,10 +259,11 @@ export class StockIssueApi {
 		return this.http.post<StockIssueDetail>(`/${id}/lines/bulk`, { lines });
 	}
 
-	weighLine(id: string, lineId: string, qty: Decimal) {
-		return this.http.post<StockIssueDetail>(`/${id}/lines/${lineId}/weigh`, {
-			qty,
-		});
+	weighLine(id: string, lineId: string, input: WeighLineInput) {
+		return this.http.post<StockIssueDetail>(
+			`/${id}/lines/${lineId}/weigh`,
+			input,
+		);
 	}
 
 	verifyLine(id: string, lineId: string) {

@@ -106,6 +106,8 @@ import { Route as AdminLayoutVendorsVendorIdRouteImport } from './routes/_adminL
 import { Route as AdminLayoutWarehousesIndexRouteImport } from './routes/_adminLayout/warehouses/index'
 import { Route as AdminLayoutWarehousesBinsRouteImport } from './routes/_adminLayout/warehouses/bins'
 import { Route as AdminLayoutWarehousesZonesRouteImport } from './routes/_adminLayout/warehouses/zones'
+import { Route as AdminLayoutWeighingIndexRouteImport } from './routes/_adminLayout/weighing/index'
+import { Route as AdminLayoutWeighingOrderIdRouteImport } from './routes/_adminLayout/weighing/$orderId'
 import { Route as UserLayoutSettingsIndexRouteImport } from './routes/_userLayout/settings/index'
 import { Route as UserLayoutSettingsAppearanceRouteImport } from './routes/_userLayout/settings/appearance'
 import { Route as UserLayoutSettingsNotificationRouteImport } from './routes/_userLayout/settings/notification'
@@ -113,6 +115,7 @@ import { Route as UserLayoutSettingsSessionsRouteImport } from './routes/_userLa
 import { Route as AdminLayoutCustomersCustomerIdStatementRouteImport } from './routes/_adminLayout/customers/$customerId_.statement'
 import { Route as AdminLayoutLotsLotIdRecallRouteImport } from './routes/_adminLayout/lots/$lotId_.recall'
 import { Route as AdminLayoutMarketLotsCodeRecallRouteImport } from './routes/_adminLayout/market-lots/$code_.recall'
+import { Route as AdminLayoutProductionOrdersOrderIdWeighSheetRouteImport } from './routes/_adminLayout/production-orders/$orderId_.weigh-sheet'
 import { Route as AdminLayoutStockIssuesIssueIdDeliveryNoteRouteImport } from './routes/_adminLayout/stock-issues/$issueId_.delivery-note'
 import { Route as AdminLayoutUsersUserIdIndexRouteImport } from './routes/_adminLayout/users/$userId/index'
 
@@ -669,6 +672,18 @@ const AdminLayoutWarehousesZonesRoute =
     path: '/zones',
     getParentRoute: () => AdminLayoutWarehousesRouteRoute,
   } as any)
+const AdminLayoutWeighingIndexRoute =
+  AdminLayoutWeighingIndexRouteImport.update({
+    id: '/weighing/',
+    path: '/weighing/',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutWeighingOrderIdRoute =
+  AdminLayoutWeighingOrderIdRouteImport.update({
+    id: '/weighing/$orderId',
+    path: '/weighing/$orderId',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
 const UserLayoutSettingsIndexRoute = UserLayoutSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -708,6 +723,12 @@ const AdminLayoutMarketLotsCodeRecallRoute =
   AdminLayoutMarketLotsCodeRecallRouteImport.update({
     id: '/market-lots/$code_/recall',
     path: '/market-lots/$code/recall',
+    getParentRoute: () => AdminLayoutRouteRoute,
+  } as any)
+const AdminLayoutProductionOrdersOrderIdWeighSheetRoute =
+  AdminLayoutProductionOrdersOrderIdWeighSheetRouteImport.update({
+    id: '/production-orders/$orderId_/weigh-sheet',
+    path: '/production-orders/$orderId/weigh-sheet',
     getParentRoute: () => AdminLayoutRouteRoute,
   } as any)
 const AdminLayoutStockIssuesIssueIdDeliveryNoteRoute =
@@ -786,6 +807,7 @@ export interface FileRoutesByFullPath {
   '/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
+  '/weighing/$orderId': typeof AdminLayoutWeighingOrderIdRoute
   '/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
@@ -822,10 +844,12 @@ export interface FileRoutesByFullPath {
   '/vendor-payments/': typeof AdminLayoutVendorPaymentsIndexRoute
   '/vendors/': typeof AdminLayoutVendorsIndexRoute
   '/warehouses/': typeof AdminLayoutWarehousesIndexRoute
+  '/weighing/': typeof AdminLayoutWeighingIndexRoute
   '/settings/': typeof UserLayoutSettingsIndexRoute
   '/customers/$customerId/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/lots/$lotId/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/market-lots/$code/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
+  '/production-orders/$orderId/weigh-sheet': typeof AdminLayoutProductionOrdersOrderIdWeighSheetRoute
   '/stock-issues/$issueId/delivery-note': typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRoute
   '/users/$userId/': typeof AdminLayoutUsersUserIdIndexRoute
 }
@@ -890,6 +914,7 @@ export interface FileRoutesByTo {
   '/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
+  '/weighing/$orderId': typeof AdminLayoutWeighingOrderIdRoute
   '/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/settings/sessions': typeof UserLayoutSettingsSessionsRoute
@@ -926,10 +951,12 @@ export interface FileRoutesByTo {
   '/vendor-payments': typeof AdminLayoutVendorPaymentsIndexRoute
   '/vendors': typeof AdminLayoutVendorsIndexRoute
   '/warehouses': typeof AdminLayoutWarehousesIndexRoute
+  '/weighing': typeof AdminLayoutWeighingIndexRoute
   '/settings': typeof UserLayoutSettingsIndexRoute
   '/customers/$customerId/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/lots/$lotId/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/market-lots/$code/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
+  '/production-orders/$orderId/weigh-sheet': typeof AdminLayoutProductionOrdersOrderIdWeighSheetRoute
   '/stock-issues/$issueId/delivery-note': typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRoute
   '/users/$userId': typeof AdminLayoutUsersUserIdIndexRoute
 }
@@ -999,6 +1026,7 @@ export interface FileRoutesById {
   '/_adminLayout/vendors/$vendorId': typeof AdminLayoutVendorsVendorIdRoute
   '/_adminLayout/warehouses/bins': typeof AdminLayoutWarehousesBinsRoute
   '/_adminLayout/warehouses/zones': typeof AdminLayoutWarehousesZonesRoute
+  '/_adminLayout/weighing/$orderId': typeof AdminLayoutWeighingOrderIdRoute
   '/_userLayout/settings/appearance': typeof UserLayoutSettingsAppearanceRoute
   '/_userLayout/settings/notification': typeof UserLayoutSettingsNotificationRoute
   '/_userLayout/settings/sessions': typeof UserLayoutSettingsSessionsRoute
@@ -1035,10 +1063,12 @@ export interface FileRoutesById {
   '/_adminLayout/vendor-payments/': typeof AdminLayoutVendorPaymentsIndexRoute
   '/_adminLayout/vendors/': typeof AdminLayoutVendorsIndexRoute
   '/_adminLayout/warehouses/': typeof AdminLayoutWarehousesIndexRoute
+  '/_adminLayout/weighing/': typeof AdminLayoutWeighingIndexRoute
   '/_userLayout/settings/': typeof UserLayoutSettingsIndexRoute
   '/_adminLayout/customers/$customerId_/statement': typeof AdminLayoutCustomersCustomerIdStatementRoute
   '/_adminLayout/lots/$lotId_/recall': typeof AdminLayoutLotsLotIdRecallRoute
   '/_adminLayout/market-lots/$code_/recall': typeof AdminLayoutMarketLotsCodeRecallRoute
+  '/_adminLayout/production-orders/$orderId_/weigh-sheet': typeof AdminLayoutProductionOrdersOrderIdWeighSheetRoute
   '/_adminLayout/stock-issues/$issueId_/delivery-note': typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRoute
   '/_adminLayout/users/$userId/': typeof AdminLayoutUsersUserIdIndexRoute
 }
@@ -1107,6 +1137,7 @@ export interface FileRouteTypes {
     | '/vendors/$vendorId'
     | '/warehouses/bins'
     | '/warehouses/zones'
+    | '/weighing/$orderId'
     | '/settings/appearance'
     | '/settings/notification'
     | '/settings/sessions'
@@ -1143,10 +1174,12 @@ export interface FileRouteTypes {
     | '/vendor-payments/'
     | '/vendors/'
     | '/warehouses/'
+    | '/weighing/'
     | '/settings/'
     | '/customers/$customerId/statement'
     | '/lots/$lotId/recall'
     | '/market-lots/$code/recall'
+    | '/production-orders/$orderId/weigh-sheet'
     | '/stock-issues/$issueId/delivery-note'
     | '/users/$userId/'
   fileRoutesByTo: FileRoutesByTo
@@ -1211,6 +1244,7 @@ export interface FileRouteTypes {
     | '/vendors/$vendorId'
     | '/warehouses/bins'
     | '/warehouses/zones'
+    | '/weighing/$orderId'
     | '/settings/appearance'
     | '/settings/notification'
     | '/settings/sessions'
@@ -1247,10 +1281,12 @@ export interface FileRouteTypes {
     | '/vendor-payments'
     | '/vendors'
     | '/warehouses'
+    | '/weighing'
     | '/settings'
     | '/customers/$customerId/statement'
     | '/lots/$lotId/recall'
     | '/market-lots/$code/recall'
+    | '/production-orders/$orderId/weigh-sheet'
     | '/stock-issues/$issueId/delivery-note'
     | '/users/$userId'
   id:
@@ -1319,6 +1355,7 @@ export interface FileRouteTypes {
     | '/_adminLayout/vendors/$vendorId'
     | '/_adminLayout/warehouses/bins'
     | '/_adminLayout/warehouses/zones'
+    | '/_adminLayout/weighing/$orderId'
     | '/_userLayout/settings/appearance'
     | '/_userLayout/settings/notification'
     | '/_userLayout/settings/sessions'
@@ -1355,10 +1392,12 @@ export interface FileRouteTypes {
     | '/_adminLayout/vendor-payments/'
     | '/_adminLayout/vendors/'
     | '/_adminLayout/warehouses/'
+    | '/_adminLayout/weighing/'
     | '/_userLayout/settings/'
     | '/_adminLayout/customers/$customerId_/statement'
     | '/_adminLayout/lots/$lotId_/recall'
     | '/_adminLayout/market-lots/$code_/recall'
+    | '/_adminLayout/production-orders/$orderId_/weigh-sheet'
     | '/_adminLayout/stock-issues/$issueId_/delivery-note'
     | '/_adminLayout/users/$userId/'
   fileRoutesById: FileRoutesById
@@ -2054,6 +2093,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutWarehousesZonesRouteImport
       parentRoute: typeof AdminLayoutWarehousesRouteRoute
     }
+    '/_adminLayout/weighing/': {
+      id: '/_adminLayout/weighing/'
+      path: '/weighing'
+      fullPath: '/weighing/'
+      preLoaderRoute: typeof AdminLayoutWeighingIndexRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/weighing/$orderId': {
+      id: '/_adminLayout/weighing/$orderId'
+      path: '/weighing/$orderId'
+      fullPath: '/weighing/$orderId'
+      preLoaderRoute: typeof AdminLayoutWeighingOrderIdRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
     '/_userLayout/settings/': {
       id: '/_userLayout/settings/'
       path: '/'
@@ -2101,6 +2154,13 @@ declare module '@tanstack/react-router' {
       path: '/market-lots/$code/recall'
       fullPath: '/market-lots/$code/recall'
       preLoaderRoute: typeof AdminLayoutMarketLotsCodeRecallRouteImport
+      parentRoute: typeof AdminLayoutRouteRoute
+    }
+    '/_adminLayout/production-orders/$orderId_/weigh-sheet': {
+      id: '/_adminLayout/production-orders/$orderId_/weigh-sheet'
+      path: '/production-orders/$orderId/weigh-sheet'
+      fullPath: '/production-orders/$orderId/weigh-sheet'
+      preLoaderRoute: typeof AdminLayoutProductionOrdersOrderIdWeighSheetRouteImport
       parentRoute: typeof AdminLayoutRouteRoute
     }
     '/_adminLayout/stock-issues/$issueId_/delivery-note': {
@@ -2193,6 +2253,7 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutVendorPaymentsPaymentIdRoute: typeof AdminLayoutVendorPaymentsPaymentIdRoute
   AdminLayoutVendorPaymentsNewRoute: typeof AdminLayoutVendorPaymentsNewRoute
   AdminLayoutVendorsVendorIdRoute: typeof AdminLayoutVendorsVendorIdRoute
+  AdminLayoutWeighingOrderIdRoute: typeof AdminLayoutWeighingOrderIdRoute
   AdminLayoutAuditLogsIndexRoute: typeof AdminLayoutAuditLogsIndexRoute
   AdminLayoutBomsIndexRoute: typeof AdminLayoutBomsIndexRoute
   AdminLayoutCostAdjustmentsIndexRoute: typeof AdminLayoutCostAdjustmentsIndexRoute
@@ -2225,9 +2286,11 @@ interface AdminLayoutRouteRouteChildren {
   AdminLayoutVendorLotsIndexRoute: typeof AdminLayoutVendorLotsIndexRoute
   AdminLayoutVendorPaymentsIndexRoute: typeof AdminLayoutVendorPaymentsIndexRoute
   AdminLayoutVendorsIndexRoute: typeof AdminLayoutVendorsIndexRoute
+  AdminLayoutWeighingIndexRoute: typeof AdminLayoutWeighingIndexRoute
   AdminLayoutCustomersCustomerIdStatementRoute: typeof AdminLayoutCustomersCustomerIdStatementRoute
   AdminLayoutLotsLotIdRecallRoute: typeof AdminLayoutLotsLotIdRecallRoute
   AdminLayoutMarketLotsCodeRecallRoute: typeof AdminLayoutMarketLotsCodeRecallRoute
+  AdminLayoutProductionOrdersOrderIdWeighSheetRoute: typeof AdminLayoutProductionOrdersOrderIdWeighSheetRoute
   AdminLayoutStockIssuesIssueIdDeliveryNoteRoute: typeof AdminLayoutStockIssuesIssueIdDeliveryNoteRoute
   AdminLayoutUsersUserIdIndexRoute: typeof AdminLayoutUsersUserIdIndexRoute
 }
@@ -2300,6 +2363,7 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
     AdminLayoutVendorPaymentsPaymentIdRoute,
   AdminLayoutVendorPaymentsNewRoute: AdminLayoutVendorPaymentsNewRoute,
   AdminLayoutVendorsVendorIdRoute: AdminLayoutVendorsVendorIdRoute,
+  AdminLayoutWeighingOrderIdRoute: AdminLayoutWeighingOrderIdRoute,
   AdminLayoutAuditLogsIndexRoute: AdminLayoutAuditLogsIndexRoute,
   AdminLayoutBomsIndexRoute: AdminLayoutBomsIndexRoute,
   AdminLayoutCostAdjustmentsIndexRoute: AdminLayoutCostAdjustmentsIndexRoute,
@@ -2332,10 +2396,13 @@ const AdminLayoutRouteRouteChildren: AdminLayoutRouteRouteChildren = {
   AdminLayoutVendorLotsIndexRoute: AdminLayoutVendorLotsIndexRoute,
   AdminLayoutVendorPaymentsIndexRoute: AdminLayoutVendorPaymentsIndexRoute,
   AdminLayoutVendorsIndexRoute: AdminLayoutVendorsIndexRoute,
+  AdminLayoutWeighingIndexRoute: AdminLayoutWeighingIndexRoute,
   AdminLayoutCustomersCustomerIdStatementRoute:
     AdminLayoutCustomersCustomerIdStatementRoute,
   AdminLayoutLotsLotIdRecallRoute: AdminLayoutLotsLotIdRecallRoute,
   AdminLayoutMarketLotsCodeRecallRoute: AdminLayoutMarketLotsCodeRecallRoute,
+  AdminLayoutProductionOrdersOrderIdWeighSheetRoute:
+    AdminLayoutProductionOrdersOrderIdWeighSheetRoute,
   AdminLayoutStockIssuesIssueIdDeliveryNoteRoute:
     AdminLayoutStockIssuesIssueIdDeliveryNoteRoute,
   AdminLayoutUsersUserIdIndexRoute: AdminLayoutUsersUserIdIndexRoute,

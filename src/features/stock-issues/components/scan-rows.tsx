@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { CodeName, WRAP_SELECT } from "#/components/common/code-name";
 import {
@@ -7,6 +8,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { itemDetailQueryOptions } from "#/features/items/queries";
 import { LotBinSelect } from "#/features/lots/components/lot-combobox";
 import {
 	ScanRowItem,
@@ -15,16 +17,90 @@ import {
 	ScanRowStock,
 } from "#/features/scan/rows/scan-row-views";
 import type { ScanRowStore } from "#/features/scan/rows/use-scan-rows";
+import { dec } from "#/lib/decimal";
 import { formatNumber } from "#/lib/format";
 import { cn } from "#/lib/utils";
 import {
 	materialsForItem,
 	patchRow,
+	type RowUnit,
 	rowMissing,
 	rowNeed,
 	type ScanContext,
 	type ScanRow,
 } from "../scan-rows";
+
+function NeedHint({
+	material: m,
+	need,
+}: {
+	material: ReturnType<typeof materialsForItem>[number];
+	need: string;
+}) {
+	const uom = m.item.base_uom_code;
+	const taken = dec.positive(dec.sub(m.required_qty_base, need));
+	return (
+		<>
+			<div>
+				Định mức {formatNumber(m.required_qty_base)} {uom} · đã có{" "}
+				{formatNumber(taken)}
+			</div>
+			<div className="font-medium text-foreground">
+				{Number(need) > 0
+					? `Còn cần ${formatNumber(need)} ${uom}`
+					: "Định mức đã đủ"}
+			</div>
+		</>
+	);
+}
+
+function RowUnitSelect({
+	row,
+	onChange,
+}: {
+	row: ScanRow;
+	onChange: (unit: RowUnit | undefined) => void;
+}) {
+	const { item } = row.lot;
+	const detail = useQuery(itemDetailQueryOptions(item.id));
+	const units = (detail.data?.units ?? []).filter((u) => u.uom.is_active);
+	const code = row.unit?.code ?? item.base_uom_code;
+	if (units.length < 2)
+		return <span className="min-w-8 text-left text-xs">{code}</span>;
+	return (
+		<Select<string | null>
+			value={code}
+			onValueChange={(next) => {
+				const unit = units.find((u) => u.uom.code === next);
+				if (unit)
+					onChange(
+						unit.source === "BASE"
+							? undefined
+							: {
+									id: unit.uom.id,
+									code: unit.uom.code,
+									factor: unit.factor_to_base,
+								},
+					);
+			}}
+			items={units.map((u) => ({ value: u.uom.code, label: u.uom.code }))}
+		>
+			<SelectTrigger
+				className="w-20 shrink-0 bg-background"
+				aria-label={`Đơn vị ${item.code} lô ${row.lot.lot_code}`}
+			>
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent alignItemWithTrigger={false} className="w-auto">
+				{units.map((u) => (
+					<SelectItem key={u.uom.id} value={u.uom.code}>
+						{u.uom.code} — {u.uom.name}
+					</SelectItem>
+				))}
+			</SelectContent>
+		</Select>
+	);
+}
 
 export function issueRowParts({
 	store,
@@ -39,6 +115,7 @@ export function issueRowParts({
 		const uom = row.lot.item.base_uom_code;
 		const materials = materialsForItem(ctx.order, row.lot.item.id);
 		const need = rowNeed(row, store.rows, ctx);
+		const material = materials.find((m) => m.id === row.material_id);
 		const patch = (change: Partial<ScanRow>) =>
 			store.update((all) => patchRow(all, row.id, change, ctx));
 
@@ -99,11 +176,12 @@ export function issueRowParts({
 				row={row}
 				store={store}
 				hint={
-					need === undefined
-						? undefined
-						: Number(need) > 0
-							? `Định mức còn cần ${formatNumber(need)} ${uom}`
-							: "Định mức đã đủ"
+					material && need !== undefined && <NeedHint {...{ material, need }} />
+				}
+				unit={
+					ctx.production && (
+						<RowUnitSelect row={row} onChange={(unit) => patch({ unit })} />
+					)
 				}
 			/>
 		);

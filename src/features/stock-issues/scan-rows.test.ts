@@ -228,3 +228,29 @@ describe("lưu dòng", () => {
 		expect(parseScanRows(JSON.stringify(rows))).toHaveLength(1);
 	});
 });
+
+describe("đơn vị của dòng quét cho sản xuất", () => {
+	const gram = { id: "g", code: "G", factor: "0.001" };
+	const ctx = production([material("m1", "a", "0.25")]);
+
+	it("đổi sang gam thì số gợi ý tính lại theo gam", () => {
+		const { rows } = run(ctx, scan("L1"));
+		const next = patchRow(rows, "r1", { unit: gram }, ctx);
+		expect(next[0]?.qty).toBe("250");
+		expect(rowInput(next[0] as ScanRow)).toMatchObject({
+			qty: "250",
+			uom_id: "g",
+		});
+	});
+
+	it("dòng khác đang chờ theo gam vẫn trừ đúng phần còn cần", () => {
+		const first = patchRow(
+			run(ctx, scan("L1")).rows,
+			"r1",
+			{ unit: gram, qty: "100", touched: true },
+			ctx,
+		);
+		const added = addScan(first, scan("L2"), ctx, () => "r2");
+		expect(added.rows[1]?.qty).toBe("0.15");
+	});
+});

@@ -2,6 +2,7 @@ import type { RichTextDoc } from "#/components/common/rich-text/schema";
 import { getFile } from "#/lib/file-export";
 import type { FetchAPI } from "./api";
 import type { BomStatus } from "./bom-api";
+import type { StockIssueLine } from "./stock-issue-api";
 import type {
 	DateString,
 	ItemRef,
@@ -104,6 +105,7 @@ export type Reservation = {
 	lot: LotSummary;
 	bin: StockBin;
 	qty_base: Decimal;
+	weighed_qty_base: Decimal;
 	status: ReservationStatus;
 	created_by: UserRef;
 	created_at: string;
@@ -175,6 +177,67 @@ export type ProductionOrderDetail = ProductionOrder & {
 	issues: OrderIssue[];
 	returns: ProductionReturn[];
 	receipt: ProductionReceipt | null;
+	losses: OrderLoss[];
+};
+
+export type OrderLoss = {
+	id: string;
+	issue_line_id: string;
+	item: ItemRef;
+	lot_id: string;
+	lot_code: string;
+	qty_base: Decimal;
+	created_by: UserRef;
+	created_at: string;
+};
+
+export type WeighingMaterial = {
+	id: string;
+	line_no: number;
+	phase_code: string | null;
+	item: ItemRef;
+	is_stock_tracked: boolean;
+	required_qty_base: Decimal;
+	taken_qty_base: Decimal;
+	weighed_qty_base: Decimal;
+};
+
+export type WeighingLine = StockIssueLine & {
+	issue_id: string;
+	issue_number: string;
+	issue_status: StockDocStatus;
+	left_qty: Decimal;
+	left_qty_base: Decimal;
+};
+
+export type Weighing = {
+	order: ProductionOrder;
+	open_slip: { id: string; issue_number: string } | null;
+	materials: WeighingMaterial[];
+	lines: WeighingLine[];
+};
+
+export type WeighInput = {
+	lot_id: string;
+	storage_bin_id: string;
+	uom_id?: string;
+	qty: Decimal;
+	material_id?: string;
+};
+
+export type WeighOutcome = {
+	weighing: Weighing;
+	line_id: string;
+	dropped_lines: number;
+};
+
+export type AbortOrderInput = {
+	reason: string;
+	lines: {
+		issue_line_id: string;
+		return_qty: Decimal;
+		storage_bin_id?: string;
+	}[];
 };
 
 export type MaterialShortage = {
@@ -407,6 +470,26 @@ export class ProductionOrderApi {
 
 	complete(id: string, input: CompleteOrderInput) {
 		return this.http.post<ProductionOrderDetail>(`/${id}/complete`, input);
+	}
+
+	weighing(id: string) {
+		return this.http.get<Weighing>(`/${id}/weighing`);
+	}
+
+	weigh(id: string, input: WeighInput) {
+		return this.http.post<WeighOutcome>(`/${id}/weighing/lines`, input);
+	}
+
+	undoWeighing(id: string, lineId: string) {
+		return this.http.delete<Weighing>(`/${id}/weighing/lines/${lineId}`);
+	}
+
+	closeWeighing(id: string) {
+		return this.http.post<Weighing>(`/${id}/weighing/close`);
+	}
+
+	abort(id: string, input: AbortOrderInput) {
+		return this.http.post<ProductionOrderDetail>(`/${id}/abort`, input);
 	}
 
 	cancel(id: string, reason: string) {

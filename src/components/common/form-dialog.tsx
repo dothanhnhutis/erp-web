@@ -22,6 +22,7 @@ export function FormDialog({
 	title,
 	description,
 	submitLabel = "Lưu",
+	cancelLabel = "Huỷ",
 	readOnly,
 	className,
 	footerStart,
@@ -33,6 +34,7 @@ export function FormDialog({
 	title: React.ReactNode;
 	description?: React.ReactNode;
 	submitLabel?: string;
+	cancelLabel?: string;
 	readOnly?: boolean;
 	className?: string;
 	footerStart?: React.ReactNode;
@@ -68,10 +70,12 @@ export function FormDialog({
 				</form>
 				<DialogFooter>
 					{footerStart && (
-						<div className="mr-auto flex gap-2">{footerStart}</div>
+						<div className="flex gap-2 max-sm:*:flex-1 sm:mr-auto">
+							{footerStart}
+						</div>
 					)}
 					<DialogClose render={<Button variant="outline" />}>
-						{readOnly ? "Đóng" : "Huỷ"}
+						{readOnly ? "Đóng" : cancelLabel}
 					</DialogClose>
 					{!readOnly && (
 						<Button type="submit" form={formId} disabled={isSubmitting}>

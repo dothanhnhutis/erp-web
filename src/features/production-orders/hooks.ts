@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import globalServices from "#/api/global";
 import type {
+	AbortOrderInput,
 	CompleteOrderInput,
 	CreateProductionOrderInput,
 	CreateReturnInput,
@@ -46,6 +47,7 @@ export function useOrderMutations(id: string) {
 			issueKeys.all,
 			productionOrderKeys.materials(id),
 			productionOrderKeys.dossier(id),
+			productionOrderKeys.weighing(id),
 		])
 			void queryClient.invalidateQueries({ queryKey });
 		return apply(detail);
@@ -95,6 +97,10 @@ export function useOrderMutations(id: string) {
 		}),
 		complete: useMutation({
 			mutationFn: (input: CompleteOrderInput) => api.complete(id, input),
+			onSuccess: ({ data }) => applyStock(data),
+		}),
+		abort: useMutation({
+			mutationFn: (input: AbortOrderInput) => api.abort(id, input),
 			onSuccess: ({ data }) => applyStock(data),
 		}),
 		cancel: useMutation({

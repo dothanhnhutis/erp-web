@@ -278,7 +278,13 @@ export type ScanResult =
 	| { kind: "PACKAGE"; code: string; package: Package; lot: LotDetail }
 	| { kind: "LOT"; code: string; lot: LotDetail }
 	| { kind: "BIN"; code: string; bin: StockBin }
-	| { kind: "ITEM"; code: string; item: ItemRef };
+	| { kind: "ITEM"; code: string; item: ItemRef }
+	| { kind: "ORDER"; code: string; order: ScannedOrder };
+
+export type ScannedOrder = Pick<
+	ProductionOrder,
+	"id" | "order_number" | "batch_no" | "production_type" | "status"
+>;
 
 export type MarketLotSummary = {
 	market_lot_code: string;

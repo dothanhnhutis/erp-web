@@ -14,11 +14,15 @@ import {
 } from "#/features/scan/rows/rows";
 import type { ScanFeedback } from "#/features/scan/scanner-dialog";
 import { QTY_LIMIT } from "#/features/stock-docs/constants";
+import { fromBase, toBase } from "#/features/weighing/progress";
 import { dec } from "#/lib/decimal";
 import { isValidDecimal, normalizeDecimal } from "#/lib/master-data";
 import { stillNeeded } from "./substitute";
 
+export type RowUnit = { id: string; code: string; factor: string };
+
 export type ScanRow = ScanRowBase & {
+	unit?: RowUnit;
 	material_id: string;
 	sales_order_line_id: string;
 };
@@ -38,6 +42,11 @@ export const materialsForItem = (
 		(m) => m.is_stock_tracked && m.item.id === itemId,
 	);
 
+const factorOf = (row: Pick<ScanRow, "unit">) => row.unit?.factor ?? "1";
+
+export const rowQtyBase = (row: Pick<ScanRow, "qty" | "unit">) =>
+	toBase(row.qty || "0", factorOf(row));
+
 export function rowNeed(
 	row: ScanRow,
 	rows: readonly ScanRow[],
@@ -48,7 +57,7 @@ export function rowNeed(
 	const waiting = dec.sum(
 		rows
 			.filter((r) => r.id !== row.id && r.material_id === row.material_id)
-			.map((r) => r.qty),
+			.map(rowQtyBase),
 	);
 	return dec.positive(dec.sub(stillNeeded(material, ctx.lines), waiting));
 }
@@ -66,8 +75,10 @@ export function autoQty(
 				? packagesQty(row)
 				: (row.from ?? row.lot).qty_base;
 		if (cap !== undefined && dec.lt(cap, need))
-			return positiveQty(dec.trunc(cap, QTY_LIMIT.scale));
-		return positiveQty(issueQtyOf(need));
+			return positiveQty(
+				dec.trunc(fromBase(cap, factorOf(row)), QTY_LIMIT.scale),
+			);
+		return positiveQty(issueQtyOf(fromBase(need, factorOf(row))));
 	}
 	return packedQty(row, QTY_LIMIT.scale);
 }
@@ -104,7 +115,7 @@ export function addScan(
 						...ctx.lines,
 						...rows.map((r) => ({
 							sales_order_line_id: r.sales_order_line_id,
-							qty_base: r.qty,
+							qty_base: rowQtyBase(r),
 						})),
 					]);
 				const row: ScanRow = {
@@ -138,6 +149,7 @@ export const rowInput = (row: ScanRow): IssueLineInput => ({
 	lot_id: row.lot.id,
 	storage_bin_id: row.from?.bin.id,
 	qty: normalizeDecimal(row.qty),
+	uom_id: row.unit?.id,
 	material_id: row.material_id || undefined,
 	sales_order_line_id: row.sales_order_line_id || undefined,
 });

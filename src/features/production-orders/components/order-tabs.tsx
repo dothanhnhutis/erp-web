@@ -47,6 +47,7 @@ import {
 	formatNumber,
 	formatUnitCost,
 } from "#/lib/format";
+import { sameDecimal } from "#/lib/master-data";
 import { formatPartialDate } from "#/lib/partial-date";
 import { reservationStatusMap } from "../constants";
 import { useOrderMutations } from "../hooks";
@@ -87,8 +88,18 @@ export function ReservationsTab({
 		resCol.accessor("qty_base", {
 			header: "Lượng giữ",
 			meta: numberCell,
-			cell: ({ row: { original: r } }) =>
-				`${formatNumber(r.qty_base)} ${r.item.base_uom_code}`,
+			cell: ({ row: { original: r } }) => (
+				<>
+					{formatNumber(r.qty_base)} {r.item.base_uom_code}
+					{r.status === "ACTIVE" && Number(r.weighed_qty_base) > 0 && (
+						<div className="text-xs text-muted-foreground">
+							{sameDecimal(r.weighed_qty_base, r.qty_base)
+								? "đã cân"
+								: `đã cân thêm ${formatNumber(r.weighed_qty_base)}`}
+						</div>
+					)}
+				</>
+			),
 		}),
 		resCol.accessor("status", {
 			header: "Trạng thái",
@@ -100,7 +111,9 @@ export function ReservationsTab({
 			id: "actions",
 			meta: { className: "w-20 text-right" },
 			cell: ({ row: { original: r } }) =>
-				editable && r.status === "ACTIVE" ? (
+				editable &&
+				r.status === "ACTIVE" &&
+				!sameDecimal(r.weighed_qty_base, r.qty_base) ? (
 					<Button variant="ghost" size="sm" onClick={() => setTarget(r)}>
 						Nhả
 					</Button>

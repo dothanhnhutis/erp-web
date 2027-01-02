@@ -1,10 +1,11 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Undo2Icon } from "lucide-react";
+import { ScaleIcon, Undo2Icon } from "lucide-react";
 import { useCallback } from "react";
 import * as z from "zod";
 import { PageHeader } from "#/components/common/page-header";
 import { StatusBadge } from "#/components/common/status-badge";
+import { Badge } from "#/components/ui/badge";
 import { buttonVariants } from "#/components/ui/button";
 import { requirePermission } from "#/features/auth/guards";
 import { usePermission } from "#/features/auth/permissions";
@@ -82,6 +83,11 @@ function StockIssueDetailPage() {
 		(l) => l.substitute && !l.substitute.allowed_by,
 	).length;
 	const compounding = order.data?.production_type === "COMPOUNDING";
+	const weighedDraft =
+		issue.status === "DRAFT" &&
+		issue.issue_type === "PRODUCTION" &&
+		unweighed < issue.lines.length;
+	const canWeigh = usePermission("STOCK_ISSUE_WEIGH");
 	const weighBlocked = [
 		unweighed > 0 && `${unweighed} dòng chưa cân`,
 		unverified > 0 && `${unverified} dòng chưa xác nhận cân`,
@@ -124,6 +130,9 @@ function StockIssueDetailPage() {
 					<span className="flex flex-wrap items-center gap-3">
 						<span className="font-mono">{issue.issue_number}</span>
 						<StatusBadge status={issue.status} map={stockDocStatusMap} />
+						{issue.status === "DRAFT" && issue.weighing_closed_at && (
+							<Badge variant="secondary">Cân xong, chờ ghi sổ</Badge>
+						)}
 					</span>
 				}
 				description={
@@ -135,6 +144,20 @@ function StockIssueDetailPage() {
 				}
 				actions={
 					<>
+						{issue.status === "DRAFT" &&
+							compounding &&
+							canWeigh &&
+							orderId &&
+							!issue.weighing_closed_at && (
+								<Link
+									to="/weighing/$orderId"
+									params={{ orderId }}
+									className={buttonVariants({ variant: "outline" })}
+								>
+									<ScaleIcon />
+									Cân nguyên liệu
+								</Link>
+							)}
 						{issue.status === "POSTED" && issue.customer && canReturn && (
 							<Link
 								to="/customer-returns/new"
@@ -165,7 +188,12 @@ function StockIssueDetailPage() {
 													: undefined
 							}
 							postDescription={`Trừ tồn ${issue.lines.length} dòng theo lô / vị trí đã chọn. Lô / vị trí được kiểm lại theo luật xuất hiện tại; thiếu tồn thì không ghi sổ được.`}
-							cancelDescription="Huỷ phiếu sẽ trả hàng về lại đúng lô và vị trí đã xuất."
+							cancelDraft={weighedDraft}
+							cancelDescription={
+								weighedDraft
+									? "Nguyên liệu đã cân trong phiếu được nhả ra cho lệnh khác dùng (coi như còn nguyên trong kho). Lịch sử ai đã cân vẫn giữ lại."
+									: "Huỷ phiếu sẽ trả hàng về lại đúng lô và vị trí đã xuất."
+							}
 							onPost={() => post.mutateAsync()}
 							onCancel={(reason) => cancel.mutateAsync(reason)}
 							onDelete={() => remove.mutateAsync()}

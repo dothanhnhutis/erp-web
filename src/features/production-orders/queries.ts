@@ -10,6 +10,8 @@ export const productionOrderKeys = {
 	detail: (id: string) => [...productionOrderKeys.all, "detail", id] as const,
 	materials: (id: string) =>
 		[...productionOrderKeys.detail(id), "materials"] as const,
+	weighing: (id: string) =>
+		[...productionOrderKeys.detail(id), "weighing"] as const,
 	dossier: (id: string) =>
 		[...productionOrderKeys.detail(id), "dossier"] as const,
 	completionDefaults: (id: string, mfgDate: string) =>
@@ -41,6 +43,13 @@ export const orderMaterialsQueryOptions = (id: string) =>
 		queryKey: productionOrderKeys.materials(id),
 		queryFn: async () =>
 			(await globalServices.productionOrder.materials(id)).data,
+	});
+
+export const orderWeighingQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: productionOrderKeys.weighing(id),
+		queryFn: async () =>
+			(await globalServices.productionOrder.weighing(id)).data,
 	});
 
 export const orderDossierQueryOptions = (id: string) =>

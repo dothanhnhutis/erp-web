@@ -35,11 +35,13 @@ import { ReserveDialog } from "#/features/production-orders/components/reserve-d
 import { ReturnDialog } from "#/features/production-orders/components/return-dialog";
 import { orderStatusMap } from "#/features/production-orders/constants";
 import { productionOrderDetailQueryOptions } from "#/features/production-orders/queries";
+import { WeighingTab } from "#/features/weighing/components/weighing-tab";
 import { formatDate, formatNumber } from "#/lib/format";
 
 const TABS = [
 	"info",
 	"materials",
+	"weighing",
 	"process",
 	"reservations",
 	"issues",
@@ -77,8 +79,12 @@ function ProductionOrderDetailPage() {
 	const [dialog, setDialog] = useState<DialogKind>(null);
 	const openChange = (kind: DialogKind) => (open: boolean) =>
 		setDialog(open ? kind : null);
-	const wanted =
-		search.tab === "dossier" && !canViewDossier ? undefined : search.tab;
+	const showWeighing =
+		order.production_type === "COMPOUNDING" && order.status !== "DRAFT";
+	const hidden =
+		(search.tab === "dossier" && !canViewDossier) ||
+		(search.tab === "weighing" && !showWeighing);
+	const wanted = hidden ? undefined : search.tab;
 	const tab: Tab = wanted ?? (order.status === "DRAFT" ? "info" : "materials");
 
 	return (
@@ -149,6 +155,7 @@ function ProductionOrderDetailPage() {
 					<TabsList className={SCROLL_TABS_LIST}>
 						<TabsTrigger value="info">Thông tin</TabsTrigger>
 						<TabsTrigger value="materials">Vật tư</TabsTrigger>
+						{showWeighing && <TabsTrigger value="weighing">Cân</TabsTrigger>}
 						<TabsTrigger value="process">Quy trình</TabsTrigger>
 						<TabsTrigger value="reservations">
 							Giữ hàng
@@ -169,6 +176,11 @@ function ProductionOrderDetailPage() {
 					<TabsContent value="materials" className="mt-4">
 						<MaterialsTab order={order} />
 					</TabsContent>
+					{showWeighing && (
+						<TabsContent value="weighing" className="mt-4">
+							<WeighingTab order={order} />
+						</TabsContent>
+					)}
 					<TabsContent value="process" className="mt-4">
 						<Card>
 							<CardHeader>

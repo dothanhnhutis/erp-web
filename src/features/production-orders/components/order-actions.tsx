@@ -1,5 +1,5 @@
-import { useNavigate } from "@tanstack/react-router";
-import { BanIcon, CheckCheckIcon, SendIcon } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { BanIcon, CheckCheckIcon, PrinterIcon, SendIcon } from "lucide-react";
 import { useState } from "react";
 import type {
 	MaterialShortage,
@@ -7,7 +7,7 @@ import type {
 } from "#/api/production-order-api";
 import { ConfirmDialog } from "#/components/common/confirm-dialog";
 import { DeleteAction } from "#/components/common/delete-action";
-import { Button } from "#/components/ui/button";
+import { Button, buttonVariants } from "#/components/ui/button";
 import {
 	Dialog,
 	DialogClose,
@@ -28,12 +28,13 @@ import {
 import { usePermission } from "#/features/auth/permissions";
 import { ItemCell } from "#/features/stock-docs/components/line-cells";
 import { useRunStockAction } from "#/features/stock-docs/use-run-stock-action";
+import { AbortDialog } from "#/features/weighing/components/abort-dialog";
 import { dec } from "#/lib/decimal";
 import { formatNumber } from "#/lib/format";
 import { useOrderMutations } from "../hooks";
 import { needToReserve } from "./reserve-dialog";
 
-type ConfirmKind = "release" | "cancel" | null;
+type ConfirmKind = "release" | "cancel" | "abort" | null;
 
 export function OrderActions({
 	order,
@@ -53,9 +54,22 @@ export function OrderActions({
 	const [confirm, setConfirm] = useState<ConfirmKind>(null);
 	const [result, setResult] = useState<MaterialShortage[] | null>(null);
 	const active = order.status === "RELEASED" || order.status === "IN_PROGRESS";
+	const compounding = order.production_type === "COMPOUNDING";
+	const started =
+		compounding && order.issues.some((i) => i.status !== "CANCELLED");
 
 	return (
 		<>
+			{active && compounding && (
+				<Link
+					to="/production-orders/$orderId/weigh-sheet"
+					params={{ orderId: order.id }}
+					className={buttonVariants({ variant: "outline" })}
+				>
+					<PrinterIcon />
+					In phiếu cân
+				</Link>
+			)}
 			{order.status === "DRAFT" && canDelete && (
 				<DeleteAction
 					variant="outline"
@@ -69,9 +83,12 @@ export function OrderActions({
 				/>
 			)}
 			{active && canRelease && (
-				<Button variant="outline" onClick={() => setConfirm("cancel")}>
+				<Button
+					variant="outline"
+					onClick={() => setConfirm(started ? "abort" : "cancel")}
+				>
 					<BanIcon />
-					Huỷ lệnh
+					{started ? "Huỷ mẻ đang cân" : "Huỷ lệnh"}
 				</Button>
 			)}
 			{order.status === "DRAFT" && canRelease && (
@@ -115,6 +132,13 @@ export function OrderActions({
 					run(() => cancel.mutateAsync(reason), "Đã huỷ lệnh")
 				}
 			/>
+			{active && canRelease && (
+				<AbortDialog
+					open={confirm === "abort"}
+					onOpenChange={(open) => setConfirm(open ? "abort" : null)}
+					order={order}
+				/>
+			)}
 			<ReleaseResultDialog
 				shortages={result}
 				onClose={() => setResult(null)}

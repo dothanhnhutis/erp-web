@@ -13,6 +13,7 @@ const kindLabels: Record<ScanResult["kind"], string> = {
 	LOT: "nhãn lô",
 	BIN: "nhãn vị trí",
 	ITEM: "mã hàng",
+	ORDER: "phiếu cân",
 };
 
 export function wrongKind(

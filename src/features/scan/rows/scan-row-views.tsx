@@ -98,11 +98,13 @@ export function ScanRowQty<T extends ScanRowBase>({
 	store,
 	placeholder = "Số lượng",
 	hint,
+	unit,
 }: {
 	row: T;
 	store: ScanRowStore<T>;
 	placeholder?: string;
 	hint?: ReactNode;
+	unit?: ReactNode;
 }) {
 	return (
 		<div className="space-y-1 text-right">
@@ -131,9 +133,11 @@ export function ScanRowQty<T extends ScanRowBase>({
 						} else e.currentTarget.blur();
 					}}
 				/>
-				<span className="min-w-8 text-left text-xs">
-					{row.lot.item.base_uom_code}
-				</span>
+				{unit ?? (
+					<span className="min-w-8 text-left text-xs">
+						{row.lot.item.base_uom_code}
+					</span>
+				)}
 			</div>
 			{hint && <div className="text-xs text-muted-foreground">{hint}</div>}
 		</div>

@@ -3,6 +3,7 @@ import globalServices from "#/api/global";
 import type {
 	CreateStockIssueInput,
 	IssueLineInput,
+	WeighLineInput,
 } from "#/api/stock-issue-api";
 import { lotKeys } from "#/features/lots/queries";
 import { productionOrderKeys } from "#/features/production-orders/queries";
@@ -41,10 +42,14 @@ export function useIssueMutations(id: string) {
 		},
 	});
 	const weighLine = useMutation({
-		mutationFn: (input: { lineId: string; qty: string }) =>
-			globalServices.stockIssue.weighLine(id, input.lineId, input.qty),
+		mutationFn: ({ lineId, ...input }: WeighLineInput & { lineId: string }) =>
+			globalServices.stockIssue.weighLine(id, lineId, input),
 		onSuccess: ({ data }) => {
 			queryClient.setQueryData(issueKeys.detail(id), data);
+			if (data.production_order)
+				void queryClient.invalidateQueries({
+					queryKey: productionOrderKeys.detail(data.production_order.id),
+				});
 		},
 	});
 	const allowExpiredLine = useMutation({

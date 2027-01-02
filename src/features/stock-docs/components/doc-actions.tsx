@@ -16,6 +16,7 @@ export function StockDocActions({
 	postBlockedReason,
 	postDescription,
 	cancelDescription,
+	cancelDraft = false,
 	onPost,
 	onCancel,
 	onDelete,
@@ -29,6 +30,7 @@ export function StockDocActions({
 	postBlockedReason?: string;
 	postDescription?: React.ReactNode;
 	cancelDescription?: React.ReactNode;
+	cancelDraft?: boolean;
 	onPost: () => Promise<unknown>;
 	onCancel: (reason: string) => Promise<unknown>;
 	onDelete: () => Promise<unknown>;
@@ -41,7 +43,7 @@ export function StockDocActions({
 
 	return (
 		<>
-			{status === "DRAFT" && canDelete && (
+			{status === "DRAFT" && !cancelDraft && canDelete && (
 				<DeleteAction
 					variant="outline"
 					label="Xoá phiếu"
@@ -52,12 +54,13 @@ export function StockDocActions({
 					onDeleted={onDeleted}
 				/>
 			)}
-			{status === "POSTED" && canPost && (
-				<Button variant="outline" onClick={() => setDialog("cancel")}>
-					<BanIcon />
-					Huỷ phiếu
-				</Button>
-			)}
+			{(status === "POSTED" || (status === "DRAFT" && cancelDraft)) &&
+				canPost && (
+					<Button variant="outline" onClick={() => setDialog("cancel")}>
+						<BanIcon />
+						Huỷ phiếu
+					</Button>
+				)}
 			{status === "DRAFT" && canPost && (
 				<Button
 					disabled={!!postBlockedReason}
